@@ -149,7 +149,7 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const on = e.target as HTMLElement
-      if (e.metaKey || e.ctrlKey || e.altKey || on.closest('input, textarea, select, [role=dialog], [role=listbox], [role=menu]')) return
+      if (e.metaKey || e.ctrlKey || e.altKey || on.closest('input, textarea, select, [role=listbox], [role=menu]') || document.querySelector('[role=dialog]')) return
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault()
         moveTo(Math.round(m.current.target) + (e.key === 'ArrowRight' ? 1 : -1))

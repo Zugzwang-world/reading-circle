@@ -8,6 +8,7 @@
 
 .shelf-top { grid-row: 1; display: flex; align-items: center; gap: 4px; padding: 0 44px 0 20px; min-height: 52px; z-index: 3; }
 .shelf-name { margin-right: auto; font-weight: 620; font-stretch: 88%; font-size: var(--step-1); }
+.shelf-top > * { white-space: nowrap; }
 .shelf-mine { min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 12px; text-decoration: none; font-weight: 520; }
 .shelf-mine:hover { text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: 2px; }
 
@@ -43,14 +44,14 @@
 
 /* Desktop: the words and the six kinds on the left, on the same thread that strings the books on the right. */
 @media (min-width: 900px) {
-  .shelf { --strand-book: min(25.5vw, 38.5dvh, 440px); --strand-column: .36; --strand-margin: 40;
-    grid-template: 72px minmax(170px, 1fr) auto 72px / 36% 1fr; min-height: max(100dvh, 660px); padding: 0; }
+  .shelf { --strand-book: min(25.5vw, 37.5dvh, 440px); --strand-column: .36; --strand-margin: 40;
+    grid-template: 72px minmax(190px, 1fr) auto 118px / 36% 1fr; min-height: max(100dvh, 700px); padding: 0; }
   .shelf::before { left: 66%; width: 86vw; top: 48%; }
   .shelf > .strand { position: absolute; inset: 0; grid-area: 1 / 1 / -1 / -1; }
   .shelf-top { grid-area: 1 / 1 / 2 / 3; padding: 0 56px 0 28px; pointer-events: none; }
   .shelf-top > * { pointer-events: auto; }
   .shelf-words { grid-area: 2 / 1; padding: 62px 0 0 76px; align-self: start; }
-  .shelf-words h1:not(.sr-only) { font-size: clamp(3.4rem, 6.1vw, 7rem); }
+  .shelf-words h1:not(.sr-only) { font-size: clamp(3.2rem, 5.9vw, 7rem); white-space: nowrap; }
   .shelf-promise { margin-top: 18px; font-size: var(--step-1); }
   .shelf-kinds { grid-area: 3 / 1; grid-template-columns: 1fr; justify-content: stretch; padding: 24px 0 0 32px; }
   .shelf-kinds button { display: grid; grid-template-columns: 16px 104px 1fr; gap: 0 28px; padding: 0; border-radius: 8px; min-height: 48px; }
@@ -59,18 +60,33 @@
   .shelf-kinds button span { display: block; color: var(--indigo-300); }
   .shelf-kinds button:hover span, .shelf-kinds [aria-pressed='true'] span { color: var(--cotton); }
   .shelf-moment { display: none; }
-  .shelf-own { grid-area: 4 / 1; justify-content: flex-start; padding: 0 0 0 76px; }
+  .shelf-own { grid-area: 4 / 1; align-self: start; justify-content: flex-start; padding: 8px 0 0 76px; }
   .shelf-chosen { grid-area: 3 / 2 / 5 / 3; align-self: end; justify-self: start; width: 94%; padding: 0 0 28px; pointer-events: none; }
   .shelf-chosen > button { pointer-events: auto; min-width: 240px; }
-  .shelf-hook { font-size: clamp(1.7rem, 2.7vw, 2.6rem); max-width: 24ch; }
+  .shelf-hook { font-size: clamp(1.7rem, 2.7vw, 2.6rem); max-width: 40ch; }
   .pickup { gap: 14px; padding: 0; }
   .pickup-where { font-size: var(--step-1); }
   .pickup-line { -webkit-line-clamp: 6; font-size: clamp(1.5rem, 2.35vw, 2.3rem); }
   .pickup-line[data-long] { font-size: clamp(1.25rem, 1.75vw, 1.7rem); }
 }
 
+@media (min-width: 900px) and (max-width: 1199px) {
+  .shelf-kinds button { grid-template-columns: 16px 82px 1fr; column-gap: 28px; }
+  .shelf-kinds button span { margin-left: -12px; }
+  .shelf-kinds b { font-size: var(--step-0); }
+  .shelf-kinds button span, .shelf-own { font-size: var(--step--1); }
+  .shelf-promise { font-size: var(--step-0); }
+}
+@media (max-width: 379px) {
+  .shelf-top { padding: 0 38px 0 16px; gap: 0; }
+  .shelf-name { font-size: var(--step-0); }
+  .shelf-mine { padding: 0 6px; }
+}
+
 @keyframes shelf-arrive { from { opacity: 0; transform: translateY(10px); } }
 .shelf[data-opening] :is(.shelf-words, .shelf-kinds, .shelf-chosen, .shelf-own) { animation: shelf-arrive 700ms var(--ease-out) backwards; }
-.shelf[data-opening] .shelf-words { animation-delay: 150ms; }
+.shelf[data-opening] .shelf-words { animation-delay: 1000ms; } /* on a phone the books fall past here first */
+@media (min-width: 900px) { .shelf[data-opening] .shelf-words { animation-delay: 150ms; } }
 .shelf[data-opening] .shelf-kinds { animation-delay: 900ms; }
 .shelf[data-opening] :is(.shelf-chosen, .shelf-own) { animation-delay: 1500ms; }
+@media (prefers-reduced-motion: reduce) { .shelf[data-opening] > * { animation: none !important; } }

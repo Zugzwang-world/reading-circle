@@ -56,6 +56,7 @@ export default function BookDoor({ book }: { book: Book }) {
 
   const shownLine = place.line && !place.afterReading && !place.allDone ? place.line.text : undefined
   const start = () => go(routes.read(book.id, place.section.id))
+  const saysLicence = book.credit.text.toLowerCase().includes(book.credit.licence.toLowerCase())
   const font = book.language === 'en-IN' ? undefined : `'${languageOf(book.language).font}', var(--ui)`
 
   return (
@@ -75,12 +76,8 @@ export default function BookDoor({ book }: { book: Book }) {
               </figure>
             )}
             <h1 data-long={book.title.length > 24 || undefined}>{book.title}</h1>
-            <p className="door-by">{book.author}{book.translator && <>, translated by {book.translator}</>}. {book.year}.</p>
+            <p className="door-by">{book.author}{book.translator && <>, translated by {book.translator}</>}. {book.year}.{book.language !== 'en-IN' && <> In <span lang={book.language} style={{ fontFamily: font }}>{languageOf(book.language).name}</span>.</>}</p>
             {!finishedAt && <p className="door-blurb">{book.blurb}</p>}
-            <p className="door-credit">
-              {book.credit.text}. {book.credit.licence}. <a href={book.credit.url} target="_blank" rel="noreferrer">{book.credit.source}</a>
-              {book.language !== 'en-IN' && <span lang={book.language} style={{ fontFamily: font }}> {languageOf(book.language).name}</span>}
-            </p>
           </div>
 
           <div className="door-inside">
@@ -96,6 +93,11 @@ export default function BookDoor({ book }: { book: Book }) {
             </section>
             <p className="door-moment"><i aria-hidden="true" />After each section: {kindOf(book.kind).moment.toLowerCase()}.</p>
           </div>
+
+          <p className="door-credit">
+            {book.credit.text.replace(/\.$/, '')}.{saysLicence ? ' ' : ` ${book.credit.licence}. `}
+            {book.credit.url.startsWith('http') && <a href={book.credit.url} target="_blank" rel="noreferrer">{book.credit.source}</a>}
+          </p>
 
           <motion.div
             className="door-cover" ref={cover} aria-hidden="true"

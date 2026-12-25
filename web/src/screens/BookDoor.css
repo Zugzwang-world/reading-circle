@@ -14,8 +14,8 @@
 .door-about, .door-inside { position: relative; min-width: 0; }
 
 /* Until the cover opens, nothing may show past its edges. */
-.door-block, .door-about, .door-inside { transition: opacity 260ms var(--ease-out); }
-.door:not([data-open]) :is(.door-block, .door-about, .door-inside) { opacity: 0; }
+.door-block, .door-about, .door-inside, .door-credit { transition: opacity 260ms var(--ease-out); }
+.door:not([data-open]) :is(.door-block, .door-about, .door-inside, .door-credit) { opacity: 0; }
 
 .door-cover { position: absolute; left: 0; top: 0; width: var(--page); aspect-ratio: 5 / 7; transform-origin: 0 50%; transform-style: preserve-3d; pointer-events: none; z-index: 4; }
 .door[data-waiting] .door-cover { visibility: hidden; }
@@ -29,7 +29,7 @@
 .door-about h1[data-long] { font-size: clamp(1.9rem, 8.4vw, 2.5rem); }
 .door-by { margin-top: 10px; color: var(--ink-soft); line-height: 1.35; }
 .door-blurb { margin-top: 14px; font-family: var(--read); font-size: var(--step-1); line-height: 1.45; text-wrap: pretty; }
-.door-credit { margin-top: 14px; font-size: var(--step--1); line-height: 1.45; color: var(--ink-soft); }
+.door-credit { position: relative; overflow-wrap: anywhere; font-size: var(--step--1); line-height: 1.45; color: var(--ink-soft); }
 .door-credit a { color: var(--ink); display: inline-block; padding: 4px 0; }
 
 .door-inside h2 { font-size: var(--step-0); font-weight: 640; margin-bottom: 4px; }
@@ -71,22 +71,22 @@
   .door { --page: min(36vw, calc((100dvh - 190px) / 1.4 * 1.06), 560px); padding-bottom: 0; height: 100dvh; min-height: 620px; }
   .door-back { position: absolute; left: 14px; top: 12px; }
   .door-stage { height: 100%; align-content: center; padding: 0; perspective: 2400px; perspective-origin: 50% 50%; }
-  .door-book { width: calc(var(--page) * 2); height: calc(var(--page) * 1.4); min-height: 0; padding: 0; grid-template: 100% / 1fr 1fr; gap: 0; margin-top: -10px; }
+  .door-book { width: calc(var(--page) * 2); height: calc(var(--page) * 1.4); min-height: 0; padding: 0; grid-template: minmax(0, 1fr) auto / 1fr 1fr; gap: 0; margin-top: -10px; }
   .door-block { left: 50%; }
   .door-cover { left: 50%; }
-  .door-about { z-index: 5; padding: 46px 48px 40px 50px; display: flex; flex-direction: column; min-height: 0; transition-delay: 0ms; }
-  .door[data-open] .door-about { transition: opacity 500ms var(--ease-out) 620ms; }
+  .door-about { z-index: 5; grid-area: 1 / 1; padding: 46px 48px 0 50px; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .door[data-open] :is(.door-about, .door-credit) { transition: opacity 500ms var(--ease-out) 620ms; }
   .door-about h1 { font-size: clamp(2.9rem, 5.4vw, 5.4rem); }
   .door-about h1[data-long] { font-size: clamp(2.4rem, 3.9vw, 4rem); }
-  .door-about { transform: translateZ(2px); }
+  .door-about, .door-credit { transform: translateZ(2px); }
   .door-blurb { margin-top: 22px; font-size: clamp(1.1rem, 1.55vw, 1.45rem); }
-  .door-credit { margin-top: auto; padding-top: 14px; }
-  .door-inside { padding: 46px 44px 110px 48px; display: flex; flex-direction: column; min-height: 0; overflow: auto; scrollbar-width: thin; }
+  .door-credit { grid-area: 2 / 1; z-index: 5; padding: 14px 48px 40px 50px; }
+  .door-inside { grid-area: 1 / 2 / 3 / 3; padding: 46px 44px 110px 48px; display: flex; flex-direction: column; min-height: 0; overflow: auto; scrollbar-width: thin; }
   .door-sections { flex: 0 1 auto; }
-  .sectionknots li { min-height: clamp(48px, calc(var(--page) * .85 / var(--count)), 76px); display: grid; }
+  .sectionknots li { min-height: clamp(48px, calc(var(--page) * .7 / var(--count)), 76px); display: grid; }
   /* the book sits left of its own middle while shut, as a closed book does */
   .door-go { position: absolute; left: 50%; right: auto; bottom: calc(50% - var(--page) * .7 + 26px); width: var(--page); padding: 0 44px 0 48px; margin-top: 0; background: none; color: var(--ink-soft); transition-delay: 240ms; }
   .door[data-line] .door-inside { padding-bottom: 176px; }
   .door-woven-cloth { height: calc(var(--page) * .42); }
 }
-@media (prefers-reduced-motion: reduce) { .door :is(.door-about, .door-go, .door-block, .door-inside) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .door :is(.door-about, .door-go, .door-block, .door-inside, .door-credit) { transition: none !important; } }

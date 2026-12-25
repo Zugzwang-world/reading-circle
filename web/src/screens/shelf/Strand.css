@@ -16,11 +16,12 @@
 .hangbook-knot { position: absolute; left: 50%; top: 0; width: 13px; height: 11px; margin: -5px 0 0 -6.5px; border-radius: 52% 48% 55% 45%; background: var(--turmeric); box-shadow: inset -2px -2px 0 var(--turmeric-deep); }
 .hangbook-body { display: block; position: relative; aspect-ratio: 5 / 7; transform-style: preserve-3d; }
 .hangbook-body > span { position: absolute; }
+.hangbook-spine, .hangbook-edge { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .hangbook-back { inset: 0; background: var(--dye); border-radius: 3px; transform: translateZ(calc(var(--thick) / -2)); box-shadow: 0 34px 60px rgb(4 6 24 / .55); }
-.hangbook-spine { left: calc(var(--thick) / -2); top: 0; bottom: 0; width: var(--thick); transform: rotateY(-90deg); background: linear-gradient(90deg, rgb(8 10 32 / .5), rgb(255 255 255 / .1) 45%, rgb(8 10 32 / .34)), var(--dye); border-radius: 2px; overflow: hidden; display: grid; place-items: center; }
+.hangbook-spine { left: calc(var(--thick) / -2 - .5px); top: 0; bottom: 0; width: var(--thick); transform: rotateY(-90deg); background: linear-gradient(90deg, rgb(8 10 32 / .5), rgb(255 255 255 / .1) 45%, rgb(8 10 32 / .34)), var(--dye); border-radius: 2px; overflow: hidden; display: grid; place-items: center; }
 .hangbook-spine span { writing-mode: vertical-rl; color: var(--dye-ink); font: 640 calc(var(--strand-book) * .062)/1 var(--display); font-stretch: 84%; max-height: 84%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hangbook-edge { right: calc(var(--thick) / -2); top: 1.4%; bottom: 1.4%; width: calc(var(--thick) - 5px); margin-right: 2.5px; transform: rotateY(90deg) translateZ(-4px); background: repeating-linear-gradient(90deg, var(--cotton) 0 2px, var(--cotton-line) 2px 3px); }
-.hangbook-page { inset: 1.4% 1.4% 1.4% 0; background: linear-gradient(90deg, var(--cotton-line), var(--cotton) 14%); transform: translateZ(calc(var(--thick) / 2 - 2px)); }
+.hangbook-page { inset: 1.4% 1.4% 1.4% 4%; background: linear-gradient(90deg, var(--cotton-line), var(--cotton) 14%); transform: translateZ(calc(var(--thick) / 2 - 6px)); }
 .hangbook-front { inset: 0; transform: translateZ(calc(var(--thick) / 2)); transform-origin: 0 50%; transition: transform 420ms var(--ease-out); }
 .hangbook-dim { position: absolute; inset: 0; background: var(--indigo-950); opacity: var(--dim, 0); border-radius: 3px; }
 /* The book in the middle lifts its cover a little when you reach for it. */
@@ -28,4 +29,4 @@
 .strand-item[data-focus] a:active .hangbook-front { transform: translateZ(calc(var(--thick) / 2)) rotateY(-36deg); }
 .hangbook-mark { left: 74%; top: 99%; width: 3px; height: 24px; background: var(--turmeric); border-radius: 0 0 3px 3px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; }
 .hangbook-mark i { width: 10px; height: 9px; flex: none; border-radius: 50%; background: var(--turmeric); box-shadow: inset -1.5px -1.5px 0 var(--turmeric-deep); }
-@media (min-width: 900px) { .hangbook-mark { height: 15%; } }
+@media (min-width: 900px) { .hangbook-mark { height: 11%; } }

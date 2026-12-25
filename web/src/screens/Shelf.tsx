@@ -32,15 +32,16 @@ export default function Shelf() {
   useEffect(markSeen, [])
   useEffect(() => { void import('./BookDoor') }, []) // ready before the first tap, so the book never waits
 
-  const current = lastPlace && !finished[lastPlace.bookId] ? books.find((b) => b.id === lastPlace.bookId) : undefined
-  const currentPlace = current && placeIn(current, progress[current.id])
+  const last = lastPlace && !finished[lastPlace.bookId] ? books.find((b) => b.id === lastPlace.bookId) : undefined
+  const currentPlace = last && placeIn(last, progress[last.id])
+  const current = currentPlace?.allDone ? undefined : last
 
   const [focus, setFocus] = useState(() => {
     const at = books.findIndex((b) => b.id === (lastFocus ?? current?.id ?? allBooks[0]?.id))
     return Math.max(0, at)
   })
   const book = books[focus]
-  lastFocus = book.id
+  useEffect(() => { lastFocus = book.id }, [book.id])
   const strand = useRef<StrandHandle>(null)
 
   function open(index: number) {
