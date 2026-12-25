@@ -1,0 +1,36 @@
+// The shelf. Each book is one file; add it here to put it on the shelf.
+import type { Book, Section } from '../engine/types.js'
+import { homeComing } from './home-coming.js'
+import { asAManThinketh } from './as-a-man-thinketh.js'
+import { gitanjali } from './gitanjali.js'
+import { idgah } from './idgah.js'
+import { kabir } from './kabir.js'
+import { leaf } from './leaf.js'
+import { moneyGetting } from './money-getting.js'
+import { scandalInBohemia } from './scandal-in-bohemia.js'
+import { sultanasDream } from './sultanas-dream.js'
+import { tigerBrahman } from './tiger-brahman.js'
+
+export const books: Book[] = [
+  homeComing,
+  tigerBrahman,
+  leaf,
+  asAManThinketh,
+  scandalInBohemia,
+  sultanasDream,
+  idgah,
+  moneyGetting,
+  kabir,
+  gitanjali,
+]
+
+export const getBook = (id: string): Book | undefined => books.find((b) => b.id === id)
+export const getSection = (bookId: string, sectionId: string): { book: Book; section: Section } | undefined => {
+  const book = getBook(bookId)
+  const section = book?.sections.find((s) => s.id === sectionId)
+  return book && section ? { book, section } : undefined
+}
+export const nextSection = (book: Book, sectionId: string): Section | undefined => {
+  const at = book.sections.findIndex((s) => s.id === sectionId)
+  return at < 0 ? undefined : book.sections[at + 1]
+}
