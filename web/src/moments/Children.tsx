@@ -43,7 +43,7 @@ export default function Children({ book, section, onDone }: StageProps) {
   const ask = say(section.moment?.draw?.ask ?? 'Draw what you saw in the story.')
 
   return (
-    <div className="children" data-finished={finished || undefined}>
+    <main className="children" data-finished={finished || undefined}>
       <header className="children-ask" aria-live="polite">
         <h1>{up ? say('The stitches got up.') : finished ? say('Woven, with a border of its own.') : ask}</h1>
         <p>{finished ? say(still ? 'The child can press it, and it turns round.' : 'The child can poke it, pick it up, or tap the cloth to call it over.') : say('You hold the phone. Let the child draw.')}</p>
@@ -75,6 +75,6 @@ export default function Children({ book, section, onDone }: StageProps) {
         )}
         <p className="children-private">{say('The drawing is never sent or stored. It is gone when you close the app, unless you save it.')}</p>
       </div>
-    </div>
+    </main>
   )
 }

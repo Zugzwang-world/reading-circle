@@ -43,6 +43,10 @@ export function errorReply(err: unknown): Response {
   if (err instanceof SarvamError && (err.status === 429 || err.status === 503)) {
     return json({ error: 'Sarvam is busy. Try again in a moment.' }, 429)
   }
+  // No credits left, or a key that no longer works: trying again will not help, so the reader is not told to.
+  if (err instanceof SarvamError && [401, 402, 403].includes(err.status)) {
+    return json({ error: 'Sarvam cannot answer right now. You can read on, and come back to this later.', out: true }, 503)
+  }
   if (err instanceof Error && err.name === 'TimeoutError') {
     return json({ error: 'Sarvam took too long. Try again in a moment.' }, 502)
   }

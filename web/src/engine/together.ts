@@ -50,8 +50,10 @@ export function languageOfWords(text: string, reader: LangCode): LangCode {
 
 // ---- the link ----
 
-const today = () => Math.floor(Date.now() / 86_400_000)
-export const dayOf = (note: Note) => note.day * 86_400_000
+// The day on the writer's own calendar. Counted in UTC, a note written at one in the morning in India would say yesterday.
+const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000 }
+/** Noon of that day where the reader is, so that it is written as the same date everywhere. */
+export const dayOf = (note: Note) => { const d = new Date(note.day * 86_400_000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12).getTime() }
 
 export function pack(n: Note): string {
   const list = [1, n.bookId, n.sectionId, n.lineId, n.from, n.lang, n.to ?? '', n.words, n.day, dyes.indexOf(n.dye)]

@@ -42,7 +42,7 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
   }, [step, still])
 
   if (!map) return (
-    <div className="textbook textbook--bare"><p>{say('There is no picture for this section yet.')}</p><Button tone="main" onClick={onDone}>{say('Go on')}</Button></div>
+    <main className="textbook textbook--bare"><p>{say('There is no picture for this section yet.')}</p><Button tone="main" onClick={onDone}>{say('Go on')}</Button></main>
   )
 
   const all = map.arrows.map((a) => a.id)
@@ -86,13 +86,13 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
   }
 
   if (step === 'run' && toy) return (
-    <div className="textbook">
+    <main className="textbook">
       <Run book={book} section={section} lang={lang} toy={toy} still={still} theirs={theirs} note={note} onDone={onDone} onThreads={() => show('whole')} />
-    </div>
+    </main>
   )
 
   return (
-    <div className="textbook">
+    <main className="textbook">
       <header className="textbook-note" aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
           <motion.h1 key={heading} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
@@ -127,7 +127,7 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
           {step !== 'tied' && <Button tone="quiet" onClick={onDone}>{step === 'repair' ? say('Leave it and go on') : say('Go on')}</Button>}
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

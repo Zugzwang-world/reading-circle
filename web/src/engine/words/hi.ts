@@ -275,6 +275,7 @@ export const hindi: Record<string, string> = {
   'Sarvam could not be reached just now.': 'अभी Sarvam तक बात नहीं पहुँची।',
   'Sarvam could not do that this time. Try again in a moment.': 'इस बार Sarvam यह नहीं कर पाया। पल भर बाद फिर कोशिश करें।',
   'Sarvam is busy. Try again in a moment.': 'Sarvam अभी व्यस्त है। पल भर बाद फिर कोशिश करें।',
+  'Sarvam cannot answer right now. You can read on, and come back to this later.': 'Sarvam अभी जवाब नहीं दे पा रहा है। आप आगे पढ़ते रहिए, और बाद में यहाँ लौट आइए।',
   'Sarvam took too long. Try again in a moment.': 'Sarvam को बहुत देर लग गई। पल भर बाद फिर कोशिश करें।',
   'With {name}: {text}': '{name} के साथ: {text}',
   'Keep a line, then read on': 'एक पंक्ति साथ रखें, फिर आगे पढ़ें',
