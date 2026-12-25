@@ -1,0 +1,12 @@
+{
+  "name": "Reading Circle",
+  "short_name": "Reading Circle",
+  "description": "Pick a book. Read a little, say what you think, and keep going to the last page.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14183a",
+  "theme_color": "#14183a",
+  "categories": ["books", "education"],
+  "icons": [{ "src": "favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }]
+}

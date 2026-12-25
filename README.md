@@ -1,44 +1,105 @@
 # Reading Circle
 
-A reading app built on Sarvam's Indian-language models, for Sarvam's Year-End Hackathon 2026, track **Read More Books**.
+Pick any book. A companion stays with you from the first page to the last, gets you to say something about it, and starts you on the next one.
 
-Work in progress, built in public from 25 December 2026. The name may change.
+Built on Sarvam's Indian-language models for Sarvam's Year-End Hackathon 2026, track **Read More Books**. Work in progress, built in public from 25 December 2026. The name may change.
 
-## What works today
+## One loop for every book
 
-- One short story loads as numbered lines: the opening scene of Rabindranath Tagore's "The Home-Coming" (1916). Every line has a stable id (`p2.l5`: paragraph 2, line 5), so questions and positions can point at an exact line.
-- Sarvam 105B reads the passage and asks one question about it. The answer comes with the line that proves it, which is marked in the story when you open the answer.
-- The model sees only the passage on the page, nothing else from the book.
-- The question is cached on the server and at the CDN, so visitors do not each start a new model call.
+Every book is cut into short sections, and the whole loop closes at the end of each one:
+
+1. **Read** a few hundred words, by eye or by ear, in your language.
+2. **Say** what you remember, by voice or typing. The app checks it against the text and shows you the exact line.
+3. **See** something new that opens because you answered. It depends on the kind of book.
+4. **Keep** one line that stayed with you.
+5. **Go on** to the next section, or the next book, for a reason that comes from what you said.
+
+| Kind of book | What opens |
+| --- | --- |
+| Scripture | One verse, many readers. Say what it says to you, and the words you lean on grow. Then see how real people, with names, dates and sources, read the same verse. The app never says what a verse means or who is right |
+| Novel | Pick whose side you are on, then steer what happens next. It is labelled as written by you and Sarvam, not by the author |
+| Textbook | A picture of exactly what you did not understand |
+| Children's story | The child draws what they saw while an adult holds the phone. The drawing stays on the phone |
+| A story in its own language | What a line really means to someone who grew up with it |
+| Self-help and money | Try one small thing, then come back and say what happened |
+
+Reading something the app does not hold? Bring your own copy. The app says it hasn't read it, and asks only about what you tell it.
+
+## The thread
+
+In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follows you down the page, loops the line that proves an answer, and ties a knot when you say something. It goes slack when you drift off, and you pick it up when you come back. A finished book is a cloth woven from your own words.
+
+## What Sarvam does
+
+| Model | What it does here | Functions in `web/api` |
+| --- | --- | --- |
+| **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story, what a line means to someone who grew up with it, the reason for the next book | `question` `recap` `reflect` `continue` `gloss` `next` `own` |
+| **Sarvam Prism** | Decides, in about a second: is the answer in the lines, does your answer agree with the text, which words of a verse does your view lean on, which part of a picture clears up your mix-up, should a sentence 105B wrote be thrown away | `mark` `lean` `diagram` and a check inside most of the others |
+| **Saaras v4** | Writes down what you say, helped by the names in the book | `listen` |
+| **Bulbul v4 Flash** | Reads lines, questions and recaps aloud in 11 languages | `speak` |
+| **Sarvam Translate** | Carries the pages into your language, line by line, so every line keeps its id | `translate` |
+| **Mayura** | Carries your own words and the companion's into another language in a spoken tone | `carry` `reflect` `own` |
+| **EmbeddingGemma** (Google's open model, served by Sarvam) | Finds the books closest to what you said | `next` |
+
+Tap **What Sarvam did** in the app to see each step of your own reading: what went in, what came back, how long it took, and what a check threw away.
+
+Some things we measured while building, on 25 December 2026:
+
+- **Marking.** Prism agreed with our own hand labels on 23 of 24 answers in English, Hindi and Hindi typed in Latin letters. Under 60% it says it isn't sure.
+- **Diagrams.** When 105B drew a diagram freely, 11 of 20 were good enough. So the facts are now a map written and checked by hand, and Prism chooses which part clears up your mix-up. On our ten test answers it picked the right part every time.
+- **JSON.** 105B follows JSON mode with one worked example far better than a strict schema on a long passage, so that is how every call is made, and every reply is checked before you see it.
 
 ## Run it
 
-You need Node.js 24, the Vercel CLI (`npm i -g vercel`) and a Sarvam API key (see https://docs.sarvam.ai).
+You need Node.js 24 and a Sarvam API key (https://docs.sarvam.ai).
 
 ```bash
 cd web
 npm ci
-npm run dev        # the page only, at http://localhost:5173 (no /api under plain Vite)
+echo "SARVAM_API_KEY=your-key" > .env    # this file is ignored by git
+npm start                                # builds it and serves it on http://localhost:5280
 ```
 
-To run the page with its server function:
+The key stays in the server process and never reaches the browser. Without a key you can still read every book.
 
-```bash
-vercel link                      # from the repo root; set the project's Root Directory to web
-vercel env add SARVAM_API_KEY    # paste your key when asked
-vercel dev                       # the page and /api/question, at http://localhost:3000
-```
+While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
 
-`GET /api/question?story=home-coming` returns `{ question, answer, lineIds, model }`.
+## How it is put together
 
-## Built with
+| Folder | What is in it |
+| --- | --- |
+| `web/src/books` | The shelf. One file per book: sections, paragraphs, and lines with ids that never change |
+| `web/src/engine` | The shapes, the reader's state (kept in the browser), the router, and the typed calls to the server |
+| `web/src/stages` | Read, say, keep, done |
+| `web/src/moments` | The special moment for each kind of book |
+| `web/src/thread`, `web/src/ui` | The thread, the woven cloths, buttons, sounds, notices |
+| `web/api`, `web/lib` | One small function per thing Sarvam does, and the shared call to Sarvam |
 
-- **Sarvam 105B** (`sarvam-105b`) through Sarvam's Chat Completions API (`POST /v2/chat/completions`), JSON mode, reasoning off
-- React 19, Vite 8 and TypeScript 7
-- Vercel: static hosting, and a Vercel Function for the model call, run in Mumbai (`bom1`)
+**Stack:** React 19, Vite 8, TypeScript 7, Motion 15 for animation, Vercel Functions for the server side. Type: Anek (Ek Type) and Literata (TypeTogether), both under the SIL Open Font License.
 
-The Sarvam key lives only in the server function's environment. It never reaches the browser.
+## What stays on your device
 
-## Where the text comes from
+Everything you say, keep and finish is stored in your browser only. There is no account and no database. Your answers and recordings go to Sarvam's API to be understood, and the app does not store them anywhere else.
 
-"The Home-Coming" by Rabindranath Tagore, translated by C. F. Andrews with the author's help, from *The Hungry Stones and Other Stories* (Macmillan, 1916), taken from Project Gutenberg eBook #2518: https://gutenberg.org/files/2518/2518-h/2518-h.htm. The work is in the public domain.
+## Where the texts come from
+
+Every text is in the public domain, openly licensed, or written for this app, and each book shows its own credit line.
+
+| Book | Author | Kind | Sections | Licence | Source |
+| --- | --- | --- | --- | --- | --- |
+| The Bhagavad Gita | Traditionally Vyasa, tr. Kashinath Trimbak Telang | Scripture | 3 | Public domain | [Wikisource](https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_8/1882/Bhagavadgîtâ_Translation) |
+| The Home-Coming | Rabindranath Tagore, tr. C. F. Andrews, with the author | Novel | 7 | Public domain | [Project Gutenberg eBook #2518](https://www.gutenberg.org/ebooks/2518) |
+| How a Leaf Makes Its Food | Reading Circle | Textbook | 3 | Written for this app | `web/src/books/leaf.ts` |
+| Samira's Awful Lunch | Bharati Jagannathan | Children's | 4 | CC BY 4.0 | [StoryWeaver, Pratham Books](https://storyweaver.org.in/en/stories/921-samira-s-awful-lunch) |
+| यह भी कोई खाना है! | Bharati Jagannathan, tr. Ritu Singh | Language | 4 | CC BY 4.0 | [StoryWeaver, Pratham Books](https://storyweaver.org.in/en/stories/922-yeh-bhi-koi-khana-hai) |
+| As a Man Thinketh | James Allen | Self-help | 4 | Public domain | [Project Gutenberg eBook #4507](https://www.gutenberg.org/ebooks/4507) |
+| The Tiger, the Brahman, and the Jackal | Joseph Jacobs | Children's | 3 | Public domain | [Project Gutenberg eBook #7128](https://www.gutenberg.org/ebooks/7128) |
+| A Scandal in Bohemia | Arthur Conan Doyle | Novel | 5 | Public domain | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) |
+| Sultana's Dream | Rokeya Sakhawat Hossain | Novel | 5 | Public domain | [A Celebration of Women Writers, University of Pennsylvania](https://digital.library.upenn.edu/women/sultana/dream/dream.html) |
+| Idgah | Premchand | Language | 4 | Public domain | [Hindi Wikisource](https://hi.wikisource.org/wiki/प्रेमचंद_की_सर्वश्रेष्ठ_कहानियां/ईदगाह) |
+| The Art of Money Getting | P. T. Barnum | Self-help | 5 | Public domain | [Project Gutenberg eBook #8581](https://www.gutenberg.org/ebooks/8581) |
+| Songs of Kabir | Kabir, tr. Rabindranath Tagore, with Evelyn Underhill | Scripture | 4 | Public domain | [Project Gutenberg eBook #6519](https://www.gutenberg.org/ebooks/6519) |
+| Gitanjali | Rabindranath Tagore, tr. Rabindranath Tagore | Scripture | 4 | Public domain | [Project Gutenberg eBook #7164](https://www.gutenberg.org/ebooks/7164) |
+| Meditations | Marcus Aurelius, tr. George Long | Self-help | 4 | Public domain | [Project Gutenberg eBook #15877](https://www.gutenberg.org/ebooks/15877) |
+
+Some are parts of a longer book: the app holds the sections listed, not always the whole work. The readings of the Gita's verses carry a name, a date and a link each. A summary in our words is labelled as a summary.

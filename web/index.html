@@ -3,14 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="A reading app built on Sarvam's Indian-language models. Work in progress." />
+    <title>Reading Circle: a companion from the first page to the last</title>
+    <meta name="description" content="Pick a book. Read a little, by eye or by ear, in your own language. Say what you think, keep one line, and carry on to the last page. Built on Sarvam's Indian language models." />
+    <meta name="theme-color" content="#14183a" />
+    <meta property="og:title" content="Reading Circle" />
+    <meta property="og:description" content="A companion that takes you from the first page of a book to the last, in your own language." />
+    <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Reading Circle</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Paint the page colour before any script runs, so it is never blank. -->
     <style>html,body{margin:0;background:#14183a;color:#f5f3ec;font-family:system-ui,sans-serif}</style>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Reading Circle needs JavaScript to open its books.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "start": "vite build && vite preview --port 5280 --strictPort"
   },
   "dependencies": {
     "@fontsource-variable/anek-bangla": "^6.0.0",
