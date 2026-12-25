@@ -46,7 +46,7 @@ export default function ProofThread({ stage, from, line, hold, onArrive }: Props
     for (const el of [stage.current, from.current, line.current]) if (el) watch.observe(el)
     void document.fonts?.ready.then(measure)
     return () => watch.disconnect()
-  }, [stage, from, line])
+  }, [stage, from, line, arrived]) // the verdict appears on arrival and can move things a little
 
   const measured = places !== null
   useEffect(() => {

@@ -23,5 +23,9 @@
   .Keep[data-step='asking'] { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(56px, 8vw, 128px); max-width: 1320px; margin: 0 auto; }
   .Keep-box { margin-top: 0; }
   .WordsOnThread { margin: 0 calc(-1 * clamp(40px, 6vw, 96px)); }
-  .Keep-after { max-width: 760px; margin-left: 12vw; }
+  /* what they kept on the left, what the book says back on the right */
+  .Keep-after { grid-template: 'line reply' auto 'more reply' auto 'on reply' 1fr / minmax(0, 1fr) minmax(0, 1.1fr); column-gap: clamp(56px, 8vw, 128px); width: 100%; max-width: 1200px; margin: 0 auto; }
+  .Keep-after > [role='status'] { grid-area: reply; }
+  .Keep-on { grid-area: on; align-self: start; }
+  .Keep-after .VoiceBox { grid-area: more; }
 }

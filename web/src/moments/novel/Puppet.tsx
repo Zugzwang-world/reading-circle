@@ -9,7 +9,8 @@ import { poses, type PoseName } from './staging'
 const loose = { type: 'spring', stiffness: 62, damping: 6.5, mass: 0.9 } as const
 const firm = { type: 'spring', stiffness: 90, damping: 14 } as const
 const none = { duration: 0 } as const
-const pivot = { transformBox: 'view-box', transformOrigin: '0px 0px' } as const
+// Turn about the joint itself, which is always at 0,0 of the group.
+const pivot = { transformBox: 'view-box', originX: '0px', originY: '0px' } as const
 
 function Joint({ x, y, angle, still, children }: { x: number; y: number; angle: number; still: boolean; children: ReactNode }) {
   return (

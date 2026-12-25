@@ -1,0 +1,17 @@
+.thread-shade { stroke: var(--indigo-950); opacity: .22; }
+.thread-ply { opacity: .72; }
+.knot-shade { fill: var(--indigo-950); opacity: .25; }
+.knot-fold { opacity: .85; }
+
+.bead { display: inline-block; vertical-align: middle; overflow: visible; flex: none; }
+.bead-thread, .bead-wrap { stroke: var(--turmeric); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.bead-wrap { stroke: var(--turmeric-wash); }
+.bead-shine { fill: var(--turmeric-wash); opacity: .75; }
+.bead-rim { fill: none; stroke: var(--turmeric-deep); stroke-width: .9; opacity: .6; }
+.bead-hole { fill: var(--walnut-deep); opacity: .7; }
+.bead-idle .bead-body { animation: bead-breath 4.6s var(--ease-in-out) infinite; }
+@keyframes bead-breath { 50% { transform: scale(1.07); } }
+
+/* :where keeps these easy to override, so a screen can place and size its own cloth */
+:where(.cloth) { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.cloth > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

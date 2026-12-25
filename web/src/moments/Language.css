@@ -1,0 +1,85 @@
+/* The section is a strip of cotton; the line that puzzled the reader lifts off it and unfolds. */
+.language { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(36px + var(--safe-b)); }
+.language-side { order: -1; width: 100%; max-width: 660px; margin-inline: auto; padding: calc(28px + var(--safe-t)) 22px 0; }
+.language-head h1 { font-size: var(--step-4); line-height: .96; font-weight: 780; font-stretch: 82%; letter-spacing: -.012em; }
+.language-head p { margin-top: 10px; color: var(--indigo-100); }
+
+/* the strip */
+.language-scroll { position: relative; margin: 26px 0 0 22px; background: var(--cotton); color: var(--ink); }
+.language-selvedge { position: absolute; inset: 0 auto 0 0; width: 18px; overflow: hidden; }
+.language-selvedge > * { width: 100%; height: 100%; }
+.language-scroll ul { list-style: none; margin: 0; padding: 10px 0 10px 18px; }
+.language-scroll li + li button { border-top: 1.5px dashed var(--cotton-line); }
+.language-scroll button {
+  position: relative; display: block; width: calc(100% - 40px); margin-inline: 20px; min-height: 60px; padding: 16px 0 14px; border: 0; background: none; text-align: left;
+  font-size: 1.32rem; line-height: 1.55; font-weight: 480; transition: opacity var(--mid), color var(--fast), transform var(--mid) var(--ease-out);
+}
+.language-scroll button svg { position: absolute; left: -26px; top: 18px; width: 26px; height: 26px; overflow: visible; }
+.language-scroll button:active { transform: scale(.985); }
+.language-scroll [aria-pressed='true'] { font-weight: 680; color: color-mix(in srgb, var(--dye) 72%, var(--ink)); }
+@media (hover: hover) { .language-scroll button:hover { color: color-mix(in srgb, var(--dye) 78%, var(--ink)); transform: translateX(5px); } }
+
+/* the folded cloth */
+.language-back, .language-skip { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--indigo-100); }
+.language-back { margin: -10px 0 12px -4px; }
+.language-skip { margin-top: 26px; }
+.language-back:hover, .language-skip:hover { color: var(--cotton); }
+.language-cloth { position: relative; margin-inline: -8px; perspective: 1300px; z-index: 1; }
+.language-hinge { transform-origin: 50% 0; transform-style: preserve-3d; }
+.language-fold { position: relative; padding: 24px 24px 22px; color: var(--ink); background: var(--cotton); backface-visibility: hidden; }
+/* the running stitch along each fold */
+.language-hinge > .language-fold::before { content: ''; position: absolute; top: -1.5px; left: 14px; right: 14px; border-top: 3px dashed var(--turmeric-deep); }
+.language-fold-literal { background: var(--cotton-deep); }
+.language-fold-meaning { background: var(--dye); color: var(--dye-ink); padding-bottom: 28px; }
+.language-shade { position: absolute; inset: 0; background: var(--indigo-950); pointer-events: none; }
+.language-fold h2 { font-size: var(--step-0); font-weight: 680; font-stretch: 92%; }
+.language-fold h2 + p { margin-top: 8px; font-size: var(--step-1); line-height: 1.58; text-wrap: pretty; }
+.language-by { margin-top: 18px; font-size: var(--step--1); line-height: 1.4; }
+
+.language-line { font-size: clamp(1.9rem, 1.5rem + 2vw, 2.9rem); line-height: 1.48; font-weight: 620; text-wrap: pretty; }
+.language-line[data-long] { font-size: clamp(1.5rem, 1.3rem + 1.1vw, 2.1rem); line-height: 1.55; }
+.language-line button {
+  display: inline; padding: 6px 0 8px; margin: 0; border: 0; background: linear-gradient(90deg, var(--turmeric-deep) 62%, transparent 0) 0 calc(100% - 5px) / 11px 3px repeat-x;
+  font-weight: inherit; line-height: inherit; text-align: inherit; border-radius: 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-color var(--fast);
+}
+.language-line button[aria-pressed='true'] { background-color: var(--turmeric-wash); }
+@media (hover: hover) { .language-line button:hover { background-color: var(--turmeric-wash); } }
+.language-missing { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+.language-missing button { min-height: var(--tap); padding: 0; border: 0; background: none; font-size: var(--step-1); font-weight: 600; box-shadow: inset 0 -3px 0 -1px var(--turmeric-deep); }
+.language-word { min-height: 3.6rem; display: flex; align-items: center; margin-top: 10px; font-size: var(--step-1); line-height: 1.4; }
+.language-word strong { font-weight: 700; margin-right: .5em; }
+.language-hint { font-size: var(--step-0); color: var(--ink-soft); }
+.language-hear { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 6px 0 0; border: 0; background: none; font-weight: 600; }
+
+/* two more layers show under the line while it is still folded */
+.language-layers { position: relative; height: 16px; }
+.language-layers i { position: absolute; left: 5px; right: 5px; top: 0; height: 7px; background: var(--cotton-deep); border-bottom: 1px solid var(--cotton-line); }
+.language-layers i + i { left: 10px; right: 10px; top: 7px; background: color-mix(in srgb, var(--dye) 80%, var(--indigo-950)); border: 0; }
+
+.language-waiting { display: flex; align-items: center; gap: 12px; margin-top: 22px; font-size: var(--step-1); font-weight: 600; }
+.language-failed { display: grid; gap: 14px; justify-items: start; margin-top: 24px; }
+.language-failed p { max-width: 46ch; color: var(--indigo-100); }
+
+/* and then the reader's turn */
+.language-yours { display: grid; gap: 34px; margin-top: 28px; }
+.language-ask { display: grid; gap: 10px; justify-items: start; }
+.language-ask p { color: var(--indigo-100); }
+.language-say { display: grid; gap: 14px; }
+.language-say h2 { font-size: var(--step-3); font-weight: 760; font-stretch: 84%; line-height: 1; }
+.language-ways { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.language-ways button { min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--indigo-100); font-weight: 560; box-shadow: none; }
+.language-ways button[aria-pressed='true'] { color: var(--cotton); text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.language-kept { display: grid; gap: 14px; justify-items: start; }
+
+/* On a phone the opened line has the screen to itself; on a wide screen the strip stays beside it. */
+@media (max-width: 899px) { .language[data-open] .language-scroll { display: none; } }
+@media (min-width: 900px) {
+  .language { display: grid; grid-template-columns: minmax(380px, 1fr) minmax(0, 1.25fr); gap: clamp(32px, 5vw, 88px); padding: 0 clamp(28px, 5vw, 80px) 0 0; }
+  .language-scroll { margin: 0; height: 100dvh; position: sticky; top: 0; display: flex; }
+  .language-scroll ul { flex: 1; overflow-y: auto; padding-block: 48px; padding-left: 40px; overscroll-behavior: contain; }
+  .language-selvedge { width: 40px; }
+  .language-side { order: 0; min-height: 100dvh; margin: 0; padding: 56px 0; display: flex; flex-direction: column; justify-content: center; }
+  .language[data-open] .language-side { justify-content: flex-start; }
+  .language-back { display: none; }
+  .language-skip { align-self: flex-start; }
+}

@@ -1,4 +1,4 @@
-// The opening half of "Sultana's Dream" by Rokeya Sakhawat Hossain (The Indian Ladies' Magazine, Madras, 1905).
+// The opening, nearly half, of "Sultana's Dream" by Rokeya Sakhawat Hossain (The Indian Ladies' Magazine, Madras, 1905).
 // Free to use in India: Hossain died in 1932, more than 60 years ago. She wrote it in English.
 // Text taken from A Celebration of Women Writers, University of Pennsylvania:
 // https://digital.library.upenn.edu/women/sultana/dream/dream.html
@@ -12,7 +12,7 @@ export const sultanasDream: Book = {
   kind: "novel",
   language: "en-IN",
   hook: "A country where the men stay indoors",
-  blurb: "A woman dozes off in Calcutta and wakes in Ladyland, where women run everything and the kitchen has no smoke. The app holds the first half of the story.",
+  blurb: "A woman dozes off in India and finds herself in Ladyland, where women run everything and the kitchen has no smoke. The app holds the opening, nearly half of the story.",
   credit: { text: "From The Indian Ladies' Magazine, Madras, 1905", source: "A Celebration of Women Writers, University of Pennsylvania", url: "https://digital.library.upenn.edu/women/sultana/dream/dream.html", licence: "Public domain" },
   names: ["Sultana", "Sister Sara", "Ladyland", "Darjeeling", "Calcutta", "zenana", "purdahnishin", "purdah", "choroot"],
   characters: [

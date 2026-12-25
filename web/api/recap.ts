@@ -16,7 +16,7 @@ const STAYS_INSIDE = 0.5
 
 const SYSTEM = [
   'You help a reader pick a book up again after some time away.',
-  'In two or three short sentences, each under 18 words, remind them what was going on and end at the last line you are given, where they stopped.',
+  'In two or three short sentences, each under 18 words, remind them what was going on and end with what happens in the line where they stopped.',
   'Use only the numbered lines. Never say or hint at what comes next, and never use anything else you know about the book.',
   'Speak to the reader directly, with the polite form of "you".',
   'If the reader left thoughts, weave exactly one of them in, as what they told you. If there are none, do not mention any.',
@@ -32,6 +32,7 @@ const EXAMPLE = {
     '[1] Meera found a stray kitten under the bench at the station.',
     '[2] It was shivering, and nobody else had stopped.',
     '[3] She let her train go and wrapped the kitten in her scarf.',
+    'They stopped at line [3].',
     "The reader's thoughts:",
     '- I would have caught the train',
   ].join('\n'),
@@ -66,6 +67,7 @@ async function writeRecap(book: Book, read: string[], thoughts: string[], lang: 
         `Write in ${language}, in its own script.`,
         `Book: "${book.title}"`,
         ...read.map((text, i) => `[${i + 1}] ${text}`),
+        `They stopped at line [${read.length}].`,
         ...(thoughts.length > 0 ? ["The reader's thoughts:", ...thoughts.map((t) => `- ${t}`)] : []),
       ].join('\n'),
       check(raw) {

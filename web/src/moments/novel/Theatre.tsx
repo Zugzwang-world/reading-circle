@@ -14,7 +14,7 @@ type Pulls = { people: Character[]; picked: string | null; onTug: (id: string | 
 export const Theatre = memo(function Theatre({ book, placed, mood, open, still, pulls }: {
   book: Book; placed: Placed[]; mood: Mood; open: boolean; still: boolean; pulls?: Pulls
 }) {
-  const size = placed.length > 3 ? 0.76 : placed.length === 3 ? 0.94 : 1.06
+  const size = placed.length > 3 ? 0.86 : placed.length === 3 ? 1.1 : 1.3
   return (
     <div className="novel-theatre">
       <div className="novel-cloth" data-mood={mood}>

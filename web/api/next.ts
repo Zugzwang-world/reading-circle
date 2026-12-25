@@ -9,10 +9,11 @@ import { nearestBooks, type Near } from '../lib/embed.js'
 import { decide } from '../lib/prism.js'
 import { readJson, readLang, serve } from '../lib/request.js'
 import { json, translateSpeech } from '../lib/sarvam.js'
+import { cut } from '../lib/trace.js'
 
 const PICKS = 3
 const MOST_THOUGHTS = 20
-const CLOSE_AT = 0.62 // in our trials, books that answered a thought scored above this and unrelated ones below
+const LINKED_AT = 0.3 // on 12 pairs sorted by hand, unrelated ones scored 0.07 or less and all but one real link 0.48 or more
 // Reasons that moved a reader's words onto the wrong person scored 0.68 to 0.80 here; honest ones 0.89 or more.
 const HONEST_AT = 0.85
 const TRIES = 2
@@ -32,16 +33,36 @@ export default serve({
 
     const { near, trace } = await nearestBooks(thoughts, left)
     const top = near.slice(0, PICKS)
-    const reasons = await writeReasons(top, lang, trace)
+    const linked = await findLinks(top, trace)
+    const written = linked.length > 0 ? await writeReasons(linked, trace) : new Map<Near, string>()
+    const reasons = await Promise.all(top.map((n) => sayReason(n, written.get(n), lang, trace)))
     return json({ picks: top.map((n, i) => ({ book: n.book.id, reason: reasons[i], score: n.score })), trace } satisfies NextReply)
   },
 })
 
+const about = (n: Near) => `"${n.book.title}" by ${n.book.author}. ${n.book.hook}. ${n.book.blurb}`
+
+// The nearest book on a small shelf can still be far away. Prism says which picks have a real link,
+// and only those get a written reason, so nobody is asked to argue for a link that is not there.
+async function findLinks(top: Near[], trace: TraceStep[]): Promise<Near[]> {
+  const { answers, step } = await decide(
+    top.map((n, i) => ({ book: i + 1, reader_said: n.thought, next_book: about(n) })),
+    Object.fromEntries(
+      top.map((_, i) => [
+        `book ${i + 1}`,
+        { type: 'noul' as const, instructions: `Look at book ${i + 1}. Is there a real link between what the reader said and what the next book is about?` },
+      ]),
+    ),
+    'Looked for a real link between your words and each book',
+  )
+  trace.push(step)
+  return top.filter((_, i) => (answers[`book ${i + 1}`].noul ?? 0) >= LINKED_AT)
+}
+
 const SYSTEM = [
   'A reader has finished a book. For each next book, write one sentence that tells them why it follows from what they said.',
   'First point at the one part of their words that matters here, beginning "You said", "You noticed", "You felt", "You remembered" or similar. They were talking about the book they finished or about themselves, never about the next book.',
-  'Then name the one detail of the next book, from its description, that it leads to.',
-  'When the link is marked "a change", say openly that this book is a change from that.',
+  'Then name the one thing in the next book, from its description, that it leads to. Leave out numbers and times.',
   'Say nothing about a book that is not in its description. Never say other readers liked it. Never praise the reader or the book.',
   'Under 28 words each, plain and warm. Reply in JSON: {"reasons": ["...", "..."]}, one for each book in order.',
 ].join(' ')
@@ -50,49 +71,45 @@ const EXAMPLE = {
   user: [
     'Book 1: "The Lamp" by A. Rao. A keeper and his ships. A lighthouse keeper counts the ships that do not come back.',
     'The reader said: I kept thinking about the mother waiting at the door, it was the saddest part for me.',
-    'Link: close',
     '',
     'Book 2: "Salt" by B. Sen. Where salt comes from. How sea water becomes the salt on your plate.',
     'The reader said: The river was my favourite thing in it.',
-    'Link: a change',
     '',
     'Write one sentence for each of the 2 books.',
   ].join('\n'),
   reply: {
     reasons: [
       'You kept thinking about the mother waiting at the door. Here a lighthouse keeper waits too, for ships that do not come back.',
-      'You liked the river best. This is a change from stories: it follows sea water until it is salt on your plate.',
+      'You liked the river best, and this one follows sea water until it is salt on your plate.',
     ],
   },
 }
 
-const about = (n: Near) => `"${n.book.title}" by ${n.book.author}. ${n.book.hook}. ${n.book.blurb}`
-
-// Written and checked in English, where the checks were measured, and carried into the reader's language at the end.
-async function writeReasons(top: Near[], lang: LangCode, trace: TraceStep[]): Promise<string[]> {
-  const honest: (string | null)[] = top.map(() => null)
-
-  for (let attempt = 0; attempt < TRIES && honest.includes(null); attempt++) {
+// One sentence per linked book, written and checked in English, where the checks were measured.
+async function writeReasons(linked: Near[], trace: TraceStep[]): Promise<Map<Near, string>> {
+  const honest = new Map<Near, string>()
+  for (let attempt = 0; attempt < TRIES && honest.size < linked.length; attempt++) {
+    const waiting = linked.filter((n) => !honest.has(n))
     const { value: reasons, step } = await askJson({
       system: SYSTEM,
       example: EXAMPLE,
       user: [
-        ...top.map((n, i) => `Book ${i + 1}: ${about(n)}\nThe reader said: ${n.thought}\nLink: ${n.score >= CLOSE_AT ? 'close' : 'a change'}\n`),
-        `Write one sentence for each of the ${top.length} books.`,
+        ...waiting.map((n, i) => `Book ${i + 1}: ${about(n)}\nThe reader said: ${n.thought}\n`),
+        `Write one sentence for each of the ${waiting.length} books.`,
       ].join('\n'),
       did: 'Wrote why each book may suit you, from your own words',
       maxTokens: 500,
       temperature: 0.4,
       check: (raw) => {
         const list = Array.isArray(raw.reasons) ? raw.reasons : []
-        if (list.length !== top.length) throw new Error(`it gave ${list.length} reasons for ${top.length} books`)
+        if (list.length !== waiting.length) throw new Error(`it gave ${list.length} reasons for ${waiting.length} books`)
         return list.map((r) => realText(r, 'reason', 300))
       },
     })
     const { answers, step: checked } = await decide(
-      top.map((n, i) => ({ book: i + 1, description: about(n), reader_said: n.thought, reason: reasons[i] })),
+      waiting.map((n, i) => ({ book: i + 1, description: about(n), reader_said: n.thought, reason: reasons[i] })),
       Object.fromEntries(
-        top.map((_, i) => [
+        waiting.map((_, i) => [
           `book ${i + 1}`,
           {
             type: 'noul' as const,
@@ -104,17 +121,22 @@ async function writeReasons(top: Near[], lang: LangCode, trace: TraceStep[]): Pr
     )
     trace.push(step, checked)
     const dropped: string[] = []
-    reasons.forEach((reason, i) => {
-      if ((answers[`book ${i + 1}`].noul ?? 0) >= HONEST_AT) honest[i] ??= reason
-      else dropped.push(reason)
+    waiting.forEach((n, i) => {
+      if ((answers[`book ${i + 1}`].noul ?? 0) >= HONEST_AT) honest.set(n, reasons[i])
+      else dropped.push(reasons[i])
     })
     if (dropped.length > 0) checked.rejected = `Not shown, because it may say more than you or the book did: ${dropped.join(' / ')}`
   }
-  return Promise.all(top.map((n, i) => (honest[i] ? inLanguage(honest[i], lang, trace) : plainReason(n))))
+  return honest
 }
 
-// The reader's words beside the book's own line. Nothing in it is made up, so it can always be shown.
-const plainReason = (n: Near) => `“${n.thought}” · ${n.book.title}: ${n.book.hook}`
+// Without a written reason, the reader's own words and a plain truth: this book is a change.
+const A_CHANGE = 'This book is a change from that.'
+
+async function sayReason(n: Near, written: string | undefined, lang: LangCode, trace: TraceStep[]): Promise<string> {
+  if (written) return inLanguage(written, lang, trace)
+  return `“${cut(n.thought, 90)}” ${await inLanguage(A_CHANGE, lang, trace)}`
+}
 
 // Nothing said yet, so there is nothing to match. We offer a change of kind and say that this is the reason.
 const OTHER_KIND = 'You have not told me what you thought yet, so this is simply a different kind of book from the last one.'

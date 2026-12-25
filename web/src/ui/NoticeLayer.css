@@ -1,0 +1,54 @@
+/* the thread in the corner */
+.hangingThread { position: fixed; top: 0; right: 26px; width: 0; height: 0; z-index: 60; }
+.hangingThread-line { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+.hangingThread-line path { fill: none; stroke-linecap: round; }
+.hangingThread-strand { stroke: var(--turmeric); stroke-width: 3; }
+.hangingThread-ply { stroke: var(--turmeric-wash); stroke-width: .8; opacity: .62; }
+.hangingThread-tassel { stroke: var(--turmeric); stroke-width: 1.2; }
+/* while they read, the thread stays out at the edge, clear of the words and the page's own buttons */
+.hangingThread[data-quiet] { right: 9px; }
+.hangingThread-pull { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; cursor: grab; }
+.hangingThread-pull:active { cursor: grabbing; }
+.hangingThread[data-quiet] .hangingThread-pull { left: -39px; width: 48px; }
+
+.clothNote { position: absolute; top: 74px; right: -12px; width: min(340px, calc(100vw - 28px)); transform-origin: calc(100% - 12px) -74px; outline: none; }
+.hangingThread[data-quiet] .clothNote { right: 5px; }
+.clothNote-cloth {
+  padding: 24px 20px 18px; background: var(--cotton); color: var(--ink);
+  /* a woven border above, loose warp ends below */
+  border-top: 7px solid var(--turmeric);
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, repeating-linear-gradient(90deg, #000 0 1.5px, #0000 1.5px 5px) bottom / 100% 7px no-repeat;
+}
+.clothNote-body { font-size: var(--step-1); font-weight: 480; line-height: 1.36; text-wrap: pretty; }
+.clothNote-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
+.clothNote-more { margin-top: 10px; font-size: var(--step--1); color: var(--ink-soft); }
+.clothNote-roll { position: absolute; left: -3px; right: -3px; height: 13px; margin-top: -6px; border-radius: 7px; background: linear-gradient(var(--cotton), var(--cotton-deep) 45%, var(--cotton-line)); }
+
+/* the return */
+.return { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden auto; background: var(--indigo-900); color: var(--cotton); outline: none; }
+.return::backdrop { background: var(--indigo-900); }
+.return-thread { position: fixed; inset: 0; pointer-events: none; }
+.return-thread path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.return-shadow { stroke: var(--indigo-950); stroke-width: 9; opacity: .55; transform: translate(3px, 5px); }
+.return-strand { stroke: var(--turmeric); stroke-width: 4.5; }
+.return-ply { stroke: var(--turmeric-wash); stroke-width: 1.2; opacity: .62; }
+.return-title { font-size: var(--step-4); font-weight: 760; font-stretch: 86%; line-height: .98; letter-spacing: -.015em; }
+
+.return-slack { position: absolute; inset: 0; }
+.return-slack .return-title, .return-hint { position: absolute; left: 24px; right: 24px; margin-inline: auto; max-width: 720px; text-align: center; }
+.return-slack .return-title { bottom: calc(100px + var(--safe-b)); }
+.return-hint { bottom: calc(34px + var(--safe-b)); color: var(--indigo-100); }
+.return-handle { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; cursor: grab; }
+.return-handle:active { cursor: grabbing; }
+.return-handle:focus-visible { outline-offset: -14px; border-radius: 50%; }
+
+.return-story { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 22px; min-height: 100dvh; padding: calc(40px + var(--safe-t)) 24px calc(28px + var(--safe-b)) calc(var(--margin) + 30px); max-width: calc(var(--margin) + 720px); }
+.return-recap { font-family: var(--read); font-size: var(--step-1); line-height: 1.58; color: var(--indigo-100); text-wrap: pretty; }
+.return-wait { display: flex; align-items: center; gap: 12px; font-family: var(--ui); }
+.return-listen { display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); margin-left: -4px; padding: 0 14px 0 4px; border: 0; background: none; color: var(--cotton); font-weight: 560; }
+.return-line { position: relative; padding: 18px 20px 20px; background: var(--cotton); color: var(--ink); }
+/* the thread comes across from the margin and holds the line */
+.return-tie { position: absolute; right: 100%; top: 50%; width: 30px; height: 4px; margin-top: -2px; background: var(--turmeric); transform-origin: left; }
+.return-here { font-size: var(--step--1); color: var(--ink-soft); }
+.return-words { margin-top: 4px; font-family: var(--read); font-size: var(--step-2); line-height: 1.38; text-wrap: pretty; }
+@media (min-width: 900px) { .return-slack .return-title { bottom: 92px; } .return-story { gap: 28px; } }

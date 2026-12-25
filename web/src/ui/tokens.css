@@ -1,0 +1,34 @@
+/* The colours are natural dyes and undyed cotton. The type is Anek, one family for ten Indian scripts and Latin. */
+:root {
+  --indigo-950: #0e1130; --indigo-900: #14183a; --indigo-800: #1c2150; --indigo-700: #262d6b; --indigo-500: #4a55a8; --indigo-300: #9aa3dc; --indigo-100: #dfe2f5;
+  --cotton: #f5f3ec; --cotton-deep: #e9e5d8; --cotton-line: #d8d3c2;
+  --ink: #1a1c2c; --ink-soft: #565a70;
+  --turmeric: #f2b01e; --turmeric-deep: #b97a00; --turmeric-wash: #fdeec4;
+  --madder: #b8323a; --leaf: #3f7a4e; --lac: #d2447a; --teal: #1f7f86; --walnut: #7a5230;
+  /* the dye of the book in hand; each screen sets it from the book's kind */
+  --dye: var(--turmeric); --dye-ink: var(--indigo-900);
+
+  --ui: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+  --display: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+  --read: 'Literata Variable', Georgia, serif;
+
+  --step--1: 0.84rem; --step-0: 1rem; --step-1: clamp(1.1rem, 1.05rem + .25vw, 1.25rem); --step-2: clamp(1.35rem, 1.2rem + .7vw, 1.75rem);
+  --step-3: clamp(1.8rem, 1.5rem + 1.5vw, 2.7rem); --step-4: clamp(2.4rem, 1.8rem + 3vw, 4.4rem); --step-5: clamp(3.2rem, 2rem + 6vw, 7.5rem);
+
+  --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-in-out: cubic-bezier(.65, 0, .35, 1); --ease-pull: cubic-bezier(.34, 1.4, .5, 1);
+  --fast: 160ms; --mid: 320ms; --slow: 700ms;
+  --radius: 18px; --tap: 48px;
+  --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+}
+[data-kind='scripture'] { --dye: var(--turmeric); --dye-ink: var(--indigo-900); }
+[data-kind='novel'] { --dye: var(--madder); --dye-ink: var(--cotton); }
+[data-kind='textbook'] { --dye: var(--leaf); --dye-ink: var(--cotton); }
+[data-kind='children'] { --dye: var(--lac); --dye-ink: var(--cotton); }
+[data-kind='language'] { --dye: var(--teal); --dye-ink: var(--cotton); }
+[data-kind='selfhelp'] { --dye: var(--walnut); --dye-ink: var(--cotton); }
+
+/* second dips of the same dyes, for cloth, yarn and pressed states */
+:root {
+  --turmeric-light: #ffd467; --zari: #e6c675;
+  --madder-deep: #7a1d2a; --leaf-deep: #22502f; --lac-deep: #94275a; --teal-deep: #10515a; --walnut-deep: #4a2f1b;
+}

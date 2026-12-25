@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import type { Thought } from '../../engine/types'
-import { Button, Icon } from '../../ui/kit'
+import { Button, Icon } from '../../ui/parts'
 
 type Props = {
   top: number // under the line, in the sheet's own pixels; used on wide screens

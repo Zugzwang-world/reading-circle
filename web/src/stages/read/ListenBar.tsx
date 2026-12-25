@@ -1,6 +1,6 @@
 // The voice's controls, at the bottom where a thumb already is.
 import { AnimatePresence, motion } from 'motion/react'
-import { Icon } from '../../ui/kit'
+import { Icon } from '../../ui/parts'
 import type { Listening } from './useListening'
 
 export function ListenBar({ listening, at, of, still }: { listening: Listening; at: number; of: number; still: boolean }) {

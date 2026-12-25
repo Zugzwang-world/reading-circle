@@ -22,7 +22,7 @@
 .shelf-hook { font-size: var(--step-2); font-weight: 640; font-stretch: 88%; line-height: 1.12; min-height: 1.12em; text-wrap: balance; }
 .shelf-chosen > button { min-width: min(100%, 300px); }
 
-.shelf-kinds { grid-row: 5; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 8px 20px 0; z-index: 2; }
+.shelf-kinds { grid-row: 5; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 8px 20px 0 26px; z-index: 2; }
 .shelf-kinds button { min-height: var(--tap); display: flex; align-items: center; gap: 13px; padding: 0 6px; background: none; border: 0; text-align: left; color: var(--indigo-100); }
 .shelf-kinds i { flex: none; width: 13px; height: 12px; border-radius: 52% 48% 55% 45%; background: var(--dye); box-shadow: inset -2px -2px 0 rgb(8 10 32 / .3); transition: transform var(--mid) var(--ease-pull), box-shadow var(--mid); }
 .shelf-kinds b { font-weight: 520; }

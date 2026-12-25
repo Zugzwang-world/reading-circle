@@ -8,7 +8,7 @@ import { addThought } from '../engine/store'
 import { showTrace } from '../engine/trace'
 import type { ReflectReply } from '../engine/api-types'
 import { Bead } from '../thread'
-import { Button, Icon } from '../ui/kit'
+import { Button, Icon } from '../ui/parts'
 import { play } from '../ui/sound'
 import { VoiceBox } from '../ui/VoiceBox'
 import ProofLines from './say/ProofLines'
@@ -50,6 +50,7 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
 
   const settled = tied > 0 && tied === kept.length
   const last = kept[kept.length - 1]
+  const pointed = lines.find((l) => l.id === reply?.lineId)
   const over = settled && (reply !== null || quiet) // nothing more is on its way
   useEffect(() => { if (over) after.current?.querySelector<HTMLElement>('.Keep-on button')?.focus({ preventScroll: true }) }, [over, kept.length])
 
@@ -84,7 +85,7 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
                 <Bead state="speaking" size={30} />
                 <p lang={lang} style={font}>{reply.reply}</p>
               </div>
-              {reply.lineId && <ProofLines lines={lines} lineIds={[reply.lineId]} />}
+              {pointed && <ProofLines lines={lines} main={pointed} />}
             </motion.div>
           )}
           {settled && kept.length > 1 && <motion.p className="Keep-said" {...rise}>That is tied in too.</motion.p>}

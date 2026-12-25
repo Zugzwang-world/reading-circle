@@ -1,12 +1,12 @@
 // The end of the section: the thread makes a loop and leads to the one next step.
 import type { Book, Section } from '../../engine/types'
-import { Button } from '../../ui/kit'
+import { Button } from '../../ui/parts'
 
 function whatIsLeft(book: Book, section: Section) {
   const after = book.sections.slice(book.sections.findIndex((s) => s.id === section.id) + 1)
   const minutes = after.reduce((sum, s) => sum + s.minutes, 0)
-  if (!after.length) return 'This is the last section here.'
-  return `${after.length === 1 ? 'One section' : `${after.length} sections`} after this one, about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} of reading.`
+  if (!after.length) return 'This is the last section here'
+  return `About ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} left in this book`
 }
 
 export function SectionEnd({ book, section, onDone }: { book: Book; section: Section; onDone: () => void }) {

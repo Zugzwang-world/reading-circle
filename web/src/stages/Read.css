@@ -4,7 +4,7 @@
 /* ---- the bar above the page ---- */
 .read-bar { position: fixed; z-index: 20; inset: 0 0 auto; padding-top: var(--safe-t); background: var(--indigo-900); color: var(--cotton); transition: transform var(--mid) var(--ease-out); }
 .read-bar-away { transform: translateY(-101%); }
-.read-bar-row { display: flex; align-items: center; height: 56px; max-width: 1080px; margin: 0 auto; padding: 0 4px; }
+.read-bar-row { display: flex; align-items: center; height: 56px; max-width: 1080px; margin: 0 auto; padding: 0 42px 0 4px; }
 .read-bar-title { flex: 1; min-width: 0; padding-left: 2px; font-weight: 560; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .read-bar-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: none; }
 .read-bar-listen span { display: none; }
@@ -19,9 +19,9 @@
 
 /* ---- the page ---- */
 .read-sheet {
-  position: relative; background-color: var(--cotton); color: var(--ink);
+  position: relative; background-color: var(--cotton); color: var(--ink); overflow-anchor: none;
   /* the weave: barely there, so it is felt and not read */
-  background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--cotton-line) 26%, transparent) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--cotton-line) 20%, transparent) 0 1px, transparent 1px 3px);
+  background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--cotton-line) 15%, transparent) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--cotton-line) 12%, transparent) 0 1px, transparent 1px 3px);
 }
 .read-hem { height: 17px; border-top: 7px solid var(--dye); background: linear-gradient(var(--dye), var(--dye)) 0 4px / 100% 1px no-repeat, repeating-linear-gradient(90deg, var(--dye) 0 9px, transparent 9px 15px) 0 8px / 100% 2px no-repeat; }
 .read-head, .read-text, .read-end { margin-left: var(--gutter); margin-right: 20px; }
@@ -124,7 +124,7 @@
   .read-tools-row > button:not(.kit-button) { padding: 0 14px; min-height: 48px; }
 }
 @media (min-width: 1100px) {
-  .read-sheet { --margin: 272px; width: calc(var(--gutter) + 35.6rem + var(--margin)); max-width: calc(100% - 64px); }
+  .read-sheet { --margin: 264px; width: calc(var(--gutter) + 36.8rem + var(--margin)); max-width: calc(100% - 64px); }
   .read-head, .read-text, .read-end { margin-right: var(--margin); }
   .read-hint { display: none; }
   .read-margin { display: block; position: absolute; inset: 0 0 auto; }

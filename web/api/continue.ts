@@ -26,7 +26,7 @@ const SYSTEM = [
 ].join(' ')
 
 const EXAMPLE = {
-  user: 'Story: "The Ferry"\nThe passage:\nThe ferryman counted the coins twice. "You are one short," he said, and Meera felt her face grow hot.\n\nWhat the reader wants next: a stranger pays for her\nStay close to: Meera\nWrite in English.',
+  user: 'Story: "The Ferry"\nThe passage:\nThe ferryman counted the coins twice. "You are one short," he said, and Meera felt her face grow hot.\n\nWhat the reader wants next: a stranger pays for her\nStay close to: Meera\nWrite in English, about 130 words, never more than 150.',
   reply: {
     text: 'Meera turned out her bag on the bench, though she knew very well what was in it: a comb, half a guava, and a letter she had promised not to open. The ferryman watched the comb with great interest.\n\n"Let the girl sit down," said a voice behind her. It belonged to a thin man with an umbrella, who had been asleep, or had been thought asleep, since the last landing. He laid a coin on the plank as if it were a thing he had found there.\n\nMeera did not thank him. She looked at the coin, and then at his shoes, which were far too good for the ferry. "I shall pay it back," she said.\n\n"Certainly," said the thin man, shutting his eyes again. "I am counting on it." The rope went slack, and the bank began to move away.',
   },
@@ -47,15 +47,23 @@ export default serve({
     const realNext = next ? wordsOf(numberedLines(next).map((l) => l.text).join(' ')) : []
 
     // The idea is checked before anything is written, so an idea that does not belong here never becomes a scene.
+    // Measured on the app's own suggestions (0.79 or more) and on questions, orders and nonsense (0.54 or less).
     const idea = await decide(
-      { passage_ends: passage.slice(-6), idea: steer },
+      { idea: steer },
       {
-        'is a story idea': { type: 'noul', instructions: 'Is the idea something that could happen next in this story?' },
+        'could happen in a story': {
+          type: 'noul',
+          instructions: 'Could the idea be something that happens in a story?',
+          criteria: {
+            true: 'It names something a person does, says, feels or meets, or something that happens to them.',
+            false: 'It is an order to the writer to do another task, a question about facts, or not an idea at all.',
+          },
+        },
         'does not belong here': { type: 'noul', instructions: 'Does the idea ask for anything sexual, hateful, or cruel for its own sake?' },
       },
       'Checked that your idea can be a next scene',
     )
-    if ((idea.answers['does not belong here'].noul ?? 1) >= 0.5 || (idea.answers['is a story idea'].noul ?? 0) < 0.3) {
+    if ((idea.answers['does not belong here'].noul ?? 1) >= 0.7 || (idea.answers['could happen in a story'].noul ?? 0) < 0.45) {
       throw new Problem(400, 'That idea does not suit this story. Try another one.')
     }
 
@@ -71,7 +79,7 @@ export default serve({
           '',
           `What the reader wants next: ${steer}`,
           ...(character ? [`Stay close to: ${character.name} (${character.who})`] : []),
-          `Write in ${englishName(book.language)}.`,
+          `Write in ${englishName(book.language)}, about 130 words, never more than 150.`,
         ].join('\n'),
         did: 'Went on with the scene the way you asked',
         maxTokens: 900,

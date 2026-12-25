@@ -17,7 +17,7 @@ export function useKnots(box: RefObject<HTMLElement | null>, changes: unknown): 
         return { x: Math.round(r.left - from.left + r.width / 2), y: Math.round(r.top - from.top + r.height / 2) }
       })
       setPlaces((old) => {
-        const next = { w: el.scrollWidth, h: el.scrollHeight, at }
+        const next = { w: el.offsetWidth, h: el.offsetHeight, at }
         return JSON.stringify(old) === JSON.stringify(next) ? old : next
       })
     }

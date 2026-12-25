@@ -9,12 +9,12 @@ import { addAnswer, now, updateSection } from '../engine/store'
 import { showTrace } from '../engine/trace'
 import type { MarkResult } from '../engine/types'
 import { Bead } from '../thread'
-import { Button, Icon } from '../ui/kit'
+import { Button, Icon } from '../ui/parts'
 import { play } from '../ui/sound'
 import { VoiceBox } from '../ui/VoiceBox'
 import { useSpeech } from '../audio/useSpeech'
 import { getQuestion } from './say/questions'
-import ProofLines, { readingFont } from './say/ProofLines'
+import ProofLines, { mainProof, readingFont } from './say/ProofLines'
 import ProofThread from './say/ProofThread'
 import Stitches from './say/Stitches'
 import { useLines } from './say/useLines'
@@ -93,7 +93,8 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
     }
   }
 
-  const hasLine = !!question && lines.some((l) => question.lineIds.includes(l.id))
+  const proof = question ? mainProof(lines, question.lineIds, question.expected) : undefined
+  const hasLine = !!proof
   const onArrive = useCallback(() => {
     setArrived(true)
     if (outcome) play(verdicts[outcome].sound)
@@ -112,8 +113,9 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
     onDone()
   }
 
+  const again = () => setStep('asking')
   // On a second try the line they were just shown stays in sight.
-  const hint = step === 'asking' && outcome ? lines.find((l) => question?.lineIds.includes(l.id)) : undefined
+  const hint = step === 'asking' && outcome ? proof : undefined
   const verdict = outcome ? verdicts[outcome] : null
   const speaking = speech.state === 'speaking'
   return (
@@ -173,8 +175,8 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
         </div>
 
         <div className="Say-page">
-          {step === 'verdict'
-            ? <ProofLines lines={lines} lineIds={question?.lineIds ?? []} lineRef={line} loose={outcome === 'not_yet'} />
+          {step === 'verdict' && proof
+            ? <ProofLines lines={lines} main={proof} lineIds={question?.lineIds} lineRef={line} loose={outcome === 'not_yet'} />
             : <Stitches section={section} sewing={waiting} />}
         </div>
 
@@ -186,8 +188,9 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
             <motion.div className="Say-verdict" {...arriveUp}>
               <h2>{verdict.words}</h2>
               <div className="Say-row">
-                {verdict.tryAgain && <Button tone={outcome === 'not_yet' ? 'main' : 'quiet'} onClick={() => setStep('asking')}>{verdict.tryAgain}</Button>}
+                {outcome === 'not_yet' && <Button tone="main" onClick={again}>{verdict.tryAgain}</Button>}
                 <Button tone={outcome === 'not_yet' ? 'quiet' : 'main'} onClick={goOn}>{nextLabel(book.kind, outcome)}<Icon name="arrow" /></Button>
+                {outcome !== 'not_yet' && verdict.tryAgain && <Button tone="quiet" onClick={again}>{verdict.tryAgain}</Button>}
                 {outcome === 'unreachable' && answer && <Button tone="quiet" onClick={() => void check(answer)}>Check it again</Button>}
               </div>
             </motion.div>

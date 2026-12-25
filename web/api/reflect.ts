@@ -14,7 +14,7 @@ const TOO_LIKELY = 0.5
 
 const SYSTEM = [
   'You are a quiet reading companion. A reader has just told you a thought about the section of a book they are reading.',
-  'Start from what they said, in their own terms, and set it beside one line of the section. One or two short sentences.',
+  'Start from what they said, in their own terms, and set it beside what happens in one line of the section, the nearest to it. One or two short sentences.',
   'Then ask one real question about them or about what they said, one you would like to hear the answer to. Keep it under 16 words.',
   'The question is the last sentence. Ask only one, and never a test of what they remember. Everyday words, and the polite form of "you".',
   'Do not grade, agree, disagree or praise. Never write things like "great point" or "that is a lovely thought".',
@@ -68,7 +68,7 @@ export default serve({
           if (!/\?["”’']?$/.test(text)) throw new Error('it did not end with a question')
           if (text.split('?').length > 2) throw new Error('it asked more than one question')
           if (PRAISE.test(text)) throw new Error('it praised instead of listening')
-          return { text, line: lines.find((l) => l.n === Number(raw.line_number)) }
+          return { text, line: lines.find((l) => l.n === Number(String(raw.line_number).match(/\d+/)?.[0])) }
         },
       })
       step.input = cut(thought)

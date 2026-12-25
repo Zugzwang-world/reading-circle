@@ -4,7 +4,7 @@ import { api } from '../../engine/api'
 import { languageOf } from '../../engine/languages'
 import { showTrace } from '../../engine/trace'
 import type { LangCode, View } from '../../engine/types'
-import { Button, Icon } from '../../ui/kit'
+import { Button, Icon } from '../../ui/parts'
 import { useSpeech } from './useSpeech'
 
 type Props = { view: View; from: LangCode; lang: LangCode; onTouch: () => void }

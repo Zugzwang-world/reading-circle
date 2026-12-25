@@ -8,7 +8,7 @@ import { showTrace } from '../../engine/trace'
 import { go, routes } from '../../engine/router'
 import { books, getBook } from '../../books'
 import { Bead, Cloth, Knot, ThreadPath } from '../../thread'
-import { Button } from '../../ui/kit'
+import { Button } from '../../ui/parts'
 import { threadThrough, useKnots } from './useKnots'
 
 type Pick = { book: Book; reason: string }

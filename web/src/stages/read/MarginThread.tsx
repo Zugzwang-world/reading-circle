@@ -55,6 +55,9 @@ export function MarginThread({ places, lineId, within, speaking, atEnd, knots, p
   useEffect(aim, [places, shape, lineId, atEnd, speaking])
   useMotionValueEvent(within, 'change', aim)
 
+  // A knot further down is still on the same thread, so the faint part always runs as far as the last one.
+  const lastKnot = Math.max(0, ...knots.map((k) => (places.lines[k.lineId] ? lengthAtY(shape, places.lines[k.lineId].first) : 0)))
+
   const paint = () => {
     const upTo = Math.max(0, Math.min(shape.length, drawn.get()))
     const line = drawPath(shape, middle.current, push.get())
@@ -86,7 +89,7 @@ export function MarginThread({ places, lineId, within, speaking, atEnd, knots, p
   return (
     <div className="read-thread">
       <svg width={places.width} height={places.height} aria-hidden="true">
-        <path className="read-thread-been" d={drawPath(shape, 0, 0)} strokeDasharray={`${reach} ${shape.length * 2}`} />
+        <path className="read-thread-been" d={drawPath(shape, 0, 0)} strokeDasharray={`${Math.max(reach, lastKnot)} ${shape.length * 2}`} />
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           <path ref={shade} className="thread-shade" strokeWidth="3" transform="translate(.8 1.4)" />
           <path ref={yarn} className="read-thread-yarn" strokeWidth="3" />

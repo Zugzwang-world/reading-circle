@@ -1,7 +1,7 @@
 /* one section done */
 .done { display: grid; gap: 30px; max-width: 640px; margin: 0 auto; padding: calc(34px + var(--safe-t)) 22px calc(40px + var(--safe-b)); }
-.done-title { padding-right: 34px; font-size: var(--step-3); font-weight: 760; font-stretch: 86%; line-height: 1.02; letter-spacing: -.012em; }
-.done-none { margin-top: 14px; color: var(--indigo-100); }
+.done-title { padding: 0 34px 0 42px; font-size: var(--step-3); font-weight: 760; font-stretch: 86%; line-height: 1.02; letter-spacing: -.012em; }
+.done-none { margin: 14px 0 0 42px; color: var(--indigo-100); }
 
 .saidThread { position: relative; margin-top: 26px; }
 .saidThread-thread { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
@@ -13,11 +13,12 @@
 /* the line they kept is the one that stays, so it is the one that is large */
 .saidThread-item[data-keep] .saidThread-text { font-size: var(--step-2); font-weight: 640; font-stretch: 94%; line-height: 1.18; }
 
-.done-cloth { position: relative; margin: 0 -22px; }
+.done-cloth { position: relative; z-index: 1; margin: 0 -22px; }
 .done-weave { height: 148px; }
-.done-cloth figcaption { padding: 10px 22px 0; font-size: var(--step--1); color: var(--indigo-300); }
+.done-cloth figcaption { padding: 10px 22px 0 64px; font-size: var(--step--1); color: var(--indigo-300); }
 
-.nextUp { display: grid; gap: 14px; }
+.nextUp { position: relative; display: grid; gap: 14px; padding-left: 42px; }
+.nextUp-loose { position: absolute; left: 0; top: 4px; overflow: visible; }
 .nextUp-title { font-size: var(--step-3); font-weight: 740; font-stretch: 86%; line-height: 1.04; }
 .nextUp-why { font-size: var(--step-1); line-height: 1.42; color: var(--indigo-100); text-wrap: pretty; }
 .nextUp-why span { font-family: var(--read); }
@@ -30,13 +31,13 @@
   .done-said { grid-row: 1 / span 2; align-self: center; }
   .done-cloth { margin: 0; }
   .done-weave { height: 210px; }
-  .done-cloth figcaption { padding-inline: 0; }
+  .done-cloth figcaption { padding-inline: 42px 0; }
 }
 
 /* the whole book done */
 .finished { padding: calc(34px + var(--safe-t)) 0 calc(48px + var(--safe-b)); }
 .finished-head { max-width: 640px; margin: 0 auto; padding: 0 22px 40px; }
-.finished-title { padding-right: 34px; font-size: var(--step-4); font-weight: 780; font-stretch: 82%; line-height: .96; letter-spacing: -.018em; }
+.finished-title { padding: 0 34px 0 42px; font-size: var(--step-4); font-weight: 780; font-stretch: 82%; line-height: .96; letter-spacing: -.018em; }
 .finished-loom { position: relative; z-index: 1; }
 .finished-cloth { position: relative; display: grid; align-items: center; min-height: max(560px, 74dvh); }
 .finished-weave { position: absolute !important; inset: 0; }

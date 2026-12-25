@@ -1,5 +1,6 @@
 // Their own words as knots, with the thread pulled through one after another.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { languageOf } from '../../engine/languages'
 import { Knot, ThreadPath } from '../../thread'
@@ -9,7 +10,8 @@ import type { Said } from './words'
 
 export const EACH = 0.38 // seconds from one knot to the next
 
-export default function SaidThread({ said }: { said: Said[] }) {
+// into: the cloth the thread runs to, when it sits beside the words and not below them.
+export default function SaidThread({ said, into }: { said: Said[]; into?: RefObject<HTMLElement | null> }) {
   const still = useReducedMotion()
   const box = useRef<HTMLDivElement>(null)
   const { w, h, at } = useKnots(box, said)
@@ -23,9 +25,20 @@ export default function SaidThread({ said }: { said: Said[] }) {
     return () => { pull.stop(); ties.forEach(clearTimeout) }
   }, [])
 
+  const [cloth, setCloth] = useState<{ x: number; y: number }>()
+  useLayoutEffect(() => {
+    const [from, to] = [box.current?.getBoundingClientRect(), into?.current?.getBoundingClientRect()]
+    setCloth(from && to && to.left > from.right ? { x: to.left - from.left, y: to.top + to.height / 2 - from.top } : undefined)
+  }, [w, h, into])
+
   // It comes in from above the first knot and leaves below the last one, on its way to the cloth.
   const x = at[0]?.x ?? 14
-  const d = h ? threadThrough([{ x, y: -160 }, ...at, { x, y: h + 40 }]) : ''
+  const last = at.at(-1)
+  let d = h ? threadThrough([{ x, y: -900 }, { x, y: -30 }, ...at, ...(cloth ? [] : [{ x, y: h + 60 }])]) : ''
+  if (d && cloth && last) {
+    const gutter = cloth.x - 34
+    d += `C${x} ${h + 90} ${gutter} ${h + 110} ${gutter} ${h * 0.55}C${gutter} ${cloth.y + 50} ${gutter - 4} ${cloth.y} ${cloth.x + 8} ${cloth.y}`
+  }
   return (
     <div className="saidThread" ref={box}>
       <svg className="saidThread-thread" width={w} height={h} aria-hidden>

@@ -1,0 +1,57 @@
+.myThread { min-height: 100dvh; padding: calc(10px + var(--safe-t)) 0 calc(56px + var(--safe-b)); overflow-x: clip; }
+.myThread-head { padding: 0 22px 30px; }
+.myThread-back { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-left: -12px; padding: 0; border: 0; background: none; }
+.myThread-title { margin: 8px 0 0 42px; font-size: var(--step-4); font-weight: 780; font-stretch: 84%; line-height: .98; letter-spacing: -.018em; }
+.myThread-count { margin: 8px 0 0 42px; color: var(--indigo-100); }
+
+.longThread { padding: 0 22px; }
+.longThread-box { position: relative; }
+.longThread-thread { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.longThread-knots { display: grid; gap: 34px; margin: 0; padding: 0; list-style: none; }
+.longThread-knots li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) 44px; gap: 0 14px; }
+.longThread-place { width: 28px; height: 28px; margin-top: 2px; }
+.longThread-said, .longThread-cloth { display: grid; gap: 4px; min-height: var(--tap); padding: 0; border: 0; background: none; text-align: left; align-content: start; }
+.longThread-when { font-size: var(--step--1); color: var(--indigo-300); }
+.longThread-text { font-size: var(--step-2); font-weight: 580; font-stretch: 94%; line-height: 1.2; text-wrap: pretty; overflow-wrap: anywhere; }
+.longThread-line { margin-top: 4px; font-size: .94rem; line-height: 1.42; color: var(--indigo-100); }
+.longThread-line q { font-family: var(--read); font-style: italic; }
+.longThread-line b { font-weight: 640; white-space: nowrap; }
+.longThread-off { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: -12px 0 0 -2px; padding: 0; border: 0; background: none; color: var(--indigo-300); }
+.longThread-off:hover { color: var(--cotton); }
+.longThread-hung .longThread-cloth { grid-column: 2 / -1; }
+.longThread-weave { width: 100%; height: 210px; margin-bottom: 6px; }
+
+.bareThread { padding: 0 22px 20px; }
+.bareThread-thread { display: block; width: calc(100% + 44px); height: 170px; margin: -6px -22px 14px; overflow: visible; }
+.bareThread h2 { font-size: var(--step-3); font-weight: 720; font-stretch: 88%; line-height: 1.04; }
+.bareThread p { max-width: 46ch; margin: 12px 0 22px; font-size: var(--step-1); line-height: 1.42; color: var(--indigo-100); text-wrap: pretty; }
+
+.care { display: grid; gap: 36px; margin-top: 72px; padding: 0 22px; }
+.care h2 { font-size: var(--step-2); font-weight: 680; font-stretch: 92%; line-height: 1.14; }
+.care-part { display: grid; gap: 10px; align-content: start; }
+.care-part > p { color: var(--indigo-100); text-wrap: pretty; }
+.care-part > .care-small { font-size: var(--step--1); color: var(--indigo-300); }
+.care-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.care-ask { display: grid; gap: 18px; font-size: var(--step-1); }
+
+.myThread-undo { position: fixed; left: 50%; bottom: calc(18px + var(--safe-b)); z-index: 50; display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 24px); padding: 6px 8px 6px 18px; translate: -50% 0; background: var(--cotton); color: var(--ink); }
+
+@media (min-width: 900px) {
+  /* a wide screen has room for the thread to run across, with everything they said hanging from it */
+  .myThread { padding-top: 28px; }
+  .myThread-head, .care, .bareThread { padding-inline: 56px; }
+  .myThread-title { margin-left: 0; } .myThread-count { margin-left: 0; }
+  .longThread { padding: 0; overflow-x: auto; overscroll-behavior-x: contain; cursor: grab; scrollbar-width: thin; scrollbar-color: var(--indigo-500) transparent; }
+  .longThread[data-pulling] { cursor: grabbing; user-select: none; }
+  .longThread-box { width: max-content; min-width: 100%; padding: 26px 56px 30px; box-sizing: border-box; }
+  .longThread-knots { display: flex; gap: 52px; }
+  .longThread-knots li { flex: 0 0 292px; grid-template-columns: minmax(0, 1fr) 44px; align-content: start; }
+  .longThread-knots li:nth-child(3n + 2) { margin-top: 46px; } .longThread-knots li:nth-child(3n) { margin-top: 18px; }
+  .longThread-place { grid-column: 1 / -1; margin: 0 0 26px 6px; }
+  .longThread-knots li.longThread-hung { flex-basis: 250px; grid-template-columns: 1fr; margin-top: 0; }
+  .longThread-hung .longThread-place { margin: 0 auto 2px; }
+  .longThread-hung .longThread-cloth { grid-column: 1; }
+  .longThread-weave { height: 300px; }
+  .bareThread-thread { width: calc(100% + 112px); height: 260px; margin-inline: -56px; }
+  .care { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 56px; margin-top: 64px; }
+}

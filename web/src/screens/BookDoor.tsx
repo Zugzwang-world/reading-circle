@@ -6,7 +6,7 @@ import { useReader } from '../engine/store'
 import { go, routes } from '../engine/router'
 import { languageOf } from '../engine/languages'
 import { Cloth } from '../thread'
-import { Button, Icon } from '../ui/kit'
+import { Button, Icon } from '../ui/parts'
 import BookCover from './shelf/BookCover'
 import SectionKnots from './shelf/SectionKnots'
 import { carrying, land, letGo } from './shelf/handoff'
@@ -43,7 +43,8 @@ export default function BookDoor({ book }: { book: Book }) {
   }, [book.id])
 
   // Enter opens a book on the shelf; Enter again starts it.
-  useEffect(() => { if (open) startRow.current?.querySelector('button')?.focus({ preventScroll: true }) }, [open])
+  const [cameFromShelf] = useState(waiting)
+  useEffect(() => { if (open && cameFromShelf) startRow.current?.querySelector('button')?.focus({ preventScroll: true }) }, [open, cameFromShelf])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -103,7 +104,7 @@ export default function BookDoor({ book }: { book: Book }) {
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 46, damping: 13, mass: 1 }}
           >
             <div className="door-front"><BookCover book={book} finished={!!finishedAt} /></div>
-            <div className="door-lining" />
+            <div className="door-lining"><Cloth seed={book.id} kind={book.kind} className="door-turnin" /><span className="door-endpaper" /></div>
           </motion.div>
         </article>
       </div>

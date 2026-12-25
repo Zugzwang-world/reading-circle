@@ -1,0 +1,108 @@
+// A procedural Indian textile. The kind of book chooses the tradition, the seed chooses this book's own cloth.
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { animate as run, useReducedMotion } from 'motion/react'
+import type { Kind } from '../engine/types'
+import { dyes, seeded, type Loom } from './cloth/loom'
+import { fell, warp } from './cloth/warp'
+import { ajrakh } from './cloth/ajrakh'
+import { bandhani } from './cloth/bandhani'
+import { ikat } from './cloth/ikat'
+import { kantha } from './cloth/kantha'
+import { khadi } from './cloth/khadi'
+import { paithani } from './cloth/paithani'
+
+const weavers: Record<Kind, (loom: Loom) => void> = { scripture: paithani, novel: ajrakh, textbook: ikat, children: bandhani, language: kantha, selfhelp: khadi }
+
+type Props = {
+  seed: string
+  kind: Kind
+  progress?: number // how much is woven, 0 to 1; the rest is bare warp
+  className?: string
+  animate?: boolean // weave it in, row by row
+}
+type Size = { w: number; h: number; ratio: number }
+
+function sheet({ w, h, ratio }: Size) {
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(w * ratio)
+  canvas.height = Math.round(h * ratio)
+  const ctx = canvas.getContext('2d')!
+  ctx.scale(ratio, ratio)
+  return { canvas, ctx }
+}
+
+// Finished cloths are kept for a while, so going back to the shelf costs nothing.
+const finished = new Map<string, HTMLCanvasElement>()
+function keep(key: string, make: () => HTMLCanvasElement) {
+  const canvas = finished.get(key) ?? make()
+  finished.delete(key)
+  finished.set(key, canvas)
+  if (finished.size > 36) finished.delete(finished.keys().next().value!)
+  return canvas
+}
+function pieces(seed: string, kind: Kind, size: Size) {
+  const key = `${kind}|${seed}|${size.w}x${size.h}@${size.ratio}`
+  const s = Math.min(1.7, Math.max(0.36, Math.sqrt(Math.min(size.w, size.h) / 170)))
+  const loom = (ctx: CanvasRenderingContext2D, salt: string): Loom => ({ ctx, w: size.w, h: size.h, s, rand: seeded(seed + salt), dye: dyes() })
+  return {
+    loom,
+    cloth: () => keep(key, () => { const { canvas, ctx } = sheet(size); weavers[kind](loom(ctx, kind)); return canvas }),
+    threads: () => keep(`${key}|warp`, () => { const { canvas, ctx } = sheet(size); warp(loom(ctx, 'warp'), kind); return canvas }),
+  }
+}
+
+export function Cloth({ seed, kind, progress = 1, className = '', animate = false }: Props) {
+  const box = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const size = useRef<Size | null>(null)
+  const woven = useRef(animate ? 0 : progress)
+  const still = useReducedMotion()
+
+  const paint = () => {
+    const el = canvas.current, at = size.current
+    if (!el || !at) return
+    const wide = Math.round(at.w * at.ratio), tall = Math.round(at.h * at.ratio)
+    if (el.width !== wide || el.height !== tall) { el.width = wide; el.height = tall }
+    const ctx = el.getContext('2d')!
+    const { cloth, threads, loom } = pieces(seed, kind, at)
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, wide, tall)
+    if (woven.current >= 1) { ctx.drawImage(cloth(), 0, 0); return }
+    ctx.drawImage(threads(), 0, 0)
+    // The edge moves one row at a time, and the shuttle crosses once for each row.
+    const row = Math.max(3, at.h / 60), rows = (woven.current * at.h) / row, done = Math.floor(rows)
+    const edge = done * row, cut = Math.round(edge * at.ratio)
+    if (cut > 0) ctx.drawImage(cloth(), 0, 0, wide, cut, 0, 0, wide, cut)
+    ctx.setTransform(at.ratio, 0, 0, at.ratio, 0, 0)
+    fell(loom(ctx, 'fell'), edge, rows - done || 1, done % 2 === 0)
+  }
+  const latest = useRef(paint)
+  latest.current = paint
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const w = Math.round(box.current!.clientWidth), h = Math.round(box.current!.clientHeight)
+      if (!w || !h) return
+      const ratio = Math.min(window.devicePixelRatio || 1, 2.5, Math.sqrt(3_600_000 / (w * h)))
+      if (size.current?.w === w && size.current.h === h && size.current.ratio === ratio) return
+      size.current = { w, h, ratio }
+      latest.current()
+    }
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(box.current!)
+    return () => watch.disconnect()
+  }, [])
+
+  useLayoutEffect(() => { latest.current() }, [seed, kind])
+  useEffect(() => {
+    const goal = Math.min(1, Math.max(0, progress))
+    if (!animate || still) { woven.current = goal; latest.current(); return }
+    const from = woven.current
+    if (from === goal) return
+    const weaving = run(from, goal, { duration: 0.5 + Math.abs(goal - from) * 1.5, ease: [0.3, 0, 0.25, 1], onUpdate: (v) => { woven.current = v; latest.current() } })
+    return () => weaving.stop()
+  }, [progress, animate, still])
+
+  return <div ref={box} className={`cloth ${className}`} aria-hidden="true"><canvas ref={canvas} /></div>
+}

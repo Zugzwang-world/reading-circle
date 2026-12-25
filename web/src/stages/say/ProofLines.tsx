@@ -7,31 +7,29 @@ import type { ShownLine } from './useLines'
 // English is set in the reading serif; every other script in its own Anek.
 export const readingFont = (lang: LangCode): CSSProperties => ({ fontFamily: lang === 'en-IN' ? 'var(--read)' : `'${languageOf(lang).font}', var(--read)` })
 
-function Words({ line }: { line: ShownLine }) {
-  return <span lang={line.shownLang} style={readingFont(line.shownLang)}>{line.shown} </span>
+const wordsOf = (text: string) => new Set(text.toLowerCase().split(/[\s.,;:!?"'।]+/).filter((w) => w.length > 3))
+// When several lines prove the answer, the one that shares the most words with it comes forward.
+export function mainProof(lines: ShownLine[], lineIds: string[], expected: string): ShownLine | undefined {
+  const wanted = wordsOf(expected)
+  const shared = (l: ShownLine) => [...wordsOf(l.shown)].filter((w) => wanted.has(w)).length
+  return lines.filter((l) => lineIds.includes(l.id)).sort((a, b) => shared(b) - shared(a) || a.n - b.n)[0]
 }
 
-export default function ProofLines({ lines, lineIds, lineRef, loose }: { lines: ShownLine[]; lineIds: string[]; lineRef?: Ref<HTMLElement>; loose?: boolean }) {
-  const first = lines.findIndex((l) => lineIds.includes(l.id))
-  if (first < 0) return null
-  // Lines that follow each other are one piece; a proof further on gets a piece of its own below.
-  let last = first
-  while (last + 1 < lines.length && lineIds.includes(lines[last + 1].id)) last++
-  const proof = lines.slice(first, last + 1)
-  const elsewhere = lines.slice(last + 1).filter((l) => lineIds.includes(l.id))
-  const before = lines[first - 1]
-  const after = lines[last + 1]
-  const originals = proof.map((l) => l.original).filter(Boolean).join(' ')
+type Props = { lines: ShownLine[]; main: ShownLine; lineIds?: string[]; lineRef?: Ref<HTMLElement>; loose?: boolean }
 
+export default function ProofLines({ lines, main, lineIds = [], lineRef, loose }: Props) {
+  // The main line, its two neighbours, and any other line that is part of the proof, in the order of the page.
+  const near = lines.filter((l) => l.id === main.id || Math.abs(l.n - main.n) === 1 || lineIds.includes(l.id))
   return (
     <div className="ProofLines" data-loose={loose}>
-      <p className="ProofLines-near" data-side="before">{before && <Words line={before} />}</p>
-      <figure className="ProofLines-line" ref={lineRef}>
-        <blockquote>{proof.map((l) => <Words key={l.id} line={l} />)}</blockquote>
-        {originals && <figcaption lang="en-IN">{originals}</figcaption>}
-      </figure>
-      {after && !elsewhere.includes(after) && <p className="ProofLines-near" data-side="after"><Words line={after} /></p>}
-      {elsewhere.map((l) => <p key={l.id} className="ProofLines-also"><Words line={l} /></p>)}
+      {near.map((l) => l.id === main.id
+        ? (
+          <figure key={l.id} className="ProofLines-line" ref={lineRef}>
+            <blockquote lang={l.shownLang} style={readingFont(l.shownLang)}>{l.shown}</blockquote>
+            {l.original && <figcaption>{l.original}</figcaption>}
+          </figure>
+        )
+        : <p key={l.id} className="ProofLines-near" data-proof={lineIds.includes(l.id)} data-next={l.n === main.n + 1} lang={l.shownLang} style={readingFont(l.shownLang)}><span>{l.shown}</span></p>)}
     </div>
   )
 }

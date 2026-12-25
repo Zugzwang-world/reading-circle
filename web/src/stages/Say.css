@@ -42,14 +42,15 @@
 .Stitches[data-sewing='true'] .Stitches-bead { opacity: 1; }
 
 /* the line that proves it */
-.ProofLines { display: grid; gap: 22px; padding: 14px 10px 10px; }
-.ProofLines-near { padding-left: 34px; min-height: 26px; color: var(--indigo-300); font-size: var(--step-0); line-height: 1.55; animation: ProofLines-dim 600ms var(--ease-out) backwards; }
+.ProofLines { display: grid; gap: 20px; padding: 6px 10px 6px; }
+.ProofLines-near { padding-left: 34px; color: var(--indigo-300); font-size: var(--step-0); line-height: 1.55; animation: ProofLines-dim 600ms var(--ease-out) backwards; }
 .ProofLines-near span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.ProofLines[data-loose='true'] .ProofLines-near[data-side='after'] { padding-top: 24px; }
+.ProofLines-near[data-proof='true'] { color: var(--cotton); }
+.ProofLines-near[data-proof='true'] span { -webkit-line-clamp: 3; text-decoration: underline 1.5px var(--turmeric); text-underline-offset: 5px; }
+.ProofLines[data-loose='true'] .ProofLines-near[data-next='true'] { padding-top: 24px; }
 .ProofLines-line { padding: 18px 20px; border-radius: 4px; background: var(--cotton); color: var(--ink); animation: ProofLines-forward 700ms var(--ease-out) backwards; }
 .ProofLines-line blockquote { font-size: var(--step-2); line-height: 1.45; }
 .ProofLines-line figcaption { margin-top: 10px; color: var(--ink-soft); font: italic var(--step-0)/1.5 var(--read); }
-.ProofLines-also { padding: 0 0 6px 34px; font-size: var(--step-1); line-height: 1.5; color: var(--cotton); text-decoration: underline 2px var(--turmeric); text-underline-offset: 6px; }
 @keyframes ProofLines-forward { from { opacity: 0; transform: scale(.94); } }
 @keyframes ProofLines-dim { from { opacity: 0; } }
 
@@ -58,11 +59,17 @@
 
 @media (min-width: 900px) {
   .Say { padding-inline: clamp(40px, 6vw, 96px); }
-  .Say-stage { display: grid; grid-template: 'talk page' auto 'result page' 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(56px, 8vw, 128px); align-content: start; padding-top: 4vh; max-width: 1200px; width: 100%; margin: 0 auto; }
+  .Say-stage { display: grid; grid-template: 'talk page' auto 'result page' auto / minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(56px, 8vw, 128px); align-content: center; padding-bottom: 8vh; max-width: 1200px; width: 100%; margin: 0 auto; }
   .Say-talk { grid-area: talk; }
   .Say-page { grid-area: page; }
-  .Say-result { grid-area: result; padding-top: 28px; }
+  .Say-result { grid-area: result; padding-top: 28px; min-height: 210px; }
   .Say[data-step='asking'] .Say-page { max-height: none; -webkit-mask-image: none; mask-image: none; opacity: 1; }
-  .Say-answerbox { margin-top: 4vh; }
+  .Say[data-step='thinking'] .Say-result, .Say[data-step='asking'] .Say-result { display: none; }
+  .Say-answerbox { margin-top: 3vh; }
+  .Say[data-step='verdict'] .Say-talk { align-self: end; }
+  .Say-said { font-size: 2rem; }
+  .ProofLines-line { padding: 26px 30px; }
+  .ProofLines-line blockquote { font-size: 1.85rem; }
+  .Say-page { align-self: center; }
   .Stitches { font-size: 9px; line-height: 16px; padding-top: 12px; }
 }

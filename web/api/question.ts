@@ -14,7 +14,7 @@ import { Problem, englishName, findSection, readLang, serve } from '../lib/reque
 import { CACHE_FOR_A_DAY, json, translateLines } from '../lib/sarvam.js'
 import { cut, remember } from '../lib/trace.js'
 
-const ROUNDS = 2 // how often we ask for a new question when Prism does not accept the first
+const ROUNDS = 3 // how often we ask for a new question when Prism does not accept the first
 const PROVED = 0.5
 
 const SYSTEM = [
@@ -30,7 +30,8 @@ const SYSTEM = [
 
 const SCRIPTURE = [
   'This is scripture. Ask only about what is said in the lines: who speaks, what is asked, what is said or compared.',
-  'Never ask what a line means or teaches, and never explain it in the answer.',
+  'Put it as a question about the speaker: "What does the speaker ask ...", "Where does the speaker say ...".',
+  'Never ask what a line means or teaches or what anyone should do, and never explain it in the answer.',
 ].join(' ')
 
 const EXAMPLE = {
@@ -63,7 +64,8 @@ async function writeQuestion(book: Book, section: Section): Promise<Question> {
         const expected = realText(raw.answer, 'answer', 200)
         if (!question.includes('?')) throw new Error('it was not a question')
         if (!isWrittenIn(book.language, question)) throw new Error(`it was not in ${language}`)
-        const numbers = (Array.isArray(raw.line_numbers) ? raw.line_numbers : [raw.line_numbers]).map(Number)
+        // Sometimes the numbers come as [3], sometimes as "[3]" or "lines 3 and 4", so we just read the digits.
+        const numbers = (JSON.stringify(raw.line_numbers ?? '').match(/\d+/g) ?? []).map(Number)
         const proof = lines.filter((l) => numbers.includes(l.n)).slice(0, 3)
         if (proof.length === 0) throw new Error('it named no line that proves the answer')
         return { question, expected, proof }

@@ -6,6 +6,7 @@ import { gitanjali } from './gitanjali.js'
 import { idgah } from './idgah.js'
 import { kabir } from './kabir.js'
 import { leaf } from './leaf.js'
+import { meditations } from './meditations.js'
 import { moneyGetting } from './money-getting.js'
 import { scandalInBohemia } from './scandal-in-bohemia.js'
 import { sultanasDream } from './sultanas-dream.js'
@@ -22,6 +23,7 @@ export const books: Book[] = [
   moneyGetting,
   kabir,
   gitanjali,
+  meditations,
 ]
 
 export const getBook = (id: string): Book | undefined => books.find((b) => b.id === id)

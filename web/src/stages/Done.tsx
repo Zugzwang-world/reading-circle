@@ -1,6 +1,6 @@
 // The end of a section: what they said is tied into the thread, a band of the book's cloth is woven,
 // and the next section opens. The last section finishes the whole cloth.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { StageProps } from '../engine/stage-types'
 import { finishBook, getReader, now, updateSection, useReader } from '../engine/store'
@@ -18,6 +18,7 @@ export default function Done({ book, section, lang }: StageProps) {
   const progress = useReader((s) => s.progress[book.id])
   const thoughts = useReader((s) => s.thoughts)
   const next = nextSection(book, section.id)
+  const cloth = useRef<HTMLElement>(null)
   const said = useMemo(
     () => saidIn(thoughts, progress?.[section.id]?.answers ?? [], lang, book.id, section.id).slice(-4),
     [thoughts, progress, section.id, book.id, lang],
@@ -47,10 +48,10 @@ export default function Done({ book, section, lang }: StageProps) {
     <main className="done">
       <div className="done-said">
         <h1 className="done-title">{section.title}, tied off</h1>
-        <SaidThread said={said} />
+        <SaidThread said={said} into={cloth} />
         {said.length === 0 && <p className="done-none">You read this one without saying anything, and that is fine. The band is plain.</p>}
       </div>
-      <figure className="done-cloth" data-woven={step !== 'pull' || undefined}>
+      <figure className="done-cloth" ref={cloth} data-woven={step !== 'pull' || undefined}>
         <Cloth seed={book.id} kind={book.kind} progress={(step === 'pull' ? doneNow - 1 : doneNow) / bands} animate className="done-weave" />
         <figcaption>{doneNow} of {bands} bands woven for {book.title}</figcaption>
       </figure>

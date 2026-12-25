@@ -7,7 +7,7 @@ import { languageOf } from '../engine/languages'
 import { numberedLines } from '../engine/lines'
 import { addThought, removeThought, toggleBookmark, updateSection, useReader } from '../engine/store'
 import { Bead } from '../thread'
-import { Icon } from '../ui/kit'
+import { Icon } from '../ui/parts'
 import { play } from '../ui/sound'
 import { LineTools } from './read/LineTools'
 import { ListenBar } from './read/ListenBar'
@@ -61,6 +61,8 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
     [lines, mine, marked],
   )
 
+  const [hint] = useState(!knots.length) // decided once, so the text does not jump up when the first knot is tied
+
   // ---- one line in hand: the small row of tools ----
   const [held, setHeld] = useState<string | null>(null)
   const [pluck, setPluck] = useState<Pluck | null>(null)
@@ -72,6 +74,12 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
     const wait = setTimeout(() => { pluckAt(place.cameBack!); play('pluck') }, 650)
     return () => clearTimeout(wait)
   }, [place.cameBack, pluckAt])
+
+  // On a phone the tools sit at the bottom, so a line down there is brought up into view first.
+  useEffect(() => {
+    const line = held && places?.lines[held]
+    if (line && innerWidth < 760 && line.first + places.pageTop - scrollY > innerHeight - 150) place.scrollToLine(held, 'glide')
+  }, [held])
 
   const listenFrom = (lineId: string) => { setHeld(null); listening.playFrom(lineId) }
   const touchLine = (id: string) => {
@@ -130,7 +138,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
 
   // When every line changes language or size, the line being read stays where it was on the screen.
   const before = useRef(places)
-  const look = `${pageLang} ${textSize}`
+  const look = `${pageLang} ${textSize} ${translation.state}`
   const lastLook = useRef(look)
   useLayoutEffect(() => {
     if (lastLook.current !== look) {
@@ -190,7 +198,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
               {translation.state === 'failed' && <><p>The translation did not come through. Here is the original.</p><button type="button" onClick={translation.retry}>Try again</button></>}
             </div>
           )}
-          {!knots.length && <p className="read-hint" lang="en">Tap a line to hear it, mark it or write a note on it.</p>}
+          {hint && <p className="read-hint" lang="en">Tap a line to hear it, mark it or write a note on it.</p>}
         </header>
 
         <article data-text className="read-text" lang={pageLang} onClick={onClick} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPress} onPointerCancel={endPress} onKeyDown={onKeyDown}>

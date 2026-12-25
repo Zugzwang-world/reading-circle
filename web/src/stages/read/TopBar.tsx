@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Book, Section } from '../../engine/types'
 import { go, routes } from '../../engine/router'
 import { setSetting, useReader } from '../../engine/store'
-import { Icon, LanguagePicker } from '../../ui/kit'
+import { Icon, LanguagePicker } from '../../ui/parts'
 
 type Props = { book: Book; section: Section; hidden: boolean; listening: boolean; onListen: () => void }
 
