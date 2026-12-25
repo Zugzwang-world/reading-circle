@@ -1,8 +1,9 @@
 // The voice's controls, at the bottom where a thumb already is.
 import { AnimatePresence, motion } from 'motion/react'
-import { Icon } from '../../ui/parts'
+import { AIVoice, Icon } from '../../ui/parts'
 import type { Listening } from './useListening'
 import { say } from '../../engine/words'
+import WayIn from '../../handsfree/WayIn'
 
 export function ListenBar({ listening, at, of, still }: { listening: Listening; at: number; of: number; still: boolean }) {
   const { status, notice, rate } = listening
@@ -25,6 +26,8 @@ export function ListenBar({ listening, at, of, still }: { listening: Listening; 
             <button type="button" className="read-listen-rate" aria-label={say('Speed {rate}. Change it', { rate })} onClick={() => listening.setRate(rate === 1 ? 1.25 : 1)}>{rate}x</button>
           )}
           <button type="button" className="read-listen-close" aria-label={status === 'off' ? say('Close this message') : say('Stop listening')} onClick={listening.stop}><Icon name="close" size={22} /></button>
+          {status !== 'off' && <p className="read-listen-voice"><AIVoice named on={status === 'playing'} /></p>}
+          {status !== 'off' && <WayIn line={at} onLeave={listening.stop} />}
         </motion.div>
       )}
     </AnimatePresence>

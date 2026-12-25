@@ -3,17 +3,21 @@ import { AnimatePresence, motion } from 'motion/react'
 import { getBook, getSection } from './books'
 import { useRoute } from './engine/router'
 import { useReader } from './engine/store'
-import { wordsLang } from './engine/words'
+import { useBookWords, wordsLang } from './engine/words'
+import { ThreadLayer, useCarriedThread } from './thread'
 import NoticeLayer from './ui/NoticeLayer'
 import TracePanel from './ui/TracePanel'
 import Shelf from './screens/Shelf'
+import { later } from './screens/later'
 import CameUndone from './screens/CameUndone'
 import './ui/words.css'
 
-const BookDoor = lazy(() => import('./screens/BookDoor'))
-const ReadingRoom = lazy(() => import('./screens/ReadingRoom'))
+const BookDoor = later(() => import('./screens/BookDoor'))
+const ReadingRoom = later(() => import('./screens/ReadingRoom'))
 const MyThread = lazy(() => import('./screens/MyThread'))
 const OwnBook = lazy(() => import('./screens/OwnBook'))
+const HandsFree = lazy(() => import('./screens/HandsFree'))
+const Arrive = lazy(() => import('./screens/together/Arrive'))
 
 function Screen({ path }: { path: string[] }) {
   const [name, id = '', sectionId = ''] = path
@@ -27,20 +31,32 @@ function Screen({ path }: { path: string[] }) {
     const book = getBook(id)
     if (book) return <BookDoor book={book} /> // the book is here, only that section is not
   }
+  if (name === 'handsfree') {
+    const found = getSection(id, sectionId || 's1')
+    if (found) return <HandsFree key={`${id}/${found.section.id}`} {...found} />
+  }
   if (name === 'thread') return <MyThread />
   if (name === 'own') return <OwnBook id={id || 'new'} />
+  if (name === 'note') return <Arrive key={id} packed={id} /> // a note someone sent, carried whole in the address
   return <Shelf lost={path.length > 0} />
 }
 
 export default function App() {
   const { path } = useRoute()
+  useCarriedThread('screen', path.join('/'))
+  // The next two screens are fetched while this one is looked at, so the first tap has nothing to wait for.
+  useEffect(() => {
+    const soon = setTimeout(() => { BookDoor.fetchAhead(); ReadingRoom.fetchAhead() }, 600)
+    return () => clearTimeout(soon)
+  }, [])
   // Reading the language here draws every screen again when it changes, so all the words change together.
   const lang = useReader((s) => s.lang)
+  useBookWords() // the books' titles and verses in that language, once they have been fetched
   useEffect(() => { document.documentElement.lang = wordsLang().slice(0, 2) }, [lang])
   return (
     <>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={path.join('/') || 'shelf'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+        <motion.div data-screen="screen" key={path.join('/') || 'shelf'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
           <CameUndone>
             <Suspense fallback={null}>
               <Screen path={path} />
@@ -48,6 +64,7 @@ export default function App() {
           </CameUndone>
         </motion.div>
       </AnimatePresence>
+      <ThreadLayer />
       <NoticeLayer />
       <TracePanel />
     </>

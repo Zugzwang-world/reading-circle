@@ -7,11 +7,12 @@ function whatIsLeft(book: Book, section: Section) {
   const after = book.sections.slice(book.sections.findIndex((s) => s.id === section.id) + 1)
   const minutes = after.reduce((sum, s) => sum + s.minutes, 0)
   if (!after.length) return say('This is the last section here')
+  if (book.part) return say(minutes === 1 ? 'About {n} minute left of what is here' : 'About {n} minutes left of what is here', { n: minutes })
   return say(minutes === 1 ? 'About {n} minute left in this book' : 'About {n} minutes left in this book', { n: minutes })
 }
 
 // Scripture is never asked about and marked. There the reader gives their own reading, then meets other people's.
-function whatIsNext(book: Book, section: Section) {
+export function whatIsNext(book: Book, section: Section) {
   if (book.kind !== 'scripture') return { step: say('Say what you remember'), about: say('One question, by voice or by typing') }
   const others = section.moment?.views?.length ?? 0
   return {

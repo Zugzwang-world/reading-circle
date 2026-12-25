@@ -18,5 +18,6 @@ export const go = (to: string) => { location.hash = to.startsWith('/') ? to : `/
 export const rename = (to: string) => { history.replaceState(history.state, '', `#${to}`); dispatchEvent(new Event('hashchange')) }
 export const routes = {
   shelf: '/', book: (id: string) => `/book/${id}`, read: (id: string, section: string) => `/read/${id}/${section}`,
-  thread: '/thread', own: (id = 'new') => `/own/${id}`,
+  handsFree: (id: string, section: string) => `/handsfree/${id}/${section}`,
+  thread: '/thread', own: (id = 'new') => `/own/${id}`, note: (packed: string) => `/note/${packed}`,
 }

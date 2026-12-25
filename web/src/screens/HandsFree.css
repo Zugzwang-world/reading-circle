@@ -1,0 +1,65 @@
+/* Almost nothing on the screen: the thread, the bead, and the words being spoken. */
+.HandsFree { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: var(--indigo-950); color: var(--cotton); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+
+.HandsFree-strand, .HandsFree-strand > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.HandsFree-strand path { fill: none; }
+.HandsFree-thread { stroke: var(--turmeric); stroke-width: calc(4px + var(--loud, 0) * 10px); stroke-linecap: round; stroke-linejoin: round; transition: stroke-width var(--mid) var(--ease-out); }
+.HandsFree-twist { stroke: var(--turmeric-deep); stroke-width: 2px; stroke-dasharray: 2.5 5.5; }
+.HandsFree-strand:is([data-turn='yours'], [data-turn='thinking'], [data-turn='waiting']) .HandsFree-thread { stroke-width: calc(7px + var(--loud, 0) * 16px); }
+.HandsFree-strand:is([data-turn='yours'], [data-turn='thinking'], [data-turn='waiting']) .HandsFree-twist { stroke-width: 3.5px; stroke-dasharray: 3.5 8; }
+.HandsFree-bead { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.HandsFree-bead > svg { position: absolute; left: -338px; top: -130px; } /* half of the bead's own drawing, 676 by 260 */
+.HandsFree-bead .bead-thread { display: none; } /* here the bead sits on the long thread instead of its own short one */
+.HandsFree-strand { transition: opacity var(--slow) var(--ease-out); }
+.HandsFree-strand[data-turn='paused'] { opacity: .5; }
+
+.HandsFree-stage { position: absolute; inset: 0; cursor: pointer; }
+.HandsFree-air { position: absolute; left: 76px; right: 22px; top: calc(16px + var(--safe-t)); bottom: calc(118px + var(--safe-b)); display: flex; align-items: center; }
+.HandsFree-words { width: 100%; padding-bottom: 6vh; text-wrap: pretty; overflow-wrap: break-word; line-height: 1.32; }
+.HandsFree-words[data-size='huge'] { font-size: clamp(2.3rem, 1.6rem + 3.2vw, 4.6rem); }
+.HandsFree-words[data-size='large'] { font-size: clamp(1.9rem, 1.4rem + 2.3vw, 3.6rem); }
+.HandsFree-words[data-size='middle'] { font-size: clamp(1.55rem, 1.2rem + 1.7vw, 2.8rem); }
+.HandsFree-words[data-size='small'] { font-size: clamp(1.22rem, 1rem + 1.1vw, 2.1rem); }
+.HandsFree-words[data-look='own'] { font-weight: 640; font-stretch: 88%; line-height: 1.16; }
+.HandsFree-words[data-look='own']:not(:lang(en)) { line-height: 1.34; font-stretch: 94%; }
+.HandsFree-words:not(:lang(en)) { line-height: 1.5; }
+.HandsFree-words[data-live] span { opacity: .5; transition: opacity 260ms linear; }
+.HandsFree-words[data-live] span[data-said] { opacity: 1; }
+/* The line that bears the answer out is touched by the thread. */
+.HandsFree-words[data-look='proof'] { text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: .07em; text-underline-offset: .24em; text-decoration-skip-ink: none; line-height: 1.55; }
+
+/* The reader's turn: the question steps back to the top, and the bead has the room. */
+.HandsFree:is([data-turn='yours'], [data-turn='thinking']) .HandsFree-air { left: 26px; right: 26px; bottom: auto; height: 27%; align-items: flex-start; padding-top: 18px; }
+.HandsFree:is([data-turn='yours'], [data-turn='thinking']) .HandsFree-words { max-width: 26em; margin: 0 auto; padding: 0; font-size: clamp(1.15rem, 1rem + .8vw, 1.7rem); line-height: 1.35; text-align: center; text-wrap: balance; color: var(--indigo-100); text-decoration: none; }
+.HandsFree-reply { position: absolute; left: 26px; right: 26px; top: 64%; bottom: calc(118px + var(--safe-b)); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.HandsFree-turn { font-family: var(--display); font-size: clamp(2.8rem, 2rem + 4vw, 5rem); font-weight: 760; font-stretch: 84%; line-height: 1.1; color: var(--cotton); }
+.HandsFree-heard { max-width: 24em; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.4rem); font-weight: 560; line-height: 1.3; text-wrap: balance; }
+.HandsFree-heard[data-long] { font-size: clamp(1.16rem, 1rem + .9vw, 1.7rem); }
+.HandsFree-paused { position: absolute; left: 76px; right: 22px; bottom: calc(128px + var(--safe-b)); color: var(--indigo-100); }
+
+/* Who is speaking is always said plainly, out of the way of the words. */
+.HandsFree-voice { position: absolute; top: calc(12px + var(--safe-t)); left: 76px; opacity: 0; transition: opacity var(--mid) var(--ease-out); pointer-events: none; }
+.HandsFree:is([data-turn='app'], [data-turn='paused']) .HandsFree-voice { opacity: 1; }
+
+.HandsFree-start { position: absolute; inset: calc(56px + var(--safe-t)) 26px auto; text-align: center; }
+.HandsFree-start h1 { font-size: clamp(2.7rem, 2rem + 3.6vw, 5rem); font-weight: 760; font-stretch: 84%; line-height: 1.06; }
+.HandsFree-start p { max-width: 24em; margin: 14px auto 0; font-size: var(--step-1); line-height: 1.42; color: var(--indigo-100); text-wrap: balance; }
+
+.HandsFree-controls { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: center; max-width: 560px; margin: 0 auto; padding: 0 14px calc(18px + var(--safe-b)); background: var(--indigo-950); }
+.HandsFree-controls button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 6px; border: 0; border-radius: 16px; background: none; color: var(--indigo-100); font-size: .95rem; line-height: 1.15; }
+.HandsFree-controls button:disabled { opacity: .38; cursor: default; }
+.HandsFree-controls .HandsFree-main { min-height: 84px; background: var(--indigo-800); color: var(--cotton); font-weight: 640; font-size: 1.05rem; }
+.HandsFree-controls button:not(:disabled):active { background: var(--indigo-700); }
+@media (hover: hover) { .HandsFree-controls button:not(:disabled):hover { background: var(--indigo-700); } }
+
+@media (min-width: 760px) {
+  .HandsFree-air { left: calc(max(70px, 13vw) + 70px); right: 10vw; }
+  .HandsFree-paused, .HandsFree-voice { left: calc(max(70px, 13vw) + 70px); }
+}
+/* A phone lying on its side: less height, so the reply sits closer to the thread. */
+@media (max-height: 520px) {
+  .HandsFree-start { top: 12px; } .HandsFree-start h1 { font-size: 2rem; } .HandsFree-start p { margin-top: 4px; }
+  .HandsFree-turn { font-size: 2rem; }
+  .HandsFree-controls button, .HandsFree-controls .HandsFree-main { min-height: 56px; flex-direction: row; gap: 10px; }
+  .HandsFree-air { bottom: 80px; } .HandsFree-reply { bottom: 76px; }
+}

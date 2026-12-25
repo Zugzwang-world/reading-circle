@@ -1,0 +1,105 @@
+// The moment a note opens. Its writer's thread runs in under the line, is knotted to the reader's own,
+// and the folded cloth drops open from it with their words.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { useSpeech } from '../../audio/useSpeech'
+import { dayOf, markOpened, type Arrived } from '../../engine/together'
+import type { LangCode } from '../../engine/types'
+import { dayInWords, say } from '../../engine/words'
+import type { Places } from '../../stages/read/usePlaces'
+import { Knot, ThreadPath } from '../../thread'
+import { AIVoice, Button, Icon } from '../../ui/parts'
+import { play } from '../../ui/sound'
+import { BELOW_BEAD } from './AtTheLine'
+import { Letter } from './Letter'
+import { TwoTongues, type Shown } from './TwoTongues'
+import './Opening.css'
+
+type Props = { note: Arrived; places: Places; knotX: number; lang: LangCode; glide: (top: number) => void; onAnswer: () => void; onClose: () => void }
+
+export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }: Props) {
+  const still = useReducedMotion() ?? false
+  const [step, setStep] = useState<'thread' | 'cloth' | 'words' | 'away'>(still ? 'words' : 'thread')
+  const [shown, setShown] = useState<Shown>({ text: note.words, lang: note.lang })
+  const voice = useSpeech()
+  const box = useRef<HTMLDivElement>(null)
+  const who = note.from
+
+  useEffect(() => {
+    markOpened(note.id)
+    if (still) return
+    const cloth = setTimeout(() => { setStep('cloth'); play('page') }, 820)
+    const words = setTimeout(() => setStep('words'), 1750)
+    return () => { clearTimeout(cloth); clearTimeout(words) }
+  }, [note.id, still])
+  // The page moves just enough for the whole cloth to be on the screen, with its line still showing above it.
+  const fit = useCallback((room: number) => {
+    const line = places.lines[note.lineId], tall = box.current?.offsetHeight
+    if (!line || !tall) return
+    const under = line.bottom + places.pageTop // the foot of the line, on the whole page
+    const now = under - scrollY
+    const want = Math.max(96, Math.min(now, innerHeight * 0.42, innerHeight - tall * room - 40))
+    if (Math.abs(now - want) > 6) glide(under - want)
+  }, [places, note.lineId, glide])
+  useEffect(() => fit(1.12), []) // a little room to spare, because the other language may take more
+  useEffect(() => {
+    if (step !== 'words') return
+    const later = setTimeout(() => fit(1), 620)
+    return () => clearTimeout(later)
+  }, [shown.text, step])
+
+  // The cloth takes the focus once it is open, so a keyboard and a screen reader arrive at the words.
+  useEffect(() => { if (step === 'words') box.current?.focus({ preventScroll: true }) }, [step])
+
+  const close = () => {
+    voice.stop()
+    if (still) return onClose()
+    setStep('away')
+    setTimeout(() => { play('knot'); onClose() }, 520)
+  }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close() }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  })
+
+  const line = places.lines[note.lineId]
+  if (!line) return null
+  const w = places.width, y = line.bottom + 11
+  const left = Math.max(14, Math.min(places.textLeft - 26, 90)), right = Math.min(w - 12, places.textRight + 8)
+  const sag = 12
+  const path = `M${w + 30} ${y - 8}C${w * 0.8} ${y + sag} ${w * 0.45} ${y + sag + 3} ${left + 18} ${y + 3}C${left - 6} ${y - 4} ${knotX + 9} ${(line.first + y) / 2} ${knotX} ${line.first + BELOW_BEAD}`
+  const open = step === 'cloth' || step === 'words'
+  const speaking = voice.state === 'speaking' || voice.state === 'loading'
+
+  return (
+    <div className="Opening" data-dye={note.dye}>
+      <svg className="Opening-thread" width={w} height={places.height} aria-hidden="true">
+        <ThreadPath d={path} width={3.4} color="var(--theirs)" progress={step === 'thread' ? 0.999 : step === 'away' ? 0 : 1} slack={open ? 0.12 : 0} />
+      </svg>
+      <motion.div
+        className="Opening-hang" style={{ top: y + 9, left, width: right - left }}
+        initial={still ? false : { opacity: 0, y: -8 }} animate={{ opacity: open ? 1 : 0, y: open ? 0 : -8 }} transition={{ duration: 0.2, delay: step === 'away' ? 0.36 : 0 }}
+      >
+        <div ref={box} tabIndex={-1} role="region" aria-label={who ? say('A note from {name}', { name: who }) : say('A note for you')} className="Opening-box">
+          <Letter dye={note.dye} open={open}>
+            <TwoTongues note={note} lang={lang} ready={step === 'words'} onShown={setShown} />
+            <motion.div className="Opening-foot" initial={false} animate={{ opacity: step === 'words' ? 1 : 0 }} transition={{ delay: still ? 0 : 0.7, duration: 0.4 }}>
+              <p className="Opening-from">{who && <b>{who}</b>}<span>{dayInWords(dayOf(note))}</span></p>
+              <div className="Opening-row">
+                <button type="button" onClick={() => (speaking ? voice.stop() : void voice.say(shown.text, shown.lang))}><Icon name={speaking ? 'stop' : 'sound'} size={22} />{speaking ? say('Stop') : say('Hear it')}<AIVoice on={speaking} /></button>
+                <button type="button" onClick={onAnswer}><Icon name="pen" size={22} />{say('Answer')}</button>
+              </div>
+              <p className="Opening-voice" role="status">
+                {voice.state === 'failed' ? say('The voice is not coming through just now.') : speaking ? (who ? say('This is the app’s voice, not {name}’s.', { name: who }) : say('This is the app’s voice, not theirs.')) : ''}
+              </p>
+              <Button className="Opening-on" onClick={close}>{say('Fold it and read on')}</Button>
+            </motion.div>
+          </Letter>
+        </div>
+        <svg className="Opening-pins" width="100%" height="1" aria-hidden="true"><Knot x={16} y={2} r={6} tied={open} color="var(--theirs)" /></svg>
+        <svg className="Opening-pins Opening-pins-right" width="1" height="1" aria-hidden="true"><Knot x={-16} y={2} r={6} tied={open} color="var(--theirs)" /></svg>
+      </motion.div>
+    </div>
+  )
+}

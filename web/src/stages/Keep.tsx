@@ -17,6 +17,8 @@ import WordsOnThread from './say/WordsOnThread'
 import './Say.css'
 import './Keep.css'
 import { say } from '../engine/words'
+import { Arriving } from '../screens/together/Arriving'
+import { Leave } from '../screens/together/Leave'
 
 const rise = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const } }
 
@@ -26,6 +28,7 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
   const [reply, setReply] = useState<ReflectReply | null>(null)
   const [quiet, setQuiet] = useState(false) // the companion could not answer; the knot is tied all the same
   const [answering, setAnswering] = useState(false)
+  const [leaving, setLeaving] = useState(false) // sending the kept line to someone
   const lines = useLines(book, section, lang)
   const alive = useRef(true)
   const after = useRef<HTMLDivElement>(null)
@@ -101,9 +104,11 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
           <motion.div className="Say-row Keep-on" {...rise}>
             <Button tone={answering ? 'ghost' : 'main'} onClick={onDone}>{say('Finish this part')}<Icon name="arrow" /></Button>
             {reply && kept.length === 1 && !answering && <Button tone="quiet" onClick={() => setAnswering(true)}>{say('Say a little more')}</Button>}
+            {book.kind !== 'children' && !answering && <Button tone="ghost" onClick={() => setLeaving(true)}><Icon name="share" />{say('Send this to someone')}</Button>}
           </motion.div>
         )}
       </div>
+      {leaving && <Arriving><Leave at={{ bookId: book.id, sectionId: section.id, lineId: pointed?.id ?? section.paragraphs.at(-1)!.lines.at(-1)!.id, text: last }} lang={lang} onClose={() => setLeaving(false)} /></Arriving>}
     </main>
   )
 }

@@ -1,0 +1,24 @@
+.Arrive { position: relative; display: flex; flex-direction: column; min-height: 100dvh; padding: calc(var(--safe-t) + 20px) 24px calc(var(--safe-b) + 24px) 30px; overflow: hidden; background: var(--indigo-900); color: var(--cotton); }
+.Arrive[data-lost] { justify-content: center; align-items: flex-start; gap: 18px; }
+.Arrive h1 { font-size: clamp(2.7rem, 1.7rem + 5vw, 5.2rem); font-weight: 620; font-stretch: 80%; line-height: 1.02; letter-spacing: -.012em; max-width: 13ch; overflow-wrap: anywhere; text-wrap: balance; }
+.Arrive h1 b { font-weight: 820; color: color-mix(in oklab, var(--theirs) 52%, var(--cotton)); }
+.Arrive-book { font-weight: 820; }
+.Arrive-hang { position: relative; flex: 1 1 300px; min-height: 270px; }
+.Arrive-thread { position: absolute; left: -30px; top: 0; width: calc(100% + 54px); height: 120px; overflow: visible; }
+.Arrive-note { position: absolute; left: 50%; top: 74px; width: min(68vw, 290px); margin-left: calc(min(68vw, 290px) / -2); transform-origin: 50% 0; }
+/* only the top third of a shut cloth is seen, so its box is three times as tall as the folded square */
+.Arrive-note .Letter { height: min(66vh, 580px); }
+.Arrive-knot { position: absolute; left: 50%; top: 2px; overflow: visible; }
+.Arrive-words { position: relative; display: grid; gap: 14px; justify-items: start; }
+.Arrive-words p { color: var(--indigo-100); font-size: var(--step-1); line-height: 1.45; max-width: 36ch; }
+.Arrive-lang { display: flex; align-items: center; color: var(--indigo-100); }
+.Arrive-lang .kit-language-button { color: var(--cotton); font-size: 1.1rem; }
+.Arrive-go { width: 100%; max-width: 430px; min-height: 60px; font-size: 1.2rem; }
+@media (min-width: 900px) {
+  .Arrive:not([data-lost]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; column-gap: 6vw; padding-inline: 7vw; }
+  .Arrive-hang { height: 100%; min-height: 520px; }
+  .Arrive-words { margin-top: 130px; }
+  .Arrive-thread { left: -7vw; width: 100vw; height: 220px; }
+  .Arrive-note { top: 142px; width: 340px; margin-left: -170px; }
+  .Arrive-note .Letter { height: 700px; }
+}

@@ -4,7 +4,7 @@ import type { Book, Section } from '../../engine/types'
 import { go, routes } from '../../engine/router'
 import { setSetting, useReader } from '../../engine/store'
 import { Icon, LanguagePicker } from '../../ui/parts'
-import { say } from '../../engine/words'
+import { drawnIn, say } from '../../engine/words'
 
 type Props = { book: Book; section: Section; hidden: boolean; listening: boolean; onListen: () => void }
 
@@ -15,8 +15,8 @@ export function TopBar({ book, section, hidden, listening, onListen }: Props) {
   return (
     <header className={`read-bar${away ? ' read-bar-away' : ''}`}>
       <div className="read-bar-row">
-        <button type="button" className="read-bar-button" aria-label={say('Back to {title}', { title: book.title })} onClick={() => go(routes.book(book.id))}><Icon name="back" /></button>
-        <p className="read-bar-title" lang={book.language}>{section.title}</p>
+        <button type="button" className="read-bar-button" aria-label={say('Back to {title}', { title: say(book.title) })} onClick={() => go(routes.book(book.id))}><Icon name="back" /></button>
+        <p className="read-bar-title" lang={drawnIn(section.title, book.language)}>{say(section.title)}</p>
         <LanguagePicker compact />
         <button type="button" className="read-bar-button" aria-label={say('Text size')} aria-expanded={sizing} onClick={() => setSizing(!sizing)}><Icon name="text" /></button>
         <button type="button" className="read-bar-button read-bar-listen" aria-label={listening ? say('Stop listening') : say('Listen to this section')} onClick={onListen}>

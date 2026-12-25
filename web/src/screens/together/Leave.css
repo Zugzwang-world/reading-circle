@@ -1,0 +1,51 @@
+.Leave { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden auto; overscroll-behavior: contain; background: var(--indigo-900); color: var(--cotton); font-family: var(--ui); }
+.Leave::backdrop { background: var(--indigo-950); }
+.Leave-room { max-width: 620px; min-height: 100%; margin: 0 auto; padding: calc(10px + var(--safe-t)) 20px calc(24px + var(--safe-b)); }
+.Leave-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.Leave-head h2 { padding-top: 10px; font-size: clamp(2rem, 1.5rem + 2.4vw, 3rem); font-weight: 760; font-stretch: 82%; line-height: 1.04; overflow-wrap: anywhere; }
+.Leave-close { display: grid; flex: none; place-items: center; width: 48px; height: 48px; margin-right: -10px; border: 0; border-radius: 12px; background: none; }
+.Leave-line { margin-top: 12px; color: var(--indigo-100); font-size: 1.12rem; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+.Leave-hang { position: relative; margin-top: 8px; padding-top: 30px; }
+.Leave-thread { position: absolute; left: -20px; top: 0; width: calc(100% + 40px); height: 40px; overflow: visible; }
+.Leave-knot { position: absolute; left: 50%; top: 18px; overflow: visible; opacity: 0; }
+.Leave[data-step='tied'] .Leave-knot { opacity: 1; }
+.Leave-cloth { transform-origin: 50% 0; }
+.Leave[data-step='tied'] .Leave-hang { height: 64px; }
+.Leave .Letter textarea { display: block; width: 100%; min-height: 5.2em; padding: 0; border: 0; outline: none; background: none; color: inherit; font-size: 1.4rem; font-weight: 480; line-height: 1.45; resize: none; caret-color: var(--turmeric); }
+.Leave .Letter textarea::placeholder, .Leave-from input::placeholder { color: var(--cotton); opacity: .74; }
+.Leave .Letter:focus-within { outline: 2px solid var(--turmeric); outline-offset: 4px; border-radius: 4px; }
+.Leave-left { font-size: .92rem; }
+.Leave-from { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; border-top: 1.5px dashed color-mix(in srgb, var(--cotton) 45%, transparent); }
+.Leave-from input { flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; outline: none; background: none; color: inherit; font-size: 1.2rem; font-weight: 680; }
+.SayIt button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-left: -8px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font-weight: 620; }
+.SayIt button[aria-pressed='true'] { background: var(--cotton); color: var(--ink); }
+.SayIt p { font-size: .95rem; line-height: 1.4; }
+
+.Leave-choices { display: grid; gap: 16px; margin-top: 22px; }
+.Leave[data-step='fold'] .Leave-line { opacity: .5; }
+.Leave-tongues { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.Leave-tongues label { display: grid; gap: 4px; color: var(--indigo-100); font-size: .98rem; }
+.Leave-tongues select { width: 100%; min-height: 48px; padding: 0 10px; border: 0; border-bottom: 1.5px dashed var(--indigo-300); border-radius: 0; background: var(--indigo-800); color: var(--cotton); font-size: 1.08rem; font-weight: 600; }
+.Leave-dyes { display: flex; align-items: center; margin: 0; padding: 0; border: 0; }
+.Leave-dyes legend { float: left; margin-right: 10px; padding: 0; color: var(--indigo-100); }
+.Leave-dyes label { position: relative; display: grid; place-items: center; width: 52px; height: 48px; border-radius: 12px; cursor: pointer; }
+.Leave-dyes label:has(:checked) { background: var(--cotton); }
+.Leave-dyes label:has(:focus-visible) { outline: 3px solid var(--turmeric); outline-offset: 2px; }
+.Leave-dyes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.Leave-dyes svg { overflow: visible; }
+.Leave-small { color: var(--indigo-100); line-height: 1.45; }
+.Leave-go { min-height: 58px; font-size: 1.15rem; }
+
+.Leave-tied { outline: none; }
+.Leave-tied > p { font-size: var(--step-2); font-weight: 560; line-height: 1.25; max-width: 24ch; text-wrap: balance; }
+.SendIt { display: grid; gap: 12px; margin-top: 26px; }
+.SendIt > .kit-main { min-height: 58px; }
+.SendIt p { color: var(--indigo-100); line-height: 1.45; }
+.SendIt-link { width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 1.5px dashed var(--indigo-300); background: var(--indigo-800); color: var(--indigo-100); font-size: .95rem; text-overflow: ellipsis; }
+@media (min-width: 760px) {
+  .Leave { overflow-x: clip; }
+  .Leave-room { padding-top: clamp(24px, 8vh, 90px); }
+  /* the thread runs across the whole room */
+  .Leave-thread { left: 50%; width: 100vw; margin-left: -50vw; }
+}

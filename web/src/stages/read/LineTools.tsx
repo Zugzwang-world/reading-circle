@@ -16,6 +16,7 @@ type Props = {
   onListen: () => void
   onBookmark: () => void
   onNote: (text: string) => void
+  onLeave: () => void // leave a note here for someone else
   onRemoveNote: (id: string) => void
   onClose: () => void
 }
@@ -70,6 +71,7 @@ export function LineTools(p: Props) {
           <button type="button" onClick={p.onListen}><Icon name="sound" size={22} />{say('Listen from here')}</button>
           <button type="button" aria-pressed={p.bookmarked} onClick={p.onBookmark}><Icon name="bookmark" size={22} />{p.bookmarked ? say('Marked') : say('Bookmark')}</button>
           <button type="button" onClick={() => setWriting(true)}><Icon name="note" size={22} />{say('Note')}</button>
+          <button type="button" onClick={p.onLeave}><Icon name="share" size={22} />{say('For someone')}</button>
         </div>
       )}
     </motion.div>

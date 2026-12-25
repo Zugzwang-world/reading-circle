@@ -1,0 +1,31 @@
+.Opening { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.Opening-thread { position: absolute; inset: 0; overflow: visible; }
+.Opening-hang { position: absolute; max-width: 560px; }
+.Opening-box { pointer-events: auto; outline: none; }
+.Opening-pins { position: absolute; top: 0; left: 0; overflow: visible; }
+.Opening-pins-right { left: auto; right: 0; }
+.Opening-from { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 14px; }
+.Opening-from b { font-size: 1.3rem; font-weight: 720; font-stretch: 88%; overflow-wrap: anywhere; }
+.Opening-from span { font-size: .96rem; opacity: .9; }
+.Opening-row { display: flex; gap: 10px; margin: 6px 0 0 -10px; }
+.Opening-row button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: inherit; font-weight: 620; }
+.Opening-row button:hover { background: rgb(255 255 255 / .1); }
+.Opening-voice { min-height: 1.4em; font-size: .92rem; line-height: 1.4; }
+.Opening-on { width: 100%; margin-top: 6px; }
+
+/* While a note is open the rest of the page steps back, and its line stays lit. */
+.read-line, .read-numbers, .read-end { transition: opacity 600ms var(--ease-out); }
+.read-sheet[data-note-open] .read-line[data-noted='before'], .read-sheet[data-note-open] .read-numbers, .read-sheet[data-note-open] .read-end, .read-sheet[data-note-open] .read-verse { opacity: .24; }
+.read-sheet[data-note-open] .read-line[data-noted='after'] { opacity: .04; }
+
+/* a note that was passed by: a way back to it, never a jump */
+.Missed { position: fixed; z-index: 24; inset: auto 12px calc(14px + var(--safe-b)); display: flex; justify-content: center; pointer-events: none; }
+.Missed button { display: inline-flex; align-items: center; gap: 12px; min-height: 54px; max-width: 420px; padding: 8px 20px 8px 16px; border: 0; border-radius: 14px; background: var(--theirs-cloth); color: var(--cotton); font-weight: 600; line-height: 1.25; text-align: left; box-shadow: 0 14px 34px -12px rgb(14 17 48 / .7); pointer-events: auto; }
+.Missed svg { flex: none; overflow: visible; }
+
+/* the knots other people's notes leave in the margin */
+.TheirKnots { position: absolute; inset: 0; pointer-events: none; }
+.TheirKnots svg { position: absolute; inset: 0; overflow: visible; }
+.TheirKnots button { position: absolute; z-index: 3; left: 0; height: 48px; padding: 0; border: 0; background: none; transform: translateY(-50%); pointer-events: auto; }
+.TheirWait { display: flex; align-items: center; gap: 12px; margin-top: 10px; line-height: 1.35; }
+.TheirWait svg { flex: none; overflow: visible; }

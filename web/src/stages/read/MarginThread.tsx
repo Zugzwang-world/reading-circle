@@ -93,7 +93,7 @@ export function MarginThread({ places, lineId, within, speaking, atEnd, knots, p
     <div className="read-thread">
       <svg width={places.width} height={places.height} aria-hidden="true">
         <path className="read-thread-been" d={atRest} strokeDasharray={`${Math.max(reach, lastKnot)} ${shape.length * 2}`} />
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <g data-thread="" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <path ref={shade} className="thread-shade" strokeWidth="3" transform="translate(.8 1.4)" />
           <path ref={yarn} className="read-thread-yarn" strokeWidth="3" />
           <path ref={ply} className="thread-ply" strokeWidth=".8" />

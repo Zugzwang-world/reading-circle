@@ -141,6 +141,11 @@ export const markOpened = (id: string) => alter(id, (n) => ({ ...n, openedAt: n.
 export const keepCarried = (id: string, lang: LangCode, text: string) => alter(id, (n) => ({ ...n, carried: { ...n.carried, [lang]: text } }))
 export const removeArrived = (id: string) => change({ arrived: kept.arrived.filter((n) => n.id !== id) })
 
+// The note a reader has just asked to be taken to. The reading page opens it as soon as it has its place.
+let wanted: string | null = null
+export const goingTo = () => wanted
+export const goTo = (id: string | null) => { wanted = id }
+
 /** Ties a note, remembers it, and gives back the link that carries it. */
 export function send(draft: Omit<Note, 'day'>): { note: Sent; link: string } {
   const note: Note = { ...draft, from: cleanName(draft.from), words: cleanWords(draft.words), day: today() }

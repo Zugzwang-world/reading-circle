@@ -1,0 +1,13 @@
+.TwoTongues-words { display: grid; align-items: start; }
+.TwoTongues-said { grid-area: 1 / 1; font-size: 1.5rem; font-weight: 480; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.TwoTongues-said[data-indic] { font-size: 1.3rem; font-weight: 540; line-height: 1.55; }
+.TwoTongues-said[aria-hidden='true'] { pointer-events: none; user-select: none; }
+.TwoTongues-words[data-long] .TwoTongues-said { font-size: 1.16rem; }
+.TwoTongues-said span { display: inline-block; }
+.TwoTongues-way { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; margin-top: 8px; }
+.TwoTongues-way button { min-height: 48px; padding: 0 4px; border: 0; background: none; color: inherit; font-size: 1.05rem; font-weight: 520; opacity: .82; }
+.TwoTongues-way button[aria-pressed='true'] { opacity: 1; font-weight: 680; text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: 2.5px; text-underline-offset: 6px; }
+.TwoTongues-way svg { overflow: visible; }
+.TwoTongues-bare { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 3 5; opacity: .5; }
+.TwoTongues-way p { flex-basis: 100%; font-size: .92rem; line-height: 1.35; opacity: .9; }
+.TwoTongues-way .TwoTongues-again { margin-left: 6px; font-size: inherit; text-decoration: underline; }

@@ -14,3 +14,12 @@
 /* :where keeps these easy to override, so a screen can place and size its own cloth */
 :where(.cloth) { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .cloth > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* The thread between two screens: above both, under a book in flight and under notices. It never takes a touch. */
+.thread-layer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 35; overflow: visible; pointer-events: none; display: none; }
+.thread-layer[data-carrying] { display: block; }
+.thread-layer > path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.thread-layer-yarn { stroke: var(--turmeric); }
+.thread-layer-ply { stroke: color-mix(in srgb, var(--turmeric) 35%, var(--cotton)); }
+/* A screen's own thread waits unseen while the layer carries it. */
+[data-thread-held], [data-thread-held] *, [data-thread-held] + .thread-ply { visibility: hidden !important; }

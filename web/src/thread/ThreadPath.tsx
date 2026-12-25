@@ -50,7 +50,7 @@ export function ThreadPath({ d, progress = 1, slack = 0, width = 3, color = 'var
   useMotionValueEvent(drawn, 'change', paint)
 
   return (
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <g data-thread="" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path ref={shade} className="thread-shade" strokeWidth={width} transform={`translate(${width * 0.22} ${width * 0.42})`} />
       <path ref={yarn} style={{ stroke: color }} strokeWidth={width} />
       <path ref={ply} className="thread-ply" style={{ stroke: `color-mix(in srgb, ${color} 35%, var(--cotton))` }} strokeWidth={Math.max(0.6, width * 0.26)} />

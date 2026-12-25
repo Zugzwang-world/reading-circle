@@ -49,6 +49,29 @@ function wraps(t: number, amount: number) {
   return d
 }
 
+// What a bead is made of, for whoever draws one. Its middle is at 0, 0 and its radius is BEAD.
+export const BEAD = R
+export const BeadPaint = ({ id }: { id: string }) => (
+  <defs>
+    <radialGradient id={id} cx="36%" cy="30%" r="78%">
+      <stop offset="0" stopColor="var(--turmeric-light)" /><stop offset=".45" stopColor="var(--turmeric)" /><stop offset="1" stopColor="var(--turmeric-deep)" />
+    </radialGradient>
+  </defs>
+)
+export const BeadBody = ({ paint }: { paint: string }) => (
+  <>
+    <circle r={R} fill={`url(#${paint})`} />
+    {/* a spot of light, and the drilled ends the thread runs through */}
+    <ellipse className="bead-shine" cx={-R * 0.34} cy={-R * 0.5} rx={R * 0.26} ry={R * 0.13} transform={`rotate(-32 ${-R * 0.34} ${-R * 0.5})`} />
+    {[-1, 1].map((side) => (
+      <g key={side}>
+        <path className="bead-rim" d={`M${side * R * 0.84} ${-R * 0.52}Q${side * R * 0.68} 0 ${side * R * 0.84} ${R * 0.52}`} />
+        <ellipse className="bead-hole" cx={side * (R - 1)} rx="1.3" ry="2.8" />
+      </g>
+    ))}
+  </>
+)
+
 export function Bead({ state, level = 0, size = 44 }: Props) {
   const still = useReducedMotion()
   const paint = `bead${useId().replace(/[^a-zA-Z0-9]/g, '')}`
@@ -103,25 +126,13 @@ export function Bead({ state, level = 0, size = 44 }: Props) {
 
   return (
     <svg className={`bead bead-${state}`} width={size * 2.6} height={size} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <defs>
-        <radialGradient id={paint} cx="36%" cy="30%" r="78%">
-          <stop offset="0" stopColor="var(--turmeric-light)" /><stop offset=".45" stopColor="var(--turmeric)" /><stop offset="1" stopColor="var(--turmeric-deep)" />
-        </radialGradient>
-      </defs>
-      <g fill="none" strokeLinecap="round">
+      <BeadPaint id={paint} />
+      <g data-thread="bead" fill="none" strokeLinecap="round">
         <path ref={left} className="bead-thread" /><path ref={right} className="bead-thread" />
       </g>
       <g ref={bead} transform={`translate(${W / 2} ${MID})`}>
         <g className="bead-body">
-          <circle r={R} fill={`url(#${paint})`} />
-          {/* a spot of light, and the drilled ends the thread runs through */}
-          <ellipse className="bead-shine" cx={-R * 0.34} cy={-R * 0.5} rx={R * 0.26} ry={R * 0.13} transform={`rotate(-32 ${-R * 0.34} ${-R * 0.5})`} />
-          {[-1, 1].map((side) => (
-            <g key={side}>
-              <path className="bead-rim" d={`M${side * R * 0.84} ${-R * 0.52}Q${side * R * 0.68} 0 ${side * R * 0.84} ${R * 0.52}`} />
-              <ellipse className="bead-hole" cx={side * (R - 1)} rx="1.3" ry="2.8" />
-            </g>
-          ))}
+          <BeadBody paint={paint} />
         </g>
       </g>
       <path ref={round} className="bead-wrap" />
