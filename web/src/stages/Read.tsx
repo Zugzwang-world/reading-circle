@@ -1,6 +1,6 @@
 // The reading page. One section of the book, by eye or by ear, in the reader's language, with their thread down the margin.
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
-import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { AnimatePresence, useIsPresent, useReducedMotion } from 'motion/react'
 import type { StageProps } from '../engine/stage-types'
 import type { LangCode } from '../engine/types'
 import { languageOf } from '../engine/languages'
@@ -44,7 +44,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   const places = usePlaces(sheet, `${pageLang} ${textSize} ${turned.join()} ${translation.state}`)
   const save = useCallback((lineId: string) => updateSection(book.id, section.id, { lineId }), [book.id, section.id])
   const [reading, setReading] = useState(false) // the voice is on
-  const place = useReadingPlace({ lines, places, saved, save, still, voice: reading })
+  const place = useReadingPlace({ lines, places, saved, save, still, voice: reading, leaving: !useIsPresent() })
   const listening = useListening({
     bookId: book.id, sectionId: section.id, lines, lang: pageLang,
     onEnd: () => sheet.current?.querySelector('[data-loop]')?.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' }),
@@ -82,7 +82,9 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   }, [held])
 
   const listenFrom = (lineId: string) => { setHeld(null); listening.playFrom(lineId) }
+  const touched = useRef('') // a line turned by hand turns at once; it does not wait its place in the wave
   const touchLine = (id: string) => {
+    touched.current = id
     if (listening.status === 'playing' || listening.status === 'loading') return listening.playFrom(id)
     if (translation.on) setTurned((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
     setHeld(held === id ? null : id)
@@ -145,6 +147,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
       lastLook.current = look
       const was = before.current?.lines[here]
       const el = sheet.current?.querySelector(`[data-line="${here}"]`)
+      place.hush(300)
       if (was && el && scrollY > 80) scrollBy({ top: el.getClientRects()[0].top - (was.top + before.current!.pageTop - scrollY), behavior: 'instant' })
     }
     before.current = places
@@ -162,14 +165,15 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   const line = (id: string, text: string) => {
     const original = !translation.on || turned.includes(id) || !translation.lines[id]
     const code = original ? book.language : lang
+    const words = original ? text : translation.lines[id]
     const indic = code !== 'en-IN'
     const n = numberOf.get(id)!
     const state = [spoken === id && 'read-line-lit', held === id && 'read-line-held', place.cameBack === id && !held && !speaking && 'read-line-found', (changed.current || turned.includes(id)) && 'read-line-new', indic && 'read-line-indic']
     return (
       <span
         key={`${id} ${code}`} data-line={id} lang={code} tabIndex={here === id ? 0 : -1} className={['read-line', ...state.filter(Boolean)].join(' ')}
-        style={{ fontFamily: indic ? `'${languageOf(code).font}', var(--ui)` : undefined, '--wait': `${Math.min(14, Math.max(0, n - 1 - hereIndex)) * 45}ms` } as React.CSSProperties}
-      >{original ? (indic ? text : typeset(text)) : translation.lines[id]}</span>
+        style={{ fontFamily: indic ? `'${languageOf(code).font}', var(--ui)` : undefined, '--wait': id === touched.current ? '0ms' : `${Math.min(14, Math.max(0, n - 1 - hereIndex)) * 45}ms` } as React.CSSProperties}
+      >{indic ? words : typeset(words)}</span>
     )
   }
 
@@ -179,26 +183,26 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   const its = languageOf(book.language)
 
   return (
-    <main className="read" style={{ '--text-scale': textSize } as React.CSSProperties}>
+    <main className="read" data-voice={speaking || listening.notice ? '' : undefined} style={{ '--text-scale': textSize } as React.CSSProperties}>
       <TopBar book={book} section={section} hidden={place.barHidden} listening={speaking} onListen={() => (speaking ? listening.stop() : listenFrom(place.atEnd ? lines[0].id : here))} />
       <div className="read-sheet" ref={sheet} data-numbers={numbersOut ? 'out' : undefined}>
         <div className="read-hem" aria-hidden="true" />
         <header className="read-head" lang={book.language}>
           <p className="read-where" lang="en">{book.sections.length > 1 ? `Section ${nth} of ${book.sections.length}` : book.title}</p>
-          <h1 style={its.code !== 'en-IN' ? { fontFamily: `'${its.font}', var(--display)` } : undefined}>{section.title}</h1>
+          <h1 className={its.code !== 'en-IN' ? 'read-title-indic' : ''} style={its.code !== 'en-IN' ? { fontFamily: `'${its.font}', var(--display)` } : undefined}>{section.title}</h1>
           <div className="read-ways" lang="en">
             <p>About {section.minutes} {section.minutes === 1 ? 'minute' : 'minutes'} by eye, or</p>
-            <button type="button" onClick={() => (speaking ? listening.stop() : listenFrom(lines[0].id))}><Icon name={speaking ? 'stop' : 'play'} size={20} />{speaking ? 'stop the voice' : 'hear it read'}</button>
+            <button type="button" onClick={() => (speaking ? listening.stop() : listenFrom(lines[0].id))}><Icon name={speaking ? 'stop' : 'play'} size={20} />{speaking ? 'stop' : 'hear it read'}</button>
           </div>
           {translation.offered && (
-            <div className="read-translated" lang="en" aria-live="polite">
+            <div className="read-translated" data-state={translation.state} lang="en" aria-live="polite">
               {translation.state === 'waiting' && <><Bead state="thinking" size={28} /><p>Putting this section into <b lang={lang} style={{ fontFamily: `'${theirs.font}', var(--ui)` }}>{theirs.name}</b>. The original is here meanwhile.</p></>}
               {translation.state === 'ready' && <><p>Translated by Sarvam. Tap a line to see the original.</p><button type="button" onClick={() => translation.show(false)}>Show it all in {its.english}</button></>}
               {translation.state === 'none' && <button type="button" onClick={() => translation.show(true)}>Show this in {theirs.english}</button>}
               {translation.state === 'failed' && <><p>The translation did not come through. Here is the original.</p><button type="button" onClick={translation.retry}>Try again</button></>}
             </div>
           )}
-          {hint && <p className="read-hint" lang="en">Tap a line to hear it, mark it or write a note on it.</p>}
+          {hint && !translation.on && <p className="read-hint" lang="en">Tap a line to hear it, mark it or write a note on it.</p>}
         </header>
 
         <article data-text className="read-text" lang={pageLang} onClick={onClick} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPress} onPointerCancel={endPress} onKeyDown={onKeyDown}>

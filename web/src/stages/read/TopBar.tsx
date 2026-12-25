@@ -12,7 +12,7 @@ export function TopBar({ book, section, hidden, listening, onListen }: Props) {
   const textSize = useReader((s) => s.textSize)
   const away = hidden && !sizing
   return (
-    <header className={`read-bar${away ? ' read-bar-away' : ''}`} onFocus={(e) => e.currentTarget.classList.remove('read-bar-away')}>
+    <header className={`read-bar${away ? ' read-bar-away' : ''}`}>
       <div className="read-bar-row">
         <button type="button" className="read-bar-button" aria-label={`Back to ${book.title}`} onClick={() => go(routes.book(book.id))}><Icon name="back" /></button>
         <p className="read-bar-title" lang={book.language}>{section.title}</p>

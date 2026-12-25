@@ -18,7 +18,7 @@ function curve(a: XY, b: XY, c: XY, d: XY, steps = 28): XY[] {
 }
 
 export function threadShape(places: Places): Shape {
-  const x = places.textLeft * 0.36
+  const x = places.textLeft * 0.34
   const lastLineY = Math.max(0, ...Object.values(places.lines).map((l) => l.last))
   const path: XY[] = []
   // Down the margin with a slight sway, because a thread is never ruler straight.
@@ -34,7 +34,7 @@ export function threadShape(places: Places): Shape {
       const angle = Math.PI / 2 - (i / 40) * Math.PI * 2
       path.push({ x: cx + rx * Math.cos(angle), y: cy + ry * Math.sin(angle) })
     }
-    path.push(...curve(knot, { x: cx + 34, y: knot.y - 4 }, { x: cx + 44, y: knot.y + 4 }, { x: cx + 44, y: end }))
+    path.push(...curve(knot, { x: cx + 34, y: knot.y - 4 }, { x: cx + 44, y: knot.y + 4 }, { x: cx + 44, y: end - 10 })) // the bead rests on top of the button
   }
 
   let used = 0

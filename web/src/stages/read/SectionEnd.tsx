@@ -9,11 +9,23 @@ function whatIsLeft(book: Book, section: Section) {
   return `About ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} left in this book`
 }
 
+// Scripture is never asked about and marked. There the reader gives their own reading, then meets other people's.
+function whatIsNext(book: Book, section: Section) {
+  if (book.kind !== 'scripture') return { step: 'Say what you remember', about: 'One question, by voice or by typing' }
+  const others = section.moment?.views?.length ?? 0
+  return {
+    step: 'Say how you read it',
+    about: !others ? 'There is no right answer to give' : others === 1 ? 'Then meet another reader' : `Then meet ${others} other readers`,
+  }
+}
+
 export function SectionEnd({ book, section, onDone }: { book: Book; section: Section; onDone: () => void }) {
+  const next = whatIsNext(book, section)
   return (
     <div className="read-end">
       <div className="read-end-loop" data-loop aria-hidden="true" />
-      <Button type="button" className="read-end-next" onClick={onDone}>Say what you remember</Button>
+      <Button type="button" className="read-end-next" onClick={onDone}>{next.step}</Button>
+      <p>{next.about}</p>
       <p>{whatIsLeft(book, section)}</p>
     </div>
   )

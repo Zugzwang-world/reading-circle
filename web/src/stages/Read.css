@@ -3,7 +3,7 @@
 
 /* ---- the bar above the page ---- */
 .read-bar { position: fixed; z-index: 20; inset: 0 0 auto; padding-top: var(--safe-t); background: var(--indigo-900); color: var(--cotton); transition: transform var(--mid) var(--ease-out); }
-.read-bar-away { transform: translateY(-101%); }
+.read-bar-away:not(:has(:focus-visible)) { transform: translateY(-101%); }
 .read-bar-row { display: flex; align-items: center; height: 56px; max-width: 1080px; margin: 0 auto; padding: 0 42px 0 4px; }
 .read-bar-title { flex: 1; min-width: 0; padding-left: 2px; font-weight: 560; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .read-bar-button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: none; }
@@ -28,10 +28,13 @@
 .read-head { padding: 26px 0 30px; }
 .read-where { color: var(--ink-soft); font-size: 1rem; }
 .read-head h1 { margin: 2px 0 12px; font-size: var(--step-4); font-weight: 760; font-stretch: 82%; line-height: 1.02; letter-spacing: -.012em; }
+.read-head h1.read-title-indic { margin-top: 6px; line-height: 1.24; letter-spacing: 0; font-size: calc(var(--step-4) * .92); }
 .read-ways { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; color: var(--ink-soft); }
 .read-ways button, .read-translated button { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--ink); font-weight: 620; text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: 2.5px; text-underline-offset: 5px; }
 .read-hint { margin-top: 2px; color: var(--ink-soft); font-size: .96rem; }
 .read-translated { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; color: var(--ink-soft); }
+.read-translated button { padding-left: 0; }
+.read-translated[data-state='waiting'] { flex-wrap: nowrap; min-height: 52px; margin-bottom: 4px; }
 .read-translated > p { flex: 0 1 auto; max-width: 25em; }
 .read-translated b { color: var(--ink); font-weight: 600; }
 
@@ -54,7 +57,7 @@
 /* ---- the verse in its own script ---- */
 .read-verse { container-type: inline-size; margin: 0 0 1.5em; padding: 1.1em 0 1em; border-block: 1px solid var(--cotton-line); }
 .read-text > p + .read-verse { margin-top: 1.7em; }
-.read-verse blockquote { font-family: 'Anek Devanagari Variable', var(--ui); font-size: clamp(1.35rem, 6.6cqi, 2.4rem); font-weight: 520; line-height: 1.55; }
+.read-verse blockquote { font-size: clamp(1.35rem, 6.6cqi, 2.4rem); font-weight: 520; line-height: 1.55; }
 .read-verse blockquote span { display: block; text-wrap: balance; }
 .read-verse figcaption { margin-top: .7em; color: var(--ink-soft); font-family: var(--ui); font-size: .98rem; line-height: 1.4; }
 
@@ -77,10 +80,13 @@
 .read-margin { display: none; }
 
 /* ---- the end of the section ---- */
-.read-end { padding: 0 0 56px; text-align: center; }
-.read-end-loop { height: 176px; }
-.read-end-next { width: 100%; max-width: 400px; min-height: 58px; font-size: 1.16rem; }
+.read-end { padding: 0 0 48px; text-align: center; }
+.read-end-loop { height: 150px; }
+/* the next step rises from the bottom of the screen as soon as the last line has room above it, then settles under the loop */
+.read-end .read-end-next { position: sticky; z-index: 3; bottom: calc(14px + var(--safe-b)); width: 100%; max-width: 400px; min-height: 60px; font-size: 1.2rem; }
+.read[data-voice] .read-end-next { bottom: calc(90px + var(--safe-b)); }
 .read-end p { margin-top: 18px; color: var(--ink-soft); }
+.read-end p + p { margin-top: 2px; }
 
 /* ---- one line in hand ---- */
 .read-tools { position: fixed; z-index: 30; inset: auto 10px calc(10px + var(--safe-b)); padding: 6px; border-radius: 16px; background: var(--indigo-800); color: var(--cotton); box-shadow: 0 14px 34px -12px rgb(14 17 48 / .7); }
@@ -106,6 +112,7 @@
 .read-listen-words span { display: block; color: var(--indigo-100); font-size: .86rem; font-variant-numeric: tabular-nums; }
 .read-listen .read-listen-rate { width: auto; min-width: 54px; font-weight: 620; font-variant-numeric: tabular-nums; }
 
+@media (max-width: 374px) { .read-tools-row > button:not(.kit-button) { flex-direction: column; gap: 3px; min-height: 58px; padding: 6px 4px; font-size: .88rem; line-height: 1.1; } }
 @media (max-width: 430px) { .read-bar .kit-language-button span { display: none; } }
 
 /* ---- wider: the page has real margins, and the tools sit under their line ---- */
@@ -116,6 +123,7 @@
   .read-head { padding: 48px 0 40px; }
   .read-text { font-size: calc(1.3rem * var(--text-scale)); line-height: 1.68; }
   .read-numbers { font-size: .8rem; }
+  .read-bar-row { padding: 0 48px 0 4px; }
   .read-bar-title { padding-left: 10px; }
   .read-bar-listen { padding: 0 16px 0 12px; font-weight: 580; }
   .read-bar-listen span { display: inline; }
@@ -127,6 +135,7 @@
   .read-sheet { --margin: 264px; width: calc(var(--gutter) + 36.8rem + var(--margin)); max-width: calc(100% - 64px); }
   .read-head, .read-text, .read-end { margin-right: var(--margin); }
   .read-hint { display: none; }
+  .read-bar-row { max-width: calc(104px + 36.8rem + 264px); padding: 0; }
   .read-margin { display: block; position: absolute; inset: 0 0 auto; }
   .read-margin-note { position: absolute; left: 34px; width: 212px; padding: 2px 0 2px 14px; border: 0; border-left: 2px dashed var(--turmeric); background: none; color: var(--ink); font-size: 1rem; line-height: 1.42; text-align: left; overflow-wrap: anywhere; }
   .read-margin-empty { position: absolute; left: 34px; width: 200px; color: var(--ink-soft); font-size: .98rem; line-height: 1.45; }
