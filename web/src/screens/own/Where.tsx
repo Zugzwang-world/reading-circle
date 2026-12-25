@@ -5,6 +5,7 @@ import type { OwnBook } from '../../engine/store'
 import { Knot, ThreadPath } from '../../thread'
 import { Button } from '../../ui/parts'
 import { chapterAfter, tidyChapter } from './own-books'
+import { say } from '../../engine/words'
 
 type Props = { book: OwnBook; justTied: boolean; onNext: (chapter: string) => void; onEnd: () => void }
 
@@ -23,23 +24,23 @@ export default function Where({ book, justTied, onNext, onEnd }: Props) {
               <Knot x={150} y={34} r={17} />
             </motion.g>
           </svg>
-          <h1>{book.chapter} is on your thread</h1>
-          <p className="own-lead">Read on in your own copy. When you come back, I’ll start from what you said.</p>
+          <h1>{say('{chapter} is on your thread', { chapter: book.chapter })}</h1>
+          <p className="own-lead">{say('Read on in your own copy. When you come back, I’ll start from what you said.')}</p>
         </>
       ) : (
         <>
-          <p className="own-lead">Last time you said</p>
+          <p className="own-lead">{say('Last time you said')}</p>
           <blockquote className="own-last">{last?.text}</blockquote>
-          <p className="own-lead">That was {last?.chapter ?? book.chapter}. Have you read on since then?</p>
+          <p className="own-lead">{say('That was {chapter}. Have you read on since then?', { chapter: last?.chapter ?? book.chapter })}</p>
         </>
       )}
       <form className="own-form own-next" onSubmit={submit}>
-        <label>Where you are next
-          <input value={next} onChange={(e) => setNext(e.target.value)} maxLength={60} placeholder="The next chapter’s number or name" autoComplete="off" />
+        <label>{say('Where you are next')}
+          <input value={next} onChange={(e) => setNext(e.target.value)} maxLength={60} placeholder={say('The next chapter’s number or name')} autoComplete="off" />
         </label>
         <div className="own-actions">
-          <Button type="submit" disabled={!next.trim()}>Next chapter</Button>
-          <Button type="button" tone="ghost" onClick={onEnd}>I’ve finished the book</Button>
+          <Button type="submit" disabled={!next.trim()}>{say('Next chapter')}</Button>
+          <Button type="button" tone="ghost" onClick={onEnd}>{say('I’ve finished the book')}</Button>
         </div>
       </form>
     </div>

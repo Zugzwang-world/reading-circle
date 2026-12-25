@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { languageOf } from '../../engine/languages'
 import type { Thought } from '../../engine/types'
 import { Knot, ThreadPath } from '../../thread'
+import { say } from '../../engine/words'
 
 const X = 14
 
@@ -49,7 +50,7 @@ export default function OwnThread({ thoughts }: { thoughts: Thought[] }) {
 
   if (!thoughts.length) return null
   return (
-    <section className="own-thread" aria-label="What you have said about this book">
+    <section className="own-thread" aria-label={say('What you have said about this book')}>
       <svg className="own-thread__line" width={X * 2} height={shape.height} aria-hidden>
         {shape.height > 0 && <ThreadPath d={d} width={3} />}
         {shape.knots.map((y, i) => <Knot key={i} x={X} y={y} r={7} />)}

@@ -1,0 +1,38 @@
+/* photographing one's own notes */
+.notes { max-width: 560px; }
+.notes-rule { font-size: var(--step-2); line-height: 1.25; font-weight: 420; max-width: 26ch; text-wrap: pretty; }
+.notes-lang { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: var(--tap); font-weight: 560; }
+.notes-lang select { min-height: var(--tap); padding: 0 14px; border: 0; border-radius: 8px; background: var(--indigo-700); color: var(--cotton); font-size: 1rem; font-weight: 600; font-family: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Tamil Variable', 'Anek Telugu Variable', 'Anek Gujarati Variable', 'Anek Kannada Variable', 'Anek Malayalam Variable', 'Anek Gurmukhi Variable', 'Anek Odia Variable', sans-serif; }
+.notes-take { gap: 10px 22px; }
+.notes-take .kit-main { min-height: 58px; font-size: var(--step-1); }
+.notes-choose { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; text-decoration: underline 1.5px dashed; text-underline-offset: 6px; cursor: pointer; }
+.notes-lang select:focus-visible, .notes-choose:focus-within { outline: 3px solid var(--turmeric); outline-offset: 3px; border-radius: 6px; }
+.notes-promise { color: var(--indigo-100); line-height: 1.5; max-width: 50ch; }
+.notes-mine { justify-self: start; margin-left: -.9rem; }
+.notes-say { display: grid; gap: 10px; }
+.notes-say h1 { font-size: var(--step-3); line-height: 1.06; }
+.own-write { display: grid; justify-items: start; margin-top: 10px; color: var(--indigo-100); }
+.own-write .kit-ghost { margin-left: -.9rem; color: var(--cotton); }
+
+/* the photo, with the thread going under its rows */
+.sewn { position: relative; width: 100%; margin: 0; border-radius: 4px; overflow: hidden; background: var(--indigo-950); box-shadow: 0 30px 50px -26px rgb(4 6 24 / .9); }
+.sewn img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(.42) saturate(.6); }
+.sewn svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* the notes, read: a slip of cotton paper, each row on a running stitch */
+.slip { position: relative; list-style: none; margin: 0; padding: 14px 22px 26px; border-radius: 3px 8px 8px 3px; background: linear-gradient(94deg, var(--cotton-deep), var(--cotton) 10%); color: var(--ink); font-size: clamp(1.2rem, 1.1rem + .5vw, 1.45rem); line-height: 1.4; box-shadow: 0 26px 46px -26px rgb(4 6 24 / .9); }
+.slip li { position: relative; min-height: 48px; padding: 14px 0 7px; overflow-wrap: anywhere; animation: slip-row 480ms var(--ease-out) calc(var(--i) * 110ms) backwards; }
+.slip li::after { content: ''; position: absolute; inset: auto 0 0; height: 2.5px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--turmeric) 0 11px, transparent 11px 18px); transform-origin: left; animation: slip-stitch 620ms var(--ease-out) calc(var(--i) * 110ms) backwards; }
+.slip li:focus-visible { outline: 2.5px solid var(--turmeric-deep); outline-offset: 2px; border-radius: 3px; }
+.slip [data-w] { cursor: text; border-radius: 3px; padding: 5px 0; }
+.slip [data-fixing] { background: var(--turmeric); box-shadow: 0 0 0 3px var(--turmeric); }
+@media (hover: hover) { .slip [data-w]:hover { background: var(--turmeric-wash); } }
+@keyframes slip-row { from { opacity: 0; transform: translateY(8px); } }
+@keyframes slip-stitch { from { transform: scaleX(0); } }
+.slip-note { color: var(--indigo-100); line-height: 1.45; }
+.slip-fix { display: grid; gap: 14px; }
+.slip-fix label { display: grid; gap: 8px; font-weight: 600; }
+.slip-fix input { width: 100%; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 6px; background: var(--cotton); color: var(--ink); font-size: var(--step-2); }
+.slip-fix input:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .slip li, .slip li::after { animation: none; } }
+@media (min-width: 900px) { .sewn { max-width: 420px; } }

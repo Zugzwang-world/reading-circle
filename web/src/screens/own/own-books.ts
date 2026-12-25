@@ -2,6 +2,7 @@
 // What a reader says is kept twice, for two uses: as a knot on their thread, and in `said`, which is all Sarvam is told.
 import { addThought, finishBook, now, setReader, type OwnBook } from '../../engine/store'
 import type { LangCode, Thought } from '../../engine/types'
+import { say as inWords } from '../../engine/words'
 
 export const threadId = (id: string) => `own:${id}`
 // The cover is woven from this family of cloth; the title decides the pattern.
@@ -31,7 +32,7 @@ export function keepAndFinish(book: OwnBook, text: string, by: Thought['by'], la
 export function tidyChapter(typed: string): string {
   const text = typed.trim().replace(/\s+/g, ' ')
   const number = /^(?:chapter\s*)?(\d+)$/i.exec(text)
-  return number ? `Chapter ${number[1]}` : text
+  return number ? inWords('Chapter {n}', { n: number[1] }) : text
 }
 // The next chapter can only be guessed when this one has a number.
 export function chapterAfter(chapter: string): string {

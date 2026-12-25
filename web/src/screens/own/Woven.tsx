@@ -2,8 +2,9 @@
 import { routes } from '../../engine/router'
 import type { OwnBook } from '../../engine/store'
 import type { Thought } from '../../engine/types'
-import { Cloth } from '../../thread'
-import { OWN_KIND } from './own-books'
+import { MyCloth } from '../../thread/own'
+import { OWN_KIND, threadId } from './own-books'
+import { say } from '../../engine/words'
 
 export default function Woven({ book, thoughts }: { book: OwnBook; thoughts: Thought[] }) {
   const kept = [...thoughts].reverse().find((t) => t.kind === 'keep')
@@ -11,16 +12,16 @@ export default function Woven({ book, thoughts }: { book: OwnBook; thoughts: Tho
   return (
     <div className="own-step own-woven">
       <figure data-kind={OWN_KIND}>
-        <Cloth seed={book.title} kind={OWN_KIND} progress={1} animate className="own-woven__cloth" />
+        <MyCloth book={{ id: threadId(book.id), kind: OWN_KIND }} className="own-woven__cloth" />
         {kept && <figcaption><blockquote lang={kept.lang}>{kept.text}</blockquote></figcaption>}
       </figure>
-      <h1>You finished {book.title}</h1>
+      <h1>{say('You finished {title}', { title: book.title })}</h1>
       <p className="own-lead">
-        This cloth is made of {thoughts.length} {thoughts.length === 1 ? 'knot' : 'knots'} from {chapters} {chapters === 1 ? 'chapter' : 'chapters'}, all in your words.
+        {say(thoughts.length === 1 ? 'This cloth is made of 1 knot, in your words.' : chapters === 1 ? 'This cloth is made of {n} knots from 1 chapter, all in your words.' : 'This cloth is made of {n} knots from {chapters} chapters, all in your words.', { n: thoughts.length, chapters })}
       </p>
       <div className="own-actions">
-        <a className="kit-button kit-main" href={`#${routes.shelf}`}>Pick the next book</a>
-        <a className="kit-button kit-ghost" href={`#${routes.thread}`}>See my whole thread</a>
+        <a className="kit-button kit-main" href={`#${routes.shelf}`}>{say('Pick the next book')}</a>
+        <a className="kit-button kit-ghost" href={`#${routes.thread}`}>{say('See my whole thread')}</a>
       </div>
     </div>
   )

@@ -16,6 +16,7 @@ export const stations: Record<Product, { name: string; verb: string; endpoint: s
   Mayura: { name: 'Mayura', verb: 'carried it', endpoint: '/translate', motif: 'carry' },
   'Sarvam Translate': { name: 'Translate', verb: 'carried it', endpoint: '/translate', motif: 'carry' },
   EmbeddingGemma: { name: 'EmbeddingGemma', verb: 'placed it', endpoint: '/v2/embeddings', motif: 'near' },
+  'Sarvam Vision': { name: 'Vision', verb: 'read it', endpoint: '/doc-ai/v1/job/parse', motif: 'listen' },
   'This app': { name: 'This app', verb: 'had it ready', endpoint: 'No call was made', motif: 'write' },
 }
 
@@ -67,7 +68,7 @@ export function sentence(step: TraceStep): string {
 
 // What the reader ended up with: the last thing written, said or carried that a check did not stop.
 // A check that found fault carries the note itself, so the writing just before it is the part that was held back.
-const makes: Product[] = ['Sarvam 105B', 'Bulbul', 'Mayura', 'Sarvam Translate']
+const makes: Product[] = ['Sarvam 105B', 'Bulbul', 'Mayura', 'Sarvam Translate', 'Sarvam Vision']
 export function cameOut(steps: TraceStep[]): { step?: TraceStep; text: string } {
   const made = steps.filter((s) => makes.includes(s.product) && s.output)
   const passed = made.filter((s) => !s.rejected && !steps[steps.indexOf(s) + 1]?.rejected)

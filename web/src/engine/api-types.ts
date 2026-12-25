@@ -4,7 +4,7 @@ import type { LangCode, MarkResult } from './types.js'
 // One step Sarvam did. Every reply carries its steps, so the app can show a reader exactly what happened.
 export type TraceStep = {
   // 'This app' is a step no model did, such as using a question that was written ahead of time.
-  product: 'Sarvam 105B' | 'Sarvam Prism' | 'Saaras' | 'Bulbul' | 'Mayura' | 'Sarvam Translate' | 'EmbeddingGemma' | 'This app'
+  product: 'Sarvam 105B' | 'Sarvam Prism' | 'Saaras' | 'Bulbul' | 'Mayura' | 'Sarvam Translate' | 'EmbeddingGemma' | 'Sarvam Vision' | 'This app'
   model: string
   did: string // plain words: "Compared your answer with line 17"
   ms: number // measured, or 0 when the reply came from our cache
@@ -64,5 +64,5 @@ export type DiscussRequest = { book: string; lang: LangCode; said: { section: st
 export type DiscussReply = Traced & { said: number | null; say: string | null; ask: string | null; sectionId: string; lineId: string; line: string }
 // POST /api/handwriting?lang  (a photo as the body): the reader's own handwritten notes about their book
 // found: 'book' means it read like the book's own words, so nothing of it is sent back.
-export type VisionStep = Omit<TraceStep, 'product'> & { product: 'Sarvam Vision' }
+export type VisionStep = TraceStep & { product: 'Sarvam Vision' }
 export type HandwritingReply = Traced & { found: 'notes' | 'nothing' | 'book'; lines: string[]; lang: LangCode; step: VisionStep }
