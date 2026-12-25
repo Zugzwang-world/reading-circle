@@ -10,6 +10,8 @@ import { MyCloth } from '../thread/own'
 import { Button, Icon } from '../ui/parts'
 import BookCover from './shelf/BookCover'
 import SectionKnots from './shelf/SectionKnots'
+import Chapters from './shelf/Chapters'
+import { chaptersOf } from '../books/long/chapters'
 import { carrying, land, letGo } from './shelf/handoff'
 import { growPage } from './shelf/room'
 import { kindOf } from './shelf/kinds'
@@ -24,6 +26,7 @@ export default function BookDoor({ book }: { book: Book }) {
   const place = placeIn(book, progress)
   const kept = thoughts.filter((t) => t.bookId === book.id && t.kind === 'keep')
   const minutes = book.sections.reduce((sum, s) => sum + s.minutes, 0)
+  const chapters = chaptersOf(book).length // a whole book is shown chapter by chapter
   const still = useReducedMotion()
 
   const cover = useRef<HTMLDivElement>(null)
@@ -98,8 +101,10 @@ export default function BookDoor({ book }: { book: Book }) {
               </section>
             )}
             <section className="door-sections">
-              <h2>{say(book.sections.length === 1 ? 'One short section, {minutes} minutes in all' : '{n} short sections, {minutes} minutes in all', { n: book.sections.length, minutes })}</h2>
-              <SectionKnots book={book} progress={progress} hereId={place.started ? place.section.id : undefined} onPick={start} />
+              <h2>{chapters ? say('{n} chapters, about {hours} hours', { n: chapters, hours: Math.round(minutes / 60) }) : say(book.sections.length === 1 ? 'One short section, {minutes} minutes in all' : '{n} short sections, {minutes} minutes in all', { n: book.sections.length, minutes })}</h2>
+              {chapters
+                ? <Chapters book={book} progress={progress} hereId={place.started ? place.section.id : undefined} start={finishedAt || place.allDone ? undefined : place.section.chapter?.number} onPick={start} />
+                : <SectionKnots book={book} progress={progress} hereId={place.started ? place.section.id : undefined} onPick={start} />}
             </section>
             <p className="door-moment"><i aria-hidden="true" />{say('After each section: {moment}.', { moment: say(kindOf(book.kind).moment).toLowerCase() })}</p>
           </div>

@@ -6,7 +6,7 @@ export type LangCode =
   | 'en-IN' | 'hi-IN' | 'bn-IN' | 'ta-IN' | 'te-IN' | 'mr-IN' | 'gu-IN' | 'kn-IN' | 'ml-IN' | 'pa-IN' | 'od-IN'
 
 export type Line = { id: string; text: string }
-export type Paragraph = { id: string; lines: Line[] }
+export type Paragraph = { id: string; lines: Line[]; verse?: true } // verse: each line stands on its own
 
 // One answer, found in one line of the section. Written in the book's own language.
 export type Ask = { question: string; expected: string; proofLineId: string }
@@ -19,6 +19,7 @@ export type Section = {
   paragraphs: Paragraph[]
   moment?: SectionMoment // what the special moment needs for this section
   ask?: Ask // a question written ahead of time, for when Sarvam cannot give us one
+  chapter?: { number: number; title: string } // a whole book shown chapter by chapter; title is '' when the number is all it has
 }
 
 export type Credit = {
@@ -46,7 +47,10 @@ export type Book = {
   part?: true // the app holds only some of this book, so nothing may say that the reader finished it
 }
 
-export type Character = { id: string; name: string; who: string } // who: one line, no spoilers past section 1
+// who: one line, true from their first appearance, giving nothing away.
+// called: the ways the text names them, when the name and its last word are not enough.
+// speaksIn: sections where they speak though the lines never name them ("said his lady"). They come on stage there first.
+export type Character = { id: string; name: string; who: string; called?: string[]; speaksIn?: string[] }
 
 // A reading of the text by a real person. Never invented: a name, a date and a source every time.
 export type View = {

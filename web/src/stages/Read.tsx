@@ -4,6 +4,7 @@ import { AnimatePresence, useMotionValueEvent, useReducedMotion } from 'motion/r
 import type { StageProps } from '../engine/stage-types'
 import type { LangCode } from '../engine/types'
 import { languageOf } from '../engine/languages'
+import { placeInChapter } from '../books/long/chapters'
 import { numberedLines } from '../engine/lines'
 import { addThought, removeThought, toggleBookmark, updateSection, useReader } from '../engine/store'
 import { Bead } from '../thread'
@@ -212,7 +213,10 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
 
   const heldPlace = held ? places?.lines[held] : undefined
   const nth = book.sections.findIndex((s) => s.id === section.id) + 1
+  const inChapter = placeInChapter(book, section) // a whole book says where it is by chapter
+  const where = inChapter ? say('Chapter {c}, part {p} of {all}', { c: inChapter.chapter.number, p: inChapter.part, all: inChapter.chapter.sections.length }) : say('Section {n} of {all}', { n: nth, all: book.sections.length })
   const readerLang = languageOf(lang)
+  const readerFace = { fontFamily: `'${readerLang.font}', var(--ui)` }
   const its = languageOf(book.language)
   const titleIn = languageOf(drawnIn(section.title, book.language))
 
@@ -222,7 +226,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
       <div className="read-sheet" ref={sheet} data-numbers={numbersOut ? 'out' : undefined} data-note-open={theirs.open ? '' : undefined}>
         <div className="read-hem" aria-hidden="true" />
         <header className="read-head" lang={book.language}>
-          <p className="read-where" lang={book.sections.length > 1 ? wordsLang() : drawnIn(book.title, book.language)}>{book.sections.length > 1 ? say('Section {n} of {all}', { n: nth, all: book.sections.length }) : say(book.title)}</p>
+          <p className="read-where" lang={book.sections.length > 1 ? wordsLang() : drawnIn(book.title, book.language)}>{book.sections.length > 1 ? where : say(book.title)}</p>
           <h1 lang={titleIn.code} className={titleIn.code !== 'en-IN' ? 'read-title-indic' : ''} style={titleIn.code !== 'en-IN' ? { fontFamily: `'${titleIn.font}', var(--display)` } : undefined}>{say(section.title)}</h1>
           {opensOnVerse && (
             <VerseOpening
@@ -236,7 +240,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
           </div>
           {translation.offered && (
             <div className="read-translated" data-state={translation.state} lang={wordsLang()} aria-live="polite">
-              {translation.state === 'waiting' && <><Bead state="thinking" size={28} /><p>{sayWith('Putting this section into {language}. The original is here meanwhile.', { language: <b lang={lang} style={{ fontFamily: `'${readerLang.font}', var(--ui)` }}>{readerLang.name}</b> })}</p></>}
+              {translation.state === 'waiting' && <><Bead state="thinking" size={28} /><p>{sayWith('Putting this section into {language}. The original is here meanwhile.', { language: <b lang={lang} style={readerFace}>{readerLang.name}</b> })}</p></>}
               {translation.state === 'ready' && <><p>{say('Translated by Sarvam. Tap a line to see the original.')}</p><button type="button" onClick={() => translation.show(false)}>{say('Show it all in {language}', { language: say(its.english) })}</button></>}
               {translation.state === 'none' && <button type="button" onClick={() => translation.show(true)}>{say('Show this in {language}', { language: say(readerLang.english) })}</button>}
               {translation.state === 'failed' && <><p>{say('The translation did not come through. Here is the original.')}</p><button type="button" onClick={translation.retry}>{say('Try again')}</button></>}
@@ -250,7 +254,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
           {section.paragraphs.map((p) => (
             <Fragment key={p.id}>
               {verse && !opensOnVerse && p.id === verseParagraph && <Verse reference={verse.ref} original={verse.original} />}
-              <p>{p.lines.map((l) => <Fragment key={l.id}>{line(l.id, l.text)}{' '}</Fragment>)}</p>
+              <p className={p.verse ? 'read-verse' : undefined}>{p.lines.map((l) => <Fragment key={l.id}>{line(l.id, l.text)}{' '}</Fragment>)}</p>
             </Fragment>
           ))}
         </article>

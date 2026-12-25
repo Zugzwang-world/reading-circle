@@ -1,4 +1,4 @@
-.strand { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.strand { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .strand[data-held] { cursor: grabbing; }
 .strand-thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 @media (max-width: 899px) { .strand-thread { height: 130px; will-change: transform; } } /* its own small sheet, so redrawing the thread never redraws the page */

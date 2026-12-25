@@ -19,7 +19,7 @@ export const cabuliwallah: Book = {
   names: ["Mini", "Rahmun", "Cabuliwallah", "Cabul", "Calcutta", "Bhola", "Ramdayal", "Protrap Singh", "Kanchanlata", "Abdurrahman", "Rampuri", "Durga", "Kailas", "Bhairavi", "Parbati", "Puja", "Afghanistan"],
   characters: [
     { id: "mini", name: "Mini", who: "A girl of five who is never quiet" },
-    { id: "cabuliwallah", name: "The Cabuliwallah", who: "A fruit seller from Kabul, with a big bag" },
+    { id: "cabuliwallah", name: "The Cabuliwallah", who: "A fruit seller from Kabul, with a big bag", called: ["Cabuliwallah", "Rahmun"] },
     { id: "father", name: "Mini's father", who: "A writer, who tells the story" },
   ],
   sections: [

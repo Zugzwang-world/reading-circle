@@ -19,6 +19,7 @@ import { placeFor } from './novel/places'
 import { sentences } from './novel/sentences'
 import { SideThread } from './novel/SideThread'
 import { sidesSoFar, sideText } from './novel/sides'
+import { steersFor, wantsSteers } from './novel/steers'
 import { Theatre } from './novel/Theatre'
 import { WrittenPage } from './novel/WrittenPage'
 import { useReadAloud } from './novel/useReadAloud'
@@ -37,6 +38,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const [tugged, setTugged] = useState<string | null>(null)
   const [steer, setSteer] = useState('')
   const [written, setWritten] = useState<Written | null>(null)
+  const [then, setThen] = useState('') // what their idea became, when it needed something from after the story's time
   const [beat, setBeat] = useState(-1) // which sentence the puppets are playing
   const [swings, setSwings] = useState(0) // each pull sets the lamp swinging
   const [settled, setSettled] = useState(false) // every word has arrived
@@ -47,6 +49,19 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const voice = useReadAloud()
   const turn = useRef(0) // a late reply to an earlier steer is ignored
 
+  // Where nobody wrote choices for this section, Sarvam suggests some. Without them the reader's own idea still works.
+  const [suggested, setSuggested] = useState<string[]>([])
+  useEffect(() => {
+    if (!wantsSteers(book, section)) return
+    let gone = false
+    const asked = performance.now()
+    steersFor(book, section, lang).then((reply) => {
+      if (gone) return
+      setSuggested(reply.steers)
+      showTrace('Thought of what could happen next', reply.trace, asked)
+    }, () => {})
+    return () => { gone = true; setSuggested([]) }
+  }, [book, section, lang])
   // The curtain lifts once, just after the screen has settled.
   useEffect(() => {
     if (open) return
@@ -70,7 +85,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   }, [people, steer, phase, book])
   const mood = steer && phase !== 'next' ? moodOf(steer) : 'plain'
   const onStage = phase === 'writing' || phase === 'alone' || phase === 'page'
-  const place = useMemo(() => placeFor(book.id, section.id, onStage ? steer : ''), [book, section, onStage, steer])
+  const place = useMemo(() => placeFor(book.id, section.id, onStage ? steer : '', section.chapter?.number), [book, section, onStage, steer])
   const script = useMemo(() => (written && phase === 'page' ? sentences(written.text) : []), [written, phase])
   // Without motion the puppets hold the one picture that tells the most.
   const playing = still ? tellingBeat(cast, script) : beat
@@ -104,12 +119,13 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   async function takeTurn(where: string) {
     const mine = ++turn.current
     voice.stop()
-    setSteer(where); setBeat(-1); setSettled(false)
+    setSteer(where); setBeat(-1); setSettled(false); setThen('')
     setPhase('writing')
     try {
       const reply = await api.continueStory({ book: book.id, section: section.id, characterId: picked ?? undefined, steer: where, lang })
       if (mine !== turn.current) return
       showTrace('Wrote on from your steer', reply.trace)
+      setThen(reply.then ?? '')
       show(reply.text.trim(), 'together')
     } catch (err) {
       if (mine !== turn.current) return
@@ -129,11 +145,12 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const more = nextSection(book, section.id)
   const onward = more ? say('Keep a line, then read on') : say('Take one line with you')
   const lastLine = section.paragraphs.at(-1)?.lines.at(-1)?.text ?? ''
-  const steers = section.moment?.steers ?? []
+  const byHand = section.moment?.steers
+  const steers = byHand?.length ? byHand : suggested
   const views = section.moment?.views ?? []
   const label = written?.by === 'together' ? say('Written by you and Sarvam, not by {author}.', { author: say(book.author) }) : say('Written by you, not by {author}.', { author: say(book.author) })
 
-  const goesTo = steers.includes(steer) ? say(steer) : steer // ours is in our table, the reader's own words stay as they are
+  const goesTo = byHand?.includes(steer) ? say(steer) : steer // ours is in our table; the reader's own words and suggestions stay as they are
   const heading = {
     side: chosen ? say('You are with {name}', { name: say(chosen.name) }) : say('Whose side are you on?'),
     next: say('What happens next?'),
@@ -171,10 +188,11 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
 
         {phase === 'next' && (
           <div className="novel-next">
+            {!byHand?.length && steers.length > 0 && <p className="novel-by">{say('Suggested by Sarvam, not from the book.')}</p>}
             <ul className="novel-steers">
               {steers.map((s, i) => (
                 <motion.li key={s} initial={{ opacity: 0, x: still ? 0 : 36 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: still ? 0 : 0.12 + i * 0.07, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
-                  <button type="button" onClick={() => takeTurn(s)}><span>{say(s)}</span><Icon name="arrow" /></button>
+                  <button type="button" onClick={() => takeTurn(s)}><span>{byHand?.length ? say(s) : s}</span><Icon name="arrow" /></button>
                 </motion.li>
               ))}
             </ul>
@@ -205,7 +223,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
 
         {phase === 'page' && written && (
           <motion.div className="novel-written" initial={{ opacity: 0, y: still ? 0 : 60 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
-            <WrittenPage key={written.turn} before={{ text: lastLine, lang: book.language, author: book.author }} text={written.text} lang={lang} label={label}
+            <WrittenPage key={written.turn} before={{ text: lastLine, lang: book.language, author: book.author }} text={written.text} lang={lang} label={then ? `${label} ${say('In {year} it goes like this: {then}', { year: book.year, then })}` : label}
               kept={kept} editing={editing} still={still}
               onEdit={(text) => setWritten({ ...written, text })}
               onBeat={(_, index) => setBeat(index)} onWritten={() => setSettled(true)} />

@@ -3,6 +3,7 @@
 // Without words it opens the talk from something they said while reading. After the third answer it closes, on their own words.
 // It never grades, and never says what a scripture means. Prism checks every reply before it is shown.
 import type { DiscussReply, TraceStep } from '../src/engine/api-types.js'
+import { chaptersOf } from '../src/books/long/chapters.js'
 import { numberedLines } from '../src/engine/lines.js'
 import type { Book, LangCode, Line, Section } from '../src/engine/types.js'
 import { askJson, isWrittenIn, realText } from '../lib/chat.js'
@@ -11,12 +12,13 @@ import { Problem, englishName, findSection, readJson, readLang, readText, serve 
 import { understood } from '../lib/mixed.js'
 import { translateSection } from '../lib/pages.js'
 import { json, translateLines } from '../lib/sarvam.js'
-import { cut } from '../lib/trace.js'
+import { cut, named, quoted } from '../lib/trace.js'
 import { getBook } from '../src/books/index.js'
 
 const ANSWERS = 3 // the reply to the third answer is the last one
 const TRIES = 3
 const MOST_SHARED = 6 // words in a row that a reply may take from its line, which is already on the page
+const MOST_LINES = 240 // of a whole novel, the most that goes to a model at once
 const LETTERS = ['A', 'B', 'C'] as const // three replies are written each time, and Prism picks between them
 
 type BookLine = Line & { n: number; section: Section }
@@ -91,7 +93,7 @@ export default serve({
     if (!book) throw new Problem(404, 'That book is not on the shelf.')
     const lang = readLang(body.lang)
     const language = englishName(lang)
-    const lines = linesOf(book)
+    const lines = linesOf(partsFor(book, [...listOf(body.rounds), ...listOf(body.said)].map((s) => String(s.section))))
     const said = listOf(body.said).slice(0, 8).map((s) => ({ text: cut(readText(s.text, 'thought', 2000), 300), line: find(book, lines, s.section, s.line) }))
     const rounds: Round[] = listOf(body.rounds).slice(0, ANSWERS).map((r) => ({
       words: cut(String(r.words ?? ''), 600), say: cut(String(r.say ?? ''), 400), ask: cut(String(r.ask ?? ''), 200), line: find(book, lines, r.section, r.line),
@@ -195,6 +197,7 @@ export default serve({
         Object.assign({}, ...candidates.map((_, i) => questionsFor(book, LETTERS[i], mode)), candidates.length > 1 && { best: bestOf(candidates.length, mode) }),
         'Checked each reply against the book, and picked the one closest to what you said',
       )
+      named(check, namesFor(candidates.map((c) => c.say)))
       trace.push(check)
       const inTheirMouth = (letter: string) => answers[`${letter}: puts words in your mouth`].noul ?? 1
       const passed = candidates
@@ -248,6 +251,7 @@ async function lineForTheEnd(free: BookLine[], first: string, last: string, trac
     { best: { type: 'choice', instructions: 'Which line of the book stands closest to what the reader says in said_first and said_last, in its feeling or in the choice it shows?', criteria: Object.fromEntries(lines.map((_, i) => [`line ${i + 1}`, `line_${i + 1}`])) } },
     'Picked the line that stands closest to your first and last words',
   )
+  named(check, Object.fromEntries(lines.map((l, i) => [`line ${i + 1}`, quoted(l.text)])))
   const fit = answers.best.probabilities ?? {}
   const fits = lines.map((_, i) => fit[`line ${i + 1}`] ?? 0)
   const best = lines[fits.indexOf(Math.max(...fits))]
@@ -262,6 +266,24 @@ async function fromUs(sentences: string[], lang: LangCode, trace: TraceStep[]): 
   const { texts, step } = await translateLines(sentences, 'en-IN', lang, `Carried this into ${englishName(lang)}`)
   trace.push(step)
   return texts
+}
+
+// What each number in the check was about, for whoever looks at what was done. The three replies often open with the
+// same words, so they are told apart by their order, which is the order the writing step shows them in.
+const ABOUT: Record<string, string> = {
+  'manner: repeats': 'gives your words back', 'manner: judges': 'judges you', 'manner: explains': 'says what the book means',
+  'hears your answer: newest': 'takes up what you just said', 'hears your answer: older': 'goes back to what you said before',
+}
+function namesFor(replies: string[]): Record<string, string> {
+  const names: Record<string, string> = {}
+  replies.forEach((_, i) => {
+    const letter = LETTERS[i], which = replies.length > 1 ? `${['first', 'second', 'third'][i]} reply` : 'the reply'
+    names[`best: ${letter}`] = `closest to you: ${which}`
+    for (const about of ['strays from its line', 'puts words in your mouth', 'tests you', 'says what it means', 'asks about the child', ...Object.keys(ABOUT)]) {
+      names[`${letter}: ${about}`] = `${which} ${ABOUT[about] ?? about}`
+    }
+  })
+  return names
 }
 
 // The manner question is worded as in reflect.ts, where it was tried on replies labelled beforehand.
@@ -316,9 +338,23 @@ const bestOf = (count: number, mode: keyof typeof BEST): PrismQuestion => ({
 })
 
 // ---- the book as one run of lines ----
-function linesOf(book: Book): BookLine[] {
+// A short book goes whole. A whole novel never does: only the parts the reader reached and spoke about,
+// those of this talk first.
+function partsFor(book: Book, spoken: string[]): Section[] {
+  if (!chaptersOf(book).length) return book.sections
+  const wanted = [...new Set(spoken)].flatMap((id) => book.sections.find((s) => s.id === id) ?? [])
+  const parts = new Set<Section>()
+  let lines = 0
+  for (const section of wanted.length ? wanted : book.sections.slice(-1)) {
+    lines += numberedLines(section).length
+    if (parts.size && lines > MOST_LINES) break
+    parts.add(section)
+  }
+  return book.sections.filter((s) => parts.has(s))
+}
+function linesOf(sections: Section[]): BookLine[] {
   let n = 0
-  return book.sections.flatMap((section) => numberedLines(section).map((l) => ({ id: l.id, text: l.text, n: ++n, section })))
+  return sections.flatMap((section) => numberedLines(section).map((l) => ({ id: l.id, text: l.text, n: ++n, section })))
 }
 const keyOf = (line: BookLine) => `${line.section.id}/${line.id}`
 function find(book: Book, lines: BookLine[], section: unknown, line: unknown): BookLine | undefined {

@@ -1,13 +1,13 @@
 // Where each puppet stands and how it holds itself. Angles are in degrees at the joints;
 // for an arm, 0 hangs straight down and minus goes forward and up.
 import type { Actor, Mood } from './cast'
-import { isNamed } from './cast'
+import { isNamed, namedAt } from './cast'
 import { floorIn, gestureIn, goesOn, heldIn, withoutSpeech, type Floor, type Held } from './gestures'
 import { lightIn, type Light } from './light'
 import type { Place } from './places'
 
-// stride swings the legs apart, sit brings them both forward, and drop lowers the hips toward the floor (1 is all the way).
-export type Pose = { front: readonly [number, number]; back: readonly [number, number]; head: number; lean: number; legs: number; lift: number; sit?: number; drop?: number }
+// stride swings the legs apart, and drop lowers the hips toward the floor (1 is all the way).
+export type Pose = { front: readonly [number, number]; back: readonly [number, number]; head: number; lean: number; legs: number; lift: number; drop?: number }
 export const poses = {
   hang: { front: [4, -6], back: [-4, -6], head: 16, lean: 6, legs: 3, lift: -26 },
   rest: { front: [10, -42], back: [-16, -30], head: 0, lean: 0, legs: 7, lift: 0 },
@@ -25,7 +25,7 @@ export const poses = {
   weep: { front: [-46, -122], back: [-38, -128], head: 24, lean: 10, legs: 4, lift: -4 },
   greet: { front: [-58, -92], back: [-50, -98], head: 16, lean: 30, legs: 6, lift: -2 },
   laugh: { front: [34, -118], back: [-36, -104], head: -22, lean: -10, legs: 12, lift: 12 },
-  sit: { front: [-24, -58], back: [-34, -44], head: 4, lean: -3, legs: 5, lift: 0, sit: 82, drop: 0.86 },
+  sit: { front: [-24, -58], back: [-34, -44], head: 4, lean: -3, legs: 5, lift: 0, drop: 0.4 },
   point: { front: [-102, -4], back: [14, -52], head: -11, lean: 2, legs: 12, lift: 4 },
   reach: { front: [-82, -10], back: [-34, -34], head: -2, lean: 9, legs: 17, lift: 2 },
   shelter: { front: [-34, -112], back: [-14, -30], head: 0, lean: 2, legs: 14, lift: 0 },
@@ -58,8 +58,7 @@ export function choosing(cast: Actor[], picked: string | null, tugged: string | 
 // Who a sentence is about: the first person it names, or whoever acted last when it goes on with "he" or "she".
 // When it names nobody, the turn passes along the row.
 function actorOf(cast: Actor[], sentence: string, beat: number, last: number): { who: number; sure: boolean } {
-  const at = (name: string) => { const whole = sentence.indexOf(name); return whole >= 0 ? whole : sentence.indexOf(name.split(/\s+/).at(-1) ?? name) }
-  const named = cast.map((a, i) => ({ i, at: isNamed(a.name, sentence) ? at(a.name) : -1 })).filter((n) => n.at >= 0).sort((a, b) => a.at - b.at)
+  const named = cast.map((a, i) => ({ i, at: namedAt(a, sentence, true) })).filter((n) => n.at >= 0).sort((a, b) => a.at - b.at)
   if (named[0]) return { who: named[0].i, sure: true }
   return last >= 0 && goesOn(sentence) ? { who: last, sure: true } : { who: beat % cast.length, sure: false }
 }
@@ -110,6 +109,6 @@ export function acting(cast: Actor[], sentences: string[], beat: number, mood: M
 
 // One picture that tells the scene, for someone who has asked for no motion: the sentence with the most to show.
 export function tellingBeat(cast: Actor[], sentences: string[]): number {
-  const worth = sentences.map(withoutSpeech).map((s) => (heldIn(s) || floorIn(s) ? 2 : 0) + (gestureIn(s) && gestureIn(s) !== 'speak' ? 2 : 0) + (cast.some((a) => isNamed(a.name, s)) ? 1 : 0))
+  const worth = sentences.map(withoutSpeech).map((s) => (heldIn(s) || floorIn(s) ? 2 : 0) + (gestureIn(s) && gestureIn(s) !== 'speak' ? 2 : 0) + (cast.some((a) => isNamed(a, s, true)) ? 1 : 0))
   return worth.length ? worth.indexOf(Math.max(...worth)) : -1
 }

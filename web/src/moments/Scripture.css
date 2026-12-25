@@ -75,6 +75,33 @@
   .scripture[data-step='yours'] .scripture-ref { display: none; }
   .scripture[data-step='others'] :is(.scripture-original, .scripture-ref), .scripture[data-step='everyone'] :is(.scripture-original, .scripture-ref) { display: none; }
 }
+/* On a phone the verse, the question and the whole microphone have to be seen together. The verse keeps its size and
+   the rest sits closer: a smaller bead, and no room held for words until there are words to show. */
+@media (max-width: 899px) {
+  .scripture { padding-top: calc(var(--safe-t) + 44px); }
+  .scripture-verse { gap: 10px; }
+  .scripture-original { line-height: 1.4; }
+  .scripture[data-step='ask'] .scripture-side > section { gap: 10px; }
+  .scripture .VoiceBox .LiveWords { height: 2lh; margin-bottom: -16px; }
+  .scripture .VoiceBox:not([data-phase='recording'], [data-phase='writing']) .LiveWords { height: 0; margin-bottom: -2px; }
+  /* while the words arrive they take the credit's place, so the microphone stays under the finger */
+  .scripture[data-step='ask']:has(.VoiceBox:is([data-phase='recording'], [data-phase='writing'])) .scripture-ref { display: none; }
+  .scripture .VoiceBox-voice { gap: 2px; }
+  .scripture .VoiceBox-stage { height: 112px; }
+  .scripture .VoiceBox-mic { width: 92px; height: 92px; }
+  .scripture .VoiceBox-mic .bead { scale: .82; }
+  /* On a short screen the question and microphone stay at the foot while the verse scrolls above them. What comes
+     after the microphone's label, two quiet buttons and the space under them, stays below the edge until wanted. */
+  .scripture[data-step='ask'] .scripture-side { padding-top: 16px; }
+  .scripture[data-step='ask']:not(:has(.VoiceBox[data-phase='words'])) .scripture-side {
+    position: sticky; z-index: 1; bottom: calc(var(--safe-b) - 132px);
+    background: linear-gradient(transparent, var(--indigo-900) 16px);
+  }
+}
+/* A tall phone has no room to spare under the verse, so it gives up a little height. A short one scrolls to it anyway. */
+@media (max-width: 899px) and (min-height: 700px) {
+  .scripture:is([data-step='arriving'], [data-step='ask']) .verse-type { height: clamp(260px, 250px + var(--letters) * .6px, 41svh); }
+}
 /* On a wide screen the verse is a wall and the reader stands beside it. */
 @media (min-width: 900px) {
   .scripture { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1.55fr) minmax(320px, 1fr); gap: 0 clamp(40px, 6vw, 96px); padding: 84px clamp(40px, 6vw, 96px) 0; }

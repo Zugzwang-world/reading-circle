@@ -32,6 +32,9 @@
 .novel-skin { stroke: var(--indigo-950); stroke-width: 1.6; stroke-linejoin: round; }
 .novel-dress { stroke: var(--indigo-950); stroke-width: 1.6; stroke-linejoin: round; fill-opacity: .93; } /* the inked edge, and a little lamp coming through */
 .novel-hair { fill: var(--indigo-950); }
+/* Standing legs and seated ones are both there; sitting down changes which is seen. */
+.novel-seated { transition: opacity .35s var(--ease-out); }
+.novel-seated[data-off] { opacity: 0; }
 .novel-eye { fill: var(--cotton); }
 .novel-brow { fill: none; stroke: var(--indigo-950); stroke-width: 3.4; stroke-linecap: round; }
 .novel-holes { fill: none; stroke: var(--cotton); stroke-linecap: round; }
@@ -55,6 +58,7 @@
 [data-count='3'] strong, [data-count='4'] strong { font-size: var(--step-1); }
 .novel-pull-who { margin-top: 4px; max-width: 22ch; font-size: var(--step--1); line-height: 1.25; color: var(--indigo-100); text-wrap: balance; }
 [data-count='4'] .novel-pull-who { display: none; }
+@media (max-width: 899px) { [data-count='4'] strong[data-long] { font-size: calc(var(--step-1) * .86); font-stretch: 76%; letter-spacing: -.01em; } }
 
 /* the words beside it */
 .novel-panel { position: relative; padding: 18px 22px 0; max-width: 620px; margin-inline: auto; }
@@ -67,6 +71,7 @@
 .novel-or { font-size: var(--step-1); font-weight: 600; }
 .novel-waiting { display: grid; place-items: center; min-height: 160px; }
 
+.novel-by { margin-bottom: -14px; color: var(--indigo-300); font-size: var(--step--1); }
 .novel-steers { list-style: none; margin: 0; padding: 0; width: 100%; }
 .novel-steers li { border-top: 1px solid var(--indigo-700); }
 .novel-steers li:last-child { border-bottom: 1px solid var(--indigo-700); }

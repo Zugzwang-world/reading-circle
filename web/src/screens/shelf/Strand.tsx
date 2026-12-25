@@ -269,7 +269,7 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
       <ul className="strand-books" aria-label={say('Books. Use the left and right arrow keys to move, Enter to open.')}>
         {books.map((book, i) => (
           <li key={book.id} ref={(el) => { items.current[i] = el; turners.current[i] = el?.querySelector<HTMLElement>('.hangbook'); dims.current[i] = el?.querySelector<HTMLElement>('.hangbook-dim') }} className="strand-item" data-kind={book.kind} data-focus={i === focus || undefined}>
-            <a href={`#${routes.book(book.id)}`} draggable={false} tabIndex={i === focus ? 0 : -1} onClick={(e) => onTap(e, i)} aria-label={say('{title}, by {author}', { title: say(book.title), author: say(book.author) })}>
+            <a href={`#${routes.book(book.id)}`} draggable={false} tabIndex={i === focus ? 0 : -1} onClick={(e) => onTap(e, i)} aria-label={`${say(book.title)}. ${say(book.author)}`}>
               <HangingBook book={book} finished={!!finished[book.id]} knots={knots(book)} title={say(book.title)} lang={wordsLang()} />
             </a>
           </li>

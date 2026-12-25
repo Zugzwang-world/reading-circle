@@ -2,6 +2,7 @@
 // so it never reaches a server. Links come from strangers: everything in one is checked before it is used.
 import { useSyncExternalStore } from 'react'
 import { getSection, getBook } from '../books'
+import { hasText } from '../books/long/load'
 import { languages } from './languages'
 import { numberedLines, type NumberedLine } from './lines'
 import type { Book, LangCode, Section } from './types'
@@ -87,6 +88,15 @@ export function unpack(packed: string): Opened {
   return { note, id: idOf(note) }
 }
 
+// Which book a link's note is tied in, so that its words can be fetched before the note is opened.
+export function bookOfPacked(packed: string): string | undefined {
+  try {
+    const bytes = Uint8Array.from(atob(packed.slice(0, LONGEST_LINK).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
+    const list: unknown = JSON.parse(new TextDecoder().decode(bytes))
+    return Array.isArray(list) && typeof list[1] === 'string' ? list[1] : undefined
+  } catch { return undefined }
+}
+
 // The same link opened twice is the same note.
 function idOf(note: Note): string {
   let a = 5381
@@ -112,7 +122,11 @@ function load(): Kept {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null')
     if (saved?.v !== 1) return fresh()
     // A book can change between two visits. A note whose line is gone is left out, so nothing can break on it.
-    const holds = (n: Note) => { const place = getSection(n.bookId, n.sectionId); return !!place && numberedLines(place.section).some((l) => l.id === n.lineId) }
+    // A whole book's words may not have been fetched yet: its notes are kept, never dropped for that.
+    const holds = (n: Note) => {
+      const place = getSection(n.bookId, n.sectionId)
+      return !!place && (!hasText(n.bookId) || numberedLines(place.section).some((l) => l.id === n.lineId))
+    }
     return { ...fresh(), ...saved, arrived: (saved.arrived ?? []).filter(holds), sent: (saved.sent ?? []).filter(holds) }
   } catch { return fresh() }
 }

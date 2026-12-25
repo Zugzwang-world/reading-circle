@@ -4,7 +4,7 @@
 .myThread-title { margin: 8px 0 0 42px; font-size: var(--step-4); font-weight: 780; font-stretch: 84%; line-height: .98; letter-spacing: -.018em; }
 .myThread-count { margin: 8px 0 0 42px; color: var(--indigo-100); }
 
-.longThread { padding: 0 22px; }
+.longThread { padding: 0 22px; -webkit-tap-highlight-color: transparent; }
 .longThread-box { position: relative; }
 .longThread-thread { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .longThread-knots { display: grid; gap: 34px; margin: 0; padding: 0; list-style: none; }

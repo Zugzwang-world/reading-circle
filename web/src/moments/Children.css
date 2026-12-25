@@ -4,7 +4,7 @@
 .children-ask h1 { font-size: var(--step-2); font-weight: 700; font-stretch: 90%; line-height: 1.14; }
 .children-ask p { margin-top: 4px; color: var(--indigo-100); font-size: 1rem; }
 
-.children-drawing { position: relative; width: min(100%, calc((100dvh - 340px) * .8)); min-width: min(100%, 260px); aspect-ratio: 4 / 5; margin: 0 auto; background: var(--cotton); border-radius: 6px; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; box-shadow: 0 14px 34px var(--indigo-950); overflow: hidden; transition: width var(--slow) var(--ease-out); }
+.children-drawing { position: relative; width: min(100%, calc((100dvh - 340px) * .8)); min-width: min(100%, 260px); aspect-ratio: 4 / 5; margin: 0 auto; background: var(--cotton); border-radius: 6px; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; box-shadow: 0 14px 34px var(--indigo-950); overflow: hidden; transition: width var(--slow) var(--ease-out); -webkit-tap-highlight-color: transparent; }
 .children-drawing canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .children-drawing-sheet { transition: transform 1.1s var(--ease-in-out); }
 .children-drawing[data-finished] { cursor: default; touch-action: auto; }

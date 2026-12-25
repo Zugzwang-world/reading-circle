@@ -6,6 +6,8 @@ import type { Kind } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
 import { dayInWords, say, wordsLang } from '../../engine/words'
 import { play } from '../../ui/sound'
+import { Icon } from '../../ui/parts'
+import { getBook } from '../../books'
 import { OwnCloth, useBands, weaveOf } from './OwnCloth'
 import { hang, type Hanging } from './hang'
 import { paintCloth } from './paint'
@@ -16,6 +18,7 @@ import './own.css'
 
 const TAIL = 46 // bare warp below the last band; it becomes the fringe
 const PAD = 40 // room around the cloth for it to swing in
+const THIN = 20 // with more bands than this a finger cannot pick one out, so the slip steps to its neighbours
 
 type Props = {
   book: { id: string; kind: Kind }
@@ -27,6 +30,7 @@ type Props = {
 export function ClothShow({ book, reader, nowDone, go = true, onHung }: Props) {
   const still = useReducedMotion()
   const bands = useBands(book, reader, nowDone)
+  const byChapter = !!getBook(book.id)?.sections[0]?.chapter
   const [hung, setHung] = useState(!!still)
   const [open, setOpen] = useState<number | null>(null)
   const frame = useRef<HTMLDivElement>(null), air = useRef<HTMLDivElement>(null)
@@ -91,7 +95,7 @@ export function ClothShow({ book, reader, nowDone, go = true, onHung }: Props) {
         )}
         <div ref={air} aria-hidden="true" />
         {hung && (
-          <div className="ownShow-bands" role="group" aria-label={say('Your cloth, one band for each section')} style={{ height: woven }}>
+          <div className="ownShow-bands" role="group" aria-label={say(byChapter ? 'Your cloth, one band for each chapter' : 'Your cloth, one band for each section')} style={{ height: woven }}>
             {bands.map((band, i) => (
               <button
                 key={band.evening.id} type="button" className="ownShow-band" aria-expanded={open === i} onClick={() => press(i)}
@@ -101,14 +105,14 @@ export function ClothShow({ book, reader, nowDone, go = true, onHung }: Props) {
           </div>
         )}
         <AnimatePresence>
-          {open !== null && <Lifted key={open} kind={book.kind} bands={bands} i={open} top={edges[open] * woven} tall={(edges[open + 1] - edges[open]) * woven} w={size.w} woven={woven} onClose={() => setOpen(null)} />}
+          {open !== null && <Lifted key={open} kind={book.kind} bands={bands} i={open} top={edges[open] * woven} tall={(edges[open + 1] - edges[open]) * woven} w={size.w} woven={woven} onClose={() => setOpen(null)} onStep={bands.length > THIN ? press : undefined} />}
         </AnimatePresence>
       </div>
       <motion.div className="ownShow-beam" aria-hidden="true" initial={false} animate={hung ? { y: 70, opacity: 0, rotate: 2 } : { y: 0, opacity: 1, rotate: 0 }} transition={still ? { duration: 0 } : { duration: 0.6, ease: [0.5, 0, 0.9, 0.5] }} />
       {!hung && go && <button type="button" className="ownShow-skip" onClick={lift}>{say('Tap to see it finished')}</button>}
       {hung && (
         <p className="ownShow-how">
-          {bands.some((b) => !b.plain) ? say('Your words chose these colours and shapes. Touch a band to read them.') : say('You kept your thoughts to yourself, so it is woven plain. Touch a band to see which section it is.')}
+          {bands.some((b) => !b.plain) ? say('Your words chose these colours and shapes. Touch a band to read them.') : say(byChapter ? 'You kept your thoughts to yourself, so it is woven plain. Touch a band to see which chapter it is.' : 'You kept your thoughts to yourself, so it is woven plain. Touch a band to see which section it is.')}
         </p>
       )}
     </div>
@@ -116,8 +120,8 @@ export function ClothShow({ book, reader, nowDone, go = true, onHung }: Props) {
 }
 
 // One band, off the cloth and in the hand, with a cotton slip of what was said.
-type LiftedProps = { kind: Kind; bands: Band[]; i: number; top: number; tall: number; w: number; woven: number; onClose: () => void }
-function Lifted({ kind, bands, i, top, tall, w, woven, onClose }: LiftedProps) {
+type LiftedProps = { kind: Kind; bands: Band[]; i: number; top: number; tall: number; w: number; woven: number; onClose: () => void; onStep?: (to: number) => void }
+function Lifted({ kind, bands, i, top, tall, w, woven, onClose, onStep }: LiftedProps) {
   const still = useReducedMotion()
   const canvas = useRef<HTMLCanvasElement>(null)
   const band = bands[i], { evening } = band
@@ -147,6 +151,12 @@ function Lifted({ kind, bands, i, top, tall, w, woven, onClose }: LiftedProps) {
           <p key={s.id} className="ownShow-said" lang={s.lang} style={s.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(s.lang).font}', var(--ui)` }}>{s.text}</p>
         ))}
         <p className="ownShow-why" lang={wordsLang()}>{whyOf(band)}</p>
+        {onStep && (
+          <p className="ownShow-step">
+            <button type="button" disabled={i === 0} onClick={() => onStep(i - 1)}><Icon name="back" /> {say('The band above')}</button>
+            <button type="button" disabled={i === bands.length - 1} onClick={() => onStep(i + 1)}>{say('The band below')} <Icon name="arrow" /></button>
+          </p>
+        )}
       </motion.div>
     </>
   )

@@ -4,6 +4,7 @@ import { getSection } from '../src/books/index.js'
 import { languages } from '../src/engine/languages.js'
 import type { Book, LangCode, Section } from '../src/engine/types.js'
 import { MissingKeyError, SarvamError, json } from './sarvam.js'
+import './long-books.js'
 
 // An error whose message is safe and useful to show the reader.
 export class Problem extends Error {

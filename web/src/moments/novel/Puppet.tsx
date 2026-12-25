@@ -1,31 +1,18 @@
-// One leather shadow puppet, drawn from simple shapes and tied at the joints: neck, waist, shoulders, elbows, hips.
-// The dots are holes punched in the leather, where the lamp shows through.
-import type { ReactNode } from 'react'
+// One leather shadow puppet, drawn from simple shapes and tied at the joints: neck, waist, shoulders, elbows, hips,
+// and, when it sits down, knees. The dots are holes punched in the leather, where the lamp shows through.
 import { motion } from 'motion/react'
 import type { Look } from './wardrobe'
 import { poses, type Placed, type Pose } from './staging'
 import type { Held } from './gestures'
 import { InHand } from './Things'
+import { SeatedLegs, SeatedSkirt, Stool } from './Seated'
+import { Holes, Joint, Rivet } from './joints'
 
-// Loosely tied, so a limb swings past its mark and settles, as leather on a string does.
-const loose = { type: 'spring', stiffness: 62, damping: 6.5, mass: 0.9 } as const
 const firm = { type: 'spring', stiffness: 90, damping: 14 } as const
 const swift = { type: 'spring', stiffness: 46, damping: 13 } as const
 const none = { duration: 0 } as const
 // Turn about the joint itself, which is always at 0,0 of the group.
 const pivot = { transformBox: 'view-box', originX: '0px', originY: '0px' } as const
-
-export function Joint({ x, y, angle, still, children }: { x: number; y: number; angle: number; still: boolean; children: ReactNode }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <motion.g initial={false} animate={{ rotate: angle }} transition={still ? none : loose} style={pivot}>{children}</motion.g>
-    </g>
-  )
-}
-export const Holes = ({ d, gap = 8, size = 3 }: { d: string; gap?: number; size?: number }) => (
-  <path className="novel-holes" d={d} strokeDasharray={`0 ${gap}`} strokeWidth={size} />
-)
-const Rivet = () => <circle className="novel-rivet" r="2.6" />
 
 function Arm({ x, y, angles, still, look, holds, lean = 0 }: { x: number; y: number; angles: readonly [number, number]; still: boolean; look: Look; holds?: Held; lean?: number }) {
   const leather = `url(#novel-${look.leather})`
@@ -106,19 +93,23 @@ function Torso({ look }: { look: Look }) {
 
 function Headwear({ look }: { look: Look }) {
   const cap = 'M-13-10C-42-16-46-56-32-74C-18-92 14-92 28-68C8-75-8-64-11-42Z' // hair close to the head
-  const hair = <path className="novel-hair" d={cap} />
+  const dyed = look.hair ? { fill: look.hair } : undefined
+  const hair = <path className="novel-hair" style={dyed} d={cap} />
   const cloth = { className: 'novel-dress', fill: look.sash }
   switch (look.head) {
-    case 'tuft': return <path className="novel-hair" d="M-13-12C-42-18-48-54-34-74L-42-84L-26-82L-24-96L-10-88L-2-101L8-88L20-94L22-80C30-74 29-68 28-64C10-74-8-66-12-44Z" />
-    case 'topknot': return <>{hair}<ellipse className="novel-hair" cx="-10" cy="-98" rx="13" ry="15" /><path d="M-20-86H2" stroke={look.sash} strokeWidth="6" /></>
+    case 'tuft': return <path className="novel-hair" style={dyed} d="M-13-12C-42-18-48-54-34-74L-42-84L-26-82L-24-96L-10-88L-2-101L8-88L20-94L22-80C30-74 29-68 28-64C10-74-8-66-12-44Z" />
+    case 'topknot': return <>{hair}<ellipse className="novel-hair" style={dyed} cx="-10" cy="-98" rx="13" ry="15" /><path d="M-20-86H2" stroke={look.sash} strokeWidth="6" /></>
     case 'cap': return <>{hair}<path {...cloth} d="M-42-62L-34-100Q2-112 26-92L31-64Q-6-74-42-62Z" /><Holes d="M-36-70Q-6-80 27-71" gap={7} size={3} /></>
     case 'turban': return <>{hair}<path {...cloth} d="M-44-58C-60-92-26-118 4-112C36-108 44-82 31-64C6-76-20-74-44-58Z" /><path {...cloth} d="M-40-62L-66-34L-46-38L-44-20L-30-54Z" /><Holes d="M-42-72C-20-92 10-94 34-78M-34-92C-14-106 12-106 28-96" gap={8} size={3} /></>
-    case 'bun': return <>{hair}<circle className="novel-hair" cx="-46" cy="-44" r="18" /><Holes d="M-46-30a14 14 0 1 1 .1 0" gap={7} size={4} /></>
-    case 'braid': return <>{hair}<path className="novel-hair" d="M-34-46C-56-30-48 0-58 28C-62 52-54 74-60 96L-50 96C-38 70-44 48-40 24C-34 0-36-20-22-34Z" /><Holes d="M-48-14C-50 20-56 50-55 84" gap={13} size={4} /></>
+    case 'bun': return <>{hair}<circle className="novel-hair" style={dyed} cx="-46" cy="-44" r="18" /><Holes d="M-46-30a14 14 0 1 1 .1 0" gap={7} size={4} /></>
+    case 'braid': return <>{hair}<path className="novel-hair" style={dyed} d="M-34-46C-56-30-48 0-58 28C-62 52-54 74-60 96L-50 96C-38 70-44 48-40 24C-34 0-36-20-22-34Z" /><Holes d="M-48-14C-50 20-56 50-55 84" gap={13} size={4} /></>
     case 'veil': return <><path {...cloth} d="M33-70C20-108-36-110-50-68C-64-26-58 24-76 78L-34 72C-24 34-20 6-12-6C-24-30-20-62 33-70Z" /><Holes d="M25-74C6-70-18-58-20-34C-20-16-26 24-38 62" gap={8} size={3.2} /></>
     case 'deerstalker': return <>{hair}<path {...cloth} d="M25-72L58-60Q54-50 27-58Z" /><path {...cloth} d="M-36-68L-68-54Q-62-44-34-54Z" /><path {...cloth} d="M-42-58C-46-104 28-114 33-62Q-4-74-42-58Z" /><path {...cloth} d="M-18-64Q-14-106 0-108Q14-104 14-68Z" /><ellipse {...cloth} cx="-9" cy="-111" rx="10" ry="5" /><ellipse {...cloth} cx="10" cy="-111" rx="10" ry="5" /></>
     case 'bowler': return <>{hair}<path {...cloth} d="M-36-66C-40-116 28-120 29-70Z" /><path {...cloth} d="M-54-66Q-44-58-34-66Q-4-78 28-70Q40-68 48-76Q52-60 32-58Q-4-66-36-54Q-54-52-54-66Z" /><Holes d="M-34-74Q-4-86 27-78" gap={7} size={3} /></>
-    case 'feather': return <>{hair}<circle className="novel-hair" cx="-36" cy="-78" r="19" /><path {...cloth} d="M-30-90Q0-112 32-78Q4-84-22-74Z" /><path {...cloth} d="M4-94C-6-134-54-142-78-112C-52-116-34-104-14-88Z" /><Holes d="M-2-98C-18-122-42-126-62-118" gap={7} size={2.8} /></>
+    case 'ears-long': return <><path {...cloth} d="M-20-84C-48-104-58-160-40-168C-22-170-6-124-4-92Z" /><path {...cloth} d="M0-92C-4-126 6-172 22-170C40-164 30-112 18-86Z" /><Holes d="M-18-102Q-36-128-38-154M10-104Q14-136 21-156" gap={8} size={3.2} /></>
+    case 'ears-pointed': return <><path {...cloth} d="M-38-68L-36-116L-6-90Z" /><path {...cloth} d="M2-92L26-118L30-72Z" /><Holes d="M-31-84L-30-100M20-90L23-102" gap={7} size={3} /></>
+    case 'ears-round': return <><circle {...cloth} cx="-28" cy="-88" r="19" /><circle {...cloth} cx="12" cy="-96" r="15" /><Holes d="M-28-78a10 10 0 1 1 .1 0M12-89a7 7 0 1 1 .1 0" gap={6} size={2.6} /></>
+    case 'feather': return <>{hair}<circle className="novel-hair" style={dyed} cx="-36" cy="-78" r="19" /><path {...cloth} d="M-30-90Q0-112 32-78Q4-84-22-74Z" /><path {...cloth} d="M4-94C-6-134-54-142-78-112C-52-116-34-104-14-88Z" /><Holes d="M-2-98C-18-122-42-126-62-118" gap={7} size={2.8} /></>
   }
 }
 
@@ -129,14 +120,14 @@ function Head({ look }: { look: Look }) {
   return (
     <g transform={look.child ? 'scale(1.16)' : undefined}>
       <path className="novel-skin" fill={`url(#novel-${look.leather})`} d={`M-12 8L-13-12C-38-18-42-48-34-66C-26-88 6-94 22-78C28-72 28-66 28-60${noses[look.nose]}Q39-35 34-31Q39-27 33-23C35-11 20-8 10-10L10 8Z`} />
-      {look.face === 'beard' && <path className="novel-hair" d="M-14-34C-10-18 8-18 32-25C38-6 26 14 14 24C10 6-8-2-14-34Z" />}
-      {look.face === 'moustache' && <path className="novel-hair" d="M8-28Q20-42 42-35Q36-28 27-29Q18-20 8-28Z" />}
+      {look.face === 'beard' && <path className="novel-hair" style={look.hair ? { fill: look.hair } : undefined} d="M-14-34C-10-18 8-18 32-25C38-6 26 14 14 24C10 6-8-2-14-34Z" />}
+      {look.face === 'moustache' && <path className="novel-hair" style={look.hair ? { fill: look.hair } : undefined} d="M8-28Q20-42 42-35Q36-28 27-29Q18-20 8-28Z" />}
       <path className="novel-eye" d="M-3-55Q12-70 29-57Q12-45-3-55Z" />
       <circle className="novel-hair" cx="15" cy="-57" r="4.6" />
       <path className="novel-brow" d="M-3-67Q12-79 27-70" />
       <Headwear look={look} />
       {look.face === 'pipe' && <path className="novel-hair" d="M31-32L50-22L49-32L64-32L62-14Q54-8 48-15L30-27Z" />}
-      {look.head !== 'veil' && look.dress !== 'coat' && look.dress !== 'cape' && <circle className="novel-earring" cx="-15" cy="-26" r="6" />}
+      {look.head !== 'veil' && !look.head.startsWith('ears') && (look.earring || (look.dress !== 'coat' && look.dress !== 'cape')) && <circle className="novel-earring" cx="-15" cy="-26" r="6" />}
     </g>
   )
 }
@@ -169,9 +160,12 @@ export function Puppet({ look, pose, facing, x, far, size, still, holds, seat }:
   const scale = size * look.size
   // In bed they lie down until their string is pulled or it is their turn, and then they sit up.
   const lies = seat === 'bed' && (pose === 'rest' || pose === 'bow' || pose === 'hang' || pose === 'listen')
-  const sit = lies ? 0 : seat ? seats[seat].sit : p.sit ?? 0
-  const long = look.dress === 'sari' || look.dress === 'gown' // a long skirt folds only so far
-  const drop = seat ? seats[seat].drop : (p.drop ?? 0) * (long ? 0.45 : 1)
+  // A log or a bed is already there to sit on. Anywhere else a stool comes with the pose.
+  const stool = !seat && pose === 'sit'
+  const sit = lies || !seat ? 0 : seats[seat].sit
+  const drop = seat ? seats[seat].drop : p.drop ?? 0
+  const seated = { className: 'novel-seated', 'data-off': !stool || undefined }
+  const standing = { className: 'novel-seated', 'data-off': stool || undefined }
   // The floor is at 510 and the feet are 150 below the hips. The tallest puppet still clears the curtain.
   const place = seat === 'bed' ? { x: BED.x, y: BED.y, scale: scale * 0.94 } : { x, y: 510 - 150 * scale * (1 - drop) - p.lift, scale }
   const lean = lies ? 0 : p.lean
@@ -181,12 +175,19 @@ export function Puppet({ look, pose, facing, x, far, size, still, holds, seat }:
         {!lies && <line className="novel-string" x1="0" y1="50" x2="0" y2="900" />}
         <motion.g initial={false} animate={{ rotate: lies ? -90 : 0 }} transition={still ? none : firm} style={pivot}>
           <motion.g initial={false} animate={{ scaleX: lies ? 1 : facing }} transition={still ? none : firm} style={pivot}>
+            <g {...seated}><Stool /></g>
             <Joint x={0} y={0} angle={lean} still={still}>
               <Arm x={10} y={-106} angles={p.back} still={still} look={look} />
             </Joint>
-            <Leg x={-9} angle={p.legs - sit} still={still} look={look} />
-            <Leg x={9} angle={-p.legs - sit} still={still} look={look} />
-            <Skirt look={look} />
+            <g {...standing}>
+              <Leg x={-9} angle={p.legs - sit} still={still} look={look} />
+              <Leg x={9} angle={-p.legs - sit} still={still} look={look} />
+              <Skirt look={look} />
+            </g>
+            <g {...seated}>
+              <SeatedLegs bent={stool} still={still} look={look} />
+              <SeatedSkirt look={look} />
+            </g>
             <Joint x={0} y={0} angle={lean} still={still}>
               <Joint x={0} y={-120} angle={lies ? 0 : p.head} still={still}><Head look={look} /></Joint>
               <Torso look={look} />

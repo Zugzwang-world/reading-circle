@@ -11,6 +11,7 @@ import { useCarriedThread } from '../thread'
 import Read from '../stages/Read'
 import Say from '../stages/Say'
 import { prefetchQuestion } from '../stages/say/questions'
+import { steersFor, wantsSteers } from '../moments/novel/steers'
 import Keep from '../stages/Keep'
 import Done from '../stages/Done'
 
@@ -53,6 +54,10 @@ export default function ReadingRoom({ book, section }: { book: Book; section: Se
     const later = setTimeout(() => prefetchQuestion(book.id, section.id, lang), 4000)
     return () => clearTimeout(later)
   }, [book.id, section.id, lang, stage])
+  // While they answer the question, the theatre's choices are thought of, so nothing waits there.
+  useEffect(() => {
+    if (stage === 'say' && wantsSteers(book, section)) steersFor(book, section, lang).catch(() => {})
+  }, [book, section, lang, stage])
   useCarriedThread('stage', stage)
   useEffect(() => { scrollTo({ top: 0 }) }, [section.id])
   useEffect(() => moments[book.kind].fetchAhead(), [book.kind]) // the moment is ready before the reader gets to it

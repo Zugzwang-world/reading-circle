@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { getBook, getSection } from './books'
 import { useRoute } from './engine/router'
@@ -10,6 +10,8 @@ import TracePanel from './ui/TracePanel'
 import Shelf from './screens/Shelf'
 import { later } from './screens/later'
 import CameUndone from './screens/CameUndone'
+import Fetching from './screens/long/Fetching'
+import { useLongBooks } from './screens/long/useLongBooks'
 import './ui/words.css'
 
 const BookDoor = later(() => import('./screens/BookDoor'))
@@ -53,19 +55,23 @@ export default function App() {
   const lang = useReader((s) => s.lang)
   useBookWords() // the books' titles and verses in that language, once they have been fetched
   useEffect(() => { document.documentElement.lang = wordsLang().slice(0, 2) }, [lang])
+  // A whole book's words are fetched before its screen is drawn. Notices quote lines, so they wait for the first time too.
+  const words = useLongBooks(path)
+  const [started, setStarted] = useState(false)
+  useEffect(() => { if (words === 'ready') setStarted(true) }, [words])
   return (
     <>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div data-screen="screen" key={path.join('/') || 'shelf'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
           <CameUndone>
             <Suspense fallback={null}>
-              <Screen path={path} />
+              {words === 'ready' ? <Screen path={path} /> : <Fetching failed={words === 'failed'} />}
             </Suspense>
           </CameUndone>
         </motion.div>
       </AnimatePresence>
       <ThreadLayer />
-      <NoticeLayer />
+      {started && <NoticeLayer />}
       <TracePanel />
     </>
   )

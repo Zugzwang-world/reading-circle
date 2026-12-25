@@ -2,11 +2,11 @@
 import type { Book, Character, Section } from '../../engine/types'
 import { dress, type Look } from './wardrobe'
 
-export type Actor = { id: string; name: string; look: Look }
+export type Actor = { id: string; name: string; called?: string[]; look: Look }
 
 // A puppet is dressed by its place in the book's own list of people, so it looks the same in every section.
 export const actorFor = (book: Book, person: Character): Actor =>
-  ({ id: person.id, name: person.name, look: dress(book.id, person.id, person.who, Math.max(0, book.characters?.indexOf(person) ?? 0)) })
+  ({ id: person.id, name: person.name, called: person.called, look: dress(book.id, person.id, person.who, Math.max(0, book.characters?.indexOf(person) ?? 0)) })
 
 // Only people the reader has met: named in this section or an earlier one. This section's people come first
 // when there are too many for the stage. Everyone then stands in the book's own order.
@@ -16,17 +16,24 @@ export function castSoFar(book: Book, section: Section): Character[] {
   const here = words(section)
   const before = book.sections.filter((s) => s.number <= section.number).map(words).join(' ')
   // The person telling the story is there from the first line, even when nobody says their name.
-  const named = (text: string) => all.filter((c) => isNamed(c.name, text) || /\btells\b/.test(c.who))
-  const met = [...new Set([...named(here), ...named(before)])]
+  const named = (text: string) => all.filter((c) => isNamed(c, text) || /\btells\b/.test(c.who))
+  const speaking = all.filter((c) => c.speaksIn?.includes(section.id))
+  const met = [...new Set([...speaking, ...named(here), ...named(before)])]
   const chosen = new Set((met.length ? met : all.slice(0, 2)).slice(0, 4))
   return all.filter((c) => chosen.has(c))
 }
 
-// "Mrs. Bennet" is met when the text says "Bennet": try the name, then its last word.
-export function isNamed(name: string, text: string): boolean {
-  const last = name.split(/\s+/).at(-1) ?? name
-  return text.includes(name) || (last.length > 2 && text.includes(last))
+// Where the text first names someone, or -1. A person is named by their whole name, by what a book also calls
+// them (a first name, "the Queen"), or, where it lists nothing, by the last word of the name. "Mr Bennet" is
+// "Mr. Bennet". In a reader's own words, typed or spoken, capitals do not matter.
+export function namedAt(person: { name: string; called?: string[] }, text: string, anyCase = false): number {
+  const last = person.name.split(/\s+/).at(-1)!
+  const forms = [person.name, ...(person.called ?? (last.length > 2 ? [last] : []))]
+  const plain = (words: string) => words.replace(/\b(Mr|Mrs|Dr)\./g, '$1')
+  const whole = new RegExp(`(?<![\\p{L}\\p{M}])(?:${forms.map(plain).join('|')})s?(?![\\p{L}\\p{M}])`, anyCase ? 'iu' : 'u')
+  return whole.exec(plain(text))?.index ?? -1
 }
+export const isNamed = (person: { name: string; called?: string[] }, text: string, anyCase = false) => namedAt(person, text, anyCase) >= 0
 
 // The light follows the reader's steer, read from its plain words.
 export type Mood = 'plain' | 'soft' | 'storm' | 'strange'

@@ -28,7 +28,16 @@ export function useBookWords(): Words | undefined {
   return bookWords[lang]
 }
 
-const find = (english: string) => translated[getReader().lang]?.[english] || bookWords[getReader().lang]?.[english] || english
+const listed = (english: string) => translated[getReader().lang]?.[english] || bookWords[getReader().lang]?.[english]
+// A whole book's chapters and parts are named by their numbers, so one translated sentence serves them all.
+const numbered = /^Chapter (\d+)(?:, part (\d+))?$/
+function find(english: string): string {
+  const found = listed(english)
+  if (found) return found
+  const at = numbered.exec(english)
+  if (!at) return english
+  return (listed(at[2] ? 'Chapter {c}, part {p}' : 'Chapter {n}')?.replace(/\{[cn]\}/, at[1]).replace('{p}', at[2])) || english
+}
 
 export const say = (english: string, fill: Record<string, string | number> = {}): string =>
   find(english).replace(/\{(\w+)\}/g, (place, name: string) => String(fill[name] ?? place))

@@ -47,6 +47,8 @@
 .read-line { -webkit-tap-highlight-color: transparent; touch-action: manipulation; padding: .1em 0; border-radius: 4px; scroll-margin: 40vh 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color var(--mid) var(--ease-out), box-shadow var(--mid) var(--ease-out); }
 .read-line:focus-visible { outline-offset: 2px; }
 .read-line-indic { font-size: 1.04em; line-height: 1.9; font-weight: 420; }
+/* verse keeps its own lines, the ones after the first set in a little */
+.read-verse .read-line { display: block; padding-left: 1.1em; text-indent: -1.1em; margin-left: 1.1em; }
 .read-line-lit { background-color: var(--turmeric-wash); box-shadow: 0 0 0 .16em var(--turmeric-wash); }
 /* a slow start, so a finger that only scrolls does not light every line it lands on */
 .read-line-pressed:not(.read-line-lit) { background-color: var(--cotton-deep); transition: background-color 140ms ease-in; }

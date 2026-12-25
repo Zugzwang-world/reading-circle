@@ -21,7 +21,7 @@ export const homeAndTheWorld: Book = {
   names: ["Bimala", "Nikhil", "Sandip", "Miss Gilby", "Bara Rani", "Rani", "Rajah", "Calcutta", "Bengal", "Badshahs", "Moguls", "Pathans", "Manu", "Parashar", "Tagore"],
   characters: [
     { id: "bimala", name: "Bimala", who: "A young wife, who tells this part of the story" },
-    { id: "nikhil", name: "Bimala's husband", who: "Nikhil, who comes from a Rajah's house" },
+    { id: "nikhil", name: "Bimala's husband", who: "Nikhil, who comes from a Rajah's house", called: ["Nikhil", "husband"] },
     { id: "mother", name: "Bimala's mother", who: "The mother Bimala is said to resemble" },
   ],
   sections: [

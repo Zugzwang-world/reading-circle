@@ -1,0 +1,19 @@
+/* one line to a chapter; the thread runs past its knot and on down beside its parts.
+   The two class names outweigh the door's own rules for a list of sections. */
+.sectionknots.chapters > li > button { grid-template-columns: 22px 1fr auto 10px; padding: 6px 2px 6px 0; }
+.sectionknots.chapters > li > button::after { content: ''; width: 7px; height: 7px; border: solid var(--ink-soft); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform var(--fast) var(--ease-pull); }
+.sectionknots.chapters > li > button[aria-expanded='true']::after { transform: translateY(2px) rotate(225deg); }
+.sectionknots.chapters > li:first-child::before { top: 24px; }
+.sectionknots.chapters > li:last-child::before { bottom: auto; height: 24px; }
+.sectionknots.chapters > li:last-child:has(.chapters-parts)::before { display: none; }
+.sectionknots.chapters > li[data-here]::before { background: linear-gradient(var(--turmeric) 24px, var(--cotton-line) 24px); }
+.chapters-n { display: inline-block; min-width: 1.8em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.chapters-parts { overflow: hidden; padding-left: 26px; }
+.chapters-parts .sectionknots li { min-height: var(--tap); }
+.chapters-parts li .sectionknots-title { font-weight: 480; }
+.chapters-parts li[data-here] .sectionknots-title { font-weight: 700; }
+/* on a wide screen a long list scrolls, so it ends above the button that lies over the page */
+@media (min-width: 900px) {
+  .door:has(.chapters) .door-inside { margin-bottom: 96px; padding-bottom: 28px; mask-image: linear-gradient(black calc(100% - 28px), transparent); }
+  .door[data-line]:has(.chapters) .door-inside { margin-bottom: 164px; padding-bottom: 28px; }
+}

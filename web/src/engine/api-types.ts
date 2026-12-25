@@ -55,7 +55,8 @@ export type DiagramRequest = { book: string; section: string; question: string; 
 export type DiagramReply = Traced & { arrowIds: string[]; note: string | null }
 // POST /api/continue: the reader steers what happens next. Out-of-copyright books only.
 export type ContinueRequest = { book: string; section: string; characterId?: string; steer: string; lang: LangCode }
-export type ContinueReply = Traced & { text: string }
+export type ContinueReply = Traced & { text: string; then?: string } // then: what their idea became, when it needed something from after the story's time
+export type SteersReply = Traced & { steers: string[] }
 // POST /api/gloss: what a line of a foreign-language story really means
 export type GlossRequest = { book: string; section: string; lineId: string; lang: LangCode }
 export type GlossReply = Traced & { literal: string; meaning: string; words: { word: string; means: string }[] }

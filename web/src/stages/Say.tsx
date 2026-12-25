@@ -209,7 +209,8 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
                 </div>
                 {/* The companion stops talking as soon as the reader starts to answer, so the microphone never hears it. */}
                 <div className="Say-answerbox" onClickCapture={() => speech.stop()}>
-                  <VoiceBox book={book} section={section} lang={lang} label={say('Your answer')} placeholder={say('Say it in your own words')} cta={say('Check it with the book')} busy={false} onSubmit={(text, by) => void check({ text: outcome === 'partly' && answer ? `${answer.text} ${text}`.slice(0, 600) : text, by })} />
+                  <VoiceBox book={book} section={section} lang={lang} label={say('Your answer')} placeholder={book.kind === 'children' ? say('Type what the child says') : say('Say it in your own words')} cta={say('Check it with the book')} busy={false} onSubmit={(text, by) => void check({ text: outcome === 'partly' && answer ? `${answer.text} ${text}`.slice(0, 600) : text, by })} />
+                  {book.kind === 'children' && <p className="Say-nomic">{say('There is no microphone here, because a child’s voice is never recorded.')}</p>}
                 </div>
               </motion.div>
             )}

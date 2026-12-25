@@ -15,7 +15,7 @@
 /* the folded note, small, hanging from its knot */
 .hangingThread-tag { position: absolute; left: -14px; top: 4px; width: 28px; height: 21px; transform-origin: 50% -4px; pointer-events: none; border-radius: 1px; background: linear-gradient(90deg, #0000 48%, color-mix(in srgb, var(--indigo-950) 34%, transparent) 48% 52%, #0000 52%), linear-gradient(#0000 calc(100% - 6px), var(--turmeric-wash) 0 calc(100% - 4px), #0000 0), var(--madder); box-shadow: 0 5px 9px -3px color-mix(in srgb, var(--indigo-950) 55%, transparent); }
 
-.clothNote { position: absolute; top: -4px; right: -12px; width: min(340px, calc(100vw - 28px)); transform-origin: calc(100% - 12px) 4px; outline: none; touch-action: none; cursor: grab; }
+.clothNote { position: absolute; top: -4px; right: -12px; width: min(340px, calc(100vw - 28px)); transform-origin: calc(100% - 12px) 4px; outline: none; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .clothNote:active { cursor: grabbing; }
 .clothNote-shade { position: absolute; inset: 10px 4px 10px; box-shadow: 0 12px 26px color-mix(in srgb, var(--indigo-950) 46%, transparent); }
 .clothNote-fold { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 70% 10%; }
@@ -54,7 +54,7 @@
 .return-slack .return-title, .return-hint { opacity: var(--words, 1); position: absolute; left: 24px; right: 24px; margin-inline: auto; max-width: 720px; text-align: center; }
 .return-slack .return-title { bottom: calc(100px + var(--safe-b)); }
 .return-hint { bottom: calc(34px + var(--safe-b)); color: var(--indigo-100); }
-.return-handle { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; cursor: grab; }
+.return-handle { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .return-handle:active { cursor: grabbing; }
 .return-handle:focus-visible { outline-offset: -14px; border-radius: 50%; }
 

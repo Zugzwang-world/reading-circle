@@ -4,8 +4,9 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { Kind } from '../../engine/types'
 import { useReader } from '../../engine/store'
 import { play } from '../../ui/sound'
-import { OwnCloth, REST, sectionsLeft, useBands } from './OwnCloth'
+import { bandsLeft, OwnCloth, REST, useBands } from './OwnCloth'
 import { tallOf } from './plan'
+import { bandOf } from './words'
 import './own.css'
 
 type Props = { book: { id: string; kind: Kind }; sectionId: string; go: boolean; className?: string }
@@ -21,8 +22,8 @@ export function BandOnLoom({ book, sectionId, go, className = '' }: Props) {
     watch.observe(box.current!)
     return () => watch.disconnect()
   }, [])
-  const i = Math.max(0, bands.findIndex((b) => b.evening.id === sectionId))
-  const left = sectionsLeft(book.id, bands.length)
+  const i = Math.max(0, bands.findIndex((b) => b.evening.id === bandOf(book.id, sectionId)))
+  const left = Math.min(6, bandsLeft(book.id, bands.length)) // only the warp just below is ever seen
   // One size for all their bands, so a short answer still makes a shorter band than a long one.
   const pixels = Math.min(1.5, (room * 0.7) / 92)
   const above = tallOf(bands.slice(0, i)) * pixels

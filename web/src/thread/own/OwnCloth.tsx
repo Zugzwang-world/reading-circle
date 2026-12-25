@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useReducedMotion } from 'motion/react'
 import type { Kind } from '../../engine/types'
 import { getBook } from '../../books'
+import { chaptersOf } from '../../books/long/chapters'
 import { paintCloth, type Size } from './paint'
 import { planOf, tallOf, type Band } from './plan'
 import { eveningsOf, type Reader } from './words'
@@ -18,11 +19,11 @@ export type OwnClothProps = {
   go?: boolean // false: wait at the loom
   tail?: number // pixels of bare warp left under the last band
   unit?: number // pixels for one unit of cloth, when it should not simply fill the box
-  toCome?: number // sections still unread: their part of the loom stays bare
+  toCome?: number // bands still to come: their part of the loom stays bare
   onWoven?: () => void
   onBeat?: () => void
 }
-export const REST = 56 // bare warp kept for each section still to come, in the cloth's own units
+export const REST = 56 // bare warp kept for each band still to come, in the cloth's own units
 
 export function useBands(book: { id: string }, reader: Reader, nowDone?: string) {
   const { thoughts, progress, finished, lang } = reader
@@ -30,7 +31,10 @@ export function useBands(book: { id: string }, reader: Reader, nowDone?: string)
 }
 /** The same as long as the weave is the same, so a word said later never starts the loom again. */
 export const weaveOf = (bands: Band[]) => bands.map((b) => `${b.plain ? '-' : ''}${b.seed}`).join('|')
-export const sectionsLeft = (bookId: string, woven: number) => Math.max(0, (getBook(bookId)?.sections.length ?? woven) - woven)
+export function bandsLeft(bookId: string, woven: number) {
+  const book = getBook(bookId)
+  return book ? Math.max(0, (chaptersOf(book).length || book.sections.length) - woven) : 0
+}
 
 /** About a second a band. A long book is woven a little faster, so nobody waits more than about eight. */
 export const secondsFor = (bands: number) => bands * Math.min(1.05, 8 / Math.max(1, bands))

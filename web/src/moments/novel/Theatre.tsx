@@ -72,6 +72,9 @@ export const Theatre = memo(function Theatre({ book, place, scene, light, swings
 function Pull({ person, left, picked, onTug, onPick, still }: Pulls & { person: Character; left: number; still: boolean }) {
   const [tugging, setTugging] = useState(false)
   const chosen = picked === person.id
+  const name = say(person.name)
+  // With four strings a column is narrow, so a name with a very long word in it is set narrower, never cut off.
+  const long = name.split(' ').some((word) => word.length > 10)
   const pick = () => { setTugging(false); onTug(null); onPick(person.id) }
   return (
     <div className="novel-pull" style={{ left: `${left}%` }}>
@@ -83,7 +86,7 @@ function Pull({ person, left, picked, onTug, onPick, still }: Pulls & { person: 
         onClick={pick}>
         <span className="novel-pull-thread" data-thread="" data-thread-behind=".novel-cloth" aria-hidden />
         <svg className="novel-pull-knot" viewBox="-20 -20 40 40" aria-hidden><Knot x={0} y={0} r={chosen ? 13 : 10} tied={chosen} /></svg>
-        <strong>{say(person.name)}</strong>
+        <strong data-long={long || undefined}>{name}</strong>
         <span className="novel-pull-who">{say(person.who)}</span>
       </motion.button>
     </div>

@@ -156,7 +156,7 @@ export default function BookTalk({ book, section, lang, show, onOver, onSkip }: 
           <span className="talk-knot" data-knot aria-hidden />
           <Bead state={lost ? 'idle' : 'thinking'} size={36} />
           <div>
-            <p>{lost ? say(pulls.length ? 'No answer came back this time. What you said is tied into your thread.' : 'The talk did not start this time.') : say('Looking through all {n} lines for the one that goes with this', { n: lines })}</p>
+            <p>{lost ? say(pulls.length ? 'No answer came back this time. What you said is tied into your thread.' : 'The talk did not start this time.') : say(book.sections[0]?.chapter ? 'Looking through the parts you spoke about for a line that goes with this' : 'Looking through all {n} lines for the one that goes with this', { n: lines })}</p>
             {lost && (
               <div className="talk-row">
                 <Button tone="main" onClick={() => void (pulls.length ? reply(pulls) : begin())}>{say('Try again')}</Button>

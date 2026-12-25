@@ -41,7 +41,7 @@ In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follow
 
 | Model | What it does here | Functions in `web/api` |
 | --- | --- | --- |
-| **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story, what a line means to someone who grew up with it, the reason for the next book, a short talk about the whole book | `question` `recap` `reflect` `continue` `gloss` `discuss` `next` `own` |
+| **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story and, for the three novels, what could happen next, what a line means to someone who grew up with it, the reason for the next book, a short talk about the whole book | `question` `recap` `reflect` `continue` `steers` `gloss` `discuss` `next` `own` |
 | **Sarvam Prism** | Decides, in about a second: is the answer in the lines, does your answer agree with the text, which words of a verse does your view lean on, which part of a picture clears up your mix-up, should a sentence 105B wrote be thrown away, which of three replies stays closest to what you said, is this photo your notes or a book's page | `mark` `lean` `diagram` `handwriting` and a check inside most of the others |
 | **Saaras v4** | Writes down what you say, helped by the names in the book. While you speak, its realtime service sends the words back as you say them; if that line drops, the recording is sent whole instead | `live` `listen` |
 | **Bulbul v4 Flash** | Reads lines, questions and recaps aloud in 11 languages | `speak` |
@@ -82,6 +82,7 @@ While changing it, use `npm run dev` (http://localhost:5173), which runs the pag
 | Folder | What is in it |
 | --- | --- |
 | `web/src/books` | The shelf. One file per book: sections, paragraphs, and lines with ids that never change |
+| `web/src/books/long` | The words of the three novels and five of the stories, one file each, fetched when a reader opens that book, so the first load stays light. Their files in `web/src/books` keep only the shape. The server loads them all (`web/lib/long-books.ts`) |
 | `web/src/engine` | The shapes, the reader's state (kept in the browser), the router, and the typed calls to the server |
 | `web/src/stages` | Read, say, keep, done |
 | `web/src/moments` | The special moment for each kind of book |
@@ -115,12 +116,18 @@ Every text is in the public domain, openly licensed, or written for this app, an
 | The Home and the World | Rabindranath Tagore, tr. Surendranath Tagore | Novel | 6 | Public domain | [Project Gutenberg eBook #7166](https://www.gutenberg.org/ebooks/7166) |
 | The Cabuliwallah | Rabindranath Tagore, translator not named in the book | Novel | 6 | Public domain | [Project Gutenberg eBook #2518](https://www.gutenberg.org/ebooks/2518) |
 | The Tiger, the Brahman, and the Jackal | Joseph Jacobs | Children's | 3 | Public domain | [Project Gutenberg eBook #7128](https://www.gutenberg.org/ebooks/7128) |
-| A Scandal in Bohemia | Arthur Conan Doyle | Novel | 5 | Public domain | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) |
+| A Scandal in Bohemia | Arthur Conan Doyle | Novel | 19 | Public domain | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) |
 | Sultana's Dream | Rokeya Sakhawat Hossain | Novel | 5 | Public domain | [A Celebration of Women Writers, University of Pennsylvania](https://digital.library.upenn.edu/women/sultana/dream/dream.html) |
-| Idgah | Premchand | Language | 4 | Public domain | [Hindi Wikisource](https://hi.wikisource.org/wiki/प्रेमचंद_की_सर्वश्रेष्ठ_कहानियां/ईदगाह) |
+| Idgah | Premchand | Language | 12 | CC BY-SA 4.0 | [Hindi Wikisource](https://hi.wikisource.org/wiki/मानसरोवर_१/ईदगाह) |
 | The Art of Money Getting | P. T. Barnum | Self-help | 5 | Public domain | [Project Gutenberg eBook #8581](https://www.gutenberg.org/ebooks/8581) |
 | Songs of Kabir | Kabir, tr. Rabindranath Tagore, with Evelyn Underhill | Scripture | 4 | Public domain | [Project Gutenberg eBook #6519](https://www.gutenberg.org/ebooks/6519) |
 | Gitanjali | Rabindranath Tagore, tr. Rabindranath Tagore | Scripture | 4 | Public domain | [Project Gutenberg eBook #7164](https://www.gutenberg.org/ebooks/7164) |
 | Meditations | Marcus Aurelius, tr. George Long | Self-help | 4 | Public domain | [Project Gutenberg eBook #15877](https://www.gutenberg.org/ebooks/15877) |
+| Poos ki Raat | Premchand | Language | 5 | CC BY-SA 4.0 | [Hindi Wikisource](https://hi.wikisource.org/wiki/मानसरोवर_१/पूस_की_रात) |
+| The Red-Headed League | Arthur Conan Doyle | Novel | 18 | Public domain | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) |
+| Rikki-Tikki-Tavi | Rudyard Kipling | Children's | 13 | Public domain | [Project Gutenberg eBook #236](https://www.gutenberg.org/ebooks/236) |
+| Alice's Adventures in Wonderland | Lewis Carroll | Novel | 53, in 12 chapters | Public domain | [Project Gutenberg eBook #11](https://www.gutenberg.org/ebooks/11) |
+| The Time Machine | H. G. Wells | Novel | 65, in 17 chapters | Public domain | [Project Gutenberg eBook #35](https://www.gutenberg.org/ebooks/35) |
+| Pride and Prejudice | Jane Austen | Novel | 253, in 61 chapters | Public domain | [Project Gutenberg eBook #1342](https://www.gutenberg.org/ebooks/1342) |
 
-Some are parts of a longer book: the app holds the sections listed, not always the whole work, and says so when you reach the end of them. The candle is shortened: some lines are left out, none are changed. The readings of the Gita's verses carry a name, a date and a link each. A summary in our words is labelled as a summary.
+Eight are parts of a longer book: the Gita, As a Man Thinketh, The Home and the World, Sultana's Dream, The Art of Money Getting, Songs of Kabir, Gitanjali and Meditations. For those the app holds the sections listed, not the whole work, and says so when you reach the end of them. The candle is shortened: some lines are left out, none are changed. The readings of the Gita's verses carry a name, a date and a link each. A summary in our words is labelled as a summary.

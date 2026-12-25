@@ -50,7 +50,7 @@ export default function Finished({ book, section, said, woven, open }: { book: B
         <ClothShow book={book} reader={reader} nowDone={section.id} go={woven} onHung={() => setHung(true)} />
       </div>
       <motion.div className="finished-mine" initial={still ? false : { opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.5 }}>
-        <p>{clothLine(eveningsOf(reader, book.id, section.id).length, knots)}</p>
+        <p>{clothLine(eveningsOf(reader, book.id, section.id).length, knots, !!section.chapter)}</p>
         <Button tone="quiet" onClick={save} disabled={saving === 'saving'}><Icon name="share" /> {say({ idle: 'Save it as a picture', saving: 'Drawing it', saved: 'Saved', failed: 'It did not save. Try again' }[saving])}</Button>
       </motion.div>
       {book.kind === 'children' && ready && <div className="finished-drawings"><Procession book={book} /></div>}
@@ -62,6 +62,6 @@ export default function Finished({ book, section, said, woven, open }: { book: B
 }
 
 // Whole sentences, one for each case, because other languages do not build a plural the way English does.
-const clothLine = (sections: number, knots: number) =>
-  knots === 0 ? say(sections === 1 ? 'This cloth is yours: one band, for the one section you read.' : 'This cloth is yours: {n} bands, one for each section you read.', { n: sections })
-    : say(knots === 1 ? 'This cloth is yours. Bands: {n}. It is tied with one thing you said.' : 'This cloth is yours. Bands: {n}. Things you said, tied into it: {knots}.', { n: sections, knots })
+const clothLine = (bands: number, knots: number, byChapter: boolean) =>
+  knots === 0 ? say(byChapter ? 'This cloth is yours: {n} bands, one for each chapter you read.' : bands === 1 ? 'This cloth is yours: one band, for the one section you read.' : 'This cloth is yours: {n} bands, one for each section you read.', { n: bands })
+    : say(knots === 1 ? 'This cloth is yours. Bands: {n}. It is tied with one thing you said.' : 'This cloth is yours. Bands: {n}. Things you said, tied into it: {knots}.', { n: bands, knots })

@@ -93,7 +93,7 @@ function Waiting({ note, id }: Extract<ReturnType<typeof unpack>, { id: string }
         ) : (
           <>
             <h1>{note.from ? sayWith('{name} left you a note in {title}', { name: <b>{note.from}</b>, title }) : sayWith('Someone left you a note in {title}', { title })}</h1>
-            <p>{before?.openedAt ? say('You have read this one. It is still tied to its line.') : past ? say('You have already read that line, so it is ready for you.') : book.sections.length > 1 ? say('It is tied to one line, somewhere in section {n}. It opens when you get there.', { n: section.number }) : say('It is tied to one line of the book. It opens when you get there.')}{' '}{other}</p>
+            <p>{before?.openedAt ? say('You have read this one. It is still tied to its line.') : past ? say('You have already read that line, so it is ready for you.') : section.chapter ? say('It is tied to one line, somewhere in chapter {c}. It opens when you get there.', { c: section.chapter.number }) : book.sections.length > 1 ? say('It is tied to one line, somewhere in section {n}. It opens when you get there.', { n: section.number }) : say('It is tied to one line of the book. It opens when you get there.')}{' '}{other}</p>
             <div className="Arrive-lang"><span>{say('You read in')}</span><LanguagePicker compact /></div>
             <Button className="Arrive-go" onClick={start}>{ready ? say('Go to the note') : startLabel(place)}</Button>
           </>

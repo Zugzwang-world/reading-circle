@@ -54,6 +54,8 @@
 @media (hover: hover) { .HandsFree-controls button:not(:disabled):hover { background: var(--indigo-700); } }
 
 @media (max-width: 380px) { .HandsFree-start p { margin-top: 10px; font-size: var(--step-0); } }
+/* On a short phone the words have to end above the bead: a smaller heading, set higher. */
+@media (max-height: 700px) { .HandsFree-start { top: calc(40px + var(--safe-t)); } .HandsFree-start h1 { font-size: 2.2rem; } .HandsFree-start p { margin-top: 10px; font-size: var(--step-0); } }
 @media (min-width: 760px) {
   .HandsFree-air { left: calc(max(70px, 13vw) + 70px); right: 10vw; }
   .HandsFree-paused, .HandsFree-voice { left: calc(max(70px, 13vw) + 70px); }

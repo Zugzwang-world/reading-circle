@@ -19,7 +19,7 @@
 .textbook-go { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---- the cloth ---- */
-.textbook-map { position: relative; width: 100%; aspect-ratio: 4 / 5; container-type: inline-size; border-radius: 10px; background: var(--indigo-800); box-shadow: 0 0 0 5px var(--indigo-800), 0 0 0 6px var(--indigo-700), 0 18px 40px var(--indigo-950); }
+.textbook-map { position: relative; width: 100%; aspect-ratio: 4 / 5; container-type: inline-size; border-radius: 10px; background: var(--indigo-800); box-shadow: 0 0 0 5px var(--indigo-800), 0 0 0 6px var(--indigo-700), 0 18px 40px var(--indigo-950); -webkit-tap-highlight-color: transparent; }
 .textbook-map::after { content: ''; position: absolute; inset: 0; border: 1.5px dashed var(--indigo-500); border-radius: 8px; pointer-events: none; }
 .textbook-map svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; }
 .textbook-map-art { overflow: hidden; }

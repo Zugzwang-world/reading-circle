@@ -1,0 +1,7 @@
+.fetching { min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+.fetching-thread { width: 24px; height: 120px; margin-bottom: -20px; overflow: visible; }
+.fetching p { max-width: 32ch; }
+.fetching a { min-height: var(--tap); display: inline-flex; align-items: center; }
+/* a quick fetch shows nothing at all */
+.fetching:not([data-failed]) { animation: fetching-in .4s .5s both; }
+@keyframes fetching-in { from { opacity: 0; } }
