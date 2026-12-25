@@ -47,7 +47,7 @@ Tap **What Sarvam did** in the app to see each step of your own reading: what we
 
 Some things we measured while building, on 25 December 2026:
 
-- **Marking.** Prism agreed with the labels we had set beforehand on 23 of 24 answers in English, Hindi and Hindi typed in Latin letters. Under 60% it says it isn't sure.
+- **Marking.** On 158 answers made to be hard, in English, Hindi, Hindi typed in Latin letters, Tamil, Bengali and Telugu, Prism never called a wrong answer right (0 of 68) and never told someone who had understood that they were wrong (0 of 70). It said "I'm not sure" on 31, mostly right answers of only a word or two. The labels were set before the test by an AI, not by a teacher or a native speaker.
 - **Diagrams.** When 105B drew a diagram freely, 11 of 20 were good enough. So the facts are now a fixed map, each arrow checked against its line of the text, and Prism chooses which part clears up your mix-up. On our ten test answers it picked the right part every time.
 - **JSON.** 105B follows JSON mode with one worked example far better than a strict schema on a long passage, so that is how every call is made, and every reply is checked before you see it.
 
