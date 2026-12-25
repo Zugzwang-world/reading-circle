@@ -8,6 +8,7 @@ import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { decide } from '../lib/prism.js'
 import { Problem, englishName, findSection, readJson, readLang, readText, serve } from '../lib/request.js'
 import { json } from '../lib/sarvam.js'
+import { cut, named } from '../lib/trace.js'
 
 const SHOW_AT = 0.5 // an arrow is shown when Prism is at least this sure the reader needs it
 const MOST_ARROWS = 4
@@ -30,14 +31,15 @@ const EXAMPLE = {
 export default serve({
   POST: async (request) => {
     const body = await readJson(request)
-    const { section } = findSection(body.book, body.section)
+    const { book, section } = findSection(body.book, body.section)
     const question = readText(body.question, 'question', 300)
     const answer = readText(body.answer, 'answer', 600)
     const lang = readLang(body.lang)
     const map = section.moment?.map
     if (!map) throw new Problem(400, 'This section has no map.')
 
-    const label = new Map(map.boxes.map((b) => [b.id, b.label]))
+    // Labels begin with a capital on the picture. Inside a sentence only a name keeps it.
+    const label = new Map(map.boxes.map((b) => [b.id, book.names.some((name) => b.label.startsWith(name)) ? b.label : b.label[0].toLowerCase() + b.label.slice(1)]))
     const facts = new Map(map.arrows.map((a) => [a.id, `${label.get(a.from)} ${a.verb} ${label.get(a.to)}`]))
     const passage = numberedLines(section).map((l) => l.text)
 
@@ -46,14 +48,12 @@ export default serve({
       Object.fromEntries(
         [...facts].map(([id, fact]) => [
           id,
-          {
-            type: 'noul' as const,
-            instructions: `The reader's answer is wrong or incomplete. Is this fact one of the few the reader must see to understand the right answer to the question: "${fact}"?`,
-          },
+          { type: 'noul' as const, instructions: `The reader's answer is wrong or incomplete. Is this fact one of the few the reader must see to understand the right answer to the question: "${fact}"?` },
         ]),
       ),
       `Chose from ${facts.size} checked facts the ones that clear up this answer`,
     )
+    named(step, Object.fromEntries([...facts].map(([id, fact]) => [id, cut(fact, 70)])))
     const ranked = [...facts.keys()].sort((a, b) => (answers[b].noul ?? 0) - (answers[a].noul ?? 0))
     const sure = ranked.filter((id) => (answers[id].noul ?? 0) >= SHOW_AT).slice(0, MOST_ARROWS)
     const arrowIds = sure.length > 0 ? sure : ranked.slice(0, 1)
@@ -90,6 +90,7 @@ async function writeNote(ask: NoteAsk, trace: TraceStep[]): Promise<string | nul
         { true: { type: 'noul', instructions: 'Is everything the note tells the reader correct according to the passage?' } },
         'Checked that sentence against the passage',
       )
+      named(checked.step, { true: 'the sentence is true to the passage' })
       const sure = checked.answers.true.noul ?? 0
       trace.push(step, checked.step)
       if (sure >= NOTE_TRUE_AT) return note

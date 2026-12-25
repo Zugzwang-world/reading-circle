@@ -964,6 +964,7 @@ export const hindi: Record<string, string> = {
   // textbook: the names on the pictures
   'Sunlight': 'धूप',
   'Chlorophyll': 'क्लोरोफिल',
+  'Underside of the leaf': 'पत्ती की निचली सतह',
   'Chloroplasts': 'क्लोरोप्लास्ट',
   'Leaf cells': 'पत्ती की कोशिकाएँ',
   'Veins': 'नसें',
@@ -1016,6 +1017,7 @@ export const hindi: Record<string, string> = {
   'pass carbon dioxide to': 'कार्बन डाइऑक्साइड देते हैं',
   'is taken up by': 'सोखा जाता है',
   'supply water to': 'पानी पहुँचाती हैं',
+  'are mostly on the': 'ज़्यादातर यहीं होते हैं',
   'bring water to': 'पानी लाती हैं',
   'gives energy to': 'ऊर्जा देती है',
   'is split, releasing': 'टूटकर देता है',
@@ -1072,6 +1074,7 @@ export const hindi: Record<string, string> = {
   'Stomata pass carbon dioxide to Leaf cells': 'रंध्र कार्बन डाइऑक्साइड को पत्ती की कोशिकाओं तक पहुँचाते हैं',
   'Water is taken up by Roots': 'पानी को जड़ें सोखती हैं',
   'Roots supply water to Veins': 'जड़ें नसों तक पानी पहुँचाती हैं',
+  'Stomata are mostly on the Underside of the leaf': 'रंध्र ज़्यादातर पत्ती की निचली सतह पर होते हैं',
   'Veins bring water to Leaf cells': 'नसें पत्ती की कोशिकाओं तक पानी लाती हैं',
   'Sunlight gives energy to Light-dependent reactions': 'धूप रोशनी वाली क्रियाओं को ऊर्जा देती है',
   'Water is split, releasing Oxygen': 'पानी टूटता है और ऑक्सीजन निकलती है',

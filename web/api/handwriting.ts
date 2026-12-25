@@ -13,7 +13,8 @@ import { json } from '../lib/sarvam.js'
 const MOST_BYTES = 4_000_000
 const FEWEST_LETTERS = 6
 const MOST_CHARACTERS = 900 // notes on one slip of paper; a printed page is longer
-// Tried on five photos: two passages from a book scored 0.96 and 0.97, notes 0.06, 0.52 and, for a bare retelling, 0.79.
+// Tried on five pictures made with a handwriting-style font, not on real handwriting: two passages from a book scored
+// 0.96 and 0.97, notes 0.06, 0.52 and, for a bare retelling, 0.79.
 const FROM_A_BOOK = 0.9
 const WITH_A_PAGE_NUMBER = 0.6 // a number at the edge makes a book likelier, though a notebook can have one too
 

@@ -173,7 +173,7 @@ function everyWord(raw: unknown, words: string[]): string[] {
     if (Number(n) !== i + 1 || (!wrote && ++slips > words.length / 12)) throw new Error(`word ${i + 1} should be ${words[i]}`)
     if (means === NOT_SURE) return ''
     if (!means || means.length > 60 || !isWrittenIn('en-IN', means)) throw new Error(`${words[i]} had no small meaning in English`)
-    return means
+    return means.replace(/,? or \(.*$/, '') // "news, or (knows)": the first is the meaning, the rest is a habit
   })
 }
 // Hindi has one word for "his" and "her". The sentence has to choose, so Prism is asked separately whom the word points to.

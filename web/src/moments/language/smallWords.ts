@@ -13,6 +13,7 @@ const hindi: Record<string, string> = {
   अब्बा: 'father', अब्बाजान: 'father, dear father', अम्मा: 'mother', अम्माँ: 'mother', अम्मी: 'mother', अम्मीजान: 'mother, dear mother',
   बाप: 'father', माँ: 'mother', मां: 'mother', दादी: "grandmother, father's mother",
 }
+const GO = /^(जाय|जाए|जाये|जाएँ|जाता|जाती|जाते|जाएगा|जाएगी|जाएंगे|जायगा|जायगी|गया|गयी|गई|गये|गए|गईं)$/
 const BE = /^(है|हैं|हूँ|हो|था|थी|थे|थीं)$/
 
 export function smallWord(words: string[], i: number, lang: LangCode): string | undefined {
@@ -20,6 +21,10 @@ export function smallWord(words: string[], i: number, lang: LangCode): string | 
   const word = words[i].normalize('NFC')
   if (word === 'के' && words[i - 1] === 'कर') return '(having done it)' // बंद कर के: having shut it
   if (word === 'कर' && /^(जा|आ|खा|ला|ले|दे|हो|चुन|सुन|देख|कह)$/.test(words[i - 1] ?? '')) return '(having done it)' // खा कर: having eaten
+  // हो जाय is one verb, "comes to be". Taken one by one its words read "become go".
+  if (words[i - 1] === 'हो' && GO.test(word)) return '(comes to be)'
+  if (word === 'बला' && words[i + 1] === 'से') return '(for all … care)' // इनकी बला से: for all they care
+  if (word === 'से' && words[i - 1] === 'बला') return '(part of that saying)'
   if (/^(रहा|रही|रहे)$/.test(word) && BE.test(words[i + 1] ?? '')) return '(going on)'
   return hindi[word]
 }
