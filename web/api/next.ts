@@ -36,10 +36,11 @@ export default serve({
     const nearest = near.slice(0, LOOK_AT)
     const linked = (await findLinks(nearest, trace)).slice(0, PICKS)
     const written = linked.length > 0 ? await writeReasons(linked, trace) : new Map<Near, string>()
-    // Books with a real link go first, then the nearest of the rest.
-    const top = [...linked, ...nearest.filter((n) => !linked.includes(n))].slice(0, PICKS)
+    // After a story read with a child comes the next story for the child. Then books with a real link, then the nearest of the rest.
+    const forTheChild = getBook(String(body.finished))?.kind === 'children' ? near.filter((n) => n.book.kind === 'children') : []
+    const top = [...new Set([...forTheChild, ...linked, ...nearest])].slice(0, PICKS)
     const hook = (n: Near) => n.book.hook + (/[.?!]$/.test(n.book.hook) ? '' : '.')
-    const inEnglish = top.map((n) => written.get(n) ?? (linked.includes(n) ? hook(n) : `Something different after that. ${hook(n)}`))
+    const inEnglish = top.map((n) => written.get(n) ?? (forTheChild.includes(n) ? `Another story to read aloud and draw. ${hook(n)}` : linked.includes(n) ? hook(n) : `Something different after that. ${hook(n)}`))
     const carried = await inLanguage(inEnglish, lang, trace)
     // Without a written reason, the reader's own words stand beside the plain truth, uncarried and unchanged.
     const reasons = top.map((n, i) => (written.has(n) ? carried[i] : `“${cut(n.thought, 90)}” ${carried[i]}`))
