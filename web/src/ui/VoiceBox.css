@@ -19,7 +19,8 @@
 /* the long wave behind is the bead's thread here, so its own short one is hidden */
 .VoiceBox-mic .bead-thread { display: none; }
 .VoiceBox-mic .bead { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; pointer-events: none; }
-.VoiceBox-sign { position: absolute; inset: 0; display: grid; place-items: center; color: var(--indigo-900); pointer-events: none; }
+.VoiceBox-sign { position: absolute; inset: 0; display: grid; place-items: center; color: var(--indigo-900); pointer-events: none; transition: transform var(--mid) var(--ease-out); }
+.VoiceBox[data-phase='ready'] .VoiceBox-sign { transform: translateY(12px); }
 .VoiceBox-stop { width: 26px; height: 26px; border-radius: 6px; background: var(--indigo-900); }
 
 .VoiceBox-said { display: flex; align-items: baseline; gap: 12px; min-height: 2rem; font-size: var(--step-1); font-weight: 600; }
@@ -40,4 +41,4 @@
 .VoiceBox-send { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .VoiceBox-note { color: var(--indigo-300); font-size: var(--step--1); }
 @media (max-width: 560px) { .VoiceBox-send > :first-child { flex: 1 1 100%; } .VoiceBox-send { justify-content: center; } }
-@media (min-width: 900px) { .VoiceBox-wave { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); } }
+@media (min-width: 900px) { .VoiceBox-wave { -webkit-mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); } }

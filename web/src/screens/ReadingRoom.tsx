@@ -8,6 +8,7 @@ import { useRoute } from '../engine/router'
 import { moments } from '../moments'
 import Read from '../stages/Read'
 import Say from '../stages/Say'
+import { prefetchQuestion } from '../stages/say/questions'
 import Keep from '../stages/Keep'
 import Done from '../stages/Done'
 
@@ -24,6 +25,12 @@ export default function ReadingRoom({ book, section }: { book: Book; section: Se
   useEffect(() => {
     updateSection(book.id, section.id, { stage: asked && order.includes(asked) ? asked : (saved ?? 'read') })
   }, [book.id, section.id, asked])
+  // The question is written while the reader reads, so nobody waits for it. A few seconds in, so a glance costs nothing.
+  useEffect(() => {
+    if (stage !== 'read' || !order.includes('say')) return
+    const later = setTimeout(() => prefetchQuestion(book.id, section.id, lang), 4000)
+    return () => clearTimeout(later)
+  }, [book.id, section.id, lang, stage])
   useEffect(() => { scrollTo({ top: 0 }) }, [stage, section.id])
 
   const Now: StageComponent = { read: Read, say: Say, see: moments[book.kind], keep: Keep, done: Done }[stage]

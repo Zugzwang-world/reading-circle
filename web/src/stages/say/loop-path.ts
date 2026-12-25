@@ -17,8 +17,8 @@ export function loopPath(from: Point, line: Box, room: number, sag: number): str
   return [
     `M${from.x} ${from.y}`,
     // Beside each other (a wide screen) the thread hangs between them; above each other it runs down the margin.
-    Math.abs(across) > 160
-      ? `C${from.x + across * 0.45} ${from.y + 70} ${knot.x - 60} ${knot.y - 90} ${knot.x} ${knot.y}`
+    across > 60
+      ? `C${from.x + across * 0.45} ${from.y + Math.min(70, across * 0.35)} ${knot.x - across * 0.32} ${knot.y - Math.min(90, across * 0.45)} ${knot.x} ${knot.y}`
       : `C${from.x} ${from.y + drop} ${knot.x} ${knot.y - drop} ${knot.x} ${knot.y}`,
     // Hand-laid, not ruled: each side bows a little and no two corners are the same.
     `Q${middle - 20} ${top - 5} ${right - r * 1.4} ${top + 1}`,

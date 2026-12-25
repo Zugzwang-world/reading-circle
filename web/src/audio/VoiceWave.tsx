@@ -5,6 +5,7 @@ import { useReducedMotion } from 'motion/react'
 
 const SPEED = 420 // pixels a second that the voice travels along the thread
 const STEP = 5 // pixels between two points of the drawn line
+const HANG = 12 // how far the resting bead pulls its middle down; VoiceBox.css moves the sign on the bead by the same
 
 export default function VoiceWave({ level, live }: { level: () => number; live: boolean }) {
   const svg = useRef<SVGSVGElement>(null)
@@ -28,7 +29,7 @@ export default function VoiceWave({ level, live }: { level: () => number; live: 
       let d = ''
       for (let x = 0; x <= width + STEP; x += STEP) {
         const away = Math.abs(x - half)
-        const hang = -Math.pow(away / half, 1.7) * 26 * sag
+        const hang = (HANG - Math.pow(away / half, 1.7) * 38) * sag
         const heard = history[Math.floor(((away / SPEED) * 1000) / msPerFrame)] ?? 0
         const ends = Math.cos(Math.min(1, away / half) * Math.PI * 0.5) ** 0.6 // both ends are held still
         const wave = heard * ends * height * 0.36 * Math.sin(away * 0.075 - time * 0.011)

@@ -76,6 +76,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
     scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  // After "partly" the new words are added to the old ones, so the whole answer is compared again.
   async function check(given: Answer) {
     if (!question) return
     speech.stop()
@@ -157,8 +158,9 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
                   </Button>
                   {!hint && <Button tone="ghost" onClick={() => { setAnswer(null); reveal('shown') }}>Show me the line</Button>}
                 </div>
-                <div className="Say-answerbox">
-                  <VoiceBox book={book} section={section} lang={lang} label="Your answer" placeholder="Say it in your own words" cta="Check it with the book" busy={false} onSubmit={(text, by) => void check({ text, by })} />
+                {/* The companion stops talking as soon as the reader starts to answer, so the microphone never hears it. */}
+                <div className="Say-answerbox" onClickCapture={() => speech.stop()}>
+                  <VoiceBox book={book} section={section} lang={lang} label="Your answer" placeholder="Say it in your own words" cta="Check it with the book" busy={false} onSubmit={(text, by) => void check({ text: outcome === 'partly' && answer ? `${answer.text} ${text}`.slice(0, 600) : text, by })} />
                 </div>
               </motion.div>
             )}

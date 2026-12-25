@@ -5,7 +5,7 @@
 
 /* phone: the folded page is above, the talk below, within reach of the thumb */
 .Say-page { order: -1; }
-.Say[data-step='asking'] .Say-page { max-height: 19vh; overflow: hidden; -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); opacity: .7; }
+.Say[data-step='asking'] .Say-page { max-height: 19vh; overflow: hidden; -webkit-mask-image: linear-gradient(black 30%, transparent); mask-image: linear-gradient(black 30%, transparent); opacity: .7; }
 .Say[data-step='asking'] .Say-talk { flex: 1; display: flex; }
 .Say[data-step='checking'] .Say-page, .Say[data-step='verdict'] .Say-page { order: 0; }
 
