@@ -50,7 +50,7 @@ export const links: Record<string, Record<string, Link>> = {
     stomata: {
       on: { says: 'What people and animals breathe out can come in again.', line: 's3/p3.l5' },
       off: { says: 'Shut. The oxygen cannot leave.', line: 's3/p1.l2' },
-      stopped: { says: 'No carbon dioxide comes in, so no new sugar.', line: 's3/p3.l5' },
+      stopped: { says: 'No carbon dioxide comes in, so no new sugar.', line: 's1/p1.l3' },
     },
     cells: { on: { says: 'Sugar gives the cells energy.', line: 's3/p2.l2' } },
     cellulose: { on: { says: 'Sugar is built into the walls of the plant.', line: 's3/p2.l3' } },

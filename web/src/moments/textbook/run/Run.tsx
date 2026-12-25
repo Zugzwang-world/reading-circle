@@ -63,8 +63,8 @@ export function Run({ book, section, lang, toy, still, theirs, note, onThreads, 
                 ? say('Line {n}', { n: line.n }) : say('Line {n} of “{title}”', { n: line.n, title: line.section.title })}{line.translated && ` · ${say('Translated by Sarvam')}`}</footer>
             </motion.blockquote>
           ) : note ? <p className="textbook-first" {...inLanguage(begin.lang)}>{begin.text}</p>
-            : <p className="textbook-help">{say('Whatever you change, the line of the text that explains it comes up here.')}</p>}
-          {!touched && note && <p className="textbook-help run-by">{say('The sentence at the top was written by Sarvam for your answer, and checked against the text.')}</p>}
+            : <p className="textbook-help">{begin.translated && `${say('Translated by Sarvam')} · `}{say('Whatever you change, the line of the text that explains it comes up here.')}</p>}
+          {!touched && note && <p className="textbook-help run-by">{begin.translated && `${say('Translated by Sarvam')} · `}{say('The sentence at the top was written by Sarvam for your answer, and checked against the text.')}</p>}
         </div>
         <div className="textbook-go">
           <Button tone={touched ? 'main' : 'quiet'} onClick={onDone}>{say('Go on')}</Button>

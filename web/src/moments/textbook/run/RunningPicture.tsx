@@ -77,7 +77,7 @@ export function RunningPicture({ toy, on, still, first, onTurn, onBeat }: Props)
       if (wheel) wheel.style.transform = `rotate(${w.turned}deg)`
       if (tuber) tuber.style.transform = `scale(${0.86 + Math.min(14, w.store.starch ?? 0) * 0.02})`
       paint(c, scale, dyes, toy, w, still)
-      const l = live.current, made = w.made - l.since, beat = { working: w.time - Math.max(w.lastMade, l.touchedAt) < REST, made: Math.min(9, made) }
+      const l = live.current, made = w.made - l.since, beat = { working: w.time - Math.max(w.lastMade, l.touchedAt) < REST, made: still ? 0 : Math.min(9, made) } // without motion, the words stay on what they just did
       const told = `${beat.working}${beat.made}`
       if (told === l.told) return
       if (beat.made === 1) play('knot')

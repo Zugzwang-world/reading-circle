@@ -5,10 +5,11 @@ import { languageOf } from '../../engine/languages'
 import { Button, Icon } from '../../ui/parts'
 import { say } from '../../engine/words'
 
-export function AskSomeone({ book, line }: { book: Book; line: Line }) {
+// stuck: the words nobody here was sure of, so the question can name them.
+export function AskSomeone({ book, line, unsure, stuck }: { book: Book; line: Line; unsure: boolean; stuck: string[] }) {
   const [said, setSaid] = useState('')
   const native = languageOf(book.language).english
-  const message = `I am reading "${book.title}" by ${book.author} in ${native}, and I stopped at this line:\n\n${line.text}\n\nWhat do you hear in it?`
+  const message = `I am reading "${book.title}" by ${book.author} in ${native}, and I stopped at this line:\n\n${line.text}\n\n${stuck.length > 0 ? `I could not make out: ${stuck.join(', ')}. ` : ''}What do you hear in it?`
 
   async function send() {
     try {
@@ -21,8 +22,10 @@ export function AskSomeone({ book, line }: { book: Book; line: Line }) {
   }
   return (
     <div className="language-ask">
-      <p>{say('Do you know someone who speaks {language}?', { language: say(native) })}</p>
-      <Button tone="quiet" onClick={send}><Icon name="share" /> {say('Ask them about this line')}</Button>
+      <p>{unsure
+        ? say('We were not sure of all of this line. Someone who speaks {language} can tell you the rest.', { language: say(native) })
+        : say('Do you know someone who speaks {language}?', { language: say(native) })}</p>
+      <Button tone={unsure ? 'main' : 'quiet'} onClick={send}><Icon name="share" /> {say('Ask them about this line')}</Button>
       {said && <p role="status">{said}</p>}
     </div>
   )

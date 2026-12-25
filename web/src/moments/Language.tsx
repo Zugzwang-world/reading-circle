@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { StageProps } from '../engine/stage-types'
-import type { GlossReply } from '../engine/api-types'
 import type { Line } from '../engine/types'
 import { api } from '../engine/api'
 import { languageOf } from '../engine/languages'
@@ -16,13 +15,15 @@ import VoiceBox from '../ui/VoiceBox'
 import { AskSomeone } from './language/AskSomeone'
 import { FoldedLine } from './language/FoldedLine'
 import { LineScroll } from './language/LineScroll'
+import type { Opened } from './language/opened'
+import { SayItAloud } from './language/SayItAloud'
 import './Language.css'
 import { say } from '../engine/words'
 
 export default function Language({ book, section, lang, onDone }: StageProps) {
   const still = useReducedMotion() ?? false
   const [picked, setPicked] = useState<{ line: Line; from: number } | null>(null)
-  const [gloss, setGloss] = useState<GlossReply | null>(null)
+  const [gloss, setGloss] = useState<Opened | null>(null)
   const [state, setState] = useState<'waiting' | 'open' | 'failed'>('waiting')
   const [way, setWay] = useState<'own' | 'aloud'>('own')
   const [kept, setKept] = useState(false)
@@ -37,7 +38,7 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
     play('page')
     if (matchMedia('(max-width: 899px)').matches) scrollTo({ top: 0 })
     try {
-      const reply = await api.gloss({ book: book.id, section: section.id, lineId: line.id, lang })
+      const reply = (await api.gloss({ book: book.id, section: section.id, lineId: line.id, lang })) as Opened
       if (mine !== turn.current) return
       showTrace('Opened up a line', reply.trace)
       setGloss(reply); setState('open')
@@ -53,6 +54,7 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
     play('knot')
   }
 
+  const stuck = gloss?.words.filter((w) => !w.means).map((w) => w.word) ?? []
   const onward = nextSection(book, section.id) ? say('On with the story') : say('Take one line with you')
 
   return (
@@ -82,7 +84,7 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
 
             {state !== 'waiting' && (
               <motion.div className="language-yours" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: still || state === 'failed' ? 0 : 1.1, duration: 0.4 }}>
-                <AskSomeone book={book} line={picked.line} />
+                <AskSomeone book={book} line={picked.line} unsure={!gloss || gloss.more === 'unsure' || !gloss.literal || stuck.length > 0} stuck={stuck} />
                 {kept ? (
                   <div className="language-kept">
                     <p>{say('Tied to your thread, next to this line.')}</p>
@@ -95,12 +97,15 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
                       <button type="button" aria-pressed={way === 'own'} onClick={() => setWay('own')}>{say('In my own words')}</button>
                       <button type="button" aria-pressed={way === 'aloud'} onClick={() => setWay('aloud')}>{say('Say the line in {language}', { language: say(native) })}</button>
                     </div>
-                    {way === 'aloud'
-                      ? <p className="language-aloud" lang={book.language} style={{ fontFamily: `'${languageOf(book.language).font}', var(--ui)` }}>{picked.line.text}</p>
-                      : <p className="language-hint-own">{say('What does this line say to you now?')}</p>}
-                    <VoiceBox key={`${picked.line.id} ${way}`} book={book} section={section} lang={way === 'aloud' ? book.language : lang}
-                      label={way === 'aloud' ? say('What you said') : say('In your own words')}
-                      placeholder={way === 'aloud' ? picked.line.text : say('I think it says')} cta={say('Keep it')} onSubmit={keep} />
+                    {way === 'aloud' ? (
+                      <SayItAloud key={picked.line.id} book={book} section={section} line={picked.line} onKeep={(text) => keep(text, 'voice')} />
+                    ) : (
+                      <>
+                        <p className="language-hint-own">{say('What does this line say to you now?')}</p>
+                        <VoiceBox key={picked.line.id} book={book} section={section} lang={lang} label={say('In your own words')}
+                          placeholder={say('I think it says')} cta={say('Keep it')} onSubmit={keep} />
+                      </>
+                    )}
                   </div>
                 )}
               </motion.div>

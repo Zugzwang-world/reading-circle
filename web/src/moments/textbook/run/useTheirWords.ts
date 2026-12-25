@@ -15,7 +15,7 @@ function once(key: string, ask: () => Promise<void>) {
 }
 
 const carried = new Map<string, string>()
-export function useCarried(english: string, lang: LangCode): { text: string; lang: LangCode } {
+export function useCarried(english: string, lang: LangCode): { text: string; lang: LangCode; translated: boolean } {
   const own = say(english)
   const needed = lang !== 'en-IN' && own === english
   const key = `${lang}|${english}`
@@ -29,7 +29,8 @@ export function useCarried(english: string, lang: LangCode): { text: string; lan
     })).then(() => here && setCount((n) => n + 1))
     return () => { here = false }
   }, [needed, key, english, lang])
-  return needed && !carried.has(key) ? { text: english, lang: 'en-IN' } : { text: needed ? carried.get(key)! : own, lang }
+  const theirs = needed ? carried.get(key) : own
+  return theirs ? { text: theirs, lang, translated: needed } : { text: english, lang: 'en-IN', translated: false }
 }
 
 const sections = new Map<string, Record<string, string>>()

@@ -38,17 +38,34 @@
 
 .language-line { font-size: clamp(1.9rem, 1.5rem + 2vw, 2.9rem); line-height: 1.74; font-weight: 620; text-wrap: pretty; }
 .language-line[data-long] { font-size: clamp(1.5rem, 1.3rem + 1.1vw, 2.1rem); line-height: 1.8; }
-.language-line [role='button'] {
-  cursor: pointer; text-decoration: underline dashed var(--turmeric-deep) 3px; text-underline-offset: .25em; text-decoration-skip-ink: none;
+.language-line[data-open] .language-in-line {
+  cursor: pointer; text-decoration: underline dashed color-mix(in srgb, var(--turmeric-deep) 55%, transparent) 2px; text-underline-offset: .25em; text-decoration-skip-ink: none;
+  transition: background-color var(--fast); -webkit-tap-highlight-color: transparent;
+}
+/* the stretch that the last fold explains is stitched heavier */
+.language-line[data-open] .language-in-line[data-about] { text-decoration-color: var(--turmeric-deep); text-decoration-thickness: 4px; }
+.language-line .language-in-line[data-picked] { background-color: var(--turmeric-wash); }
+@media (hover: hover) { .language-line[data-open] .language-in-line:hover { background-color: var(--turmeric-wash); } }
+
+/* each word with its small meaning under it, in the order of the line */
+.language-pairs { list-style: none; margin: 10px -8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 2px; }
+.language-pairs button {
+  display: grid; gap: 1px; justify-items: start; align-content: start; min-height: var(--tap); max-width: 9.5rem; height: 100%; padding: 7px 8px 6px; border: 0; background: none; color: inherit; text-align: left;
   transition: background-color var(--fast);
 }
-.language-line [role='button'][aria-pressed='true'] { background-color: var(--turmeric-wash); }
-@media (hover: hover) { .language-line [role='button']:hover { background-color: var(--turmeric-wash); } }
-.language-missing { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
-.language-missing button { min-height: var(--tap); padding: 0; border: 0; background: none; font-size: var(--step-1); font-weight: 600; box-shadow: inset 0 -3px 0 -1px var(--turmeric-deep); }
-.language-word { min-height: 3.6rem; display: flex; align-items: center; margin-top: 10px; font-size: var(--step-1); line-height: 1.4; }
-.language-word strong { font-weight: 700; margin-right: .5em; }
-.language-hint { font-size: var(--step-0); color: var(--ink-soft); }
+.language-pairs b { font-size: 1.22rem; line-height: 1.45; font-weight: 640; }
+.language-pairs span { font-size: .92rem; line-height: 1.3; color: var(--ink-soft); }
+.language-pairs [aria-pressed='true'] { background-color: var(--turmeric-wash); }
+.language-pairs [aria-pressed='true'] span { color: var(--ink); }
+.language-pairs [data-unsure] span { font-family: var(--ui) !important; text-decoration: underline dotted 1.5px; text-underline-offset: 3px; }
+@media (hover: hover) { .language-pairs button:hover { background-color: color-mix(in srgb, var(--turmeric-wash) 60%, transparent); } }
+.language-unsure { margin-top: 12px; line-height: 1.45; }
+.language-fold h2.language-together { margin-top: 22px; }
+.language-link { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+.language-about { font-size: var(--step-2); line-height: 1.5; font-weight: 640; }
+.language-fold .language-heard { margin-top: 6px; font-size: var(--step-1); line-height: 1.58; text-wrap: pretty; }
+.language-fold h2 + .language-hint { margin-top: 2px; font-size: var(--step--1); line-height: 1.5; color: var(--ink-soft); }
+.language-just { font-size: var(--step-1); line-height: 1.45; font-weight: 600; text-wrap: balance; }
 .language-hear { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 6px 0 0; border: 0; background: none; font-weight: 600; }
 
 /* two more layers show under the line while it is still folded */
@@ -66,7 +83,20 @@
 .language-ask p { color: var(--indigo-100); }
 .language-say { display: grid; gap: 14px; }
 .language-say h2 { font-size: var(--step-3); font-weight: 760; font-stretch: 84%; line-height: 1; }
-.language-aloud { font-size: var(--step-2); line-height: 1.5; font-weight: 600; }
+/* the line strung on the thread, one word at a time, for the reader to say */
+.language-aloud { display: grid; gap: 16px; }
+.language-strung { display: flex; flex-wrap: wrap; row-gap: 10px; margin-top: 4px; }
+.language-strung > span { display: grid; justify-items: center; align-content: start; flex: 1 0 auto; }
+.language-strung b { padding-inline: 9px; font-size: var(--step-2); line-height: 1.5; font-weight: 620; }
+.language-strung > span > svg { display: block; width: 0; min-width: 100%; height: 26px; overflow: visible; }
+.language-strung line { stroke: var(--turmeric); stroke-width: 3; }
+.language-strung i { min-height: 1.5em; padding-inline: 6px; font-style: normal; font-size: var(--step-0); line-height: 1.5; color: var(--turmeric-light); }
+.language-strung:not([data-heard]) i { display: none; }
+.language-verdict { max-width: 46ch; color: var(--indigo-100); line-height: 1.5; }
+.language-aloud-ways { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.language-mic { display: inline-flex; align-items: center; gap: 12px; justify-self: start; min-height: 72px; padding: 0; border: 0; background: none; color: var(--cotton); font-size: var(--step-1); font-weight: 600; touch-action: manipulation; }
+.language-mic .bead-thread { display: none; } /* the line above is its thread */
+.language-mic .bead { margin: 0 -52px 0 -56px; } /* the drawing is wide, to hold the thread it no longer shows */
 .language-hint-own { color: var(--indigo-100); }
 .language-ways { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .language-ways button { min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--indigo-100); font-weight: 560; box-shadow: none; }
