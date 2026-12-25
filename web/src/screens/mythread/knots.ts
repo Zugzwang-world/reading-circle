@@ -87,7 +87,7 @@ export function asText(knots: AnyKnot[]): string {
     // Titles from the shelf are said in the reader's language. What they typed about their own book stays as typed.
     const ours = !!getBook(k.type === 'cloth' ? k.book.id : k.bookId)
     const words = (text: string) => (ours ? say(text) : text)
-    if (k.type === 'cloth') return `${day}\n${say(k.book.part ? 'Read all that Reading Circle holds of {title} by {author}' : 'Finished {title} by {author}', { title: words(k.book.title), author: words(k.book.author) })}`
+    if (k.type === 'cloth') return `${day}\n${say(k.book.part ? 'Read all that Reading Circle holds of {title} ({author})' : 'Finished {title} ({author})', { title: words(k.book.title), author: words(k.book.author) })}`
     return [day, `${words(k.title)}${k.where ? `, ${words(k.where)}` : ''}`, `${say(k.label)}: ${k.text}`, k.line && say('The line: {line}', { line: k.line })].filter(Boolean).join('\n')
   })
   return `${say('My thread, from Reading Circle')}\n\n${parts.join('\n\n')}\n`

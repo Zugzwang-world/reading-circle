@@ -6,6 +6,7 @@ import type { Book, Section } from '../../engine/types'
 import { api } from '../../engine/api'
 import { getReader } from '../../engine/store'
 import { showTrace } from '../../engine/trace'
+import { nextInOrder, rememberOffer } from '../../engine/next-book'
 import { go, routes } from '../../engine/router'
 import { books, getBook } from '../../books'
 import { Bead, Cloth, Knot, ThreadPath } from '../../thread'
@@ -28,7 +29,7 @@ export default function NextBooks({ finished, from, show }: { finished: Book; fr
     const left = books.filter((b) => b.id !== finished.id && !done[b.id])
     const said = thoughts.filter((t) => t.bookId === finished.id && t.by !== 'together').map((t) => t.text)
     // Without a reason from their words, the book's own description is shown, and nothing pretends otherwise.
-    const plain = () => left.slice(0, 3).map((book) => ({ book, reason: say(book.blurb) }))
+    const plain = () => nextInOrder(finished, left).slice(0, 3).map((book) => ({ book, reason: say(book.blurb) }))
     api.next({ finished: finished.id, done: Object.keys(done), thoughts: said, lang })
       .then((r) => {
         if (gone) return
@@ -40,6 +41,9 @@ export default function NextBooks({ finished, from, show }: { finished: Book; fr
       .catch(() => { if (!gone) setPicks(plain()) })
     return () => { gone = true }
   }, [finished.id, from.id])
+
+  // Once they have seen it, this is the book a note will offer later.
+  useEffect(() => { if (show && seen && picks?.[0]) rememberOffer(finished.id, picks[0].book.id) }, [show, seen, picks, finished.id])
 
   const start = { x: at[0]?.x ?? 20, y: -8 }
   return (

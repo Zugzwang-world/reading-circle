@@ -15,6 +15,7 @@ import { lift } from './shelf/handoff'
 import { inShelfOrder, kindOf, kinds } from './shelf/kinds'
 import { growPage } from './shelf/room'
 import { placeIn } from './shelf/place'
+import { currentBook } from '../engine/left-off'
 import './Shelf.css'
 import { say, sayWith } from '../engine/words'
 
@@ -34,9 +35,8 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
   useEffect(markSeen, [])
   useEffect(() => { void import('./BookDoor'); void import('./ReadingRoom') }, []) // ready before the first tap, so the book never waits
 
-  const last = lastPlace && !finished[lastPlace.bookId] ? books.find((b) => b.id === lastPlace.bookId) : undefined
-  const currentPlace = last && placeIn(last, progress[last.id])
-  const current = currentPlace?.allDone ? undefined : last
+  const current = currentBook({ lastPlace, finished, progress })
+  const currentPlace = current && placeIn(current, progress[current.id])
 
   const [focus, setFocus] = useState(() => {
     const at = books.findIndex((b) => b.id === (lastFocus ?? current?.id ?? allBooks[0]?.id))
@@ -89,7 +89,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
       </section>
 
       <section className="shelf-chosen" aria-label={say('The book in the middle')}>
-        <span className="sr-only" aria-live="polite">{say('{title}, by {author}', { title: say(book.title), author: say(book.author) })}. {say(kindOf(book.kind).name)}.</span>
+        <span className="sr-only" aria-live="polite">{say(book.title)}. {say(book.author)}. {say(kindOf(book.kind).name)}.</span>
         <AnimatePresence mode="wait" initial={false}>
           <motion.p key={book.id} className="shelf-hook" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}>
             {say(book.hook)}

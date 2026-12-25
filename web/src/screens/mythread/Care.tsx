@@ -2,7 +2,9 @@
 import { useRef, useState } from 'react'
 import { DAY, moveClockOneDay, toLine } from '../../engine/notices'
 import { go, routes } from '../../engine/router'
-import { setSetting, startOver, useReader } from '../../engine/store'
+import { getReader, setSetting, startOver, useReader } from '../../engine/store'
+import { currentBook } from '../../engine/left-off'
+import { forgetOffers } from '../../engine/next-book'
 import { getSection } from '../../books'
 import { Button, Sheet } from '../../ui/parts'
 import RemindMe from '../../ui/notices/RemindMe'
@@ -21,9 +23,14 @@ export default function Care({ knots }: { knots: AnyKnot[] }) {
   const leaving = useRef(false)
   const tomorrow = () => {
     if (leaving.current) return // a double tap is still one day
-    const half = moveClockOneDay()
-    if (half) { leaving.current = true; go(toLine(half.book.id, half.section.id, half.line.id)) }
-    else setNothing(true)
+    const at = moveClockOneDay()
+    const shelf = currentBook(getReader())
+    if (!at && !shelf) return setNothing(true)
+    leaving.current = true
+    // Stopped inside the text: the return is laid over that page. Stopped anywhere else, coming back is the shelf,
+    // with where they got to on it and a note on the thread.
+    if (at?.line && (!shelf || shelf === at.book)) go(toLine(at.book.id, at.section.id, at.line.id))
+    else go(routes.shelf)
   }
   const today = () => { setSetting({ simulatedDays: 0, lastSeenAt: Date.now() }); setNothing(false) }
 
@@ -58,7 +65,7 @@ export default function Care({ knots }: { knots: AnyKnot[] }) {
           <p>{say('This deletes everything you said, your places and your finished cloths from this device. It cannot be undone.')}</p>
           <div className="care-actions">
             <Button tone="main" onClick={() => setAsking(false)}>{say('Keep my thread')}</Button>
-            <Button tone="quiet" onClick={() => { cancelReminder(); startOver(); setAsking(false); go(routes.shelf) }}>{say('Delete everything')}</Button>
+            <Button tone="quiet" onClick={() => { cancelReminder(); startOver(); forgetOffers(); setAsking(false); go(routes.shelf) }}>{say('Delete everything')}</Button>
           </div>
         </div>
       </Sheet>

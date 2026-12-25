@@ -2,6 +2,8 @@
 // a sourced reading they have not opened, a note they wrote, a thing they said they would try, a book after this one.
 import type { Book, Line, Notice, Section, Thought } from './types'
 import { books, getSection } from '../books'
+import { leftIn, unfinishedSection } from './left-off'
+import { nextInOrder, offeredAfter } from './next-book'
 import { addNotice, getReader, now, readNotice, setReader, setSetting, updateSection } from './store'
 import type { ReaderState } from './store'
 import { go, routes } from './router'
@@ -64,6 +66,23 @@ export function placeIn(state: ReaderState, bookId?: string, sectionId?: string)
   }
 }
 
+export type LeftOff = { book: Book; section: Section; line?: Line } // a line only when they stopped inside the text
+
+/** What they left unfinished, in the book they were in last and then in any other. A section read to its end but
+    not yet talked about counts, the same as one left half way. */
+export function leftOff(state: ReaderState): LeftOff | undefined {
+  const last = state.lastPlace
+  const newest = (b: Book) => Math.max(0, ...Object.values(state.progress[b.id] ?? {}).map((p) => p.startedAt))
+  const order = [...books].sort((a, b) => Number(b.id === last?.bookId) - Number(a.id === last?.bookId) || newest(b) - newest(a))
+  for (const book of order) {
+    const section = unfinishedSection(book, state.progress[book.id], last)
+    const progress = section && state.progress[book.id]?.[section.id]
+    const how = leftIn(progress)
+    const line = section && how === 'text' ? lineOf(section, progress!.lineId) : undefined
+    if (section && (how === 'after' || line)) return { book, section, line }
+  }
+}
+
 // ---- the time they were away ----
 // Taken when the app opens, before any screen saves a new place over the old one.
 export type Arrival = { gap: number; state: ReaderState; at: number }
@@ -79,9 +98,14 @@ export const stillHere = () => setSetting({ lastSeenAt: now() })
 const placeOf = (t: { bookId: string; sectionId: string }) => getSection(t.bookId, t.sectionId)
 
 function pickUp({ gap, state }: Arrival): Waiting[] {
-  const place = gap >= LONG_GAP ? placeIn(state) : undefined
-  if (!place) return []
-  return [{ kind: 'pick-up', title: say('Pick up the thread'), body: say('You stopped where “{line}”', { line: excerpt(place.line.text) }), to: toLine(place.book.id, place.section.id, place.line.id) }]
+  const at = gap >= LONG_GAP ? leftOff(state) : undefined
+  if (!at) return []
+  const { book, section, line } = at
+  return [{
+    kind: 'pick-up', title: say('Pick up the thread'),
+    body: line ? say('You stopped where “{line}”', { line: excerpt(line.text) }) : say('You read “{section}” in {book}. Next, say what you made of it.', { section: say(section.title), book: say(book.title) }),
+    to: line ? toLine(book.id, section.id, line.id) : routes.read(book.id, section.id),
+  }]
 }
 
 function viewsWaiting(state: ReaderState): Waiting[] {
@@ -122,9 +146,12 @@ function triesToCheck(state: ReaderState): Waiting[] {
 function nextBooks(state: ReaderState): Waiting[] {
   const [last] = Object.entries(state.finished).sort((a, b) => b[1] - a[1])
   const done = last && books.find((b) => b.id === last[0])
-  const next = done && books.find((b) => b.id !== done.id && !state.finished[b.id] && !state.progress[b.id])
-  if (!done || !next || now() - last[1] < DAY / 2) return []
-  return [{ kind: 'next-book', title: say('Open {title}', { title: say(next.title) }), body: say(done.part ? 'You read all we hold of {done}, and {next} by {author} is on the shelf.' : '{done} is finished, and {next} by {author} is on the shelf.', { done: say(done.title), next: say(next.title), author: say(next.author) }), to: routes.book(next.id) }]
+  if (!done || now() - last[1] < DAY / 2) return []
+  // The book the finish screen showed them, unless they have been to it since.
+  const unopened = books.filter((b) => b.id !== done.id && !state.finished[b.id] && !state.progress[b.id])
+  const next = unopened.find((b) => b.id === offeredAfter(done.id)) ?? nextInOrder(done, unopened)[0]
+  if (!next) return []
+  return [{ kind: 'next-book', title: say('Open {title}', { title: say(next.title) }), body: say(done.part ? 'You read all we hold of {done}, and {next} is on the shelf.' : '{done} is finished, and {next} is on the shelf.', { done: say(done.title), next: say(next.title) }), to: routes.book(next.id) }]
 }
 
 const DAYS_IN_WORDS = ['today', 'yesterday', 'two days ago', 'three days ago', 'four days ago', 'five days ago', 'six days ago']
@@ -159,10 +186,10 @@ export function arriveAt(path: string[]) {
 }
 
 // ---- see what tomorrow looks like ----
-export function moveClockOneDay(): Place | undefined {
+export function moveClockOneDay(): LeftOff | undefined {
   stillHere()
   setReader((s) => ({ ...s, simulatedDays: s.simulatedDays + 1 }))
   takeArrival()
   gatherNotices()
-  return placeIn(arrival.state)
+  return leftOff(arrival.state)
 }
