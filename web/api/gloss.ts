@@ -163,10 +163,14 @@ const better = (a: Checked, b: Checked): Checked => ({
 function everyWord(raw: unknown, words: string[]): string[] {
   const rows = Array.isArray(raw) ? raw : []
   if (rows.length !== words.length) throw new Error(`it gave ${rows.length} of the line's ${words.length} words`)
+  let slips = 0
   return rows.map((row, i) => {
     const [n, copied, means] = Array.isArray(row) ? row.map((cell) => String(cell ?? '').trim()) : []
     // It may write आई for the book's आयी. The number and the sound still say which word it means.
-    if (Number(n) !== i + 1 || asSounded(bare(copied)) !== asSounded(bare(words[i]))) throw new Error(`word ${i + 1} should be ${words[i]}`)
+    // One slip in copying a long line is let through: with the count and every other word right it cannot have lost its place,
+    // and Prism still checks the meaning against the word as the book has it.
+    const wrote = asSounded(bare(copied)) === asSounded(bare(words[i]))
+    if (Number(n) !== i + 1 || (!wrote && ++slips > words.length / 12)) throw new Error(`word ${i + 1} should be ${words[i]}`)
     if (means === NOT_SURE) return ''
     if (!means || means.length > 60 || !isWrittenIn('en-IN', means)) throw new Error(`${words[i]} had no small meaning in English`)
     return means

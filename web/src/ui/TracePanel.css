@@ -17,6 +17,7 @@
   /* On the cotton page it is a plain woven label, quieter than the text beside it. */
   body:has(.room[data-stage='read']) .trace-tab__label:not([data-news]) { background: var(--cotton-deep); color: var(--ink-soft); }
   body:has(.read-tools textarea) .trace-tab { display: none; }
+  body:has(.room[data-kind='children'][data-stage='see']) .trace-tab { display: none; } /* the child's threads need this edge, and Sarvam does nothing here */
 }
 @media (min-width: 900px) {
   .trace-tab { bottom: 16px; width: 26px; }

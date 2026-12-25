@@ -16,7 +16,7 @@ export const stations: Record<Product, { name: string; verb: string; endpoint: s
   Mayura: { name: 'Mayura', verb: 'carried it', endpoint: '/translate', motif: 'carry' },
   'Sarvam Translate': { name: 'Translate', verb: 'carried it', endpoint: '/translate', motif: 'carry' },
   EmbeddingGemma: { name: 'EmbeddingGemma', verb: 'placed it', endpoint: '/v2/embeddings', motif: 'near' },
-  'Sarvam Vision': { name: 'Vision', verb: 'read it', endpoint: '/doc-ai/v1/job/parse', motif: 'listen' },
+  'Sarvam Vision': { name: 'Vision', verb: 'read it', endpoint: '/doc-ai/v1/job/parse', motif: 'write' },
   'This app': { name: 'This app', verb: 'had it ready', endpoint: 'No call was made', motif: 'write' },
 }
 

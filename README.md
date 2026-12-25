@@ -25,7 +25,7 @@ At the end of a book you talk it over: three short turns that start from somethi
 | A story in its own language | A line opened word by word, then what it means to someone who grew up with it. A word the app is not sure of says so |
 | Self-help and money | Try one small thing, then come back and say what happened |
 
-Reading something the app does not hold? Bring your own copy. The app says it hasn't read it, and asks only about what you tell it, or about a photo of your own handwritten notes. A photo that looks like a page of the book is thrown away.
+Reading something the app does not hold? Bring your own copy. The app says it hasn't read it, and asks only about what you tell it, or about a photo of your own handwritten notes. It asks for no photo of the book's own pages. When it recognises one, which it does not always manage, it throws the words away.
 
 ## Reading together, and with your hands full
 
@@ -58,7 +58,7 @@ Some things we measured while building, on 25 December 2026:
 
 - **Marking.** On 158 answers made to be hard, in English, Hindi, Hindi typed in Latin letters, Tamil, Bengali and Telugu, Prism never called a wrong answer right (0 of 68) and never told someone who had understood that they were wrong (0 of 70). It said "I'm not sure" on 31, mostly right answers of only a word or two. The labels were set before the test by an AI, not by a teacher or a native speaker.
 - **Diagrams.** When 105B drew a diagram freely, 11 of 20 were good enough. So the facts are now a fixed map, each arrow checked against its line of the text, and Prism chooses which part clears up your mix-up. On our ten test answers it picked the right part every time.
-- **Word by word.** On 24 lines of Hindi picked beforehand, our first version showed a wrong meaning somewhere on 14. The present one does on 6, and says it is not sure about 13 of 255 words. An AI judged this too, so it still needs a native reader.
+- **Word by word.** On 24 lines of Hindi, our first version showed a wrong meaning somewhere on 14. The present one does on 6, and says it is not sure about 13 of 255 words. We tuned it on those same lines, so expect it to do somewhat worse on others. An AI judged this too, not a native reader.
 - **JSON.** 105B follows JSON mode with one worked example far better than a strict schema on a long passage, so that is how every call is made, and every reply is checked before you see it.
 
 ## Run it
