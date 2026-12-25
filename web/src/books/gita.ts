@@ -1,6 +1,8 @@
-// Three passages from the Bhagavadgîtâ, translated by Kâshinâth Trimbak Telang (Sacred Books of the East, volume 8, Oxford, 1882).
+// Five passages from the Bhagavadgîtâ, translated by Kâshinâth Trimbak Telang (Sacred Books of the East, volume 8, Oxford, 1882).
 // Free to use in India: Telang died in 1893, more than 60 years ago.
 // English from Wikisource: https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_8/1882/Bhagavadgîtâ_Translation
+// Sections 4 and 5 are not on that page yet, so their English is from the scan of the same book: https://archive.org/details/bhagavadgtwi00tela
+// There the names are spelled the way we write them now (Arjuna, not Arguna).
 // Sanskrit from Sanskrit Wikisource: https://sa.wikisource.org/wiki/भगवद्गीता
 // Every reading is by a named person, with its source. leansOn is our own view of which words each one rests on, not theirs.
 import type { Book } from '../engine/types.js'
@@ -14,9 +16,9 @@ export const gita: Book = {
   kind: "scripture",
   language: "en-IN",
   hook: "An archer lowers his bow and asks why",
-  blurb: "Before a battle, Arjuna asks Krishna what he should do. The app holds three short passages, with what readers from Shankara to Gandhi said about them. The 1882 book spells his name Arguna.",
-  credit: { text: "From The Bhagavadgîtâ, translated by K. T. Telang (Sacred Books of the East, volume 8, 1882)", source: "Wikisource", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_8/1882/Bhagavadgîtâ_Translation", licence: "Public domain" },
-  names: ["Krishna", "Arjuna", "Arguna", "Kunti", "Bharata", "Pritha", "Vedas", "Bhagavad Gita", "Shankara", "Gandhi"],
+  blurb: "Before a battle, Arjuna asks Krishna what he should do. The app holds five short passages, with what readers from Shankara to Gandhi said about them. In the first three his name is spelled Arguna, as in 1882.",
+  credit: { text: "From The Bhagavadgîtâ, translated by K. T. Telang (Sacred Books of the East, volume 8, 1882). Sections 4 and 5 from the Internet Archive scan.", source: "Wikisource", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_8/1882/Bhagavadgîtâ_Translation", licence: "Public domain" },
+  names: ["Krishna", "Arjuna", "Arguna", "Kunti", "Bharata", "Pritha", "Vedas", "Bhagavad Gita", "Shankara", "Gandhi", "Gandiva", "Keshava", "Govinda", "Madhu", "Brahman"],
   characters: [
     { id: "arjuna", name: "Arjuna", who: "An archer who does not want to fight this battle" },
     { id: "krishna", name: "Krishna", who: "His charioteer, who answers him" },
@@ -104,6 +106,68 @@ export const gita: Book = {
           { id: "p1.l9", text: "With him, O descendant of Bharata! seek shelter in every way; by his favour you will obtain the highest tranquillity, the eternal seat." },
           { id: "p1.l10", text: "Thus have I declared to you the knowledge more mysterious than any mystery." },
           { id: "p1.l11", text: "Ponder over it thoroughly, and then act as you like." },
+        ] },
+      ],
+    },
+    {
+      id: "s4", number: 4, title: "Back at the start: the bow slips", minutes: 2,
+      moment: {
+        verse: { ref: "1.28 to 1.30", original: ["दृष्ट्वेमं स्वजनं कृष्ण युयुत्सुं समुपस्थितम् ॥", "सीदन्ति मम गात्राणि मुखं च परिशुष्यति ।", "वेपथुश्च शरीरे मे रोमहर्षश्च जायते ॥", "गाण्डीवं स्रंसते हस्तात्त्वक्चैव परिदह्यते ।", "न च शक्नोम्यवस्थातुं भ्रमतीव च मे मनः ॥"], phrases: [{ id: "f1", text: "Arjuna said: Seeing these kinsmen, O Krishna!" }, { id: "f2", text: "standing (here) desirous to engage in battle," }, { id: "f3", text: "my limbs droop down; my mouth is quite dried up;" }, { id: "f4", text: "a tremor comes on my body; and my hairs stand on end;" }, { id: "f5", text: "the Gandiva (bow) slips from my hand;" }, { id: "f6", text: "my skin burns intensely." }, { id: "f7", text: "I am unable, too, to stand up;" }, { id: "f8", text: "my mind whirls round, as it were; O Keshava!" }], lineIds: ["p2.l1", "p2.l2"], ask: "When did you last freeze at something you had prepared for all along?" },
+        views: [
+          { id: "1.28-judge", who: "William Q. Judge", when: "1887", sortYear: 1887, text: "Who is the sufferer from this despondency? It is our false personality [...] as distinguished from Krishna, the higher self, which is oppressed by the immediate resistance offered by all the lower part of our nature", form: "quote", leansOn: ["f3", "f8"], source: { name: "Notes on the Bhagavad-Gita, chapter 1 (first printed in his magazine The Path)", url: "https://archive.org/details/notesonbhagavad00judggoog" } },
+          { id: "1.28-vivekananda", who: "Swami Vivekananda", when: "1900", sortYear: 1900, text: "He has become like an animal, like a baby, just letting his heart carry away his brain, making a fool of himself and trying to cover his weakness with the flowery names of \"love\" and so on.", form: "quote", leansOn: ["f1"], source: { name: "The Gita II, lecture in San Francisco, 28 May 1900 (Complete Works, volume 1)", url: "https://en.wikisource.org/wiki/The_Complete_Works_of_Swami_Vivekananda/Volume_1/Lectures_And_Discourses/The_Gita_II" } },
+          { id: "1.28-besant", who: "Annie Besant", when: "1906", sortYear: 1906, text: "Nay, with true prevision, he saw the heavy burden of misery awaiting conqueror as well as conquered, the shadow of the coming day, when in the empty court, he would seek in vain for the faces of his beloved kinsmen, the playfellows of the dear childish days", form: "quote", leansOn: ["f1"], source: { name: "Hints on the Study of the Bhagavad-Gita (lectures of December 1905)", url: "https://archive.org/details/dli.ministry.13963" } },
+          { id: "1.28-aurobindo", who: "Sri Aurobindo", when: "1922", sortYear: 1922, text: "It is the sensational, emotional and moral revolt of the man hitherto satisfied with action and its current standards who finds himself cast by them into a hideous chaos where they are in violent conflict with each other and with themselves and there is no moral standing-ground left", form: "quote", leansOn: ["f7", "f8"], source: { name: "Essays on the Gita, First Series, 'The Human Disciple' (first printed in Arya, 1916-1918)", url: "https://archive.org/details/in.ernet.dli.2015.505708" } },
+          { id: "1.28-vinoba", who: "Vinoba Bhave", when: "1932", sortYear: 1932, text: "Vinoba says Arjuna had not turned against violence. These were his own people, and attachment clouded his sense of duty. He compares him to a judge who doubts the death sentence only when his own son stands in the dock.", form: "summary", leansOn: ["f1"], source: { name: "Talks on the Gita, talk 1", url: "https://www.mkgandhi.org/talksongita/chap01.php" } },
+        ],
+      },
+      paragraphs: [
+        { id: "p1", lines: [
+          { id: "p1.l1", text: "There the son of Pritha saw in both armies, fathers and grandfathers, preceptors, maternal uncles, brothers, sons, grandsons, companions, fathers-in-law, as well as friends." },
+          { id: "p1.l2", text: "And seeing all those kinsmen standing (there), the son of Kunti was overcome by excessive pity, and spake thus despondingly." },
+        ] },
+        { id: "p2", lines: [
+          { id: "p2.l1", text: "Arjuna said: Seeing these kinsmen, O Krishna! standing (here) desirous to engage in battle, my limbs droop down; my mouth is quite dried up; a tremor comes on my body; and my hairs stand on end; the Gandiva (bow) slips from my hand; my skin burns intensely." },
+          { id: "p2.l2", text: "I am unable, too, to stand up; my mind whirls round, as it were; O Keshava!" },
+          { id: "p2.l3", text: "I see adverse omens; and I do not perceive any good (to accrue) after killing (my) kinsmen in the battle." },
+          { id: "p2.l4", text: "I do not wish for victory, O Krishna! nor sovereignty, nor pleasures: what is sovereignty to us, O Govinda! what enjoyments, and even life?" },
+          { id: "p2.l5", text: "Even those, for whose sake we desire sovereignty, enjoyments, and pleasures, are standing here for battle, abandoning life and wealth—preceptors, fathers, sons as well as grandfathers, maternal uncles, fathers-in-law, grandsons, brothers-in-law, as also (other) relatives." },
+          { id: "p2.l6", text: "These I do not wish to kill, though they kill (me), O destroyer of Madhu! even for the sake of sovereignty over the three worlds, how much less then for this earth (alone)?" },
+        ] },
+      ],
+    },
+    {
+      id: "s5", number: 5, title: "A mind like the wind", minutes: 2,
+      moment: {
+        verse: { ref: "6.34 and 6.35", original: ["चञ्चलं हि मनः कृष्ण प्रमाथि बलवद्‌दृढम् ।", "तस्याहं निग्रहं मन्ये वायोरिव सुदुष्करम् ॥", "असंशयं महाबाहो मनो दुर्निग्रहं चलम् ।", "अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते ॥"], phrases: [{ id: "f1", text: "For, O Krishna! the mind is fickle," }, { id: "f2", text: "boisterous, strong, and obstinate;" }, { id: "f3", text: "and I think that to restrain it" }, { id: "f4", text: "is as difficult as (to restrain) the wind." }, { id: "f5", text: "The Deity said: Doubtless, O you of mighty arms!" }, { id: "f6", text: "the mind is difficult to restrain, and fickle." }, { id: "f7", text: "Still, O son of Kunti! it may be restrained" }, { id: "f8", text: "by constant practice" }, { id: "f9", text: "and by indifference (to worldly objects)." }], lineIds: ["p1.l3", "p2.l1", "p2.l2"], ask: "What pulls your mind away fastest, and what brings it back?" },
+        views: [
+          { id: "6.34-shankara", who: "Shankara", when: "8th century", sortYear: 800, text: "'Practice' consists in constantly repeating the same idea or thought regarding some one object of thought. 'Indifference' means freedom from desire for any pleasures seen or unseen, attained through a constant perception of evil in them.", form: "quote", leansOn: ["f8", "f9"], source: { name: "Commentary on the Gita, translated by A. Mahadeva Sastri (Mysore, 1901)", url: "https://archive.org/details/bhagavadgitawith00maharich" } },
+          { id: "6.34-hastings", who: "Warren Hastings", when: "1784", sortYear: 1784, text: "...even the most studious men of our hemisphere will find it difficult so to restrain their attention but that it will wander to some object of present sense or recollection; and even the buzzing of a fly will sometimes have the power to disturb it.", form: "quote", leansOn: ["f6"], source: { name: "Letter printed at the front of Charles Wilkins's The Bhagvat-Geeta (London, 1785)", url: "https://archive.org/details/in.ernet.dli.2015.195577" } },
+          { id: "6.34-arnold", who: "Edwin Arnold", when: "1885", sortYear: 1885, text: "It were all one, I think,\nTo hold the wayward wind, as tame man's heart.\n[...]\nYet may it grow restrained by habit, Prince!\nBy wont of self-command.", form: "quote", leansOn: ["f4", "f8"], source: { name: "The Song Celestial", url: "https://www.gutenberg.org/files/2388/2388-h/2388-h.htm" } },
+          { id: "6.34-vivekananda", who: "Swami Vivekananda", when: "1896", sortYear: 1896, text: "It is very hard at first to compel the mind to think of the Lord always, but with every new effort the power to do so grows stronger in us.", form: "quote", leansOn: ["f6", "f8"], source: { name: "Bhakti-Yoga, \"The Method and the Means\"", url: "https://en.wikisource.org/wiki/The_Complete_Works_of_Swami_Vivekananda/Volume_3/Bhakti-Yoga/The_Method_and_the_Means" } },
+          { id: "6.34-besant", who: "Annie Besant", when: "1906", sortYear: 1906, text: "No progress is possible except by the going out of the mind, and this restless activity of the mind is necessary for evolution, necessary to carry the man on to a stage whence he can begin to work for equanimity.", form: "quote", leansOn: ["f1"], source: { name: "Hints on the Study of the Bhagavad-Gita (Benares, 1906)", url: "https://archive.org/details/dli.ministry.13963" } },
+          { id: "6.34-vinoba", who: "Vinoba Bhave", when: "1932", sortYear: 1932, text: "Vinoba compares the two aids to farming. Dispassion is pulling up weeds. Practice is sowing seeds: turning good thoughts over in the mind again and again. One takes away and the other builds, and he asks for both.", form: "summary", leansOn: ["f8", "f9"], source: { name: "Talks on the Gita, chapter 6, section 31", url: "https://mkgandhi.org/talksongita/chap06.php" } },
+        ],
+      },
+      paragraphs: [
+        { id: "p1", lines: [
+          { id: "p1.l1", text: "Arjuna said: I cannot see, O destroyer of Madhu!" },
+          { id: "p1.l2", text: "(how) the sustained existence (is to be secured) of this devotion by means of equanimity which you have declared—in consequence of fickleness." },
+          { id: "p1.l3", text: "For, O Krishna! the mind is fickle, boisterous, strong, and obstinate; and I think that to restrain it is as difficult as (to restrain) the wind." },
+        ] },
+        { id: "p2", lines: [
+          { id: "p2.l1", text: "The Deity said: Doubtless, O you of mighty arms! the mind is difficult to restrain, and fickle." },
+          { id: "p2.l2", text: "Still, O son of Kunti! it may be restrained by constant practice and by indifference (to worldly objects)." },
+          { id: "p2.l3", text: "It is my belief, that devotion is hard to obtain for one who does not restrain his self." },
+          { id: "p2.l4", text: "But by one who is self-restrained and assiduous, it can be obtained through (proper) expedients." },
+        ] },
+        { id: "p3", lines: [
+          { id: "p3.l1", text: "Arjuna said: What is the end of him, O Krishna! who does not attain the consummation of his devotion, being not assiduous and having a mind shaken off from devotion, (though) full of faith?" },
+          { id: "p3.l2", text: "Does he, fallen from both (paths), go to ruin like a broken cloud, being, O you of mighty arms! without support, and deluded on the path (leading) to the Brahman?" },
+          { id: "p3.l3", text: "Be pleased, O Krishna! to entirely destroy this doubt of mine, for none else than you can destroy this doubt." },
+        ] },
+        { id: "p4", lines: [
+          { id: "p4.l1", text: "The Deity said: O son of Pritha! neither in this world nor the next, is ruin for him; for, O dear friend! none who performs good (deeds) comes to an evil end." },
         ] },
       ],
     },

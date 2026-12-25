@@ -2,8 +2,10 @@
 import type { Book, Section } from '../engine/types.js'
 import { homeComing } from './home-coming.js'
 import { asAManThinketh } from './as-a-man-thinketh.js'
+import { cabuliwallah } from './cabuliwallah.js'
 import { gita } from './gita.js'
 import { gitanjali } from './gitanjali.js'
+import { homeAndTheWorld } from './home-and-the-world.js'
 import { idgah } from './idgah.js'
 import { kabir } from './kabir.js'
 import { leaf } from './leaf.js'
@@ -22,6 +24,8 @@ export const books: Book[] = [
   samiraLunch,
   samiraLunchHindi,
   asAManThinketh,
+  homeAndTheWorld,
+  cabuliwallah,
   tigerBrahman,
   scandalInBohemia,
   sultanasDream,

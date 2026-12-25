@@ -98,9 +98,11 @@ const sections = about.sections.filter((s) => extra.sections[s.id]).map((s, i): 
   return { id: `s${i + 1}`, number: i + 1, title, minutes: minutesFor(paragraphs), ...(Object.keys(ours).length && { moment: ours }), paragraphs }
 })
 
+// An empty "translator" in extra.json means the old book does not say who it was.
+const { translator = about.translator, ...ourWords } = extra.book
 writeFileSync(outPath, bookFile(extra.exportName, extra.comment, {
-  id: about.id, title: about.title, author: about.author, ...(about.translator && { translator: about.translator }),
+  id: about.id, title: about.title, author: about.author, ...(translator && { translator }),
   year: String(about.year), blurb: about.one_line,
   credit: { text: about.rights.credit_line, source: about.source.name, url: about.source.url, licence: about.rights.status },
-  ...extra.book, sections,
+  ...ourWords, sections,
 }))
