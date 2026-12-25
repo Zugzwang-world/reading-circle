@@ -1,0 +1,7 @@
+# Upload only the web app when deploying from this folder with the Vercel CLI.
+/*
+!/web
+/web/node_modules
+/web/dist
+/web/.env*
+/web/.vercel
