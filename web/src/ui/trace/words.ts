@@ -3,7 +3,8 @@
 import { waitOf, type Span } from '../../engine/api'
 import type { TraceStep } from '../../engine/api-types'
 import type { TraceEvent } from '../../engine/trace'
-import { say } from '../../engine/words'
+import { say, wordsLang } from '../../engine/words'
+import { inTheirWords } from './said'
 
 type Product = TraceStep['product']
 export type Motif = 'listen' | 'weigh' | 'write' | 'speak' | 'carry' | 'near'
@@ -44,13 +45,6 @@ export function counts(step: TraceStep): Amount[] {
 
 export const percent = (p: number) => `${Math.round(p * 100)}%`
 export const seconds = (ms: number) => say('{n} seconds', { n: ms < 950 ? Math.max(0.1, Math.round(ms / 100) / 10) : (ms / 1000).toFixed(1) })
-// "105B and Prism, 1.1 seconds": the shortest true account of an event.
-export function brief(event: TraceEvent): string {
-  const names = [...new Set(event.steps.map((s) => say(stations[s.product].name)))]
-  const who = names.length > 1 ? say('{first} and {last}', { first: names.slice(0, -1).join(', '), last: names[names.length - 1] }) : names[0]
-  return `${who}, ${timeOf(event)}`
-}
-
 // Stretches of waiting, with any that overlap joined into one.
 function merged(spans: Span[]): Span[] {
   const out: Span[] = []
@@ -77,16 +71,18 @@ export const took = (step: TraceStep) => (step.cached ? say('kept from earlier')
 
 // "Prism compared your answer with line 17 and was 91% sure."
 // "Sure" is only said when the probabilities are one choice between several, so they add up to about one.
-export function sentence(step: TraceStep): string {
+export function sentence(step: TraceStep): { text: string; lang: string } {
   // A check that found something wrong did not confirm it, so "checked that" would be untrue.
   const did = step.did.trim().replace(/[.\s]+$/, '').replace(/^Checked that /, step.rejected ? 'Checked whether ' : 'Checked that ')
+  const theirs = inTheirWords(did)
+  if (theirs) return { text: theirs, lang: wordsLang() }
   const first = did.split(' ')[0]
   // Keep a leading name or acronym as it is, and lower the first letter of an ordinary verb.
   const verb = /^[A-Z][a-z]+$/.test(first) ? did[0].toLowerCase() + did.slice(1) : did
   const ps = probabilities(step)
   const total = ps.reduce((sum, p) => sum + p.value, 0)
   const sure = ps.length > 1 && Math.abs(total - 1) < 0.04 && !/%|sure/.test(did) ? ` and was ${percent(ps[0].value)} sure` : ''
-  return `${stations[step.product].name} ${verb}${sure}.`
+  return { text: `${stations[step.product].name} ${verb}${sure}.`, lang: 'en' }
 }
 
 // What the reader ended up with: the last thing written, said or carried that a check did not stop.

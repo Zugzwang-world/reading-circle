@@ -16,6 +16,7 @@
 }
 .language-scroll button svg { position: absolute; left: -26px; top: 18px; width: 26px; height: 26px; overflow: visible; }
 .language-scroll button:active { transform: scale(.985); }
+.language-scroll .ProofLines-meaning { display: block; margin-top: 6px; color: var(--ink-soft); font-size: 1rem; line-height: 1.5; font-weight: 400; }
 .language-scroll [aria-pressed='true'] { font-weight: 680; color: color-mix(in srgb, var(--dye) 72%, var(--ink)); }
 @media (hover: hover) { .language-scroll button:hover { color: color-mix(in srgb, var(--dye) 78%, var(--ink)); transform: translateX(5px); } }
 

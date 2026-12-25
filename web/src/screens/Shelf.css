@@ -26,7 +26,7 @@
 .shelf-kinds button { min-height: var(--tap); display: flex; align-items: center; gap: 13px; padding: 0 6px; background: none; border: 0; text-align: left; color: var(--soft); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .shelf-kinds button:active i { transform: scale(.8); transition-duration: 60ms; }
 .shelf-kinds i { flex: none; width: 13px; height: 12px; border-radius: 52% 48% 55% 45%; background: var(--dye); box-shadow: inset -2px -2px 0 rgb(8 10 32 / .3), 0 0 0 1.5px rgb(245 243 236 / .28); transition: transform var(--mid) var(--ease-pull), box-shadow var(--mid); }
-.shelf-kinds b { font-weight: 520; }
+.shelf-kinds b { font-weight: 520; white-space: nowrap; }
 .shelf-kinds button span { display: none; }
 .shelf-kinds [aria-pressed='true'] { color: var(--cotton); }
 .shelf-kinds [aria-pressed='true'] b { font-weight: 700; }
@@ -77,6 +77,12 @@
   .shelf-promise { font-size: var(--step-0); }
 }
 @media (max-height: 699px) and (max-width: 899px) { .shelf-hook { min-height: 1.12em; } }
+/* closer together on a phone, so that no name of a kind breaks in two */
+@media (max-width: 420px) {
+  .shelf-kinds { padding-inline: 22px 14px; }
+  .shelf-kinds button { gap: 11px; padding: 0 2px; }
+}
+@media (max-width: 379px) { .shelf-kinds button { gap: 9px; } }
 @media (max-width: 379px) {
   .shelf-top { padding: 0 38px 0 16px; gap: 0; }
   .shelf-name { font-size: var(--step-0); }

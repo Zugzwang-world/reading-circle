@@ -1,4 +1,4 @@
-// The way in from the reading page: a small tab on the listening bar, for someone whose hands are about to be busy.
+// The way in from the reading page: a button in the listening bar, for someone whose hands are about to be busy.
 import { go, routeNow, routes } from '../engine/router'
 import { say } from '../engine/words'
 import { Icon } from '../ui/parts'

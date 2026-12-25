@@ -47,6 +47,7 @@ type Props = { step: TraceStep; clock: MotionValue<number>; beats: StepBeats; te
 export default function Station({ step, clock, beats, technical, last, hoopRef }: Props) {
   const station = stations[step.product]
   const amounts = probabilities(step)
+  const told = sentence(step)
   // The name is there from the start, faint, so the whole route can be seen; the rest lands when the work is done.
   const named = useTransform(clock, [beats.travel.to - 0.2, beats.travel.to + 0.15], [0.45, 1])
   const landed = useTransform(clock, [beats.work.to - 0.1, beats.work.to + 0.25], [0, 1])
@@ -67,7 +68,7 @@ export default function Station({ step, clock, beats, technical, last, hoopRef }
           </motion.ul>
         )}
         <motion.div style={{ opacity: landed, y: rise }}>
-          <p className="trace-station__sentence" lang="en">{sentence(step)}</p>
+          <p className="trace-station__sentence" lang={told.lang}>{told.text}</p>
           {/* The last output is shown large at the end of the thread, so it is not repeated here. */}
           {step.output && (technical || !last) && <p className="trace-station__output" {...scriptOf(step.output)}>{technical ? step.output : cut(readable(step.output), 110)}</p>}
         </motion.div>

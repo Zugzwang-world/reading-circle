@@ -7,8 +7,9 @@ import type { LangCode, View } from '../../engine/types'
 import { AIVoice, Button, Icon } from '../../ui/parts'
 import { useSpeech } from './useSpeech'
 import { say } from '../../engine/words'
+import './ReaderWords.css'
 
-type Props = { view: View; from: LangCode; lang: LangCode; onTouch: () => void }
+type Props = { view: View; from: LangCode; lang: LangCode; onTouch?: () => void }
 
 export default function ReaderWords({ view, from, lang, onTouch }: Props) {
   const speech = useSpeech()
@@ -22,7 +23,7 @@ export default function ReaderWords({ view, from, lang, onTouch }: Props) {
   const theirs = languageOf(lang)
 
   async function carry() {
-    onTouch()
+    onTouch?.()
     speech.stop()
     if (inTheirs) return setStep('original')
     if (carried) return setStep('carried')
@@ -35,7 +36,7 @@ export default function ReaderWords({ view, from, lang, onTouch }: Props) {
     } catch { setStep('failed') }
   }
   const hear = () => {
-    onTouch()
+    onTouch?.()
     if (speech.state === 'idle' || speech.state === 'failed') void speech.say(text, shownIn)
     else speech.stop()
   }

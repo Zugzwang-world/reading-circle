@@ -12,6 +12,7 @@ type Props = {
   text: string
   lang: LangCode
   label: string
+  idea?: string // what the reader's idea became, when it needed something from after the story's time
   kept: boolean
   editing: boolean
   still: boolean
@@ -21,7 +22,7 @@ type Props = {
 }
 const fontFor = (lang: LangCode) => (lang === 'en-IN' ? 'var(--read)' : `'${languageOf(lang).font}', var(--read)`)
 
-export function WrittenPage({ before, text, lang, label, kept, editing, still, onEdit, onBeat, onWritten }: Props) {
+export function WrittenPage({ before, text, lang, label, idea, kept, editing, still, onEdit, onBeat, onWritten }: Props) {
   // The words that arrive are fixed at the start. Later edits are shown at once, not written out again.
   const [arriving] = useState(text)
   const parts = useMemo(() => sentences(arriving).map((s) => s.split(/(?<=\s)/)), [arriving])
@@ -91,7 +92,10 @@ export function WrittenPage({ before, text, lang, label, kept, editing, still, o
         {before.text} <span lang={wordsLang()}>{say('The last line {author} wrote here', { author: say(before.author) })}</span>
       </p>
       {/* Said before the words, so nobody reads them as the author's. */}
-      <p className="novel-label">{label}</p>
+      <div className="novel-label">
+        <p>{label}</p>
+        {idea && <p className="novel-idea">{idea}</p>}
+      </div>
       {editing ? (
         <textarea ref={field} className="novel-text" aria-label={say('Change the words')} lang={lang} style={{ fontFamily: fontFor(lang) }} value={text} onChange={(e) => onEdit(e.target.value)} />
       ) : done ? (

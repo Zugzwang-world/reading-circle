@@ -17,6 +17,8 @@ import { acting, choosing, tellingBeat } from './novel/staging'
 import { lightIn, type Light } from './novel/light'
 import { placeFor } from './novel/places'
 import { sentences } from './novel/sentences'
+import ReaderWords from './scripture/ReaderWords'
+import { SideAnswer, type Answer } from './novel/SideAnswer'
 import { SideThread } from './novel/SideThread'
 import { sidesSoFar, sideText } from './novel/sides'
 import { steersFor, wantsSteers } from './novel/steers'
@@ -46,11 +48,13 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const [kept, setKept] = useState(false)
   const [trouble, setTrouble] = useState('') // why Sarvam did not write this one
   const [view, setView] = useState<View | null>(null)
+  const [answer, setAnswer] = useState<Answer | null>(null) // to the side they took; null until they take one
   const voice = useReadAloud()
-  const turn = useRef(0) // a late reply to an earlier steer is ignored
+  const turn = useRef(0) // a late reply to an earlier steer, or to a side they have moved on from, is ignored
 
   // Where nobody wrote choices for this section, Sarvam suggests some. Without them the reader's own idea still works.
   const [suggested, setSuggested] = useState<string[]>([])
+  const [noneCame, setNoneCame] = useState(false)
   useEffect(() => {
     if (!wantsSteers(book, section)) return
     let gone = false
@@ -58,9 +62,10 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
     steersFor(book, section, lang).then((reply) => {
       if (gone) return
       setSuggested(reply.steers)
+      setNoneCame(!reply.steers.length)
       showTrace('Thought of what could happen next', reply.trace, asked)
-    }, () => {})
-    return () => { gone = true; setSuggested([]) }
+    }, () => { if (!gone) setNoneCame(true) })
+    return () => { gone = true; setSuggested([]); setNoneCame(false) }
   }, [book, section, lang])
   // The curtain lifts once, just after the screen has settled.
   useEffect(() => {
@@ -101,11 +106,29 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const pick = useCallback((id: string) => { setPicked(id); setSwings((n) => n + 1); play('pluck') }, [])
   const pulls = useMemo(() => (phase === 'side' ? { people, picked, onTug: setTugged, onPick: pick } : undefined), [phase, people, picked, pick])
   const chosen = people.find((p) => p.id === picked)
+  // If a phone is still too short for the box to say why in, the page goes to it, once the stage has given up its height.
+  const why = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (phase !== 'side' || !picked || !matchMedia('(max-width: 899px)').matches) return
+    const wait = window.setTimeout(() => why.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }), still ? 0 : 750)
+    return () => clearTimeout(wait)
+  }, [picked, phase, still])
 
   function saySide(text: string, by: 'voice' | 'typing') {
-    addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: sideText(say(chosen!.name), text), lang, by })
+    const who = say(chosen!.name)
+    addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: sideText(who, text), lang, by })
     play('knot')
     setPhase('next')
+    // The story goes on at once. The answer catches up with them there.
+    setAnswer('coming')
+    const mine = turn.current
+    api.reflect({ book: book.id, section: section.id, lang, thought: text, kind: 'side', who }).then(
+      (reply) => {
+        showTrace('Answered why you took a side', reply.trace)
+        if (mine === turn.current) setAnswer(reply.reply?.trim() ? reply : 'none')
+      },
+      () => { if (mine === turn.current) setAnswer('none') },
+    )
   }
 
   function show(text: string, by: Written['by']) {
@@ -119,7 +142,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   async function takeTurn(where: string) {
     const mine = ++turn.current
     voice.stop()
-    setSteer(where); setBeat(-1); setSettled(false); setThen('')
+    setSteer(where); setBeat(-1); setSettled(false); setThen(''); setAnswer(null)
     setPhase('writing')
     try {
       const reply = await api.continueStory({ book: book.id, section: section.id, characterId: picked ?? undefined, steer: where, lang })
@@ -145,6 +168,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const more = nextSection(book, section.id)
   const onward = more ? say('Keep a line, then read on') : say('Take one line with you')
   const lastLine = section.paragraphs.at(-1)?.lines.at(-1)?.text ?? ''
+  const sideThread = <SideThread sides={sides} still={still} />
   const byHand = section.moment?.steers
   const steers = byHand?.length ? byHand : suggested
   const views = section.moment?.views ?? []
@@ -178,10 +202,11 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
           </AnimatePresence>
         </header>
 
-        {(phase === 'next' || (phase === 'side' && !chosen)) && <SideThread sides={sides} still={still} />}
+        {((phase === 'next' && !answer) || (phase === 'side' && !chosen)) && sideThread}
+        {phase === 'next' && answer && <SideAnswer book={book} section={section} lang={lang} answer={answer} />}
 
         {phase === 'side' && chosen && (
-          <motion.div className="novel-say" initial={{ opacity: 0, y: still ? 0 : 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+          <motion.div ref={why} className="novel-say" initial={{ opacity: 0, y: still ? 0 : 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
             <VoiceBox key={chosen.id} book={book} section={section} lang={lang} label={say('Why {name}? One line is enough.', { name: say(chosen.name) })} placeholder={say('Because')} cta={say('That is my side')} onSubmit={saySide} />
           </motion.div>
         )}
@@ -196,6 +221,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
                 </motion.li>
               ))}
             </ul>
+            {noneCame && <p className="novel-none">{say('No suggestions came this time. Your own idea works just as well.')}</p>}
             {steers.length > 0 && <p className="novel-or">{say('Or take it somewhere else.')}</p>}
             <VoiceBox book={book} section={section} lang={lang} label={say('Where does it go now?')}  placeholder={say('Then, that evening')} cta={say('Go there')} onSubmit={(text) => takeTurn(text)} />
             {views.length > 0 && (
@@ -205,6 +231,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
               </div>
             )}
             {written && <Button tone="ghost" onClick={() => { setPhase('page'); setSettled(true) }}>{say('Go back to the last turn')}</Button>}
+            {answer && sideThread}
           </div>
         )}
 
@@ -223,7 +250,8 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
 
         {phase === 'page' && written && (
           <motion.div className="novel-written" initial={{ opacity: 0, y: still ? 0 : 60 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
-            <WrittenPage key={written.turn} before={{ text: lastLine, lang: book.language, author: book.author }} text={written.text} lang={lang} label={then ? `${label} ${say('In {year} it goes like this: {then}', { year: book.year, then })}` : label}
+            <WrittenPage key={written.turn} before={{ text: lastLine, lang: book.language, author: book.author }} text={written.text} lang={lang} label={label}
+              idea={then ? say('Your idea, as it could have gone in {year}: {then}', { year: book.year, then }) : undefined}
               kept={kept} editing={editing} still={still}
               onEdit={(text) => setWritten({ ...written, text })}
               onBeat={(_, index) => setBeat(index)} onWritten={() => setSettled(true)} />
@@ -253,10 +281,13 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
 
       <Sheet open={view !== null} onClose={() => setView(null)} title={view ? `${say(view.who)}, ${say(view.when)}` : ''}>
         {view && (
-          <div className="novel-view">
-            {view.form === 'quote' ? <blockquote>{view.text}</blockquote> : <><p>{say(view.text)}</p><p className="novel-view-note">{say('This is our summary, not their words.')}</p></>}
-            <a href={view.source.url} target="_blank" rel="noreferrer">{view.source.name}</a>
-          </div>
+          view.form === 'quote' ? <div className="sheet-words"><ReaderWords view={view} from="en-IN" lang={lang} /></div> : (
+            <div className="novel-view">
+              <p>{say(view.text)}</p>
+              <p className="novel-view-note">{say('This is our summary, not their words.')}</p>
+              <a href={view.source.url} target="_blank" rel="noreferrer">{view.source.name}</a>
+            </div>
+          )
         )}
       </Sheet>
     </main>

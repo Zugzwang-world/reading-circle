@@ -59,7 +59,7 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
 
   return (
     <main className="language" data-open={picked ? true : undefined}>
-      <LineScroll book={book} section={section} picked={picked?.line.id} onPick={open} />
+      <LineScroll book={book} section={section} lang={lang} picked={picked?.line.id} onPick={open} />
 
       <div className="language-side">
         {!picked && (
@@ -77,14 +77,14 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
             {state === 'waiting' && <p className="language-waiting" role="status"><Bead state="thinking" size={40} /> {say('Unfolding it')}</p>}
             {state === 'failed' && (
               <div className="language-failed">
-                <p>{say('The explanation did not come through. The line is still yours to puzzle over, and someone who speaks {language} can tell you more than we can.', { language: say(native) })}</p>
+                <p role="status">{say('The explanation did not come through.')}</p>
                 <Button tone="quiet" onClick={() => open(picked.line, picked.from)}>{say('Try again')}</Button>
               </div>
             )}
 
             {state !== 'waiting' && (
               <motion.div className="language-yours" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: still || state === 'failed' ? 0 : 1.1, duration: 0.4 }}>
-                <AskSomeone book={book} line={picked.line} unsure={!gloss || gloss.more === 'unsure' || !gloss.literal || stuck.length > 0} stuck={stuck} />
+                <AskSomeone book={book} line={picked.line} own={lang === book.language} failed={state === 'failed'} unsure={!!gloss && (gloss.more === 'unsure' || !gloss.literal || stuck.length > 0)} stuck={stuck} />
                 {kept ? (
                   <div className="language-kept">
                     <p>{say('Tied to your thread, next to this line.')}</p>
@@ -98,7 +98,7 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
                       <button type="button" aria-pressed={way === 'aloud'} onClick={() => setWay('aloud')}>{say('Say the line in {language}', { language: say(native) })}</button>
                     </div>
                     {way === 'aloud' ? (
-                      <SayItAloud key={picked.line.id} book={book} section={section} line={picked.line} onKeep={(text) => keep(text, 'voice')} />
+                      <SayItAloud key={picked.line.id} book={book} section={section} lang={lang} line={picked.line} onKeep={(text) => keep(text, 'voice')} />
                     ) : (
                       <>
                         <p className="language-hint-own">{say('What does this line say to you now?')}</p>

@@ -96,7 +96,7 @@ async function explain(book: Book, before: string, line: string, at: number, lan
     const { answers, step: checked } = await decide(
       { before, line, phrase: value.phrase, meaning: value.english, ...(lang === 'en-IN' ? {} : { meaning_for_the_reader: value.yours }) },
       questions,
-      'Checked that meaning against the line',
+      'Checked the meaning against the line',
     )
     const sure = Math.min(answers.right.noul ?? 0, answers.same?.noul ?? 1)
     named(checked, { right: 'it is what the word means in this line', same: `it says the same in ${englishName(lang)}` })

@@ -41,6 +41,7 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
   const own = { fontFamily: `'${languageOf(book.language).font}', var(--ui)` }
   const theirs = { fontFamily: lang === 'en-IN' ? 'var(--read)' : `'${languageOf(lang).font}', var(--read)` }
   const language = say(languageOf(book.language).english)
+  const askThem = lang === book.language ? say('Ask someone older at home.') : say('Ask someone who speaks {language}.', { language })
   const words = splitWords(line.text)
   const unsure = gloss?.words.filter((w) => !w.means).length ?? 0
   // the expression that the last fold explains, as a stretch of the line
@@ -109,7 +110,9 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
               </>
             )}
             {gloss.more === 'plain' && <p className="language-just">{say('This line means just what it says.')}</p>}
-            {gloss.more === 'unsure' && <p className="language-just">{say('There may be more in this line than we can be sure of. Ask someone who speaks {language}.', { language })}</p>}
+            {gloss.more === 'unsure' && <p className="language-just">{lang === book.language
+              ? say('There may be more in this line than we can be sure of. Ask someone older at home.')
+              : say('There may be more in this line than we can be sure of. Ask someone who speaks {language}.', { language })}</p>}
             <p className="language-by">{lang === 'en-IN'
               ? say('Written by Sarvam 105B, checked by Sarvam Prism. What did not pass is not shown.')
               : say('Written in English by Sarvam 105B, checked by Sarvam Prism, then carried into your language by Sarvam Translate. What did not pass is not shown.')}</p>
@@ -118,7 +121,7 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
           <h2>{say('Word by word')}</h2>
           <p className="language-hint">{say('Tap a stitched word to see it and hear it.')}</p>
           <WordByWord words={gloss.words} picked={picked} onPick={choose} bookLang={book.language} own={own} theirs={theirs} lang={lang} />
-          {unsure > 0 && <p className="language-unsure">{unsure === 1 ? say('We are not sure of one word here.') : say('We are not sure of {n} words here.', { n: unsure })} {say('Ask someone who speaks {language}.', { language })}</p>}
+          {unsure > 0 && <p className="language-unsure">{unsure === 1 ? say('We are not sure of one word here.') : say('We are not sure of {n} words here.', { n: unsure })} {askThem}</p>}
           <h2 className="language-together">{say('All together')}</h2>
           {gloss.literal
             ? <p className="language-whole" lang={lang} style={theirs}>{gloss.literal}</p>

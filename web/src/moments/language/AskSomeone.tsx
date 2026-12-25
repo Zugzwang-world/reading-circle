@@ -6,9 +6,12 @@ import { Button, Icon } from '../../ui/parts'
 import { say } from '../../engine/words'
 
 // stuck: the words nobody here was sure of, so the question can name them.
-export function AskSomeone({ book, line, unsure, stuck }: { book: Book; line: Line; unsure: boolean; stuck: string[] }) {
+// failed: nothing arrived, so nobody was unsure of anything; asking a person is simply another way in.
+// own: the story is in the reader's own language, so "someone who speaks it" would be the reader.
+export function AskSomeone({ book, line, own, failed, unsure, stuck }: { book: Book; line: Line; own: boolean; failed: boolean; unsure: boolean; stuck: string[] }) {
   const [said, setSaid] = useState('')
   const native = languageOf(book.language).english
+  const to = { language: say(native) }
   const opening = say('I am reading "{title}" by {author} in {language}, and I stopped at this line:', { title: say(book.title), author: say(book.author), language: say(native) })
   const missed = stuck.length > 0 ? `${say('I could not make out: {words}.', { words: stuck.join(', ') })} ` : ''
   const message = `${opening}\n\n${line.text}\n\n${missed}${say('What do you hear in it?')}`
@@ -24,9 +27,11 @@ export function AskSomeone({ book, line, unsure, stuck }: { book: Book; line: Li
   }
   return (
     <div className="language-ask">
-      <p>{unsure
-        ? say('We were not sure of all of this line. Someone who speaks {language} can tell you the rest.', { language: say(native) })
-        : say('Do you know someone who speaks {language}?', { language: say(native) })}</p>
+      <p>{failed
+        ? own ? say('Or ask someone older at home.') : say('Or ask someone who speaks {language}.', to)
+        : unsure
+          ? own ? say('We were not sure of all of this line. Someone older at home can tell you the rest.') : say('We were not sure of all of this line. Someone who speaks {language} can tell you the rest.', to)
+          : own ? say('Is there someone older at home you could ask?') : say('Do you know someone who speaks {language}?', to)}</p>
       <Button tone={unsure ? 'main' : 'quiet'} onClick={send}><Icon name="share" /> {say('Ask them about this line')}</Button>
       {said && <p role="status">{said}</p>}
     </div>

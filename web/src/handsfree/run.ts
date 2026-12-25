@@ -5,6 +5,7 @@ import { wordsIn } from '../audio/words'
 import { api, type Spoken } from '../engine/api'
 import type { TraceStep } from '../engine/api-types'
 import { numberedLines } from '../engine/lines'
+import { saysNothing } from '../engine/says-nothing'
 import { addAnswer, addThought, finishBook, now, updateSection } from '../engine/store'
 import { showTrace } from '../engine/trace'
 import { say } from '../engine/words'
@@ -31,16 +32,17 @@ export type Scene = {
   knots: number // how many things were tied in on the way
   trouble: string | null
 }
-type Setup = { book: Book; section: Section; lang: LangCode; from: number; show: (change: Partial<Scene>) => void; leave: (to: 'page' | 'next', stage: Stage) => void }
+type Setup = { book: Book; section: Section; lang: LangCode; from: number; resume?: Stage; show: (change: Partial<Scene>) => void; leave: (to: 'page' | 'next', stage: Stage) => void }
 
 class Over extends Error {} // thrown inside the sequence when the reader has left
 class NoVoice extends Error {} // Sarvam cannot be reached
 class NoMicrophone extends Error {} // refused, missing, or busy in another app
+class NoWords extends Error {} // what they said could not be written down
 
 const ANSWER = { pauseMs: 1200, waitMs: 9000 } // people stop to think in the middle of an answer
 const SHORT_REPLY = { pauseMs: 700, waitMs: 6000 } // yes or no
 
-export function readHandsFree({ book, section, lang, from, show, leave }: Setup) {
+export function readHandsFree({ book, section, lang, from, resume = 'read', show, leave }: Setup) {
   const lines = numberedLines(section)
   const clips = new Map<string, Promise<voice.Clip>>()
   const lineSteps: TraceStep[] = []
@@ -50,7 +52,7 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
   let gate = Promise.resolve()
   let ear: EarTurn | null = null
   let live: Live | null = null
-  let stage: Stage = 'read'
+  let stage: Stage = resume // a second try starts at the part that failed
   let knots = 0
   let at = Math.max(0, Math.min(lines.length - 1, from - 1))
   let finishedSpeakingAt = 0 // the reader's last word, for measuring how long the answer took
@@ -138,7 +140,7 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
     } catch {
       check()
       show({ saying: null })
-      throw new NoVoice()
+      throw new NoWords()
     }
   }
   function tie() {
@@ -222,7 +224,8 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
     check()
     if (!back?.reply.trim()) return
     const more = await askAndListen({ text: back.reply, lang }, ANSWER, 1)
-    if (!more || commandIn(more)) return
+    if (!more) return
+    if (commandIn(more) || saysNothing(more)) return tell(phrase('That is all right. Your first line is tied in.', lang)) // answered, not kept
     addThought({ bookId: book.id, sectionId: section.id, lineId: back.lineId ?? undefined, kind: 'note', text: more, lang, by: 'voice' })
     tie()
   }
@@ -263,14 +266,16 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
       if (stage === 'read') updateSection(book.id, section.id, { stage: 'read' })
       if (book.kind !== 'children' && book.kind !== 'scripture') void getQuestion(book.id, section.id, lang).then((q) => { if (!over) soon(Promise.resolve({ text: q.question, lang })) }, () => {})
       const translated = lineLang !== book.language
-      const [shown] = await Promise.all([translated ? api.translate(book.id, section.id, lineLang).then((r) => r.lines, () => ({})) : {}, lineClip(lines[at].id).catch(() => {})])
+      const [shown] = await Promise.all([translated ? api.translate(book.id, section.id, lineLang).then((r) => r.lines, () => ({})) : {}, stage === 'read' ? lineClip(lines[at].id).catch(() => {}) : undefined])
       check()
-      await readAloud(shown)
+      if (stage === 'read') await readAloud(shown)
       // A child's voice is never recorded, so a children's book ends here and the grown-up takes over on the page.
       if (book.kind === 'children') { await tell(phrase('That is the end of this part.', lang)); stage = 'say'; return finish('page') }
-      if (book.kind === 'scripture') await askHowTheyReadIt()
-      else await askWhatTheyRemember(shown)
-      await askWhatTheyKeep()
+      if (stage !== 'keep' && stage !== 'done') {
+        if (book.kind === 'scripture') await askHowTheyReadIt()
+        else await askWhatTheyRemember(shown)
+      }
+      if (stage !== 'done') await askWhatTheyKeep()
       await offerNext()
     } catch (err) {
       if (over || err instanceof Over) return
@@ -278,15 +283,19 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
     }
   }
 
-  // Something this cannot do without is missing. Say so aloud, show it, and hand over to the ordinary page.
+  // Something this cannot do without is missing. Say why, aloud and on the screen, and stay there: the reader chooses
+  // whether to try again or go to the page.
   async function giveUp(err: unknown) {
-    const noVoice = !(err instanceof NoMicrophone)
-    const p = await phrase(noVoice ? 'I cannot reach the voice just now. Here is the page, at the same line.' : 'I cannot use the microphone. Here is the page, at the same line.', lang)
+    const noVoice = err instanceof NoVoice
+    const why = err instanceof NoMicrophone ? 'I cannot use the microphone. Allow it for this page and try again, or read on the page.'
+      : err instanceof NoWords ? 'I could not write down what you said just now. You can try again, or read on the page.'
+      : 'I cannot reach the voice just now. You can try again, or read on the page.'
+    const p = await phrase(why, lang)
+    if (over) return
+    voice.stop()
     show({ turn: 'over', words: p.text, lang: p.lang, look: 'own', trouble: p.text, heard: null, saying: null })
-    const long = new Promise((r) => setTimeout(r, 3500))
-    const said = noVoice ? voice.sayWithThePhone(p.text, p.lang) : phraseClip(p).then((c) => voice.speak(c)).catch(() => voice.sayWithThePhone(p.text, p.lang))
-    await Promise.all([said, long])
-    finish('page')
+    if (noVoice) await voice.sayWithThePhone(p.text, p.lang)
+    else await phraseClip(p).then((c) => (over ? undefined : voice.speak(c))).catch(() => voice.sayWithThePhone(p.text, p.lang))
   }
 
   function hold() {
@@ -302,6 +311,7 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
     noMicrophone: () => giveUp(new NoMicrophone()),
     level: () => (ear ? ear.level() : voice.level()), // whoever is speaking now
     leave: () => finish('page'),
+    place: () => ({ from: Math.min(at, lines.length - 1) + 1, resume: stage }), // where a second try would start
     // The one big tap: pause while the app speaks, carry on when paused, "I have finished" while the reader speaks.
     tap(turn: Turn) {
       if (ear) return ear.finish()

@@ -35,17 +35,6 @@
 .scripture-note { font-size: var(--step--1); line-height: 1.5; color: var(--indigo-100); max-width: 46ch; }
 .scripture-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 
-.reader-words { display: grid; gap: 12px; }
-.reader-words header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
-.reader-words h2 { font-size: var(--step-2); line-height: 1.15; font-weight: 680; font-stretch: 90%; }
-.reader-words header p { color: var(--indigo-100); }
-.reader-words blockquote { font: 400 var(--step-1)/1.5 var(--read); max-width: 44ch; overflow-wrap: anywhere; white-space: pre-line; }
-.reader-words blockquote[data-long] { font-size: var(--step-0); }
-.reader-words blockquote[data-form='summary'] { font-family: var(--ui); }
-.reader-words-ours { font-size: var(--step--1); color: var(--indigo-100); }
-.reader-words > a { justify-self: start; font-size: var(--step--1); color: var(--indigo-100); padding: 6px 0; }
-.reader-words-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-
 .everyone { display: grid; gap: 12px; max-width: 46ch; }
 .everyone h2 { font-size: var(--step-2); line-height: 1.15; font-weight: 680; font-stretch: 90%; }
 .everyone p { font-size: var(--step-1); line-height: 1.4; text-wrap: pretty; }
@@ -110,7 +99,7 @@
   .scripture[data-step='arriving'] .scripture-original { transform: translateY(24dvh) scale(1.7); }
   .verse-type { height: clamp(320px, 100dvh - 330px, 660px); }
   .scripture[data-step='others'] .verse-type, .scripture[data-step='everyone'] .verse-type { height: clamp(300px, 100dvh - 390px, 640px); }
-  .reader-words blockquote:not([data-long]), .scripture-said { font-size: 1.4rem; }
+  .scripture-said { font-size: 1.4rem; }
   .scripture-side { align-self: center; padding: 24px 0; }
   .scripture-line { grid-column: 1 / -1; margin: 0 calc(-1 * clamp(40px, 6vw, 96px)); padding: 12px clamp(40px, 6vw, 96px) 22px max(64px, 6vw); /* the tab for what Sarvam did sits in this corner */ grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px; }
   .scripture-line .time-line { margin: 0; }
@@ -119,8 +108,8 @@
 /* On a very large screen the reader's side grows too, so it can be read from across a room. */
 @media (min-width: 1500px) {
   .scripture-original { font-size: 1.7rem; }
-  .scripture-ask, .reader-words h2, .everyone h2 { font-size: 2.5rem; }
-  .scripture-said, .reader-words blockquote:not([data-long]) { font-size: 1.9rem; }
-  .reader-words blockquote[data-long], .everyone p { font-size: 1.5rem; }
-  .scripture-note, .scripture-honest, .scripture-ref, .reader-words-ours, .reader-words > a, .everyone .everyone-key { font-size: 1.1rem; }
+  .scripture-ask, .everyone h2 { font-size: 2.5rem; }
+  .scripture-said { font-size: 1.9rem; }
+  .everyone p { font-size: 1.5rem; }
+  .scripture-note, .scripture-honest, .scripture-ref, .everyone .everyone-key { font-size: 1.1rem; }
 }

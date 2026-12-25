@@ -6,7 +6,7 @@ export const kinds: { kind: Kind; name: string; moment: string }[] = [
   { kind: 'scripture', name: 'Scripture', moment: 'One verse, many readers' },
   { kind: 'textbook', name: 'Textbook', moment: 'A picture of what you missed' },
   { kind: 'children', name: 'Children’s', moment: 'Draw what you saw' },
-  { kind: 'language', name: 'Language', moment: 'What the line really means' },
+  { kind: 'language', name: 'Hindi stories', moment: 'What the line really means' },
   { kind: 'selfhelp', name: 'Self-help', moment: 'Try it, then tell' },
 ]
 

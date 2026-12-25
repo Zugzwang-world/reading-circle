@@ -710,7 +710,7 @@ export const booksHindi: Words = {
   "Draw the birds in the garden all singing together.": "बग़ीचे की चिड़ियों का चित्र बनाइए, जो सब मिलकर गा रही हैं।",
   // when a question was written ahead of time
   "Asked a question written ahead of time": "पहले से लिखा हुआ एक सवाल पूछा",
-  "had it ready": "के पास तैयार था",
+  "had it ready": "इसे तैयार रखे था",
   // where a verse is found
   "1.28 to 1.30": "1.28 से 1.30",
   "2.62 and 2.63": "2.62 और 2.63",

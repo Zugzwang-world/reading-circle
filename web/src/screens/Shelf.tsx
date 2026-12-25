@@ -83,7 +83,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
         ) : (
           <>
             <h1>{say('Pick any book.')}</h1>
-            <p className="shelf-promise"><Bead state="idle" size={16} /><span>{say('A companion stays with you from the first page to the last. Read a little, say something back, see something new.')}</span></p>
+            <p className="shelf-promise"><Bead state="idle" size={16} /><span>{say('Read or listen in English or ten Indian languages, say something back out loud, and see something new.')}</span></p>
           </>
         )}
       </section>

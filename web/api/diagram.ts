@@ -88,7 +88,7 @@ async function writeNote(ask: NoteAsk, trace: TraceStep[]): Promise<string | nul
       const checked = await decide(
         { passage: ask.passage, question: ask.question, readers_answer: ask.answer, note },
         { true: { type: 'noul', instructions: 'Is everything the note tells the reader correct according to the passage?' } },
-        'Checked that sentence against the passage',
+        'Checked the sentence against the passage',
       )
       named(checked.step, { true: 'the sentence is true to the passage' })
       const sure = checked.answers.true.noul ?? 0

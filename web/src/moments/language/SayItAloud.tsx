@@ -5,7 +5,7 @@ import { useReducedMotion } from 'motion/react'
 import { wordsIn } from '../../audio/words'
 import { languageOf } from '../../engine/languages'
 import { showTrace } from '../../engine/trace'
-import type { Book, Line, Section } from '../../engine/types'
+import type { Book, LangCode, Line, Section } from '../../engine/types'
 import { startRecording, voiceSupport, type Recording } from '../../audio/recorder'
 import { Bead, Knot } from '../../thread'
 import { Button, Icon } from '../../ui/parts'
@@ -16,7 +16,7 @@ import { say } from '../../engine/words'
 const MAX_SECONDS = 28 // Saaras takes 30 seconds at a time
 type Phase = 'ready' | 'recording' | 'listening' | 'heard'
 
-export function SayItAloud({ book, section, line, onKeep }: { book: Book; section: Section; line: Line; onKeep: (text: string) => void }) {
+export function SayItAloud({ book, section, lang, line, onKeep }: { book: Book; section: Section; lang: LangCode; line: Line; onKeep: (text: string) => void }) {
   const still = useReducedMotion() ?? false
   const [phase, setPhase] = useState<Phase>('ready')
   const [level, setLevel] = useState(0)
@@ -103,7 +103,9 @@ export function SayItAloud({ book, section, line, onKeep }: { book: Book; sectio
           <p className="language-verdict">
             {loose === 0
               ? say('Saaras heard every word as it is written.')
-              : say('The knots are the words Saaras heard as written. Under the loose ones is what it heard instead. It can mishear, so trust a person who speaks {language} over it.', { language })}
+              : lang === book.language
+                ? say('The knots are the words Saaras heard as written. Under the loose ones is what it heard instead. It can mishear, so trust someone older at home over it.')
+                : say('The knots are the words Saaras heard as written. Under the loose ones is what it heard instead. It can mishear, so trust a person who speaks {language} over it.', { language })}
           </p>
         )}
         {trouble && <p className="language-verdict">{trouble}</p>}

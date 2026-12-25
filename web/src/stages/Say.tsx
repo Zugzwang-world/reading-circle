@@ -15,7 +15,7 @@ import { VoiceBox } from '../ui/VoiceBox'
 import { useSpeech } from '../audio/useSpeech'
 import AnswerThread from './say/AnswerThread'
 import { getQuestion } from './say/questions'
-import ProofLines, { mainProof, readingFont } from './say/ProofLines'
+import ProofLines, { mainProof, Meaning, readingFont } from './say/ProofLines'
 import Stitches from './say/Stitches'
 import { useKeyboard } from './say/useKeyboard'
 import { useLines } from './say/useLines'
@@ -124,7 +124,12 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
     // The next step takes the focus, so a keyboard or a screen reader goes on from here.
     requestAnimationFrame(() => {
       result.current?.querySelector('button')?.focus({ preventScroll: true })
-      result.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      // With the answer marked in a long line, the verdict waits at the lower edge of a phone (Say.css), and the page moves
+      // only if the marked words are behind it.
+      const mark = line.current?.querySelector('mark')
+      if (!mark || matchMedia('(min-width: 760px)').matches) return result.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      const at = mark.getBoundingClientRect()
+      if (result.current && (at.top < 0 || at.bottom > result.current.getBoundingClientRect().top)) scrollBy({ top: at.top - 40, behavior: 'smooth' })
     })
   }, [outcome])
   useEffect(() => { if (step === 'verdict' && !hasLine) onArrive() }, [step, hasLine, onArrive])
@@ -200,7 +205,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
                   <Bead state={speaking ? 'speaking' : 'idle'} size={34} />
                   <h1 lang={question.lang ?? lang} style={font} data-long={question.question.length > 95}>{question.question}</h1>
                 </div>
-                {hint && <p className="Say-hint" lang={hint.shownLang} style={readingFont(hint.shownLang)}>{hint.shown}</p>}
+                {hint && <p className="Say-hint" data-long={hint.shown.length > 110 || undefined} lang={hint.shownLang} style={readingFont(hint.shownLang)}>{hint.shown}<Meaning of={hint} /></p>}
                 <div className="Say-row">
                   <Button tone="ghost" onClick={() => (speaking ? speech.stop() : void speech.say(question.question, question.lang ?? lang))} disabled={speech.state === 'loading'}>
                     <Icon name={speaking ? 'stop' : 'sound'} />{speaking ? say('Stop') : speech.state === 'loading' ? say('Getting the voice') : speech.state === 'failed' ? say('Try the voice again') : say('Hear it')}<AIVoice on={speaking} />
@@ -228,7 +233,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
 
         <div className="Say-page" ref={page} data-open={step === 'verdict' && hasLine}>
           <Stitches section={section} sewing={step === 'thinking' && !lost} />
-          {step === 'verdict' && proof && <ProofLines lines={lines} main={proof} lineIds={question?.lineIds} lineRef={line} loose={outcome === 'not_yet' || outcome === 'unsure' || outcome === 'unreachable'} />}
+          {step === 'verdict' && proof && <ProofLines lines={lines} main={proof} answer={question?.expected} lineIds={question?.lineIds} lineRef={line} loose={outcome === 'not_yet' || outcome === 'unsure' || outcome === 'unreachable'} />}
         </div>
 
         <div className="Say-result" ref={result} role="status">

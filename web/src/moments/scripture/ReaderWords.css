@@ -1,0 +1,25 @@
+.reader-words { display: grid; gap: 12px; }
+.reader-words header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.reader-words h2 { font-size: var(--step-2); line-height: 1.15; font-weight: 680; font-stretch: 90%; }
+.reader-words header p { color: var(--indigo-100); }
+.reader-words blockquote { font: 400 var(--step-1)/1.5 var(--read); max-width: 44ch; overflow-wrap: anywhere; white-space: pre-line; }
+.reader-words blockquote[data-long] { font-size: var(--step-0); }
+.reader-words blockquote[data-form='summary'] { font-family: var(--ui); }
+.reader-words-ours { font-size: var(--step--1); color: var(--indigo-100); }
+.reader-words > a { justify-self: start; font-size: var(--step--1); color: var(--indigo-100); padding: 6px 0; }
+.reader-words-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (min-width: 900px) { .reader-words blockquote:not([data-long]) { font-size: 1.4rem; } }
+/* On a very large screen the words grow too, so they can be read from across a room. */
+@media (min-width: 1500px) {
+  .reader-words h2 { font-size: 2.5rem; }
+  .reader-words blockquote:not([data-long]) { font-size: 1.9rem; }
+  .reader-words blockquote[data-long] { font-size: 1.5rem; }
+  .reader-words-ours, .reader-words > a { font-size: 1.1rem; }
+}
+
+/* In a sheet of cotton, beside a story: the sheet itself says whose words they are. */
+.sheet-words .reader-words { gap: 16px; }
+.sheet-words header { display: none; }
+.sheet-words .reader-words-ours, .sheet-words .reader-words > a { color: var(--ink-soft); }
+.sheet-words .reader-words blockquote:not([data-long]), .sheet-words .reader-words blockquote[data-long] { font-size: var(--step-1); line-height: 1.6; }

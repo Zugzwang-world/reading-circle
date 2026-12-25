@@ -2,6 +2,7 @@
 // they are the answers a reader never had to see.
 import { motion, useTransform, type MotionValue } from 'motion/react'
 import { say } from '../../engine/words'
+import { inTheirWords } from './said'
 
 export default function CutThread({ reason, clock, at }: { reason: string; clock: MotionValue<number>; at: number }) {
   const start = at - 0.5
@@ -22,7 +23,7 @@ export default function CutThread({ reason, clock, at }: { reason: string; clock
           <motion.path d="M54 17 C66 12 76 24 90 16" style={{ pathLength }} />
         </motion.g>
       </motion.svg>
-      <motion.p style={{ opacity: words }}><strong>{say('Our check cut this thread.')}</strong> {reason.replace(/(?<=[a-z])_(?=[a-z])/g, ' ')}</motion.p>
+      <motion.p style={{ opacity: words }}><strong>{say('Our check cut this thread.')}</strong> {inTheirWords(reason) ?? reason.replace(/(?<=[a-z])_(?=[a-z])/g, ' ')}</motion.p>
     </div>
   )
 }

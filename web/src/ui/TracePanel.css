@@ -8,9 +8,9 @@
 .trace-tab__spark { stroke: var(--turmeric); stroke-width: 7; }
 .trace-tab__label { writing-mode: vertical-rl; rotate: 180deg; padding: 9px 2px; border-radius: 4px 0 0 4px; font-size: 13px; line-height: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--indigo-800); color: var(--indigo-100); transition: background-color var(--mid), color var(--mid); }
 .trace-tab__label[data-news] { background: var(--turmeric); color: var(--indigo-900); font-weight: 600; }
-/* The news slides in from the edge once, then the label goes quiet again. */
-.trace-tab__label[data-news] { animation: trace-tab-news .55s var(--ease-out); }
-@keyframes trace-tab-news { from { translate: -100% 0; } }
+/* Something new was done: the label glows once, then goes quiet again. */
+.trace-tab__label[data-news] { animation: trace-tab-news 1.6s var(--ease-out); }
+@keyframes trace-tab-news { 30% { box-shadow: 0 0 14px 3px color-mix(in srgb, var(--turmeric) 70%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .trace-tab__label[data-news] { animation: none; } }
 @media (max-width: 899px) {
   .trace-tab__label { padding: 8px 1px; font-weight: 560; } /* 19 pixels wide: inside the 20 that every screen keeps free */
