@@ -83,10 +83,10 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
       </section>
 
       <section className="shelf-chosen" aria-label={say('The book in the middle')}>
-        <span className="sr-only" aria-live="polite">{say('{title}, by {author}', { title: book.title, author: book.author })}. {say(kindOf(book.kind).name)}.</span>
+        <span className="sr-only" aria-live="polite">{say('{title}, by {author}', { title: say(book.title), author: say(book.author) })}. {say(kindOf(book.kind).name)}.</span>
         <AnimatePresence mode="wait" initial={false}>
           <motion.p key={book.id} className="shelf-hook" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}>
-            {book.hook}
+            {say(book.hook)}
           </motion.p>
         </AnimatePresence>
         {isCurrent

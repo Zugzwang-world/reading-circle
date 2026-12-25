@@ -11,7 +11,7 @@ import { say } from '../../engine/words'
 import type { Book, LangCode, Section } from '../../engine/types'
 import { useSpeech } from '../../audio/useSpeech'
 import { Bead } from '../../thread'
-import { Button, Icon } from '../../ui/parts'
+import { AIVoice, Button, Icon } from '../../ui/parts'
 import { play } from '../../ui/sound'
 import { VoiceBox } from '../../ui/VoiceBox'
 import { readingFont } from '../say/ProofLines'
@@ -112,7 +112,7 @@ export default function BookTalk({ book, section, lang, show, onOver, onSkip }: 
         <span className="talk-knot" data-knot aria-hidden />
         <div>
           <h2 id="talk-title">{say('Talk it over')}</h2>
-          {!started && <p>{say(said.length ? 'Before the next book, one short talk about all of this one. It starts from something you said.' : 'Before the next book, one short talk about all of this one.')}</p>}
+          {!started && <p>{say(book.part ? (said.length ? 'Before the next book, one short talk about what you read. It starts from something you said.' : 'Before the next book, one short talk about what you read.') : said.length ? 'Before the next book, one short talk about all of this one. It starts from something you said.' : 'Before the next book, one short talk about all of this one.')}</p>}
           {!started && (
             <div className="talk-row">
               <Button tone="main" onClick={() => void begin()}>{say('Talk about it')}</Button>
@@ -141,7 +141,7 @@ export default function BookTalk({ book, section, lang, show, onOver, onSkip }: 
                 {p.reply && now && (
                   <div className="talk-hear">
                     <Button tone="ghost" onClick={() => hear(p.reply!)} disabled={speech.state === 'loading'}>
-                      <Icon name={speech.state === 'speaking' ? 'stop' : 'sound'} />{say({ idle: 'Hear it', loading: 'Getting the voice', speaking: 'Stop', failed: 'Try the voice again' }[speech.state])}
+                      <Icon name={speech.state === 'speaking' ? 'stop' : 'sound'} />{say({ idle: 'Hear it', loading: 'Getting the voice', speaking: 'Stop', failed: 'Try the voice again' }[speech.state])}<AIVoice on={speech.state === 'speaking'} />
                     </Button>
                   </div>
                 )}
@@ -156,7 +156,7 @@ export default function BookTalk({ book, section, lang, show, onOver, onSkip }: 
           <span className="talk-knot" data-knot aria-hidden />
           <Bead state={lost ? 'idle' : 'thinking'} size={36} />
           <div>
-            <p>{lost ? say(pulls.length ? 'I cannot reach Sarvam just now, so I have no answer for you. What you said is tied into your thread.' : 'I cannot reach Sarvam just now, so we cannot talk it over yet.') : say('Looking through all {n} lines for the one that goes with this', { n: lines })}</p>
+            <p>{lost ? say(pulls.length ? 'No answer came back this time. What you said is tied into your thread.' : 'The talk did not start this time.') : say('Looking through all {n} lines for the one that goes with this', { n: lines })}</p>
             {lost && (
               <div className="talk-row">
                 <Button tone="main" onClick={() => void (pulls.length ? reply(pulls) : begin())}>{say('Try again')}</Button>

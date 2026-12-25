@@ -10,7 +10,7 @@ import VoiceBox from '../ui/VoiceBox'
 import Line, { type Scrap } from './selfhelp/Line'
 import { hangTry, letGo, openTry, tieTry, whens } from './selfhelp/tries'
 import './SelfHelp.css'
-import { say } from '../engine/words'
+import { say, useBookWords } from '../engine/words'
 
 type Step = 'asking' | 'waiting' | 'tied' | 'choose' | 'own' | 'when' | 'hung'
 
@@ -21,20 +21,21 @@ export default function SelfHelp({ book, section, lang, onDone }: StageProps) {
   const [mine, setMine] = useState<{ id: string; text: string; by: 'voice' | 'typing' }>()
   const [when, setWhen] = useState('')
   const tries = section.moment?.tries ?? []
+  const words = useBookWords()
 
   const scraps = useMemo<Scrap[]>(() => {
     if (step === 'asking' || step === 'waiting' || step === 'tied') return open ? [{ id: open.id, words: open.text, label: open.text }] : []
     const own = mine?.id === 'own' ? mine.text : <><Icon name="pen" size={20} /> {say('Your own idea')}</>
     return [
-      ...tries.map((t) => ({ id: t.id, words: <>{t.text}{when && mine?.id === t.id && <em>{when}</em>}</>, label: t.text })),
+      ...tries.map((t) => ({ id: t.id, words: <>{say(t.text)}{when && mine?.id === t.id && <em>{when}</em>}</>, label: say(t.text) })),
       { id: 'own', words: <>{own}{when && mine?.id === 'own' && <em>{when}</em>}</>, label: say('Write something of your own') },
     ]
-  }, [step === 'asking' || step === 'waiting' || step === 'tied', open, mine, when, tries])
+  }, [step === 'asking' || step === 'waiting' || step === 'tied', open, mine, when, tries, words])
 
   function pick(id: string) {
     play('pluck')
     if (id === 'own') return setStep('own')
-    setMine({ id, text: tries.find((t) => t.id === id)!.text, by: 'typing' })
+    setMine({ id, text: say(tries.find((t) => t.id === id)!.text), by: 'typing' })
     setStep('when')
   }
   function hang(time: string) {

@@ -43,11 +43,6 @@
 .finished-title { padding: 0 34px 0 42px; font-size: var(--step-4); font-weight: 780; font-stretch: 82%; line-height: .96; letter-spacing: -.018em; }
 .finished-title span { display: block; }
 .finished-loom { position: relative; z-index: 1; }
-.finished-cloth { position: relative; display: grid; align-items: center; min-height: max(560px, 74dvh); }
-.finished-weave { position: absolute !important; inset: 0; }
-.finished-patches { position: relative; display: grid; gap: 18px; justify-items: start; padding: 44px 22px; }
-.finished-patch { max-width: 21ch; padding: 20px 22px 18px; background: var(--cotton); color: var(--ink); outline: 2px dashed var(--turmeric-deep); outline-offset: -8px; font-size: var(--step-2); font-weight: 660; font-stretch: 92%; line-height: 1.16; overflow-wrap: anywhere; }
-.finished-patch:nth-child(2n) { justify-self: end; font-size: var(--step-1); }
 .finished-mine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; max-width: 1120px; margin: 0 auto; padding: 22px 22px 56px 64px; }
 .finished-mine p { flex: 1 1 240px; font-size: var(--step-1); text-wrap: pretty; }
 
@@ -69,15 +64,13 @@
 
 @media (min-width: 900px) {
   .finished { padding-top: 64px; }
-  .finished-head { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: end; max-width: 1120px; padding: 0 40px 56px; }
-  .finished-head .saidThread { margin-top: 0; }
-  .finished-patches { grid-template-columns: repeat(3, 1fr); gap: 40px; width: 100%; max-width: 1120px; margin: 0 auto; padding: 80px 40px; }
-  .finished-patch { font-size: var(--step-2); }
-  .finished-patch:nth-child(n) { justify-self: center; align-self: start; font-size: var(--step-2); }
-  .finished-patch:nth-child(2) { margin-top: 170px; }
-  .finished-patch:nth-child(3) { margin-top: 50px; }
-  .finished-title { padding-left: 0; }
-  .finished-mine { padding-inline: 82px 40px; } .nextBooks { padding-inline: 40px; }
+  /* the loom stands on the right at full height; the title, their words and the picture button are beside it */
+  .finished { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); grid-template-rows: auto 1fr; column-gap: 56px; max-width: 1200px; margin: 0 auto; }
+  .finished > * { grid-column: 1 / -1; min-width: 0; }
+  .finished-head { grid-column: 1; grid-row: 1; margin: 0; padding: 24px 0 40px 40px; }
+  .finished-loom { grid-column: 2; grid-row: 1 / span 2; padding-right: 24px; }
+  .finished-title { padding-right: 0; }
+  .finished-mine { grid-column: 1; grid-row: 2; display: block; margin: 0; padding: 0 0 56px 82px; } .finished-mine button { margin-top: 18px; } .nextBooks { padding-inline: 40px; }
   .nextBooks-list { grid-template-columns: 1.5fr 1fr 1fr; gap: 36px; }
   .nextBooks-pick, .nextBooks-pick[data-first] { grid-template-columns: 1fr; align-content: start; }
   .nextBooks-cloth, .nextBooks-pick[data-first] .nextBooks-cloth { width: 100%; height: 200px; }

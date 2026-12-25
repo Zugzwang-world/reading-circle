@@ -7,7 +7,7 @@ import { finishBook, getReader, now, updateSection, useReader } from '../engine/
 import { say } from '../engine/words'
 import { nextSection } from '../books'
 import { play } from '../ui/sound'
-import { Cloth } from '../thread'
+import { BandOnLoom } from '../thread/own'
 import SaidThread from './done/SaidThread'
 import NextUp from './done/NextUp'
 import Finished from './done/Finished'
@@ -40,7 +40,7 @@ export default function Done({ book, section, lang }: StageProps) {
   useEffect(() => {
     if (still) return
     const weave = setTimeout(() => { setStep('weave'); play('weave') }, pullTime)
-    const on = setTimeout(() => setStep('on'), pullTime + 900)
+    const on = setTimeout(() => setStep('on'), pullTime + 1300)
     return () => { clearTimeout(weave); clearTimeout(on) }
   }, [])
 
@@ -56,13 +56,13 @@ export default function Done({ book, section, lang }: StageProps) {
   return (
     <main className="done">
       <div className="done-said">
-        <h1 className="done-title">{say('{title}, tied off', { title: section.title })}</h1>
+        <h1 className="done-title">{say('{title}, tied off', { title: say(section.title) })}</h1>
         {said.length === 0 && <p className="done-none">{say('You read this one without saying anything, and that is fine.')}</p>}
-        <SaidThread said={shown} into={cloth} woven={doneNow / book.sections.length} />
+        <SaidThread said={shown} into={cloth} woven={0.8} />
       </div>
       <figure className="done-cloth" ref={cloth} data-woven={step !== 'pull' || undefined}>
-        <Cloth seed={`${book.id}-woven`} kind={book.kind} progress={(step === 'pull' ? doneNow - 1 : doneNow) / bands} animate className="done-weave" />
-        <figcaption>{say('{n} of {bands} bands woven for {title}', { n: doneNow, bands, title: book.title })}</figcaption>
+        <BandOnLoom book={book} sectionId={section.id} go={step !== 'pull'} className="done-weave" />
+        <figcaption>{say('{n} of {bands} bands woven for {title}', { n: doneNow, bands, title: say(book.title) })}</figcaption>
       </figure>
       <AnimatePresence>
         {step === 'on' && (

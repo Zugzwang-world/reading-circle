@@ -4,7 +4,7 @@ import { api } from '../../engine/api'
 import { languageOf } from '../../engine/languages'
 import { showTrace } from '../../engine/trace'
 import type { LangCode, View } from '../../engine/types'
-import { Button, Icon } from '../../ui/parts'
+import { AIVoice, Button, Icon } from '../../ui/parts'
 import { useSpeech } from './useSpeech'
 import { say } from '../../engine/words'
 
@@ -56,7 +56,7 @@ export default function ReaderWords({ view, from, lang, onTouch }: Props) {
       <div className="reader-words-actions">
         <Button tone="quiet" onClick={hear} aria-busy={speech.state === 'loading'}>
           <Icon name={speech.state === 'playing' ? 'stop' : 'sound'} />
-          {{ idle: say('Hear it'), loading: say('Getting the voice'), playing: say('Stop'), failed: say('Try the voice again') }[speech.state]}
+          {{ idle: say('Hear it'), loading: say('Getting the voice'), playing: say('Stop'), failed: say('Try the voice again') }[speech.state]}<AIVoice on={speech.state === 'playing'} />
         </Button>
         {lang !== from && (
           <Button tone="quiet" onClick={carry} disabled={step === 'busy'}>

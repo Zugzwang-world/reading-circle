@@ -1,6 +1,7 @@
 // One cloth-bound book hanging from the thread: boards, spine, page edges, and a loop of thread through the top.
 import type { CSSProperties } from 'react'
 import type { Book } from '../../engine/types'
+import { say } from '../../engine/words'
 import BookCover from './BookCover'
 
 export default function HangingBook({ book, finished, knots }: { book: Book; finished: boolean; knots?: number }) {
@@ -15,7 +16,7 @@ export default function HangingBook({ book, finished, knots }: { book: Book; fin
       <span className="hangbook-knot" />
       <span className="hangbook-body">
         <span className="hangbook-back" />
-        <span className="hangbook-spine"><span>{book.title}</span></span>
+        <span className="hangbook-spine"><span>{say(book.title)}</span></span>
         <span className="hangbook-edge" />
         <span className="hangbook-page" />
         <span className="hangbook-front">

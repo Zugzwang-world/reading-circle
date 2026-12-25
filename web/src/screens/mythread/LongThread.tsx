@@ -4,7 +4,8 @@ import type { Kind } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
 import { excerpt, follow } from '../../engine/notices'
 import { go } from '../../engine/router'
-import { Cloth, Knot, ThreadPath } from '../../thread'
+import { Knot, ThreadPath } from '../../thread'
+import { MyCloth } from '../../thread/own'
 import { Icon } from '../../ui/parts'
 import { play } from '../../ui/sound'
 import { threadThrough, useKnots } from '../../stages/done/useKnots'
@@ -42,9 +43,9 @@ export default function LongThread({ knots, onTakeOff }: { knots: AnyKnot[]; onT
               {k.type === 'cloth' ? (
                 <button type="button" className="longThread-cloth" onClick={() => go(k.to)}>
                   <svg className="longThread-strings" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden><path d="M50 0 L2 24 M50 0 L98 24" vectorEffect="non-scaling-stroke" /></svg>
-                  <Cloth seed={k.seed} kind={k.book.kind} progress={1} className="longThread-weave" />
+                  <MyCloth book={k.book} className="longThread-weave" />
                   <span className="longThread-text">{k.book.title}</span>
-                  <span className="longThread-when">{say('Finished on {day}', { day: dayOf(k.at) })}</span>
+                  <span className="longThread-when">{say(k.book.part ? 'All we hold of it, read by {day}' : 'Finished on {day}', { day: dayOf(k.at) })}</span>
                 </button>
               ) : (
                 <>

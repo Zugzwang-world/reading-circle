@@ -1,12 +1,11 @@
-// The last page of a book. The whole cloth is there, large, with the lines they kept sewn into it.
+// The last page of a book. The whole cloth is woven from what they said, then hangs there to be touched and kept.
 import { useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { say, sayWith } from '../../engine/words'
+import { drawnIn, say, sayWith } from '../../engine/words'
 import type { Book, Section } from '../../engine/types'
-import { languageOf } from '../../engine/languages'
 import { getReader, useReader } from '../../engine/store'
 import { knotsOf } from '../../screens/mythread/knots'
-import { Cloth } from '../../thread'
+import { ClothShow, eveningsOf } from '../../thread/own'
 import { Button, Icon } from '../../ui/parts'
 import NextBooks from './NextBooks'
 import SaidThread from './SaidThread'
@@ -19,7 +18,9 @@ export default function Finished({ book, section, said, woven, open }: { book: B
   const still = useReducedMotion()
   const thoughts = useReader((s) => s.thoughts)
   const progress = useReader((s) => s.progress)
-  const cloth = useRef<HTMLDivElement>(null)
+  const reader = useReader((s) => s)
+  const [hung, setHung] = useState(false) // the cloth is off the loom, so the rest of the page may come
+  const ready = open && hung
   const [saving, setSaving] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
   // The cloth and the words above it stay as they were woven, so the page holds still while they talk the book over.
   const [kept] = useState(() => keptIn({ thoughts }, book.id))
@@ -33,7 +34,7 @@ export default function Finished({ book, section, said, woven, open }: { book: B
   const save = async () => {
     setSaving('saving')
     try {
-      const done = await savePicture({ cloth: cloth.current, book, kept: kept.at(-1) })
+      const done = await savePicture({ reader: getReader(), book, kept: kept.at(-1) })
       setSaving(done ? 'saved' : 'idle')
     } catch { setSaving('failed') }
   }
@@ -41,36 +42,19 @@ export default function Finished({ book, section, said, woven, open }: { book: B
   return (
     <main className="finished">
       <header className="finished-head">
-        <h1 className="finished-title">{sayWith('You finished {title}', { title: <span lang={book.language}>{book.title}</span> })}</h1>
+        <h1 className="finished-title">{sayWith(book.part ? 'You read all we hold of {title}' : 'You finished {title}', { title: <span lang={drawnIn(book.title, book.language)}>{say(book.title)}</span> })}</h1>
         <SaidThread said={first} />
       </header>
-      <motion.div className="finished-loom" initial={still ? false : { opacity: 0.35 }} animate={{ opacity: woven ? 1 : 0.35 }} transition={{ duration: 0.4 }}>
-        <div className="finished-cloth" ref={cloth}>
-          <Cloth seed={`${book.id}-woven`} kind={book.kind} progress={woven ? 1 : (book.sections.length - 1) / book.sections.length} animate className="finished-weave" />
-          <div className="finished-patches">
-            {kept.map((t, i) => (
-              <motion.p
-                key={t.id}
-                className="finished-patch"
-                lang={t.lang}
-                style={t.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(t.lang).font}', var(--ui)` }}
-                initial={still ? false : { opacity: 0, scale: 1.06 }}
-                animate={woven ? { opacity: 1, scale: 1 } : {}}
-                transition={{ delay: 0.7 + i * 0.22, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {t.text}
-              </motion.p>
-            ))}
-          </div>
-        </div>
-      </motion.div>
-      <motion.div className="finished-mine" initial={still ? false : { opacity: 0 }} animate={{ opacity: open ? 1 : 0 }} transition={{ duration: 0.5 }}>
-        <p>{clothLine(book.sections.length, knots)}</p>
+      <div className="finished-loom">
+        <ClothShow book={book} reader={reader} nowDone={section.id} go={woven} onHung={() => setHung(true)} />
+      </div>
+      <motion.div className="finished-mine" initial={still ? false : { opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.5 }}>
+        <p>{clothLine(eveningsOf(reader, book.id, section.id).length, knots)}</p>
         <Button tone="quiet" onClick={save} disabled={saving === 'saving'}><Icon name="share" /> {say({ idle: 'Save it as a picture', saving: 'Drawing it', saved: 'Saved', failed: 'It did not save. Try again' }[saving])}</Button>
       </motion.div>
-      <BookTalk key={lang} book={book} section={section} lang={lang} show={open} onOver={() => setTalked(true)} onSkip={() => next.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })} />
+      <BookTalk key={lang} book={book} section={section} lang={lang} show={ready} onOver={() => setTalked(true)} onSkip={() => next.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })} />
       {/* After the talk the next book is looked for again, because what they just said is a better reason. */}
-      <div ref={next}><NextBooks key={talked ? 'talked' : 'finished'} finished={book} from={section} show={open} /></div>
+      <div ref={next}><NextBooks key={talked ? 'talked' : 'finished'} finished={book} from={section} show={ready} /></div>
     </main>
   )
 }

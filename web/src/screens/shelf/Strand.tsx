@@ -233,11 +233,11 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
 
   return (
     <div ref={box} className="strand" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
-      <svg className="strand-thread" aria-hidden="true"><path ref={line} pathLength={1} /></svg>
+      <svg className="strand-thread" aria-hidden="true"><path ref={line} data-thread="" pathLength={1} /></svg>
       <ul className="strand-books" aria-label={say('Books. Use the left and right arrow keys to move, Enter to open.')}>
         {books.map((book, i) => (
           <li key={book.id} ref={(el) => { items.current[i] = el }} className="strand-item" data-kind={book.kind} data-focus={i === focus || undefined} style={{ '--turn': '0deg' } as CSSProperties}>
-            <a href={`#${routes.book(book.id)}`} draggable={false} tabIndex={i === focus ? 0 : -1} onClick={(e) => onTap(e, i)} aria-label={say('{title}, by {author}', { title: book.title, author: book.author })}>
+            <a href={`#${routes.book(book.id)}`} draggable={false} tabIndex={i === focus ? 0 : -1} onClick={(e) => onTap(e, i)} aria-label={say('{title}, by {author}', { title: say(book.title), author: say(book.author) })}>
               <HangingBook book={book} finished={!!finished[book.id]} knots={knots(book)} />
             </a>
           </li>

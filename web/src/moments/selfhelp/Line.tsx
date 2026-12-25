@@ -124,7 +124,7 @@ export default function Line({ scraps, picked, short = false, tied = false, onPi
   return (
     <div className="hang-line" ref={box} data-picked={picked !== undefined || undefined} data-short={short || undefined} onPointerMove={pass} onPointerLeave={() => { lastX.current = undefined }}>
       <svg className="hang-line-threads" aria-hidden="true">
-        <path ref={line} className="hang-line-rope" />
+        <path ref={line} data-thread="" className="hang-line-rope" />
         <path ref={linePly} className="thread-ply" strokeWidth={0.9} />
         {scraps.map(({ id }) => (
           <g key={id}>

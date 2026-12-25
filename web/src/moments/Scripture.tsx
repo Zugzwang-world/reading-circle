@@ -18,7 +18,7 @@ import ReaderWords from './scripture/ReaderWords'
 import TimeLine, { type Stop } from './scripture/TimeLine'
 import VerseType from './scripture/VerseType'
 import './Scripture.css'
-import { say } from '../engine/words'
+import { drawnIn, say, useBookWords } from '../engine/words'
 
 type Step = 'arriving' | 'ask' | 'weighing' | 'yours' | 'others' | 'everyone'
 
@@ -34,7 +34,9 @@ type VerseProps = StageProps & { verse: NonNullable<SectionMoment['verse']>; vie
 function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
   const still = useReducedMotion() ?? false
   const ids = useMemo(() => verse.phrases.map((p) => p.id), [verse])
-  const texts = useMemo(() => verse.phrases.map((p) => p.text), [verse])
+  const words = useBookWords()
+  const phrases = useMemo(() => verse.phrases.map((p) => ({ ...p, text: say(p.text) })), [verse, words])
+  const texts = useMemo(() => phrases.map((p) => p.text), [phrases])
   const others = useMemo(() => [...views].sort((a, b) => a.sortYear - b.sortYear), [views])
   // Someone who comes back finds the view they already gave.
   const [said, setSaid] = useState(() => getReader().thoughts.filter((t) => t.kind === 'view' && t.bookId === book.id && t.sectionId === section.id).at(-1)?.text ?? '')
@@ -53,18 +55,20 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
     { id: 'you', who: say('You'), when: say('Today'), year: new Date().getFullYear() },
   ], [others])
 
-  // The question is asked in the reader's language when it can be. English stays if the translation does not come.
+  // The question is asked in the reader's language when it can be: from our own table if it is there, otherwise carried over
+  // by Sarvam. English stays if the translation does not come.
   const [ask, setAsk] = useState({ text: verse.ask, lang: book.language })
   useEffect(() => {
     let here = true
-    setAsk({ text: verse.ask, lang: book.language })
-    if (lang !== book.language) {
+    const askLang = drawnIn(verse.ask, book.language)
+    setAsk({ text: say(verse.ask), lang: askLang })
+    if (lang !== askLang) {
       api.carry({ text: verse.ask, from: book.language, to: lang })
         .then((reply) => { if (here) { setAsk({ text: reply.text, lang }); showTrace(say('Asked the question in {language}', { language: say(languageOf(lang).english) }), reply.trace) } })
         .catch(() => {})
     }
     return () => { here = false }
-  }, [verse, lang, book.language])
+  }, [verse, lang, book.language, words])
 
   // The original stands alone for a moment before the English and the question arrive.
   useEffect(() => {
@@ -161,10 +165,10 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
           ))}
         </div>
         <VerseType
-          phrases={verse.phrases} readings={shownReadings} at={everyone ? steady : at}
+          phrases={phrases} readings={shownReadings} at={everyone ? steady : at}
           waiting={step === 'weighing' && !still} hidden={step === 'arriving'} woven={everyone ? readings : undefined}
         />
-        <p className="scripture-ref">{book.title}, {verse.ref}{book.translator ? say('. English by {name}, {year}', { name: book.translator, year: book.year }) : ''}</p>
+        <p className="scripture-ref">{say(book.title)}, {say(verse.ref)}{book.translator ? say(texts[0] === verse.phrases[0].text ? '. English by {name}, {year}' : '. Our own words, made with Sarvam from the English by {name}, {year}', { name: say(book.translator), year: book.year }) : ''}</p>
       </div>
 
       <div className="scripture-side">

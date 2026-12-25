@@ -3,6 +3,7 @@
 // Everything is sized from the cover's own width, so the same cover works at any size.
 import type { Book } from '../../engine/types'
 import { Cloth } from '../../thread'
+import { MyCloth } from '../../thread/own'
 import './BookCover.css'
 import { say } from '../../engine/words'
 
@@ -17,11 +18,11 @@ export default function BookCover({ book, finished }: { book: Book; finished?: b
   return (
     <div className="bookcover" data-kind={book.kind}>
       <Cloth seed={book.id} kind={book.kind} className="bookcover-cloth" />
-      {finished && <Cloth seed={`${book.id}-woven`} kind={book.kind} className="bookcover-woven" />}
+      {finished && <MyCloth book={book} className="bookcover-woven" />}
       <div className="bookcover-label">
-        <span className="bookcover-title" style={{ fontSize: `${titleSize(book.title)}cqw` }}>{book.title}</span>
-        <span className="bookcover-author">{book.author}</span>
-        {finished && <span className="bookcover-finished">{say('You finished this')}</span>}
+        <span className="bookcover-title" style={{ fontSize: `${titleSize(say(book.title))}cqw` }}>{say(book.title)}</span>
+        <span className="bookcover-author">{say(book.author)}</span>
+        {finished && <span className="bookcover-finished">{say(book.part ? 'You read what is here' : 'You finished this')}</span>}
       </div>
       <span className="bookcover-hinge" />
     </div>

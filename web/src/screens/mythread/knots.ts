@@ -14,7 +14,7 @@ export type SaidKnot = {
   title: string; kind?: Kind; line?: string; where: string; to: string
   change: (s: ReaderState, keep: boolean) => ReaderState // takes the knot off, or ties it back on
 }
-export type ClothKnot = { type: 'cloth'; id: string; at: number; book: Pick<Book, 'id' | 'title' | 'author' | 'kind'>; seed: string; to: string }
+export type ClothKnot = { type: 'cloth'; id: string; at: number; book: Pick<Book, 'id' | 'title' | 'author' | 'kind' | 'part'>; seed: string; to: string }
 export type AnyKnot = SaidKnot | ClothKnot
 
 export function knotsOf(state: Pick<ReaderState, 'thoughts' | 'progress' | 'finished' | 'ownBooks' | 'lang'>): AnyKnot[] {
@@ -84,7 +84,7 @@ export const dayOf = (at: number) => dayInWords(at)
 export function asText(knots: AnyKnot[]): string {
   const parts = knots.map((k) => {
     const day = new Date(k.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
-    if (k.type === 'cloth') return `${day}\nFinished ${k.book.title} by ${k.book.author}`
+    if (k.type === 'cloth') return `${day}\n${k.book.part ? 'Read all that Reading Circle holds of' : 'Finished'} ${k.book.title} by ${k.book.author}`
     return [`${day}`, `${k.title}${k.where ? `, ${k.where}` : ''}`, `${k.label}: ${k.text}`, k.line && `The line: ${k.line}`].filter(Boolean).join('\n')
   })
   return `My thread, from Reading Circle\n\n${parts.join('\n\n')}\n`

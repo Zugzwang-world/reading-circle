@@ -42,12 +42,12 @@ export default function Care({ knots }: { knots: AnyKnot[] }) {
       {place && (
         <div className="care-part">
           <h2>{say('A reminder, if you want one')}</h2>
-          <RemindMe about={{ title: place.book.title, body: say('You were reading {section}.', { section: place.section.title }), to: routes.read(place.book.id, place.section.id) }} />
+          <RemindMe about={{ title: say(place.book.title), body: say('You were reading {section}.', { section: say(place.section.title) }), to: routes.read(place.book.id, place.section.id) }} />
         </div>
       )}
       <div className="care-part">
         <h2>{say('This is only on your device')}</h2>
-        <p>{say('Nobody else can see your thread. If you clear this browser it is gone, so save a copy if you want to keep it.')}</p>
+        <p>{say('Your thread is kept in this browser. If you clear it the thread is gone, so save a copy if you want to keep it.')}</p>
         <div className="care-actions">
           {knots.length > 0 && <Button tone="quiet" onClick={() => saveText(knots)}>{say('Save it as a text file')}</Button>}
           <Button tone="ghost" onClick={() => setAsking(true)}>{say('Start over')}</Button>

@@ -124,7 +124,7 @@ function nextBooks(state: ReaderState): Waiting[] {
   const done = last && books.find((b) => b.id === last[0])
   const next = done && books.find((b) => b.id !== done.id && !state.finished[b.id] && !state.progress[b.id])
   if (!done || !next || now() - last[1] < DAY / 2) return []
-  return [{ kind: 'next-book', title: say('Open {title}', { title: next.title }), body: say('{done} is finished, and {next} by {author} is on the shelf.', { done: done.title, next: next.title, author: next.author }), to: routes.book(next.id) }]
+  return [{ kind: 'next-book', title: say('Open {title}', { title: say(next.title) }), body: say(done.part ? 'You read all we hold of {done}, and {next} by {author} is on the shelf.' : '{done} is finished, and {next} by {author} is on the shelf.', { done: say(done.title), next: say(next.title), author: say(next.author) }), to: routes.book(next.id) }]
 }
 
 const DAYS_IN_WORDS = ['today', 'yesterday', 'two days ago', 'three days ago', 'four days ago', 'five days ago', 'six days ago']

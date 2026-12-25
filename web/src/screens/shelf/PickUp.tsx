@@ -3,15 +3,15 @@ import type { Book } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
 import { numberedLines } from '../../engine/lines'
 import type { Place } from './place'
-import { sayWith } from '../../engine/words'
+import { say, sayWith } from '../../engine/words'
 
 export default function PickUp({ book, place, onPickUp }: { book: Book; place: Place; onPickUp: () => void }) {
   const { section, line, afterReading, started } = place
   const where = afterReading
-    ? sayWith('You read “{section}” in {book}. Next, say what you made of it.', { section: section.title, book: <b>{book.title}</b> })
+    ? sayWith('You read “{section}” in {book}. Next, say what you made of it.', { section: say(section.title), book: <b>{say(book.title)}</b> })
     : line
-      ? sayWith('You stopped at line {n} of {book}', { n: line.n, book: <b>{book.title}</b> })
-      : sayWith(started ? 'Next in {book}: “{section}”' : 'First in {book}: “{section}”', { section: section.title, book: <b>{book.title}</b> })
+      ? sayWith('You stopped at line {n} of {book}', { n: line.n, book: <b>{say(book.title)}</b> })
+      : sayWith(started ? 'Next in {book}: “{section}”' : 'First in {book}: “{section}”', { section: say(section.title), book: <b>{say(book.title)}</b> })
   const text = (line ?? numberedLines(section)[0])?.text
   const font = book.language === 'en-IN' ? undefined : `'${languageOf(book.language).font}', var(--read)`
   return (

@@ -16,7 +16,8 @@ type Props = {
 }
 
 const DRAWN = 100 // rows are set at 100px and scaled, so one measurement serves every size
-const LEADING = 1.06
+const LATIN_LEADING = 1.06
+const INDIC_LEADING = 1.24 // vowel signs stand above and below the letters, so these rows need more air
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const hold = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v))
 
@@ -24,6 +25,7 @@ type Fit = { width: number; height: number; even: number; big: number[] }
 
 export default function VerseType({ phrases, readings, at, waiting = false, hidden = false, woven }: Props) {
   const still = useReducedMotion() ?? false
+  const LEADING = /[\u0900-\u0dff]/.test(phrases[0].text) ? INDIC_LEADING : LATIN_LEADING
   const box = useRef<HTMLDivElement>(null)
   const rowEls = useRef<(HTMLSpanElement | null)[]>([])
   const threadEls = useRef<(SVGPathElement | null)[]>([])
@@ -195,7 +197,7 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
         <path ref={ply} className="thread-ply" data-ply />
       </svg>
       {rows.map((row, r) => (
-        <span key={`${row.phrase}-${row.text}`} ref={(el) => { rowEls.current[r] = el }} className="verse-type-row" aria-hidden="true">
+        <span key={`${row.phrase}-${row.text}`} ref={(el) => { rowEls.current[r] = el }} className="verse-type-row" style={{ lineHeight: LEADING }} aria-hidden="true">
           {row.text}
         </span>
       ))}

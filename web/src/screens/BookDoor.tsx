@@ -6,6 +6,7 @@ import { useReader } from '../engine/store'
 import { go, routes } from '../engine/router'
 import { languageOf } from '../engine/languages'
 import { Cloth } from '../thread'
+import { MyCloth } from '../thread/own'
 import { Button, Icon } from '../ui/parts'
 import BookCover from './shelf/BookCover'
 import SectionKnots from './shelf/SectionKnots'
@@ -13,7 +14,7 @@ import { carrying, land, letGo } from './shelf/handoff'
 import { kindOf } from './shelf/kinds'
 import { openSection, placeIn, startLabel } from './shelf/place'
 import './BookDoor.css'
-import { dayInWords, say, sayWith } from '../engine/words'
+import { dayInWords, drawnIn, say, sayWith } from '../engine/words'
 
 export default function BookDoor({ book }: { book: Book }) {
   const progress = useReader((s) => s.progress[book.id])
@@ -62,23 +63,23 @@ export default function BookDoor({ book }: { book: Book }) {
 
   return (
     <main className="door" data-kind={book.kind} data-open={open || undefined} data-waiting={waiting || undefined} data-line={shownLine ? '' : undefined}>
-      <svg className="door-thread" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-2,9 Q26,17 50,12 T102,8" vectorEffect="non-scaling-stroke" /></svg>
+      <svg className="door-thread" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path data-thread="" data-thread-behind=".door[data-open] .door-book" d="M-2,9 Q26,17 50,12 T102,8" vectorEffect="non-scaling-stroke" /></svg>
       <a className="door-back" href={`#${routes.shelf}`}><Icon name="back" /> {say('All books')}</a>
 
       <div className="door-stage">
-        <article className="door-book" aria-label={book.title}>
+        <article className="door-book" aria-label={say(book.title)}>
           <div className="door-block" aria-hidden="true" />
 
           <div className="door-about">
             {finishedAt && (
               <figure className="door-woven">
-                <Cloth seed={`${book.id}-woven`} kind={book.kind} className="door-woven-cloth" animate={open} />
+                <MyCloth book={book} className="door-woven-cloth" />
                 <figcaption>{say('The cloth you wove, finished {day}', { day: dayInWords(finishedAt) })}</figcaption>
               </figure>
             )}
-            <h1 lang={book.language} data-long={book.title.length > 24 || undefined}>{book.title}</h1>
-            <p className="door-by">{book.author}{book.translator && say(', translated by {name}', { name: book.translator })}. {book.year}.{book.language !== 'en-IN' && sayWith(' In {language}.', { language: <span lang={book.language} style={{ fontFamily: font }}>{languageOf(book.language).name}</span> })}</p>
-            {!finishedAt && <p className="door-blurb">{book.blurb}</p>}
+            <h1 lang={drawnIn(book.title, book.language)} data-long={say(book.title).length > 24 || undefined}>{say(book.title)}</h1>
+            <p className="door-by">{say(book.author)}{book.translator && say(', translated by {name}', { name: say(book.translator) })}. {book.year}.{book.language !== 'en-IN' && sayWith(' In {language}.', { language: <span lang={book.language} style={{ fontFamily: font }}>{languageOf(book.language).name}</span> })}</p>
+            {!finishedAt && <p className="door-blurb">{say(book.blurb)}</p>}
           </div>
 
           <div className="door-inside">

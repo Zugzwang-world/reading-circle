@@ -1,11 +1,14 @@
 // Cuts the verse into rows of type. A phrase never shares a row with another phrase, so each one can change size alone.
 export type Row = { phrase: number; text: string }
 
+// Vowel signs in Indian scripts sit on a letter and take almost no room of their own, so they are not counted.
+const letters = (text: string) => text.replace(/\p{M}/gu, '').length
+
 function fill(words: string[], limit: number): string[] {
   const rows: string[] = []
   for (const word of words) {
     const last = rows[rows.length - 1]
-    if (last !== undefined && `${last} ${word}`.length <= limit) rows[rows.length - 1] = `${last} ${word}`
+    if (last !== undefined && letters(`${last} ${word}`) <= limit) rows[rows.length - 1] = `${last} ${word}`
     else rows.push(word)
   }
   return rows
@@ -14,8 +17,8 @@ function fill(words: string[], limit: number): string[] {
 // Long phrases take two or three rows of nearly equal length, with no single word left hanging.
 function cut(text: string, limit: number): string[] {
   const words = text.trim().split(/\s+/)
-  const wanted = Math.ceil(text.length / limit)
-  let tryLimit = Math.ceil(text.length / wanted)
+  const wanted = Math.ceil(letters(text) / limit)
+  let tryLimit = Math.ceil(letters(text) / wanted)
   while (fill(words, tryLimit).length > wanted) tryLimit++
   return fill(words, tryLimit)
 }
@@ -30,7 +33,7 @@ export function rowsFor(phrases: { text: string }[], width: number, height: numb
   let bestSize = 0
   for (let limit = 12; limit <= 34; limit++) {
     const rows = rowsAt(phrases, limit)
-    const longest = Math.max(...rows.map((r) => r.text.length))
+    const longest = Math.max(...rows.map((r) => letters(r.text)))
     const size = Math.min(height / (rows.length * leading), width / (longest * 0.55))
     if (size > bestSize) { best = rows; bestSize = size }
   }
