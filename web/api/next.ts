@@ -14,7 +14,7 @@ import { cut } from '../lib/trace.js'
 const PICKS = 3
 const LOOK_AT = 6 // the nearest books, among which Prism looks for real links
 const MOST_THOUGHTS = 20
-const LINKED_AT = 0.3 // on 12 pairs sorted by hand, unrelated ones scored 0.07 or less and all but one real link 0.48 or more
+const LINKED_AT = 0.3 // on 12 pairs sorted beforehand, unrelated ones scored 0.07 or less and all but one real link 0.48 or more
 // Reasons that moved a reader's words onto the wrong person scored 0.68 to 0.80 here; honest ones 0.89 or more.
 const HONEST_AT = 0.85
 const TRIES = 2

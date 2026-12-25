@@ -1,5 +1,5 @@
 // POST /api/diagram { book, section, question, answer, lang }
-// The section carries a map of its facts, drawn and checked by hand. Sarvam never draws: Prism only chooses which
+// The section carries a map of its facts, fixed ahead of time and checked against its lines. Sarvam never draws: Prism only chooses which
 // arrows clear up this reader's answer, and Sarvam 105B says it in one sentence that Prism then checks.
 import type { DiagramReply, TraceStep } from '../src/engine/api-types.js'
 import { numberedLines } from '../src/engine/lines.js'

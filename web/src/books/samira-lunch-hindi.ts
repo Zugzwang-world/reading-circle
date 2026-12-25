@@ -1,7 +1,8 @@
 // "यह भी कोई खाना है!", Ritu Singh's Hindi telling of Bharati Jagannathan's "Samira's Awful Lunch" (Pratham Books, 2016 and 2009).
 // Released by its publisher under CC BY 4.0, so it may be shared with credit; the licence is on the story's own credits page.
 // Source: https://storyweaver.org.in/en/stories/922-yeh-bhi-koi-khana-hai
-// The text is unchanged, misprints included (दिमे, स़िर्फ, काली-स़फेद, हैँ). It is cut into lines and short sections. The pictures are not included.
+// Four misprints in the source are corrected (दिमे to दिये, and the dots in सिर्फ़, सफ़ेद and हैं), because a reader asks
+// about single words here. Otherwise the text is unchanged, cut into lines and short sections. The pictures are not included.
 import type { Book } from '../engine/types.js'
 
 export const samiraLunchHindi: Book = {
@@ -11,7 +12,7 @@ export const samiraLunchHindi: Book = {
   translator: "Ritu Singh",
   year: "2016",
   blurb: "A short, funny Hindi story about a girl who hates her packed lunch. Good for the small phrases a dictionary never explains.",
-  credit: { text: "This story: यह भी कोई खाना है! is translated by Ritu Singh. The © for this translation lies with Pratham Books, 2016. Based on Original story: 'Samira's Awful Lunch', by Bharati Jagannathan. © Pratham Books, 2009. Some rights reserved. Released under CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/). Published on StoryWeaver by Pratham Books. Changes: cut into lines and short sections.", source: "StoryWeaver, Pratham Books", url: "https://storyweaver.org.in/en/stories/922-yeh-bhi-koi-khana-hai", licence: "CC BY 4.0" },
+  credit: { text: "This story: यह भी कोई खाना है! is translated by Ritu Singh. The © for this translation lies with Pratham Books, 2016. Based on Original story: 'Samira's Awful Lunch', by Bharati Jagannathan. © Pratham Books, 2009. Some rights reserved. Released under CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/). Published on StoryWeaver by Pratham Books. Changes: cut into lines and short sections, and four misprints corrected.", source: "StoryWeaver, Pratham Books", url: "https://storyweaver.org.in/en/stories/922-yeh-bhi-koi-khana-hai", licence: "CC BY 4.0" },
   kind: "language",
   language: "hi-IN",
   hook: "Everyday Hindi, and a very fussy eater",
@@ -27,12 +28,12 @@ export const samiraLunchHindi: Book = {
         { id: "p1", lines: [
           { id: "p1.l1", text: "समीरा ने अपना टिफ़िन का डिब्बा खोलते ही मुँह बनाया, “उँह! भला पराँठे और बैंगन की सब्ज़ी भी कोई खाता है? मैं तो न खाऊँ।”" },
           { id: "p1.l2", text: "ज़ोर से डिब्बा बंद कर के वह स्कूल के बरामदे में चली गई।" },
-          { id: "p1.l3", text: "पिछले हफ़्ते अम्मा ने उसे नूडल दिमे थे।" },
+          { id: "p1.l3", text: "पिछले हफ़्ते अम्मा ने उसे नूडल दिये थे।" },
           { id: "p1.l4", text: "“नूडल तो केंचुए जैसे लगते हैं,” घर वापस जा कर समीरा भुनभुनाई थी।" },
         ] },
         { id: "p2", lines: [
           { id: "p2.l1", text: "अगले दिन अम्मा ने मूँगफली-मटर वाला उपमा बनाया था।" },
-          { id: "p2.l2", text: "समीरा ने स़िर्फ मूँगफली चुन कर खा ली थीं।" },
+          { id: "p2.l2", text: "समीरा ने सिर्फ़ मूँगफली चुन कर खा ली थीं।" },
           { id: "p2.l3", text: "“इडली खाओगी?”" },
           { id: "p2.l4", text: "अम्मा ने पूछा था।" },
           { id: "p2.l5", text: "“खेलने के लिये अच्छी रहेंगी। पर मैं खाऊँगी नहीं,” समीरा ने कहा था।" },
@@ -60,7 +61,7 @@ export const samiraLunchHindi: Book = {
         { id: "p6", lines: [
           { id: "p6.l1", text: "वहाँ रंग-बिरंगे फूल खिले थे।" },
           { id: "p6.l2", text: "तितलियाँ एक से दूसरे फूल पर मँडरा रही थीं।" },
-          { id: "p6.l3", text: "संतरी रंग व काली-स़फेद धारियों वाली एक सुंदर तितली ने पूछा, “अरे समीरा! क्या हुआ? सब बच्चे खाना खा रहे हैं, तुम क्यों नहीं?”" },
+          { id: "p6.l3", text: "संतरी रंग व काली-सफ़ेद धारियों वाली एक सुंदर तितली ने पूछा, “अरे समीरा! क्या हुआ? सब बच्चे खाना खा रहे हैं, तुम क्यों नहीं?”" },
         ] },
         { id: "p7", lines: [
           { id: "p7.l1", text: "समीरा ने जवाब दिया, “मुझे न पराँठे पसंद हैं, न सब्जियाँ। मैं खाना नहीं खाऊँगी।”" },
@@ -126,7 +127,7 @@ export const samiraLunchHindi: Book = {
         { id: "p17", lines: [
           { id: "p17.l1", text: "यह कह कर समीरा दौड़ती हुई अपनी कक्षा में वापस पहुँची।" },
           { id: "p17.l2", text: "उसने झट से अपना डिब्बा खोला।" },
-          { id: "p17.l3", text: "“मेरे पराँठे और बैंगन कितने अच्छे हैँ!”" },
+          { id: "p17.l3", text: "“मेरे पराँठे और बैंगन कितने अच्छे हैं!”" },
           { id: "p17.l4", text: "यह सोचकर जल्दी से खाना खाने लगी।" },
         ] },
       ],

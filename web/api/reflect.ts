@@ -84,7 +84,7 @@ export default serve({
             instructions:
               'Does companions_reply tell of a person, an event or a fact that is in neither section nor readers_thought, or that section contradicts? What it asks the reader about their own life does not count.',
           },
-          // Tested on fourteen replies labelled by hand. All seven that judged or explained were thrown away; so were
+          // Tested on fourteen replies labelled beforehand. All seven that judged or explained were thrown away; so were
           // two of the seven honest ones, which only costs another try.
           manner: {
             type: 'choice',

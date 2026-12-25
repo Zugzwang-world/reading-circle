@@ -45,8 +45,8 @@ Tap **What Sarvam did** in the app to see each step of your own reading: what we
 
 Some things we measured while building, on 25 December 2026:
 
-- **Marking.** Prism agreed with our own hand labels on 23 of 24 answers in English, Hindi and Hindi typed in Latin letters. Under 60% it says it isn't sure.
-- **Diagrams.** When 105B drew a diagram freely, 11 of 20 were good enough. So the facts are now a map written and checked by hand, and Prism chooses which part clears up your mix-up. On our ten test answers it picked the right part every time.
+- **Marking.** Prism agreed with the labels we had set beforehand on 23 of 24 answers in English, Hindi and Hindi typed in Latin letters. Under 60% it says it isn't sure.
+- **Diagrams.** When 105B drew a diagram freely, 11 of 20 were good enough. So the facts are now a fixed map, each arrow checked against its line of the text, and Prism chooses which part clears up your mix-up. On our ten test answers it picked the right part every time.
 - **JSON.** 105B follows JSON mode with one worked example far better than a strict schema on a long passage, so that is how every call is made, and every reply is checked before you see it.
 
 ## Run it

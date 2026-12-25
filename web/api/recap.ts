@@ -86,7 +86,7 @@ async function writeRecap(book: Book, read: string[], thoughts: string[], lang: 
     step.output = cut(recap)
     trace.push(step)
 
-    // The wording was tested on twelve recaps labelled by hand, six honest and six that slipped, and told all twelve apart.
+    // The wording was tested on twelve recaps labelled beforehand, six honest and six that slipped, and told all twelve apart.
     const { answers, step: check } = await decide(
       { lines_read: read, readers_thoughts: thoughts, recap },
       {

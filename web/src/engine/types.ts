@@ -64,7 +64,7 @@ export type SectionMoment = {
     ask: string // the question that opens it, never "what does it mean"
   }
   views?: View[] // sourced readings; also used by novels when a real critic or letter exists
-  // textbook: a map of the section's facts, written and checked by hand. Sarvam only chooses what to show.
+  // textbook: a map of the section's facts, written ahead of time, each arrow checked against its line. Sarvam only chooses what to show.
   map?: {
     boxes: { id: string; label: string; x: number; y: number; icon?: string }[] // x, y in 0..100
     arrows: { id: string; from: string; to: string; verb: string; lineId: string }[]
