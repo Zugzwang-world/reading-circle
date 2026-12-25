@@ -19,13 +19,19 @@ At the end of a book you talk it over: three short turns that start from somethi
 | Kind of book | What opens |
 | --- | --- |
 | Scripture | One verse, many readers. Say what it says to you, and the words you lean on grow. Then see how real people, with names, dates and sources, read the same verse. The app never says what a verse means or who is right |
-| Novel | Pick whose side you are on, then steer what happens next. It is labelled as written by you and Sarvam, not by the author |
-| Textbook | A picture of exactly what you did not understand |
+| Novel | A shadow theatre. Pick whose side you are on, then steer what happens next. It is labelled as written by you and Sarvam, not by the author |
+| Textbook | A picture of exactly what you did not understand, which you then run by hand: drag the sun and the leaf slows, or lead vapour out of a candle flame and light it at the far end |
 | Children's story | The child draws what they saw while an adult holds the phone. Then the drawing gets up and walks into the story. It is never sent or stored, and is gone when the app closes unless an adult saves it |
-| A story in its own language | What a line really means to someone who grew up with it |
+| A story in its own language | A line opened word by word, then what it means to someone who grew up with it. A word the app is not sure of says so |
 | Self-help and money | Try one small thing, then come back and say what happened |
 
-Reading something the app does not hold? Bring your own copy. The app says it hasn't read it, and asks only about what you tell it.
+Reading something the app does not hold? Bring your own copy. The app says it hasn't read it, and asks only about what you tell it, or about a photo of your own handwritten notes. A photo that looks like a page of the book is thrown away.
+
+## Reading together, and with your hands full
+
+- **A note for someone, at a line.** Leave a note at one line of a book and send the link. It opens only when they get to that line, first in your words and then in their language, and they can answer.
+- **Hands-free.** The phone reads a section to you, asks its question, listens until you stop talking, and answers aloud. Scripture is never marked there either, and a children's story never opens the microphone.
+- **English or Hindi.** The app itself speaks both, and the pages and the voice go into 11 languages. The Hindi has not been read through by a native reader yet.
 
 ## The thread
 
@@ -35,13 +41,16 @@ In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follow
 
 | Model | What it does here | Functions in `web/api` |
 | --- | --- | --- |
-| **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story, what a line means to someone who grew up with it, the reason for the next book | `question` `recap` `reflect` `continue` `gloss` `discuss` `next` `own` |
-| **Sarvam Prism** | Decides, in about a second: is the answer in the lines, does your answer agree with the text, which words of a verse does your view lean on, which part of a picture clears up your mix-up, should a sentence 105B wrote be thrown away, which of three replies stays closest to what you said | `mark` `lean` `diagram` and a check inside most of the others |
+| **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story, what a line means to someone who grew up with it, the reason for the next book, a short talk about the whole book | `question` `recap` `reflect` `continue` `gloss` `discuss` `next` `own` |
+| **Sarvam Prism** | Decides, in about a second: is the answer in the lines, does your answer agree with the text, which words of a verse does your view lean on, which part of a picture clears up your mix-up, should a sentence 105B wrote be thrown away, which of three replies stays closest to what you said, is this photo your notes or a book's page | `mark` `lean` `diagram` `handwriting` and a check inside most of the others |
 | **Saaras v4** | Writes down what you say, helped by the names in the book | `listen` |
 | **Bulbul v4 Flash** | Reads lines, questions and recaps aloud in 11 languages | `speak` |
 | **Sarvam Translate** | Carries the pages into your language, line by line, so every line keeps its id | `translate` |
-| **Mayura** | Carries your own words and the companion's into another language in a spoken tone | `carry` `reflect` `own` |
+| **Mayura** | Carries your own words, the companion's, and a note from someone else into another language in a spoken tone | `carry` `reflect` `own` |
+| **Sarvam Vision** (Document AI) | Reads a photo of your own handwritten notes | `handwriting` |
 | **EmbeddingGemma** (Google's open model, served by Sarvam) | Finds the books closest to what you said | `next` |
+
+Every section also carries a question written ahead of time, with its answer tied to a line. If Sarvam's own question fails its check or does not come, the reader gets that one, and the app says which it was.
 
 Tap **What Sarvam did** in the app to see each step of your own reading: what went in, what came back, how long it took, and what a check threw away.
 
@@ -49,6 +58,7 @@ Some things we measured while building, on 25 December 2026:
 
 - **Marking.** On 158 answers made to be hard, in English, Hindi, Hindi typed in Latin letters, Tamil, Bengali and Telugu, Prism never called a wrong answer right (0 of 68) and never told someone who had understood that they were wrong (0 of 70). It said "I'm not sure" on 31, mostly right answers of only a word or two. The labels were set before the test by an AI, not by a teacher or a native speaker.
 - **Diagrams.** When 105B drew a diagram freely, 11 of 20 were good enough. So the facts are now a fixed map, each arrow checked against its line of the text, and Prism chooses which part clears up your mix-up. On our ten test answers it picked the right part every time.
+- **Word by word.** On 24 lines of Hindi picked beforehand, our first version showed a wrong meaning somewhere on 14. The present one does on 6, and says it is not sure about 13 of 255 words. An AI judged this too, so it still needs a native reader.
 - **JSON.** 105B follows JSON mode with one worked example far better than a strict schema on a long passage, so that is how every call is made, and every reply is checked before you see it.
 
 ## Run it
@@ -74,6 +84,7 @@ While changing it, use `npm run dev` (http://localhost:5173), which runs the pag
 | `web/src/engine` | The shapes, the reader's state (kept in the browser), the router, and the typed calls to the server |
 | `web/src/stages` | Read, say, keep, done |
 | `web/src/moments` | The special moment for each kind of book |
+| `web/src/handsfree` | The hands-free mode: what it says, when it listens, and the few words it obeys |
 | `web/src/thread`, `web/src/ui` | The thread, the woven cloths, buttons, sounds, notices |
 | `web/api`, `web/lib` | One small function per thing Sarvam does, and the shared call to Sarvam |
 
@@ -83,18 +94,25 @@ While changing it, use `npm run dev` (http://localhost:5173), which runs the pag
 
 Everything you say, keep and finish is stored in your browser only. There is no account and no database. Your answers and recordings go to Sarvam's API to be understood, and the app does not store them anywhere else.
 
+- A child's drawing is never sent and never stored.
+- A note for someone travels inside the link itself, so whoever has the link can read it and no server keeps it. Sarvam sees its words only when it is translated or read aloud.
+- A photo of your notes goes to Sarvam to be read. We keep no copy. Sarvam's documentation says its own service may hold an upload for up to 45 days.
+
 ## Where the texts come from
 
 Every text is in the public domain, openly licensed, or written for this app, and each book shows its own credit line.
 
 | Book | Author | Kind | Sections | Licence | Source |
 | --- | --- | --- | --- | --- | --- |
-| The Bhagavad Gita | Traditionally Vyasa, tr. Kashinath Trimbak Telang | Scripture | 3 | Public domain | [Wikisource](https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_8/1882/Bhagavadgîtâ_Translation) |
+| The Bhagavad Gita | Traditionally Vyasa, tr. Kashinath Trimbak Telang | Scripture | 5 | Public domain | [Wikisource](https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_8/1882/Bhagavadgîtâ_Translation) |
 | The Home-Coming | Rabindranath Tagore, tr. C. F. Andrews, with the author | Novel | 7 | Public domain | [Project Gutenberg eBook #2518](https://www.gutenberg.org/ebooks/2518) |
 | How a Leaf Makes Its Food | Reading Circle | Textbook | 3 | Written for this app | `web/src/books/leaf.ts` |
+| The Chemical History of a Candle | Michael Faraday, ed. William Crookes | Textbook | 4 | Public domain | [Project Gutenberg eBook #14474](https://www.gutenberg.org/ebooks/14474) |
 | Samira's Awful Lunch | Bharati Jagannathan | Children's | 4 | CC BY 4.0 | [StoryWeaver, Pratham Books](https://storyweaver.org.in/en/stories/921-samira-s-awful-lunch) |
 | यह भी कोई खाना है! | Bharati Jagannathan, tr. Ritu Singh | Language | 4 | CC BY 4.0 | [StoryWeaver, Pratham Books](https://storyweaver.org.in/en/stories/922-yeh-bhi-koi-khana-hai) |
 | As a Man Thinketh | James Allen | Self-help | 4 | Public domain | [Project Gutenberg eBook #4507](https://www.gutenberg.org/ebooks/4507) |
+| The Home and the World | Rabindranath Tagore, tr. Surendranath Tagore | Novel | 6 | Public domain | [Project Gutenberg eBook #7166](https://www.gutenberg.org/ebooks/7166) |
+| The Cabuliwallah | Rabindranath Tagore, translator not named in the book | Novel | 6 | Public domain | [Project Gutenberg eBook #2518](https://www.gutenberg.org/ebooks/2518) |
 | The Tiger, the Brahman, and the Jackal | Joseph Jacobs | Children's | 3 | Public domain | [Project Gutenberg eBook #7128](https://www.gutenberg.org/ebooks/7128) |
 | A Scandal in Bohemia | Arthur Conan Doyle | Novel | 5 | Public domain | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) |
 | Sultana's Dream | Rokeya Sakhawat Hossain | Novel | 5 | Public domain | [A Celebration of Women Writers, University of Pennsylvania](https://digital.library.upenn.edu/women/sultana/dream/dream.html) |
@@ -104,4 +122,4 @@ Every text is in the public domain, openly licensed, or written for this app, an
 | Gitanjali | Rabindranath Tagore, tr. Rabindranath Tagore | Scripture | 4 | Public domain | [Project Gutenberg eBook #7164](https://www.gutenberg.org/ebooks/7164) |
 | Meditations | Marcus Aurelius, tr. George Long | Self-help | 4 | Public domain | [Project Gutenberg eBook #15877](https://www.gutenberg.org/ebooks/15877) |
 
-Some are parts of a longer book: the app holds the sections listed, not always the whole work. The readings of the Gita's verses carry a name, a date and a link each. A summary in our words is labelled as a summary.
+Some are parts of a longer book: the app holds the sections listed, not always the whole work, and says so when you reach the end of them. The candle is shortened: some lines are left out, none are changed. The readings of the Gita's verses carry a name, a date and a link each. A summary in our words is labelled as a summary.
