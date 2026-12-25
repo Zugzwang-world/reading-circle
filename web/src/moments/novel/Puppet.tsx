@@ -3,28 +3,31 @@
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import type { Look } from './wardrobe'
-import { poses, type PoseName } from './staging'
+import { poses, type Placed, type Pose } from './staging'
+import type { Held } from './gestures'
+import { InHand } from './Things'
 
 // Loosely tied, so a limb swings past its mark and settles, as leather on a string does.
 const loose = { type: 'spring', stiffness: 62, damping: 6.5, mass: 0.9 } as const
 const firm = { type: 'spring', stiffness: 90, damping: 14 } as const
+const swift = { type: 'spring', stiffness: 46, damping: 13 } as const
 const none = { duration: 0 } as const
 // Turn about the joint itself, which is always at 0,0 of the group.
 const pivot = { transformBox: 'view-box', originX: '0px', originY: '0px' } as const
 
-function Joint({ x, y, angle, still, children }: { x: number; y: number; angle: number; still: boolean; children: ReactNode }) {
+export function Joint({ x, y, angle, still, children }: { x: number; y: number; angle: number; still: boolean; children: ReactNode }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <motion.g initial={false} animate={{ rotate: angle }} transition={still ? none : loose} style={pivot}>{children}</motion.g>
     </g>
   )
 }
-const Holes = ({ d, gap = 8, size = 3 }: { d: string; gap?: number; size?: number }) => (
+export const Holes = ({ d, gap = 8, size = 3 }: { d: string; gap?: number; size?: number }) => (
   <path className="novel-holes" d={d} strokeDasharray={`0 ${gap}`} strokeWidth={size} />
 )
 const Rivet = () => <circle className="novel-rivet" r="2.6" />
 
-function Arm({ x, y, angles, still, look }: { x: number; y: number; angles: readonly [number, number]; still: boolean; look: Look }) {
+function Arm({ x, y, angles, still, look, holds, lean = 0 }: { x: number; y: number; angles: readonly [number, number]; still: boolean; look: Look; holds?: Held; lean?: number }) {
   const leather = `url(#novel-${look.leather})`
   const bare = look.dress === 'dhoti'
   const long = look.dress === 'coat' || look.dress === 'cape' || look.dress === 'gown'
@@ -35,6 +38,7 @@ function Arm({ x, y, angles, still, look }: { x: number; y: number; angles: read
       {long ? <path {...cloth} d="M-12-3C-14 20-11 46-9 62L9 62C12 44 14 20 12-3Q0-14-12-3Z" /> : !bare && <path {...cloth} d="M-12-4C-15 12-14 26-13 36L13 36C14 24 15 10 12-4Q0-14-12-4Z" />}
       {bare ? <Holes d="M-9 24H9" gap={5} size={2.6} /> : !long && <Holes d="M-10 31H11" gap={6} size={2.6} />}
       <Joint x={0} y={57} angle={angles[1]} still={still}>
+        <InHand what={holds} upright={-(lean + angles[0] + angles[1])} still={still} />
         <path className="novel-skin" fill={leather} d="M-7 0C-9 18-6 34-5 46C-10 54-7 64-1 67L4 82L9 70L15 77L14 65L21 62L9 48C9 34 9 16 7 0Q0-9-7 0Z" />
         {long && <path {...cloth} d="M-9 0C-11 16-9 28-8 40L10 40C11 28 11 14 9 0Q0-10-9 0Z" />}
         <Holes d={long ? 'M-5 35H8' : 'M-4 38H8'} gap={4} size={2.4} />
@@ -156,29 +160,39 @@ export function Leathers() {
   )
 }
 
-export function Puppet({ look, pose, facing, x, far, size, still }: {
-  look: Look; pose: PoseName; facing: 1 | -1; x: number; far: boolean; size: number; still: boolean
-}) {
-  const p = poses[pose]
-  const move = still ? none : firm
+const seats = { log: { sit: 58, drop: 0.36 }, bed: { sit: 84, drop: 0 } } as const
+const BED = { x: 322, y: 398 } // where the hips lie on the mattress
+
+export function Puppet({ look, pose, facing, x, far, size, still, holds, seat }: Omit<Placed, 'actor' | 'away'> & { look: Look; size: number; still: boolean }) {
+  const p: Pose = poses[pose]
+  const move = still ? none : pose === 'run' || pose === 'leave' ? swift : firm
   const scale = size * look.size
+  // In bed they lie down until their string is pulled or it is their turn, and then they sit up.
+  const lies = seat === 'bed' && (pose === 'rest' || pose === 'bow' || pose === 'hang' || pose === 'listen')
+  const sit = lies ? 0 : seat ? seats[seat].sit : p.sit ?? 0
+  const long = look.dress === 'sari' || look.dress === 'gown' // a long skirt folds only so far
+  const drop = seat ? seats[seat].drop : (p.drop ?? 0) * (long ? 0.45 : 1)
   // The floor is at 510 and the feet are 150 below the hips. The tallest puppet still clears the curtain.
+  const place = seat === 'bed' ? { x: BED.x, y: BED.y, scale: scale * 0.94 } : { x, y: 510 - 150 * scale * (1 - drop) - p.lift, scale }
+  const lean = lies ? 0 : p.lean
   return (
-    <motion.g initial={false} animate={{ x, y: 510 - 150 * scale - p.lift, scale }} transition={move} style={pivot}>
-      <g className="novel-puppet" data-far={far || undefined}>
-        <line className="novel-string" x1="0" y1="50" x2="0" y2="900" />
-        <motion.g initial={false} animate={{ scaleX: facing }} transition={move} style={pivot}>
-          <Joint x={0} y={0} angle={p.lean} still={still}>
-            <Arm x={10} y={-106} angles={p.back} still={still} look={look} />
-          </Joint>
-          <Leg x={-9} angle={p.legs} still={still} look={look} />
-          <Leg x={9} angle={-p.legs} still={still} look={look} />
-          <Skirt look={look} />
-          <Joint x={0} y={0} angle={p.lean} still={still}>
-            <Joint x={0} y={-120} angle={p.head} still={still}><Head look={look} /></Joint>
-            <Torso look={look} />
-            <Arm x={-6} y={-104} angles={p.front} still={still} look={look} />
-          </Joint>
+    <motion.g initial={false} animate={place} transition={move} style={pivot}>
+      <g className="novel-puppet" data-far={(far && !lies) || undefined}>
+        {!lies && <line className="novel-string" x1="0" y1="50" x2="0" y2="900" />}
+        <motion.g initial={false} animate={{ rotate: lies ? -90 : 0 }} transition={still ? none : firm} style={pivot}>
+          <motion.g initial={false} animate={{ scaleX: lies ? 1 : facing }} transition={still ? none : firm} style={pivot}>
+            <Joint x={0} y={0} angle={lean} still={still}>
+              <Arm x={10} y={-106} angles={p.back} still={still} look={look} />
+            </Joint>
+            <Leg x={-9} angle={p.legs - sit} still={still} look={look} />
+            <Leg x={9} angle={-p.legs - sit} still={still} look={look} />
+            <Skirt look={look} />
+            <Joint x={0} y={0} angle={lean} still={still}>
+              <Joint x={0} y={-120} angle={lies ? 0 : p.head} still={still}><Head look={look} /></Joint>
+              <Torso look={look} />
+              <Arm x={-6} y={-104} angles={p.front} still={still} look={look} holds={holds} lean={lean} />
+            </Joint>
+          </motion.g>
         </motion.g>
       </g>
     </motion.g>

@@ -1,7 +1,13 @@
 /* The theatre is a lit cotton cloth in a dark room. Everything else sits in that dark. */
 .novel { min-height: 100dvh; overflow-x: clip; padding-bottom: calc(40px + var(--safe-b)); --cloth-h: clamp(270px, 43dvh, 420px); }
 
-.novel-theatre { position: sticky; top: 0; z-index: 2; background: var(--indigo-900); }
+.novel-theatre { position: relative; z-index: 2; background: var(--indigo-900); }
+/* The stage stays in view only while the puppets play a written page, and only when the screen is tall enough for both.
+   Anything reached by keyboard then stops below it, not behind it. */
+@media (max-width: 899px) and (min-height: 620px) {
+  .novel[data-phase='page'] .novel-theatre { position: sticky; top: 0; }
+  html:has(.novel[data-phase='page']) { scroll-padding-top: calc(33dvh + 20px); }
+}
 .novel-cloth {
   position: relative; height: var(--cloth-h); overflow: hidden; background: var(--indigo-950);
   transition: height var(--slow) var(--ease-out); box-shadow: 0 18px 40px -22px var(--indigo-950);
@@ -11,12 +17,6 @@
   background: radial-gradient(ellipse 78% 92% at 50% 62%, var(--cotton) 0%, var(--cotton) 26%, var(--cotton-deep) 48%,
     color-mix(in srgb, var(--walnut) 52%, var(--cotton-line)) 76%, color-mix(in srgb, var(--walnut) 45%, var(--indigo-950)) 100%);
 }
-/* The light changes by fading a tint in, so nothing but opacity moves. */
-.novel-light-soft, .novel-light-storm, .novel-light-strange { opacity: 0; mix-blend-mode: multiply; transition: opacity 1.4s var(--ease-in-out); }
-.novel-light-soft { background: radial-gradient(ellipse at 50% 60%, transparent 30%, color-mix(in srgb, var(--lac) 50%, transparent)); }
-.novel-light-storm { background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--madder) 22%, transparent) 10%, color-mix(in srgb, var(--madder) 85%, transparent)); }
-.novel-light-strange { background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--indigo-300) 45%, transparent) 10%, color-mix(in srgb, var(--indigo-700) 88%, transparent)); }
-[data-mood='soft'] .novel-light-soft, [data-mood='storm'] .novel-light-storm, [data-mood='strange'] .novel-light-strange { opacity: 1; }
 .novel-weave {
   position: absolute; inset: 0; pointer-events: none; opacity: .16;
   background: repeating-linear-gradient(0deg, var(--walnut) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, var(--walnut) 0 1px, transparent 1px 3px);
@@ -27,7 +27,8 @@
 
 /* the puppets */
 .novel-puppet { transition: opacity .5s var(--ease-out); }
-.novel-puppet[data-far] { opacity: .34; filter: blur(3px); } /* off the cloth, a shadow goes soft */
+/* Off the cloth, a shadow goes soft. The blur waits until the puppet has stopped moving, because blurring a moving thing is slow on a phone. */
+.novel-puppet[data-far] { opacity: .34; filter: blur(3px); transition: opacity .5s var(--ease-out), filter .3s linear 1.1s; }
 .novel-skin { stroke: var(--indigo-950); stroke-width: 1.6; stroke-linejoin: round; }
 .novel-dress { stroke: var(--indigo-950); stroke-width: 1.6; stroke-linejoin: round; fill-opacity: .93; } /* the inked edge, and a little lamp coming through */
 .novel-hair { fill: var(--indigo-950); }
@@ -112,13 +113,13 @@ textarea.novel-text { padding: 0 0 14px; border: 0; background: none; color: inh
 @media (max-width: 899px) {
   .novel { --cloth-h: clamp(270px, 50dvh, 460px); }
   .novel[data-picked] { --cloth-h: clamp(270px, 39dvh, 390px); }
-  .novel[data-phase='writing'], .novel[data-phase='page'], .novel[data-phase='alone'], .novel[data-phase='next'] { --cloth-h: clamp(220px, 33dvh, 340px); }
+  .novel[data-phase='writing'], .novel[data-phase='page'], .novel[data-phase='alone'], .novel[data-phase='next'] { --cloth-h: clamp(190px, 33dvh, 340px); }
 }
 
 /* On a wide screen the theatre takes the left side of the room, floor to ceiling. */
 @media (min-width: 900px) {
   .novel { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(400px, 1fr); --cloth-h: calc(100dvh - 176px); padding: 0; }
-  .novel-theatre { height: 100dvh; align-self: start; }
+  .novel-theatre { position: sticky; top: 0; height: 100dvh; align-self: start; }
   .novel:not([data-phase='side']) { --cloth-h: 100dvh; }
   .novel-pulls { height: 176px; }
   .novel-panel { display: grid; align-content: center; justify-items: stretch; min-height: 100dvh; width: 100%; max-width: 640px; padding: 56px clamp(28px, 4vw, 64px); }

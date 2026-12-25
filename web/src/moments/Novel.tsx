@@ -1,19 +1,24 @@
 // The moment for a novel: take a side, then take the story somewhere.
 // The reader steers, Sarvam writes a page from there, and shadow puppets act it out. Then it is the author's turn again.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { StageProps } from '../engine/stage-types'
 import type { View } from '../engine/types'
 import { api } from '../engine/api'
-import { addThought } from '../engine/store'
+import { addThought, useReader } from '../engine/store'
 import { showTrace } from '../engine/trace'
 import { nextSection } from '../books'
 import { Bead } from '../thread'
-import { Button, Icon, Sheet } from '../ui/parts'
+import { AIVoice, Button, Icon, Sheet } from '../ui/parts'
 import { play } from '../ui/sound'
 import VoiceBox from '../ui/VoiceBox'
 import { actorFor, castSoFar, guestFor, moodOf, type Actor } from './novel/cast'
-import { acting, choosing } from './novel/staging'
+import { acting, choosing, tellingBeat } from './novel/staging'
+import { lightIn, type Light } from './novel/light'
+import { placeFor } from './novel/places'
+import { sentences } from './novel/sentences'
+import { SideThread } from './novel/SideThread'
+import { sidesSoFar, sideText } from './novel/sides'
 import { Theatre } from './novel/Theatre'
 import { WrittenPage } from './novel/WrittenPage'
 import { useReadAloud } from './novel/useReadAloud'
@@ -32,7 +37,8 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const [tugged, setTugged] = useState<string | null>(null)
   const [steer, setSteer] = useState('')
   const [written, setWritten] = useState<Written | null>(null)
-  const [beat, setBeat] = useState({ sentence: '', index: -1 })
+  const [beat, setBeat] = useState(-1) // which sentence the puppets are playing
+  const [swings, setSwings] = useState(0) // each pull sets the lamp swinging
   const [settled, setSettled] = useState(false) // every word has arrived
   const [editing, setEditing] = useState(false)
   const [kept, setKept] = useState(false)
@@ -48,6 +54,13 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
     return () => clearTimeout(wait)
   }, [open])
   useEffect(() => () => { turn.current++ }, [])
+  // Each step is a different length, so start it from the top: its heading must never be left behind the stage.
+  const step = useRef(phase)
+  useLayoutEffect(() => {
+    if (step.current === phase) return
+    step.current = phase
+    scrollTo({ top: 0, behavior: 'instant' })
+  }, [phase])
 
   const cast = useMemo<Actor[]>(() => {
     const met = people.map((p) => actorFor(book, p))
@@ -57,23 +70,31 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   }, [people, steer, phase, book])
   const mood = steer && phase !== 'next' ? moodOf(steer) : 'plain'
   const onStage = phase === 'writing' || phase === 'alone' || phase === 'page'
-  const placed = useMemo(
-    () => (onStage ? acting(cast, beat.sentence, beat.index, mood, settled) : choosing(cast, phase === 'side' ? picked : null, tugged, open)),
-    [onStage, cast, beat, mood, settled, phase, picked, tugged, open],
+  const place = useMemo(() => placeFor(book.id, section.id, onStage ? steer : ''), [book, section, onStage, steer])
+  const script = useMemo(() => (written && phase === 'page' ? sentences(written.text) : []), [written, phase])
+  // Without motion the puppets hold the one picture that tells the most.
+  const playing = still ? tellingBeat(cast, script) : beat
+  const scene = useMemo(
+    () => (onStage ? acting(cast, script, playing, mood, place) : choosing(cast, phase === 'side' ? picked : null, tugged, open, place)),
+    [onStage, cast, script, playing, mood, place, phase, picked, tugged, open],
   )
+  const light: Light = scene.light ?? (onStage ? lightIn(steer) ?? (mood === 'plain' ? place.light : mood) : place.light)
 
-  const pick = useCallback((id: string) => { setPicked(id); play('pluck') }, [])
+  const thoughts = useReader((s) => s.thoughts)
+  const sides = useMemo(() => sidesSoFar(book, thoughts), [book, thoughts])
+
+  const pick = useCallback((id: string) => { setPicked(id); setSwings((n) => n + 1); play('pluck') }, [])
   const pulls = useMemo(() => (phase === 'side' ? { people, picked, onTug: setTugged, onPick: pick } : undefined), [phase, people, picked, pick])
   const chosen = people.find((p) => p.id === picked)
 
   function saySide(text: string, by: 'voice' | 'typing') {
-    addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: say('With {name}: {text}', { name: chosen!.name, text }), lang, by })
+    addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: sideText(chosen!.name, text), lang, by })
     play('knot')
     setPhase('next')
   }
 
   function show(text: string, by: Written['by']) {
-    setBeat({ sentence: '', index: -1 })
+    setBeat(-1)
     setSettled(false); setEditing(false); setKept(false)
     setWritten({ text, by, turn: turn.current })
     setPhase('page')
@@ -83,7 +104,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   async function takeTurn(where: string) {
     const mine = ++turn.current
     voice.stop()
-    setSteer(where); setBeat({ sentence: '', index: -1 }); setSettled(false)
+    setSteer(where); setBeat(-1); setSettled(false)
     setPhase('writing')
     try {
       const reply = await api.continueStory({ book: book.id, section: section.id, characterId: picked ?? undefined, steer: where, lang })
@@ -110,16 +131,17 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const lastLine = section.paragraphs.at(-1)?.lines.at(-1)?.text ?? ''
   const steers = section.moment?.steers ?? []
   const views = section.moment?.views ?? []
-  const label = written?.by === 'together' ? say('Written by you and Sarvam, not by {author}.', { author: book.author }) : say('Written by you, not by {author}.', { author: book.author })
+  const label = written?.by === 'together' ? say('Written by you and Sarvam, not by {author}.', { author: say(book.author) }) : say('Written by you, not by {author}.', { author: say(book.author) })
 
+  const goesTo = steers.includes(steer) ? say(steer) : steer // ours is in our table, the reader's own words stay as they are
   const heading = {
-    side: chosen ? say('You are with {name}', { name: chosen.name }) : say('Whose side are you on?'),
+    side: chosen ? say('You are with {name}', { name: say(chosen.name) }) : say('Whose side are you on?'),
     next: say('What happens next?'),
-    writing: steer, alone: steer, page: steer,
+    writing: goesTo, alone: goesTo, page: goesTo,
   }[phase]
   const under = {
     side: chosen ? say('Say why. One line is enough. Or pull another string.') : say('Pull a string.'),
-    next: say('{author} has stopped here for a moment. You take it.', { author: book.author }),
+    next: say('{author} has stopped here for a moment. You take it.', { author: say(book.author) }),
     writing: say('The lamp is lit. The first lines are coming.'),
     alone: trouble,
     page: '',
@@ -127,7 +149,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
 
   return (
     <main className="novel" data-phase={phase} data-picked={picked ? true : undefined}>
-      <Theatre book={book} placed={placed} mood={mood} open={open} still={still} pulls={pulls} />
+      <Theatre book={book} place={place} scene={scene} light={light} swings={swings} open={open} still={still} pulls={pulls} />
 
       <div className="novel-panel">
         <header className="novel-head" aria-live="polite">
@@ -139,9 +161,11 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
           </AnimatePresence>
         </header>
 
+        {(phase === 'next' || (phase === 'side' && !chosen)) && <SideThread sides={sides} still={still} />}
+
         {phase === 'side' && chosen && (
           <motion.div className="novel-say" initial={{ opacity: 0, y: still ? 0 : 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
-            <VoiceBox key={chosen.id} book={book} section={section} lang={lang} label={say('Why {name}? One line is enough.', { name: chosen.name })} placeholder={say('Because')} cta={say('That is my side')} onSubmit={saySide} />
+            <VoiceBox key={chosen.id} book={book} section={section} lang={lang} label={say('Why {name}? One line is enough.', { name: say(chosen.name) })} placeholder={say('Because')} cta={say('That is my side')} onSubmit={saySide} />
           </motion.div>
         )}
 
@@ -150,7 +174,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
             <ul className="novel-steers">
               {steers.map((s, i) => (
                 <motion.li key={s} initial={{ opacity: 0, x: still ? 0 : 36 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: still ? 0 : 0.12 + i * 0.07, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
-                  <button type="button" onClick={() => takeTurn(s)}><span>{s}</span><Icon name="arrow" /></button>
+                  <button type="button" onClick={() => takeTurn(s)}><span>{say(s)}</span><Icon name="arrow" /></button>
                 </motion.li>
               ))}
             </ul>
@@ -171,7 +195,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
         {phase === 'alone' && (
           <div className="novel-say">
             <p className="novel-or">{say('This one can be all yours. Write what happens and the puppets will play it.')}</p>
-            <VoiceBox book={book} section={section} lang={lang} label={say('What happened then?')} placeholder={chosen ? say('{name} looked up and', { name: chosen.name }) : say('Then someone looked up and')} cta={say('Put it on the page')} onSubmit={show} />
+            <VoiceBox book={book} section={section} lang={lang} label={say('What happened then?')} placeholder={chosen ? say('{name} looked up and', { name: say(chosen.name) }) : say('Then someone looked up and')} cta={say('Put it on the page')} onSubmit={show} />
             <div className="novel-tools">
               <Button tone="quiet" onClick={() => takeTurn(steer)}>{say('Try again')}</Button>
               <Button tone="quiet" onClick={() => setPhase('next')}><Icon name="undo" /> {say('Another turn')}</Button>
@@ -184,7 +208,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
             <WrittenPage key={written.turn} before={{ text: lastLine, lang: book.language, author: book.author }} text={written.text} lang={lang} label={label}
               kept={kept} editing={editing} still={still}
               onEdit={(text) => setWritten({ ...written, text })}
-              onBeat={(sentence, index) => setBeat({ sentence, index })} onWritten={() => setSettled(true)} />
+              onBeat={(_, index) => setBeat(index)} onWritten={() => setSettled(true)} />
             <div className="novel-acts" data-ready={settled || undefined}>
               {kept ? (
                 <>
@@ -197,7 +221,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
               )}
               <div className="novel-tools">
                 <Button tone="quiet" onClick={() => (voice.state === 'off' || voice.state === 'failed' ? voice.play(written.text, lang) : voice.stop())}>
-                  <Icon name={voice.state === 'playing' ? 'stop' : 'play'} /> {{ off: say('Hear it'), loading: say('One moment'), playing: say('Stop'), failed: say('Try the voice again') }[voice.state]}
+                  <Icon name={voice.state === 'playing' ? 'stop' : 'play'} /> {{ off: say('Hear it'), loading: say('One moment'), playing: say('Stop'), failed: say('Try the voice again') }[voice.state]}<AIVoice on={voice.state === 'playing'} />
                 </Button>
                 {!kept && <Button tone="quiet" onClick={() => setEditing(!editing)}><Icon name={editing ? 'check' : 'pen'} /> {editing ? say('Done') : say('Change the words')}</Button>}
                 <Button tone="quiet" onClick={() => { voice.stop(); setPhase('next') }}><Icon name="undo" /> {say('Another turn')}</Button>

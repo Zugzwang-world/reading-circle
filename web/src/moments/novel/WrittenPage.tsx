@@ -45,6 +45,33 @@ export function WrittenPage({ before, text, lang, label, kept, editing, still, o
   }, [shown, done, place.ends])
   useEffect(() => { if (!done) tell.current.onBeat(parts[place.sentence].join(''), place.sentence) }, [place.sentence, done, parts])
 
+  // Keep the arriving words in view under the stage, until the reader takes the page into their own hands.
+  const here = useRef<HTMLSpanElement>(null)
+  const theirs = useRef(false)
+  const aim = useRef<number | null>(null) // where the page is gliding to; measuring half way there would stop it across a line
+  useEffect(() => {
+    const take = () => { theirs.current = true }
+    const ways = ['wheel', 'touchmove', 'keydown'] as const
+    ways.forEach((w) => addEventListener(w, take, { passive: true }))
+    return () => ways.forEach((w) => removeEventListener(w, take))
+  }, [])
+  useEffect(() => {
+    if (done || theirs.current || !here.current || (aim.current !== null && Math.abs(scrollY - aim.current) > 1.5)) return
+    const word = here.current.getBoundingClientRect()
+    if (word.bottom < innerHeight * 0.84) return
+    // Move by whole lines, so the stage's edge always falls between two of them and never across one.
+    const words = here.current.parentElement!
+    const line = parseFloat(getComputedStyle(words).lineHeight)
+    const stage = Math.max(0, document.querySelector('.novel-theatre')?.getBoundingClientRect().bottom ?? 0)
+    const first = words.getBoundingClientRect().top - stage // the stage's edge on the top of the first line
+    // While there is room, stop at the line that says who wrote this. After that the words need the space.
+    const said = (words.previousElementSibling?.getBoundingClientRect().top ?? 0) - stage
+    const wanted = word.bottom - innerHeight * 0.66
+    const top = said > line && word.bottom - said < innerHeight * 0.76 ? said : first + Math.max(0, Math.ceil((wanted - first) / line)) * line
+    aim.current = Math.round(Math.min(scrollY + top, document.documentElement.scrollHeight - innerHeight))
+    scrollTo({ top: aim.current, behavior: 'smooth' })
+  }, [shown, done])
+
   const field = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     if (!field.current) return
@@ -71,7 +98,7 @@ export function WrittenPage({ before, text, lang, label, kept, editing, still, o
         <p className="novel-text" lang={lang} style={{ fontFamily: fontFor(lang) }}>{text}</p>
       ) : (
         <p className="novel-text" lang={lang} style={{ fontFamily: fontFor(lang) }}>
-          {parts.flatMap((words) => words.map((word) => { const at = n++; return <span key={at} data-shown={at < shown || undefined}>{word}</span> }))}
+          {parts.flatMap((words) => words.map((word) => { const at = n++; return <span key={at} ref={at === shown ? here : undefined} data-shown={at < shown || undefined}>{word}</span> }))}
         </p>
       )}
     </article>

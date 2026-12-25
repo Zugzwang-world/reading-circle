@@ -1,0 +1,52 @@
+/* The backdrop is leather too, but thinner than the puppets: the lamp comes through it, so whoever stands in front reads clearly. */
+.novel-breath, .novel-sway, .novel-sheet, .novel-slide, .novel-tint, .novel-flare { position: absolute; inset: 0; }
+.novel-lamp { position: absolute; inset: -14% -32%; transform-origin: 50% -30%; will-change: transform; }
+.novel-lamp .novel-light { inset: 0; background: radial-gradient(ellipse 52% 76% at 50% 60%, var(--cotton) 0%, var(--cotton) 34%, var(--cotton-deep) 58%, color-mix(in srgb, var(--walnut) 42%, var(--cotton-line)) 84%, color-mix(in srgb, var(--walnut) 60%, var(--indigo-950)) 112%); }
+.novel-breath { transform-origin: 50% 70%; }
+.novel-sheet, .novel-sway { transform-origin: 50% 100%; pointer-events: none; }
+.novel-slide { transition: transform 1.3s var(--ease-out); will-change: transform; }
+.novel-slide svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.novel-cut { stroke: color-mix(in srgb, var(--indigo-950) 34%, transparent); stroke-width: 1.2; stroke-linejoin: round; }
+.novel-cut-far { fill: color-mix(in srgb, var(--walnut) 24%, transparent); }
+.novel-cut-mid { fill: color-mix(in srgb, var(--walnut) 46%, transparent); }
+.novel-cut-near { fill: color-mix(in srgb, var(--indigo-950) 84%, var(--walnut)); }
+.novel-cut-leaf { fill: color-mix(in srgb, var(--leaf) 48%, transparent); }
+.novel-cut-moss { fill: color-mix(in srgb, var(--leaf) 58%, transparent); }
+.novel-cut-water { fill: color-mix(in srgb, var(--teal) 42%, transparent); }
+.novel-cut-brick { fill: color-mix(in srgb, var(--madder) 34%, color-mix(in srgb, var(--turmeric-deep) 30%, transparent)); }
+.novel-cut-cloth { fill: color-mix(in srgb, var(--lac) 44%, transparent); }
+.novel-cut-gold { fill: color-mix(in srgb, var(--turmeric-deep) 72%, transparent); }
+.novel-cut-dusk { fill: color-mix(in srgb, var(--indigo-700) 55%, transparent); }
+.novel-cut-glow { fill: color-mix(in srgb, var(--turmeric-light) 50%, transparent); stroke: none; }
+.novel-cut-page { fill: var(--cotton); }
+.novel-punch { fill: none; stroke: var(--cotton); stroke-linecap: round; }
+.novel-rule { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.novel-rule-mid { stroke: color-mix(in srgb, var(--walnut) 74%, transparent); }
+.novel-rule-near { stroke: color-mix(in srgb, var(--indigo-950) 84%, var(--walnut)); }
+.novel-rule-gold { stroke: color-mix(in srgb, var(--turmeric-deep) 80%, transparent); }
+.novel-flame { fill: var(--turmeric); stroke: none; }
+
+/* What the hour and the weather do to the lamp. The middle, where the puppets stand, always stays pale. */
+.novel-tint { pointer-events: none; }
+.novel-tint[data-light='lamp'] { background: radial-gradient(ellipse 74% 84% at 50% 56%, transparent 34%, color-mix(in srgb, var(--turmeric-deep) 34%, transparent) 70%, color-mix(in srgb, var(--walnut-deep) 78%, transparent) 112%); }
+.novel-tint[data-light='noon'] { background: radial-gradient(ellipse 120% 90% at 50% 10%, color-mix(in srgb, var(--cotton) 34%, transparent), transparent 74%); }
+.novel-tint[data-light='morning'] { background: linear-gradient(205deg, color-mix(in srgb, var(--turmeric-light) 48%, transparent), color-mix(in srgb, var(--lac) 13%, transparent) 46%, transparent 72%); }
+.novel-tint[data-light='evening'] { background: linear-gradient(180deg, color-mix(in srgb, var(--indigo-500) 52%, transparent), color-mix(in srgb, var(--lac) 30%, transparent) 42%, color-mix(in srgb, var(--turmeric) 26%, transparent) 78%); }
+.novel-tint[data-light='night'] { background: radial-gradient(ellipse 66% 74% at 50% 60%, color-mix(in srgb, var(--indigo-300) 18%, transparent) 20%, color-mix(in srgb, var(--indigo-800) 66%, transparent) 72%, color-mix(in srgb, var(--indigo-950) 90%, transparent) 112%); }
+.novel-tint[data-light='rain'] { background: radial-gradient(ellipse 72% 80% at 50% 60%, color-mix(in srgb, var(--indigo-300) 24%, transparent) 14%, color-mix(in srgb, var(--indigo-700) 66%, transparent) 78%, color-mix(in srgb, var(--indigo-950) 82%, transparent) 116%); }
+.novel-rain { position: absolute; inset: 0; pointer-events: none; }
+.novel-rain path { fill: none; stroke: var(--cotton); stroke-width: 2.2; stroke-linecap: round; stroke-opacity: .7; }
+.novel-tint[data-light='fever'] { background: radial-gradient(ellipse 70% 78% at 50% 62%, color-mix(in srgb, var(--turmeric) 16%, transparent) 16%, color-mix(in srgb, var(--madder) 52%, transparent) 76%, color-mix(in srgb, var(--madder-deep) 84%, transparent) 114%); }
+.novel-tint[data-light='fire'] { background: radial-gradient(ellipse 72% 76% at 50% 84%, color-mix(in srgb, var(--turmeric) 34%, transparent), color-mix(in srgb, var(--madder) 30%, transparent) 56%, color-mix(in srgb, var(--indigo-950) 80%, transparent) 118%); }
+.novel-tint[data-light='soft'] { background: radial-gradient(ellipse at 50% 60%, transparent 34%, color-mix(in srgb, var(--lac) 40%, transparent) 100%); }
+.novel-tint[data-light='storm'] { background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--madder) 10%, transparent) 20%, color-mix(in srgb, var(--madder-deep) 80%, transparent) 104%); }
+.novel-tint[data-light='strange'] { background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--indigo-300) 20%, transparent) 20%, color-mix(in srgb, var(--indigo-700) 84%, transparent) 104%); }
+.novel-flare { opacity: 0; pointer-events: none; background: radial-gradient(ellipse 60% 70% at 50% 60%, var(--turmeric-light), transparent 76%); }
+
+/* one quiet line about whose side they have been on */
+.novel-shift { display: grid; gap: 8px; max-width: 46ch; margin: 2px 0 18px; }
+.novel-shift svg { width: 168px; height: 34px; overflow: visible; }
+.novel-shift path { fill: none; stroke: var(--turmeric); stroke-width: 2.6; stroke-linecap: round; }
+.novel-shift circle { fill: var(--turmeric); }
+.novel-shift p { font-size: var(--step-0); line-height: 1.45; color: var(--indigo-100); text-wrap: pretty; }

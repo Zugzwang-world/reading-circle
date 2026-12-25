@@ -1,37 +1,55 @@
 // The shadow theatre: a cotton cloth with a lamp behind it, the puppets on it, and a thread to pull for each one.
 // The book's own cloth is the curtain. It lifts once, when the moment opens.
-import { memo, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Cloth, Knot } from '../../thread'
 import { play } from '../../ui/sound'
 import type { Book, Character } from '../../engine/types'
-import type { Mood } from './cast'
-import { placesFor, type Placed } from './staging'
+import type { Light } from './light'
+import { backdropOf, quilt, type Place } from './places'
+import { Rain, Scenery } from './Scenery'
+import { placesFor, type Scene } from './staging'
+import { swingTheLamp } from './swing'
+import { OnFloor } from './Things'
 import { Leathers, Puppet } from './Puppet'
 import { say } from '../../engine/words'
+import './Scenery.css'
 
 type Pulls = { people: Character[]; picked: string | null; onTug: (id: string | null) => void; onPick: (id: string) => void }
 
-export const Theatre = memo(function Theatre({ book, placed, mood, open, still, pulls }: {
-  book: Book; placed: Placed[]; mood: Mood; open: boolean; still: boolean; pulls?: Pulls
+export const Theatre = memo(function Theatre({ book, place, scene, light, swings, open, still, pulls }: {
+  book: Book; place: Place; scene: Scene; light: Light; swings: number; open: boolean; still: boolean; pulls?: Pulls
 }) {
+  const { placed, floor, rolled, focus, beat } = scene
+  const cloth = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (swings && !still && cloth.current) swingTheLamp(cloth.current) }, [swings, still])
   const size = placed.length > 3 ? 0.86 : placed.length === 3 ? 1.02 : 1.2
   return (
     <div className="novel-theatre">
-      <div className="novel-cloth" data-mood={mood}>
-        <div className="novel-light" />
-        <div className="novel-light novel-light-soft" />
-        <div className="novel-light novel-light-storm" />
-        <div className="novel-light novel-light-strange" />
+      <div className="novel-cloth" ref={cloth}>
+        <div className="novel-breath">
+        <div className="novel-lamp"><div className="novel-light" /></div>
+        <Scenery at={place.at} sheet="back" focus={focus} still={still} />
+        <Scenery at={place.at} sheet="middle" focus={focus} still={still} />
+        <AnimatePresence initial={false}>
+          <motion.div key={light} className="novel-tint" data-light={light} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 1.3 }} />
+        </AnimatePresence>
+        <AnimatePresence initial={false}>{light === 'rain' && <Rain key="rain" beat={beat} still={still} />}</AnimatePresence>
+        <div className="novel-flare" />
+        <div className="novel-sway">
         <svg className="novel-stage" data-few={(placed.length < 3 && !pulls) || undefined} viewBox="0 0 600 520" preserveAspectRatio="xMidYMax meet" role="img"
-          aria-label={say('Shadow puppets of {names}', { names: placed.map((p) => p.actor.name).join(', ') })}>
+          aria-label={`${say('Shadow puppets of {names}', { names: placed.filter((p) => !p.away).map((p) => p.actor.name).join(', ') })}. ${say('Behind them, {place}.', { place: say(backdropOf(place.at).name) })}`}>
           <Leathers />
+          <OnFloor what={floor} rolled={rolled} still={still} />
           {/* Whoever stands back is drawn first, so the one in front overlaps them. */}
-          {[...placed].sort((a, b) => Number(b.far) - Number(a.far)).map(({ actor, ...where }) => (
-            <Puppet key={actor.id} look={actor.look} {...where} size={size} still={still} />
+          {[...placed].sort((a, b) => Number(b.far || b.seat === 'bed') - Number(a.far || a.seat === 'bed')).map(({ actor, away: _away, ...where }) => (
+            <g key={actor.id}><Puppet look={actor.look} {...where} size={size} still={still} />{where.seat === 'bed' && quilt}</g>
           ))}
         </svg>
+        </div>
+        <Scenery at={place.at} sheet="front" focus={focus} still={still} />
         <div className="novel-weave" />
+        </div>
         <motion.div className="novel-curtain" initial={still ? false : { y: '0%' }} animate={{ y: open ? '-94%' : '0%' }}
           transition={still ? { duration: 0 } : { type: 'spring', stiffness: 38, damping: 12 }}>
           <Cloth seed={book.id} kind={book.kind} />
@@ -63,10 +81,10 @@ function Pull({ person, left, picked, onTug, onPick, still }: Pulls & { person: 
         onDrag={(_, info) => { if (!tugging && info.offset.y > 12) { setTugging(true); onTug(person.id); play('tug') } }}
         onDragEnd={(_, info) => (info.offset.y > 30 ? pick() : (setTugging(false), onTug(null)))}
         onClick={pick}>
-        <span className="novel-pull-thread" aria-hidden />
+        <span className="novel-pull-thread" data-thread="" data-thread-behind=".novel-cloth" aria-hidden />
         <svg className="novel-pull-knot" viewBox="-20 -20 40 40" aria-hidden><Knot x={0} y={0} r={chosen ? 13 : 10} tied={chosen} /></svg>
-        <strong>{person.name}</strong>
-        <span className="novel-pull-who">{person.who}</span>
+        <strong>{say(person.name)}</strong>
+        <span className="novel-pull-who">{say(person.who)}</span>
       </motion.button>
     </div>
   )
