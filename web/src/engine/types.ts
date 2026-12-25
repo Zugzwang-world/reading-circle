@@ -40,6 +40,7 @@ export type Book = {
   hook: string // under 60 characters, the line on the shelf
   credit: Credit
   names: string[] // proper names, so speech recognition spells them right
+  teller?: 'man' | 'woman' // who says "I" in it: in many Indian languages the verbs show it
   characters?: Character[]
   sections: Section[]
   part?: true // the app holds only some of this book, so nothing may say that the reader finished it

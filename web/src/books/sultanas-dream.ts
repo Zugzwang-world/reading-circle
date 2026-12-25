@@ -15,6 +15,7 @@ export const sultanasDream: Book = {
   hook: "A country where the men stay indoors",
   blurb: "A woman dozes off in India and finds herself in Ladyland, where women run everything and the kitchen has no smoke. The app holds the opening, nearly half of the story.",
   credit: { text: "From The Indian Ladies' Magazine, Madras, 1905", source: "A Celebration of Women Writers, University of Pennsylvania", url: "https://digital.library.upenn.edu/women/sultana/dream/dream.html", licence: "Public domain" },
+  teller: "woman",
   names: ["Sultana", "Sister Sara", "Ladyland", "Darjeeling", "Calcutta", "zenana", "purdahnishin", "purdah", "choroot"],
   characters: [
     { id: "sultana", name: "Sultana", who: "She tells the dream, and is used to living behind a curtain" },

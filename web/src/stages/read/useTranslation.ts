@@ -1,20 +1,34 @@
 // The section in the reader's language. The original is always there to go back to.
 import { useEffect, useState } from 'react'
+import { nextSection } from '../../books'
 import { api } from '../../engine/api'
 import type { TranslateReply } from '../../engine/api-types'
 import { showTrace } from '../../engine/trace'
 import type { Book, LangCode, Section } from '../../engine/types'
 
+const AHEAD_MS = 6000 // the reader has settled on this page: the next one is made ready meanwhile
+
 // Kept while the app is open, so changing back and forth does not ask twice.
-const kept = new Map<string, Promise<TranslateReply>>()
-function ask(book: string, section: string, lang: LangCode) {
+type Kept = { reply: Promise<TranslateReply>; told: boolean }
+const kept = new Map<string, Kept>()
+function fetchOnce(book: string, section: string, lang: LangCode): Kept {
   const key = `${book}/${section}/${lang}`
   const old = kept.get(key)
   if (old) return old
-  const reply = api.translate(book, section, lang)
-  kept.set(key, reply)
-  reply.then((r) => showTrace('Translated this section', r.trace), () => kept.delete(key))
-  return reply
+  const page: Kept = { reply: api.translate(book, section, lang), told: false }
+  kept.set(key, page)
+  page.reply.catch(() => kept.delete(key))
+  return page
+}
+
+// What Sarvam did is told when the page is opened, not when it was made ready.
+function ask(book: string, section: string, lang: LangCode) {
+  const page = fetchOnce(book, section, lang)
+  if (!page.told) {
+    page.told = true
+    page.reply.then((r) => showTrace('Translated this section', r.trace), () => {})
+  }
+  return page.reply
 }
 
 export type Translation = {
@@ -45,6 +59,14 @@ export function useTranslation(book: Book, section: Section, lang: LangCode): Tr
   }, [offered, wanted, book.id, section.id, lang, tries])
 
   const mine = got?.lang === lang ? got : null
+  const next = nextSection(book, section.id)?.id
+  const settled = offered && wanted && !!mine?.lines
+  useEffect(() => {
+    if (!settled || !next) return
+    const timer = setTimeout(() => fetchOnce(book.id, next, lang), AHEAD_MS)
+    return () => clearTimeout(timer)
+  }, [settled, next, book.id, lang])
+
   const state = !offered || !wanted ? 'none' : !mine ? 'waiting' : mine.lines ? 'ready' : 'failed'
   return {
     offered, state, on: state === 'ready', lines: mine?.lines ?? {},

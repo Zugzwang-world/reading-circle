@@ -15,6 +15,7 @@ export const cabuliwallah: Book = {
   kind: "novel",
   language: "en-IN",
   hook: "She is sure he keeps children in his bag",
+  teller: "man",
   names: ["Mini", "Rahmun", "Cabuliwallah", "Cabul", "Calcutta", "Bhola", "Ramdayal", "Protrap Singh", "Kanchanlata", "Abdurrahman", "Rampuri", "Durga", "Kailas", "Bhairavi", "Parbati", "Puja", "Afghanistan"],
   characters: [
     { id: "mini", name: "Mini", who: "A girl of five who is never quiet" },

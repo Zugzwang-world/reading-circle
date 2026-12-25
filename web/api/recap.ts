@@ -7,7 +7,8 @@ import type { Book, LangCode, Section } from '../src/engine/types.js'
 import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { decide } from '../lib/prism.js'
 import { englishName, findSection, readJson, readLang, serve } from '../lib/request.js'
-import { json, translateLines, translateSection } from '../lib/sarvam.js'
+import { translateSection } from '../lib/pages.js'
+import { json, translateLines } from '../lib/sarvam.js'
 import { cut } from '../lib/trace.js'
 
 const MOST_THOUGHTS = 3

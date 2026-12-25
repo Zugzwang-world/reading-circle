@@ -17,6 +17,7 @@ export const meditations: Book = {
   hook: "Notes an emperor wrote to himself",
   blurb: "A Roman emperor talks himself through difficult people, bad luck and getting out of bed. Four passages from the twelve books of his private notes.",
   credit: { text: "From The Thoughts of Marcus Aurelius Antoninus, translated by George Long", source: "Project Gutenberg eBook #15877", url: "https://www.gutenberg.org/ebooks/15877", licence: "Public domain" },
+  teller: "man",
   names: ["Marcus Aurelius", "George Long"],
   sections: [
     {

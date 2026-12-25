@@ -15,6 +15,7 @@ export const scandalInBohemia: Book = {
   hook: "A masked man is on the stairs",
   blurb: "An unsigned note says a masked visitor will call at a quarter to eight. The app holds the opening of the story, up to the moment he walks in.",
   credit: { text: "From The Adventures of Sherlock Holmes (1892)", source: "Project Gutenberg eBook #1661", url: "https://www.gutenberg.org/ebooks/1661", licence: "Public domain" },
+  teller: "man",
   names: ["Sherlock Holmes", "Holmes", "Watson", "Irene Adler", "Baker Street", "Mary Jane", "Bohemia", "Trepoff", "Odessa", "Trincomalee", "Atkinson", "Egria", "Carlsbad", "Wallenstein", "Boswell"],
   characters: [
     { id: "holmes", name: "Sherlock Holmes", who: "A detective who trusts reason and little else" },

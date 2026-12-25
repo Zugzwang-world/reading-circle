@@ -17,6 +17,7 @@ type Ask<T> = {
   did?: string // plain words for the trace: "Wrote a question about this section"
   maxTokens?: number
   temperature?: number
+  tries?: number // fewer than three where something else is already there to show
 }
 
 export async function askJson<T>(ask: Ask<T>): Promise<{ value: T; step: TraceStep }> {
@@ -38,9 +39,10 @@ export async function askJson<T>(ask: Ask<T>): Promise<{ value: T; step: TraceSt
     ],
   }
 
+  const { tries = TRIES } = ask
   let ms = 0
   const rejected: string[] = []
-  for (let attempt = 0; attempt < TRIES; attempt++) {
+  for (let attempt = 0; attempt < tries; attempt++) {
     // A little more freedom on each new try, or the model tends to make the same mistake again.
     const reply = await sarvamJson('/v2/chat/completions', { ...body, temperature: Math.min(1, body.temperature + attempt * 0.2) })
     ms += reply.ms
@@ -66,7 +68,7 @@ export async function askJson<T>(ask: Ask<T>): Promise<{ value: T; step: TraceSt
       rejected.push(`Try ${attempt + 1} was thrown away: ${err instanceof Error ? err.message : 'not usable'}.`)
     }
   }
-  throw new Error(`No usable reply after ${TRIES} tries. ${rejected.join(' ')}`)
+  throw new Error(`No usable reply after ${tries} tries. ${rejected.join(' ')}`)
 }
 
 function parseObject(content: unknown): Record<string, unknown> {

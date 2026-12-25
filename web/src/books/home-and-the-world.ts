@@ -17,6 +17,7 @@ export const homeAndTheWorld: Book = {
   part: true,
   language: "en-IN",
   hook: "He wants her to meet the world. She says no.",
+  teller: "woman",
   names: ["Bimala", "Nikhil", "Sandip", "Miss Gilby", "Bara Rani", "Rani", "Rajah", "Calcutta", "Bengal", "Badshahs", "Moguls", "Pathans", "Manu", "Parashar", "Tagore"],
   characters: [
     { id: "bimala", name: "Bimala", who: "A young wife, who tells this part of the story" },

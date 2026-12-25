@@ -3,7 +3,8 @@
 import type { TraceStep } from '../src/engine/api-types.js'
 import { numberedLines, type NumberedLine } from '../src/engine/lines.js'
 import type { Book, LangCode, Section } from '../src/engine/types.js'
-import { cut, remember } from './trace.js'
+import { putNames } from './names.js'
+import { cut } from './trace.js'
 
 const BASE_URL = 'https://api.sarvam.ai'
 // Sarvam's docs say to retry 429 and 503 with a pause. Two waits make three tries in all.
@@ -96,34 +97,35 @@ export async function translateOne(text: string, from: LangCode, to: LangCode): 
 
 // Several short texts at once, each coming back in its own place. Every line goes in with a number and must come
 // back with the same number; a line that does not is asked for again on its own, so no line can take another's place.
-export async function translateLines(texts: string[], from: LangCode, to: LangCode, did: string): Promise<{ texts: string[]; step: TraceStep }> {
+// teller: whether the one who says "I" is a man or a woman, where the book has one.
+export async function translateLines(
+  given: string[], from: LangCode, to: LangCode, did: string, teller?: Book['teller'],
+): Promise<{ texts: string[]; step: TraceStep }> {
   const started = Date.now()
-  const found = await numberedTranslation(texts.map((text, i) => ({ n: i + 1, text })), from, to)
+  const texts = given.map((text) => putNames(text, to)) // names go in already spelt, and come out the same
+  const found = await numberedTranslation(texts.map((text, i) => ({ n: i + 1, text })), from, to, teller)
   const missing = texts.map((text, i) => ({ n: i + 1, text })).filter((l) => !found.has(l.n))
+  // On its own a line needs no number, so it cannot lose it.
   await inParallel(missing, async (line) => {
-    const alone = await numberedTranslation([line], from, to)
-    const text = alone.get(line.n)
+    const text = (await translated(line.text, from, to, teller)).replace(/\s+/g, ' ').trim()
     if (!text) throw new Error('Sarvam Translate left a line out twice')
     found.set(line.n, text)
   })
   const result = texts.map((_, i) => found.get(i + 1)!)
   const step: TraceStep = {
-    product: 'Sarvam Translate', model: PAGES, did, ms: Date.now() - started, input: cut(texts.join(' ')), output: cut(result.join(' ')),
+    product: 'Sarvam Translate', model: PAGES, did, ms: Date.now() - started, input: cut(given.join(' ')), output: cut(result.join(' ')),
   }
   if (missing.length > 0) step.rejected = `${missing.length} of ${texts.length} lines came back without their number and were asked for again.`
   return { texts: result, step }
 }
 
-async function numberedTranslation(lines: { n: number; text: string }[], from: LangCode, to: LangCode): Promise<Map<number, string>> {
+async function numberedTranslation(lines: { n: number; text: string }[], from: LangCode, to: LangCode, teller?: Book['teller']): Promise<Map<number, string>> {
   const input = lines.map((l) => `[${l.n}] ${l.text}`).join('\n')
-  const { data } = await sarvamJson('/translate', {
-    model: PAGES, input, source_language_code: from, target_language_code: to, speaker_gender: mostlyAbout(input),
-  })
   // A clean reply is one row for each line, each with its own number. A row without a number means a line was broken
   // in two, and a second number inside a row means two were run together: the lines around either are not trusted.
   const found = new Map<number, string>()
   let last = 0
-  for (const row of String(data?.translated_text ?? '').split('\n')) {
+  for (const row of (await translated(input, from, to, teller)).split('\n')) {
     if (!row.trim()) continue
     const [, n, text] = /^\s*\[(\d+)\]\s*(.+)$/.exec(row) ?? []
     if (!text || /\[\d+\]/.test(text)) {
@@ -135,6 +137,14 @@ async function numberedTranslation(lines: { n: number; text: string }[], from: L
     if (lines.some((l) => l.n === last)) found.set(last, text.trim())
   }
   return found
+}
+
+async function translated(input: string, from: LangCode, to: LangCode, teller?: Book['teller']): Promise<string> {
+  const { data } = await sarvamJson('/translate', {
+    model: PAGES, input, source_language_code: from, target_language_code: to,
+    speaker_gender: teller ? (teller === 'woman' ? 'Female' : 'Male') : mostlyAbout(input),
+  })
+  return String(data?.translated_text ?? '')
 }
 
 // Indian verbs show gender, and left alone the model turned a younger brother into a younger sister.
@@ -160,27 +170,8 @@ export function batchesOf(section: Section): NumberedLine[][] {
   return batches
 }
 
-// A section in another language, line by line. With onlyLine, just the batch that holds that line, from the same
-// memory as the page, so the line a reader hears is the line they see. (A server that just woke up has no memory yet
-// and translates the batch again; the wording comes back the same, though a name may be spelt a little differently.)
-export async function translateSection(
-  book: Book, section: Section, lang: LangCode, onlyLine?: string,
-): Promise<{ lines: Record<string, string>; trace: TraceStep[] }> {
-  if (lang === book.language) return { lines: Object.fromEntries(numberedLines(section).map((l) => [l.id, l.text])), trace: [] }
-
-  const wanted = batchesOf(section).map((batch, i) => ({ batch, i })).filter(({ batch }) => !onlyLine || batch.some((l) => l.id === onlyLine))
-  const done = await inParallel(wanted, ({ batch, i }) =>
-    remember(`translate/${book.id}/${section.id}/${lang}/${i}`, async () => {
-      const did = `Translated lines ${batch[0].n} to ${batch[batch.length - 1].n}`
-      const { texts, step } = await translateLines(batch.map((l) => l.text), book.language, lang, did)
-      return { lines: Object.fromEntries(batch.map((l, at) => [l.id, texts[at]])), trace: [step] }
-    }),
-  )
-  return { lines: Object.assign({}, ...done.map((d) => d.lines)), trace: done.flatMap((d) => d.trace) }
-}
-
 // Runs the work for every item, a few at a time, and returns the results in order.
-async function inParallel<A, B>(items: A[], work: (item: A) => Promise<B>): Promise<B[]> {
+export async function inParallel<A, B>(items: A[], work: (item: A) => Promise<B>): Promise<B[]> {
   const results: B[] = []
   let next = 0
   const worker = async () => {

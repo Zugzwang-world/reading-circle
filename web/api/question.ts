@@ -175,7 +175,7 @@ async function inLanguage(q: Question, book: Book, section: Section, to: LangCod
   if (book.language === to) return q
   const around = batchesOf(section).find((batch) => batch.some((l) => l.id === q.lineIds[0])) ?? []
   const all = [...around.map((l) => l.text), q.question, q.expected]
-  const { texts, step } = await translateLines(all, book.language, to, `Carried the question into ${englishName(to)}`)
+  const { texts, step } = await translateLines(all, book.language, to, `Carried the question into ${englishName(to)}`, book.teller)
   const [question, expected] = texts.slice(-2)
   step.input = cut(q.question)
   step.output = cut(question)

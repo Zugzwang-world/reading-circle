@@ -10,6 +10,17 @@ export function cut(text: string, most = MOST): string {
   return letters.length <= most ? clean : letters.slice(0, most - 1).join('') + '…'
 }
 
+// Prism files each number under our name for the question. A reader is shown what the number was about instead.
+export function named(step: TraceStep, names: Record<string, string>): void {
+  const out: Record<string, number> = {}
+  for (const [id, value] of Object.entries(step.numbers ?? {})) {
+    const name = names[id] ?? id
+    out[name in out ? `${name} (${id})` : name] = value
+  }
+  step.numbers = out
+}
+export const quoted = (text: string, most = 48) => `“${cut(text, most)}”`
+
 // The same steps when the reply comes from our own memory: Sarvam did not work again, so no time is claimed.
 export const fromMemory = (steps: TraceStep[]): TraceStep[] => steps.map((s) => ({ ...s, ms: 0, cached: true }))
 
@@ -33,6 +44,8 @@ export function traceHeader(steps: TraceStep[]): Record<string, string> {
 // The promise is kept, not the value, so two readers who ask at the same moment share one call.
 const kept = new Map<string, Promise<{ trace: TraceStep[] }>>()
 const MOST_KEPT = 300
+// A reply that turned out poor can be let go, so that the next reader gets a new one.
+export const forget = (key: string) => void kept.delete(key)
 
 export async function remember<T extends { trace: TraceStep[] }>(key: string, make: () => Promise<T>): Promise<T> {
   const had = kept.get(key) as Promise<T> | undefined

@@ -14,7 +14,7 @@ export const verdicts: Record<Outcome, { words: string; sound: SoundName; tryAga
   not_yet: { words: 'Not quite. Look at this line again.', sound: 'notyet', tryAgain: 'Try again' },
   no_answer: { words: "That's fine. This line will help.", sound: 'pluck', tryAgain: 'Try again' },
   unsure: { words: "I'm not sure about this one. You compare it with the line.", sound: 'pluck', tryAgain: 'Say it another way' },
-  on_page: { words: "What you said is in the book. I'm not sure it is the whole answer, so compare it with this line.", sound: 'pluck', tryAgain: 'Add to my answer' },
+  on_page: { words: "That's in the book. I'm not sure it's the whole answer.", sound: 'pluck', tryAgain: 'Add to my answer' },
   shown: { words: 'Here is the line I was asking about.', sound: 'pluck' },
   unreachable: { words: 'I could not check that just now. You compare it with the line.', sound: 'pluck' },
 }

@@ -3,7 +3,8 @@
 // and the reader's place stay where they are when the language changes.
 import type { TranslateReply } from '../src/engine/api-types.js'
 import { findSection, readLang, serve } from '../lib/request.js'
-import { CACHE_FOR_A_DAY, json, translateSection } from '../lib/sarvam.js'
+import { translateSection } from '../lib/pages.js'
+import { CACHE_FOR_A_DAY, json } from '../lib/sarvam.js'
 
 export default serve({
   async GET(_request, url) {
