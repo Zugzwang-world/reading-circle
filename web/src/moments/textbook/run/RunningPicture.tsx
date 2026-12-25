@@ -149,7 +149,7 @@ export function RunningPicture({ toy, on, still, first, onTurn, onBeat }: Props)
 
   return (
     <div className="textbook-map run" ref={cloth} data-night={!on.sun || undefined} data-shut={on.stomata === false || undefined} data-still={still || undefined}>
-      <svg className="textbook-map-art" viewBox={`0 0 ${WIDE} ${TALL}`} role="img" aria-label={scene.alt} data-still>
+      <svg className="textbook-map-art" viewBox={`0 0 ${WIDE} ${TALL}`} role="img" aria-label={say(scene.alt)} data-still>
         <rect width={WIDE} height={TALL} className="run-day" />
         <g className="run-stars">{stars.map((s) => <circle key={s.x} cx={s.x} cy={s.y} r={s.r} />)}</g>
         {art}

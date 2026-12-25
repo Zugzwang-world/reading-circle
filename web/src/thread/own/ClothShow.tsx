@@ -95,7 +95,7 @@ export function ClothShow({ book, reader, nowDone, go = true, onHung }: Props) {
             {bands.map((band, i) => (
               <button
                 key={band.evening.id} type="button" className="ownShow-band" aria-expanded={open === i} onClick={() => press(i)}
-                aria-label={say('The band for {title}', { title: band.evening.title })} style={{ top: `${edges[i] * 100}%`, height: `${(edges[i + 1] - edges[i]) * 100}%` }}
+                aria-label={say('The band for {title}', { title: say(band.evening.title) })} style={{ top: `${edges[i] * 100}%`, height: `${(edges[i + 1] - edges[i]) * 100}%` }}
               />
             ))}
           </div>
@@ -142,7 +142,7 @@ function Lifted({ kind, bands, i, top, tall, w, woven, onClose }: LiftedProps) {
         className="ownShow-slip" role="status" style={above ? { bottom: `calc(100% - ${top - 8}px)` } : { top: top + tall + 8 }}
         initial={still ? { opacity: 0 } : { opacity: 0, y: above ? 22 : -22, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={still ? spring : { ...spring, delay: 0.06 }}
       >
-        <p className="ownShow-when">{evening.title}{evening.at && `, ${dayInWords(evening.at)}`}</p>
+        <p className="ownShow-when">{say(evening.title)}{evening.at && `, ${dayInWords(evening.at)}`}</p>
         {evening.said.map((s) => (
           <p key={s.id} className="ownShow-said" lang={s.lang} style={s.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(s.lang).font}', var(--ui)` }}>{s.text}</p>
         ))}

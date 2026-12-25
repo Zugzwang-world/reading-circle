@@ -9,7 +9,9 @@ import { say } from '../../engine/words'
 export function AskSomeone({ book, line, unsure, stuck }: { book: Book; line: Line; unsure: boolean; stuck: string[] }) {
   const [said, setSaid] = useState('')
   const native = languageOf(book.language).english
-  const message = `I am reading "${book.title}" by ${book.author} in ${native}, and I stopped at this line:\n\n${line.text}\n\n${stuck.length > 0 ? `I could not make out: ${stuck.join(', ')}. ` : ''}What do you hear in it?`
+  const opening = say('I am reading "{title}" by {author} in {language}, and I stopped at this line:', { title: say(book.title), author: say(book.author), language: say(native) })
+  const missed = stuck.length > 0 ? `${say('I could not make out: {words}.', { words: stuck.join(', ') })} ` : ''
+  const message = `${opening}\n\n${line.text}\n\n${missed}${say('What do you hear in it?')}`
 
   async function send() {
     try {

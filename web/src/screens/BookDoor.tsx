@@ -66,6 +66,7 @@ export default function BookDoor({ book }: { book: Book }) {
     openSection(book, section, done)
   }
   const saysLicence = book.credit.text.toLowerCase().includes(book.credit.licence.toLowerCase())
+  const closed = (text: string) => (/[.।]$/.test(text) ? text : `${text}.`) // a Hindi line ends in its own mark
   const font = book.language === 'en-IN' ? undefined : `'${languageOf(book.language).font}', var(--ui)`
 
   return (
@@ -104,7 +105,7 @@ export default function BookDoor({ book }: { book: Book }) {
           </div>
 
           <p className="door-credit">
-            {book.credit.text.replace(/\.$/, '')}.{saysLicence ? ' ' : ` ${book.credit.licence}. `}
+            {closed(say(book.credit.text))}{saysLicence ? ' ' : ` ${closed(say(book.credit.licence))} `}
             {book.credit.url.startsWith('http') && <a href={book.credit.url} target="_blank" rel="noreferrer">{book.credit.source}</a>}
           </p>
 

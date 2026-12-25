@@ -23,7 +23,7 @@ function Bar({ amount, first, clock, beats, exact }: { amount: Amount; first: bo
   const known = useTransform(clock, [beats.work.to - 0.3, beats.work.to], [0, 1])
   return (
     <li className="trace-bar" data-first={first || undefined}>
-      <span className="trace-bar__label">{amount.label}</span>
+      <span className="trace-bar__label">{say(amount.label)}</span>
       <span className="trace-bar__track"><motion.span className="trace-bar__fill" style={{ scaleX }} /></span>
       <motion.span className="trace-bar__value" style={{ opacity: known }}>{exact ? amount.value.toFixed(3) : percent(amount.value)}</motion.span>
     </li>
@@ -34,7 +34,7 @@ function Technical({ step }: { step: TraceStep }) {
   return (
     <dl className="trace-facts">
       <dt>{say('Model')}</dt><dd>{step.model}</dd>
-      <dt>{say('Endpoint')}</dt><dd>{stations[step.product].endpoint}</dd>
+      <dt>{say('Endpoint')}</dt><dd>{say(stations[step.product].endpoint)}</dd>
       <dt>{say('Time')}</dt><dd>{step.cached ? say('From our cache, no call made') : step.ms > 0 ? say('{n} ms, measured', { n: Math.round(step.ms) }) : say('Not measured')}</dd>
       {counts(step).map((c) => <div key={c.key} className="trace-facts__pair"><dt>{c.label}</dt><dd>{c.value.toLocaleString('en-IN')}</dd></div>)}
       {step.input && <><dt>{say('Sent')}</dt><dd {...scriptOf(step.input)}>{step.input}</dd></>}
@@ -58,7 +58,7 @@ export default function Station({ step, clock, beats, technical, last, hoopRef }
       </div>
       <div className="trace-station__words">
         <motion.div style={{ opacity: named }}>
-          <h3 className="trace-station__name">{station.name} <span>{say(station.verb)}</span></h3>
+          <h3 className="trace-station__name">{say(station.name)} <span>{say(station.verb)}</span></h3>
           <Clock step={step} clock={clock} beats={beats} />
         </motion.div>
         {amounts.length > 0 && (

@@ -94,7 +94,7 @@ export default function HandsFree({ book, section }: { book: Book; section: Sect
         {turn === 'waiting' && (
           <motion.div className="HandsFree-start" initial={arrive} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
             <h1>{say('Put the phone down')}</h1>
-            <p>{forChildren ? say('I read {title} to you both. I only read here, and never listen.', { title: section.title }) : say('I read {title} to you, ask one question, and listen until you stop talking.', { title: section.title })}</p>
+            <p>{forChildren ? say('I read {title} to you both. I only read here, and never listen.', { title: say(section.title) }) : say('I read {title} to you, ask one question, and listen until you stop talking.', { title: say(section.title) })}</p>
             {!forChildren && <p>{say('On your turn you can also say stop, or again.')}</p>}
           </motion.div>
         )}
@@ -113,7 +113,7 @@ export default function HandsFree({ book, section }: { book: Book; section: Sect
         )}
         {turn === 'paused' && <p className="HandsFree-paused">{say('Paused. Tap anywhere to go on.')}</p>}
       </div>
-      <p className="sr-only" role="status">{turn === 'yours' ? yourTurn : turn === 'paused' ? say('Paused') : scene.trouble ?? ''}</p>
+      <p className="sr-only" role="status">{turn === 'yours' ? yourTurn : turn === 'paused' ? say('Paused') : turn === 'thinking' && heard ? heard.text : scene.trouble ?? ''}</p>
 
       <p className="HandsFree-voice"><AIVoice named on={turn === 'app'} /></p>
 

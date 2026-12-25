@@ -88,7 +88,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const chosen = people.find((p) => p.id === picked)
 
   function saySide(text: string, by: 'voice' | 'typing') {
-    addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: sideText(chosen!.name, text), lang, by })
+    addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: sideText(say(chosen!.name), text), lang, by })
     play('knot')
     setPhase('next')
   }
@@ -183,7 +183,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
             {views.length > 0 && (
               <div className="novel-views">
                 <p>{say('What another reader made of it')}</p>
-                {views.map((v) => <button type="button" key={v.id} onClick={() => setView(v)}><strong>{v.who}</strong> {v.when}</button>)}
+                {views.map((v) => <button type="button" key={v.id} onClick={() => setView(v)}><strong>{say(v.who)}</strong> {say(v.when)}</button>)}
               </div>
             )}
             {written && <Button tone="ghost" onClick={() => { setPhase('page'); setSettled(true) }}>{say('Go back to the last turn')}</Button>}
@@ -233,10 +233,10 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
         {!kept && <button type="button" className="novel-skip" onClick={onDone}>{onward}<Icon name="arrow" /></button>}
       </div>
 
-      <Sheet open={view !== null} onClose={() => setView(null)} title={view ? `${view.who}, ${view.when}` : ''}>
+      <Sheet open={view !== null} onClose={() => setView(null)} title={view ? `${say(view.who)}, ${say(view.when)}` : ''}>
         {view && (
           <div className="novel-view">
-            {view.form === 'quote' ? <blockquote>{view.text}</blockquote> : <><p>{view.text}</p><p className="novel-view-note">{say('This is our summary, not their words.')}</p></>}
+            {view.form === 'quote' ? <blockquote>{view.text}</blockquote> : <><p>{say(view.text)}</p><p className="novel-view-note">{say('This is our summary, not their words.')}</p></>}
             <a href={view.source.url} target="_blank" rel="noreferrer">{view.source.name}</a>
           </div>
         )}

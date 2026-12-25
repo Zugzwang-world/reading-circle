@@ -120,7 +120,7 @@ export default function TimeLine({ stops, at, held, active, onGo, onHold, quiet 
     <div
       ref={box} className="time-line" data-quiet={quiet || undefined} data-holding={holding || undefined}
       role="slider" tabIndex={0} aria-label={say('Readers, oldest to newest')} aria-valuemin={1} aria-valuemax={stops.length}
-      aria-valuenow={active + 1} aria-valuetext={`${now.who}, ${now.when}`} onKeyDown={keys}
+      aria-valuenow={active + 1} aria-valuetext={`${say(now.who)}, ${say(now.when)}`} onKeyDown={keys}
       onPointerDown={take} onPointerMove={move} onPointerUp={() => release(true)} onPointerCancel={() => release(false)}
     >
       <svg width={width} height={62} aria-hidden="true">
@@ -138,7 +138,7 @@ export default function TimeLine({ stops, at, held, active, onGo, onHold, quiet 
           <span key={s.id} style={{ left: xs[i] }} data-active={(!quiet && i === active) || undefined}
             data-end={(i === 0 && 'first') || (i === stops.length - 1 && 'last') || undefined}
             data-shown={quiet ? i === 0 || i === stops.length - 1 || undefined : i === active || ((i === 0 || i === stops.length - 1) && Math.abs(i - active) > 1) || undefined}>
-            {s.when}
+            {say(s.when)}
           </span>
         ))}
       </div>

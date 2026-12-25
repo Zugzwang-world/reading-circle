@@ -6,7 +6,7 @@ import { getReader, setLang, updateSection, useReader } from '../../engine/store
 import { getTogether, goTo, receive, unpack, useTogether, whereIs, type Arrived } from '../../engine/together'
 import { numberedLines } from '../../engine/lines'
 import { go, rename, routes } from '../../engine/router'
-import { say, sayWith } from '../../engine/words'
+import { drawnIn, say, sayWith } from '../../engine/words'
 import { Knot, ThreadPath } from '../../thread'
 import { Button, LanguagePicker } from '../../ui/parts'
 import { openSection, placeIn, startLabel } from '../shelf/place'
@@ -71,7 +71,7 @@ function Waiting({ note, id }: Extract<ReturnType<typeof unpack>, { id: string }
     go(`${routes.read(book.id, section.id)}?stage=read`)
   }
 
-  const title = <span className="Arrive-book" lang={book.language}>{book.title}</span>
+  const title = <span className="Arrive-book" lang={drawnIn(book.title, book.language)}>{say(book.title)}</span>
   const other = note.lang !== lang && <>{say('It was written in {language}, and you will have it in your language too.', { language: say(languageOf(note.lang).english) })}</>
   return (
     <main className="Arrive" data-dye={note.dye} data-kind={book.kind}>

@@ -103,7 +103,7 @@ export function Procession({ book }: { book: Book }) {
       <h2>{drawings.length > 1 ? say('The drawings from this book, all out together') : say('The drawing from this book, out for a walk')}</h2>
       <div ref={strip} className="procession-strip">
         <canvas ref={cloth} aria-hidden /><canvas ref={walkers} aria-hidden /><canvas ref={edge} aria-hidden />
-        {drawings.map(({ section }, i) => <button key={section.id} type="button" aria-label={say('The drawing from {section}. Press to poke it.', { section: section.title })} onClick={() => poke(i)} />)}
+        {drawings.map(({ section }, i) => <button key={section.id} type="button" aria-label={say('The drawing from {section}. Press to poke it.', { section: say(section.title) })} onClick={() => poke(i)} />)}
       </div>
       {asking ? (
         <div className="procession-ask" role="group" aria-label={say('Clear the drawings')}>

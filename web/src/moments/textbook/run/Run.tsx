@@ -60,7 +60,7 @@ export function Run({ book, section, lang, toy, still, theirs, note, onThreads, 
             <motion.blockquote key={because?.line} className="textbook-quote" initial={{ opacity: 0, y: still ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: still ? 0 : 0.3 }}>
               <p {...inLanguage(line.lang)}>{line.text}</p>
               <footer>{line.section.id === section.id
-                ? say('Line {n}', { n: line.n }) : say('Line {n} of “{title}”', { n: line.n, title: line.section.title })}{line.translated && ` · ${say('Translated by Sarvam')}`}</footer>
+                ? say('Line {n}', { n: line.n }) : say('Line {n} of “{title}”', { n: line.n, title: say(line.section.title) })}{line.translated && ` · ${say('Translated by Sarvam')}`}</footer>
             </motion.blockquote>
           ) : note ? <p className="textbook-first" {...inLanguage(begin.lang)}>{begin.text}</p>
             : <p className="textbook-help">{begin.translated && `${say('Translated by Sarvam')} · `}{say('Whatever you change, the line of the text that explains it comes up here.')}</p>}

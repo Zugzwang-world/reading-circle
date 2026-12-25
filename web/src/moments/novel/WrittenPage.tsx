@@ -88,7 +88,7 @@ export function WrittenPage({ before, text, lang, label, kept, editing, still, o
         <svg viewBox="-20 -20 40 40" data-shown={done || undefined}><Knot x={0} y={0} r={12} tied={kept} /></svg>
       </div>
       <p className="novel-before" lang={before.lang} style={{ fontFamily: fontFor(before.lang) }}>
-        {before.text} <span lang={wordsLang()}>{say('The last line {author} wrote here', { author: before.author })}</span>
+        {before.text} <span lang={wordsLang()}>{say('The last line {author} wrote here', { author: say(before.author) })}</span>
       </p>
       {/* Said before the words, so nobody reads them as the author's. */}
       <p className="novel-label">{label}</p>

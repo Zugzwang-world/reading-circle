@@ -7,7 +7,7 @@ import { lineOf, toLine } from '../../engine/notices'
 import { routes } from '../../engine/router'
 import { OWN_KIND, threadId } from '../own/own-books'
 import { labelOf } from '../../stages/done/words'
-import { dayInWords } from '../../engine/words'
+import { dayInWords, say } from '../../engine/words'
 
 export type SaidKnot = {
   type: 'said'; id: string; bookId: string; at: number; label: string; text: string; lang: LangCode
@@ -83,11 +83,14 @@ export const dayOf = (at: number) => dayInWords(at)
 /** The whole thread as plain text, to keep outside the app. */
 export function asText(knots: AnyKnot[]): string {
   const parts = knots.map((k) => {
-    const day = new Date(k.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
-    if (k.type === 'cloth') return `${day}\n${k.book.part ? 'Read all that Reading Circle holds of' : 'Finished'} ${k.book.title} by ${k.book.author}`
-    return [`${day}`, `${k.title}${k.where ? `, ${k.where}` : ''}`, `${k.label}: ${k.text}`, k.line && `The line: ${k.line}`].filter(Boolean).join('\n')
+    const day = dayInWords(k.at, { day: 'numeric', month: 'long', year: 'numeric' })
+    // Titles from the shelf are said in the reader's language. What they typed about their own book stays as typed.
+    const ours = !!getBook(k.type === 'cloth' ? k.book.id : k.bookId)
+    const words = (text: string) => (ours ? say(text) : text)
+    if (k.type === 'cloth') return `${day}\n${say(k.book.part ? 'Read all that Reading Circle holds of {title} by {author}' : 'Finished {title} by {author}', { title: words(k.book.title), author: words(k.book.author) })}`
+    return [day, `${words(k.title)}${k.where ? `, ${words(k.where)}` : ''}`, `${say(k.label)}: ${k.text}`, k.line && say('The line: {line}', { line: k.line })].filter(Boolean).join('\n')
   })
-  return `My thread, from Reading Circle\n\n${parts.join('\n\n')}\n`
+  return `${say('My thread, from Reading Circle')}\n\n${parts.join('\n\n')}\n`
 }
 export function saveText(knots: AnyKnot[]) {
   const link = document.createElement('a')

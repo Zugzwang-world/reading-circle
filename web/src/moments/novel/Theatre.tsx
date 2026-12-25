@@ -38,7 +38,7 @@ export const Theatre = memo(function Theatre({ book, place, scene, light, swings
         <div className="novel-flare" />
         <div className="novel-sway">
         <svg className="novel-stage" data-few={(placed.length < 3 && !pulls) || undefined} viewBox="0 0 600 520" preserveAspectRatio="xMidYMax meet" role="img"
-          aria-label={`${say('Shadow puppets of {names}', { names: placed.filter((p) => !p.away).map((p) => p.actor.name).join(', ') })}. ${say('Behind them, {place}.', { place: say(backdropOf(place.at).name) })}`}>
+          aria-label={`${say('Shadow puppets of {names}', { names: placed.filter((p) => !p.away).map((p) => say(p.actor.name)).join(', ') })}. ${say('Behind them, {place}.', { place: say(backdropOf(place.at).name) })}`}>
           <Leathers />
           <OnFloor what={floor} rolled={rolled} still={still} />
           {/* Whoever stands back is drawn first, so the one in front overlaps them. */}

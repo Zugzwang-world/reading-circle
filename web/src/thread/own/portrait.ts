@@ -2,7 +2,7 @@
 // book's name. 1080 by 1350, made on this device and never uploaded.
 import type { Book, Thought } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
-import { say, wordsLang } from '../../engine/words'
+import { drawnIn, say, wordsLang } from '../../engine/words'
 import { dyes, mix, thin } from '../cloth/loom'
 import { hang } from './hang'
 import { paintCloth } from './paint'
@@ -16,11 +16,11 @@ export async function drawPortrait({ book, reader, kept }: { book: Book; reader:
   const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H })
   const c = canvas.getContext('2d')!, dye = dyes()
   const face = (lang: Book['language']) => `'${languageOf(lang).font}', 'Anek Latin Variable', sans-serif`
-  const mine = kept ? face(kept.lang) : '', title = face(book.language)
+  const mine = kept ? face(kept.lang) : '', title = face(drawnIn(book.title, book.language))
   const maker = say('Woven from what I said about it, with Reading Circle')
   // When the app holds only some of the book, the picture says so too.
-  const name = book.part ? say('From {title}', { title: book.title }) : book.title
-  await Promise.all([document.fonts.load(`700 60px ${mine || title}`, kept?.text ?? book.title), document.fonts.load(`640 40px ${title}`, book.title), document.fonts.load(`440 28px ${face(wordsLang())}`, maker)])
+  const name = book.part ? say('From {title}', { title: say(book.title) }) : say(book.title)
+  await Promise.all([document.fonts.load(`700 60px ${mine || title}`, kept?.text ?? name), document.fonts.load(`640 40px ${title}`, name), document.fonts.load(`440 28px ${face(wordsLang())}`, maker)])
 
   c.fillStyle = dye.indigo900; c.fillRect(0, 0, W, H)
   const glow = c.createRadialGradient(W * 0.42, H * 0.3, 60, W * 0.5, H * 0.4, H * 0.75)

@@ -132,7 +132,7 @@ export default function BookTalk({ book, section, lang, show, onOver, onSkip }: 
                   <div className="talk-mine">
                     <span className="talk-knot" data-knot aria-hidden />
                     <Rise>
-                      <p className="talk-whose">{p.from ? say('You said this at “{section}”', { section: p.from }) : say('You')}</p>
+                      <p className="talk-whose">{p.from ? say('You said this at “{section}”', { section: say(p.from) }) : say('You')}</p>
                       <p className="talk-words" lang={p.lang} style={typeOf(p.lang)} data-long={p.words.length > 90 || undefined}>{p.words}</p>
                     </Rise>
                   </div>
@@ -194,7 +194,7 @@ function Reply({ reply, book, lang }: { reply: DiscussReply; book: Book; lang: L
         <span className="talk-knot" data-knot aria-hidden />
         <Rise wait={0.5}>
           <blockquote lang={shownIn} style={readingFont(shownIn)}>{reply.line}</blockquote>
-          <figcaption>{translated && <span lang={book.language}>{original}</span>}{section?.title}</figcaption>
+          <figcaption>{translated && <span lang={book.language}>{original}</span>}{section && say(section.title)}</figcaption>
         </Rise>
       </figure>
       <div className="talk-theirs" role="status">

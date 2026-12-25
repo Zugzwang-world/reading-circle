@@ -138,7 +138,7 @@ export function Leave({ at, lang, onClose }: Props) {
         {step === 'tied' && sent && (
           <motion.div ref={after} tabIndex={-1} className="Leave-tied" initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
             <p lang={wordsLang()}>{say('It opens when they reach this line, and not before.')}</p>
-            <SendIt note={sent.note} link={sent.link} title={book.title} onDone={onClose} />
+            <SendIt note={sent.note} link={sent.link} title={say(book.title)} onDone={onClose} />
           </motion.div>
         )}
       </motion.div>

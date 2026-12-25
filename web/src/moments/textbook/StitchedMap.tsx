@@ -2,6 +2,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { SectionMoment } from '../../engine/types'
+import { say } from '../../engine/words'
 import { Arrow } from './Arrow'
 import { TALL, WIDE, heldThread, routeBetween, type Box, type Point } from './route'
 import type { Scene } from './scenes'
@@ -90,7 +91,7 @@ export function StitchedMap({ map, scene, still, shown, lit, open, onOpen, repai
 
   return (
     <div className="textbook-map" ref={cloth} data-repair={repair ? '' : undefined}>
-      <svg className="textbook-map-art" viewBox={`0 0 ${WIDE} ${TALL}`} role="img" aria-label={scene.alt} data-still={still || undefined}>
+      <svg className="textbook-map-art" viewBox={`0 0 ${WIDE} ${TALL}`} role="img" aria-label={say(scene.alt)} data-still={still || undefined}>
         {Art ? <Art /> : <PlainCloth />}
       </svg>
       <svg className="textbook-map-threads" viewBox={`0 0 ${WIDE} ${TALL}`} aria-hidden>
@@ -111,8 +112,8 @@ export function StitchedMap({ map, scene, still, shown, lit, open, onOpen, repai
         const setRef = (el: HTMLElement | null) => { if (el) labels.current.set(b.id, el); else labels.current.delete(b.id) }
         return repair
           ? <button key={b.id} ref={setRef} type="button" className="textbook-map-part" data-state={state} style={place} aria-pressed={picked === b.id}
-              onPointerDown={(e) => startDrag(b.id, e)} onClick={() => tapPart(b.id)}><TwoLines text={b.label} /></button>
-          : <span key={b.id} ref={setRef} className="textbook-map-part" data-state={state} style={place}><TwoLines text={b.label} /></span>
+              onPointerDown={(e) => startDrag(b.id, e)} onClick={() => tapPart(b.id)}><TwoLines text={say(b.label)} /></button>
+          : <span key={b.id} ref={setRef} className="textbook-map-part" data-state={state} style={place}><TwoLines text={say(b.label)} /></span>
       })}
       {map.arrows.filter((a) => shown.includes(a.id) && routes[a.id]).map((a) => {
         const p = routes[a.id].at(scene.bends[a.id]?.at ?? 0.5)
@@ -120,8 +121,8 @@ export function StitchedMap({ map, scene, still, shown, lit, open, onOpen, repai
           <motion.button key={a.id} type="button" className="textbook-map-verb" data-lit={lit.includes(a.id) || undefined} data-open={open === a.id || undefined}
             style={{ left: `${(p.x / WIDE) * 100}%`, top: `${(p.y / TALL) * 100}%`, x: '-50%', y: '-50%' }} tabIndex={repair ? -1 : undefined}
             initial={{ opacity: still ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35, delay: still ? 0 : (starts.get(a.id) ?? 0) + 0.45 }}
-            aria-label={`${map.boxes.find((b) => b.id === a.from)?.label} ${a.verb} ${map.boxes.find((b) => b.id === a.to)?.label}. Show the line.`}
-            onClick={() => openArrow(a.id)}><span><TwoLines text={a.verb} /></span></motion.button>
+            aria-label={say('{fact}. Show the line.', { fact: say(`${map.boxes.find((b) => b.id === a.from)?.label} ${a.verb} ${map.boxes.find((b) => b.id === a.to)?.label}`) })}
+            onClick={() => openArrow(a.id)}><span><TwoLines text={say(a.verb)} /></span></motion.button>
         )
       })}
     </div>

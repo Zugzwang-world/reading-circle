@@ -42,7 +42,7 @@ export const percent = (p: number) => `${Math.round(p * 100)}%`
 export const seconds = (ms: number) => say('{n} seconds', { n: ms < 950 ? Math.max(0.1, Math.round(ms / 100) / 10) : (ms / 1000).toFixed(1) })
 // "105B and Prism, 1.1 seconds": the shortest true account of an event.
 export function brief(event: TraceEvent): string {
-  const names = [...new Set(event.steps.map((s) => stations[s.product].name))]
+  const names = [...new Set(event.steps.map((s) => say(stations[s.product].name)))]
   const who = names.length > 1 ? say('{first} and {last}', { first: names.slice(0, -1).join(', '), last: names[names.length - 1] }) : names[0]
   return `${who}, ${timeOf(event)}`
 }
@@ -78,7 +78,7 @@ export function cameOut(steps: TraceStep[]): { step?: TraceStep; text: string } 
   if (step?.output) return { step, text: capital(readable(step.output)) }
   // Prism writes no words, so its strongest answer is the result.
   const strongest = steps.flatMap((s) => probabilities(s).slice(0, 1)).pop()
-  if (strongest) return { text: `${capital(strongest.label)}: ${percent(strongest.value)}` }
+  if (strongest) return { text: `${capital(say(strongest.label))}: ${percent(strongest.value)}` }
   return { text: say('Nothing was written down for this one.') }
 }
 

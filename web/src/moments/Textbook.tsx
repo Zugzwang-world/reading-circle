@@ -58,6 +58,9 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
   const label = (id: string) => map.boxes.find((b) => b.id === id)?.label ?? ''
   const lineOf = (lineId: string) => lines.find((l) => l.id === lineId)
   const opened = map.arrows.find((a) => a.id === open)
+  // In another language a thread is read as one sentence of its own, since the words do not fall in the same order.
+  const whole = opened && `${label(opened.from)} ${opened.verb} ${label(opened.to)}`
+  const told = whole && say(whole) !== whole ? say(whole) : undefined
 
   const note = clearUp.state === 'chosen' ? clearUp.note : null
   const heading = asking ? say('Finding the threads that clear this up')
@@ -77,8 +80,8 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
     const tries = (said?.tries ?? 0) + 1
     const other = map.arrows.find((a) => a.id !== loose.id && ((a.from === from && a.to === to) || (a.from === to && a.to === from)))
     const text = from === loose.to && to === loose.from ? say('Those are the two parts, but it runs the other way. Start from the other end.')
-      : other ? say('Those two do join: {from} {verb} {to}. This thread says something else.', { from: label(other.from), verb: other.verb, to: label(other.to) })
-      : say('{from} {verb} {to}? The text does not say that.', { from: label(from), verb: loose.verb, to: label(to) })
+      : other ? say('Those two do join: {from} {verb} {to}. This thread says something else.', { from: say(label(other.from)), verb: say(other.verb), to: say(label(other.to)) })
+      : say('{from} {verb} {to}? The text does not say that.', { from: say(label(from)), verb: say(loose.verb), to: say(label(to)) })
     setSaid({ text, tries })
   }
 
@@ -105,13 +108,13 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
         <div className="textbook-line" aria-live="polite">
           {step === 'repair' ? (
             <>
-              <p className="textbook-loose"><span className="textbook-gap" aria-label={say('something')} /> <b>{loose.verb}</b> <span className="textbook-gap" aria-label={say('something')} /></p>
+              <p className="textbook-loose"><span className="textbook-gap" aria-label={say('something')} /> <b>{say(loose.verb)}</b> <span className="textbook-gap" aria-label={say('something')} /></p>
               <p className="textbook-help">{said ? said.text : say('Pull it from the part it starts at to the part it ends at. You can also tap one, then the other.')}</p>
               {said && said.tries > 1 && <Quote text={lineOf(loose.lineId)?.text} n={lineOf(loose.lineId)?.n} />}
             </>
           ) : opened ? (
             <motion.div key={opened.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-              <p className="textbook-fact">{label(opened.from)} <b>{opened.verb}</b> {label(opened.to)}</p>
+              <p className="textbook-fact">{told ?? <>{say(label(opened.from))} <b>{say(opened.verb)}</b> {say(label(opened.to))}</>}</p>
               <Quote text={lineOf(opened.lineId)?.text} n={lineOf(opened.lineId)?.n} />
             </motion.div>
           ) : !asking && <p className="textbook-help">{say('Every thread comes from one line of the text. Tap a thread to read it.')}</p>}

@@ -44,8 +44,8 @@ export default function ReaderWords({ view, from, lang, onTouch }: Props) {
   return (
     <article className="reader-words">
       <header>
-        <h2>{view.who}</h2>
-        <p>{view.when}</p>
+        <h2>{say(view.who)}</h2>
+        <p>{say(view.when)}</p>
       </header>
       {view.form === 'summary' && <p className="reader-words-ours">{say('In our words, from {source}', { source: view.source.name })}</p>}
       <blockquote data-form={view.form} data-long={text.length > 260 || undefined} lang={shownIn} style={inTheirs ? { fontFamily: `'${theirs.font}', var(--ui)` } : undefined}>
