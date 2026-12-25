@@ -22,7 +22,7 @@ At the end of a book you talk it over: three short turns that start from somethi
 | Novel | A shadow theatre. Pick whose side you are on, then steer what happens next. It is labelled as written by you and Sarvam, not by the author. Beside a few pages of the long novels you can read what a real reader wrote about them at the time, or not long after, word for word and with the source |
 | Textbook | A picture of exactly what you did not understand, which you then run by hand: drag the sun and the leaf slows, or lead vapour out of a candle flame and light it at the far end |
 | Children's story | The child draws what they saw while an adult holds the phone. Then the drawing gets up and walks into the story. It is never sent or stored, and is gone when the app closes unless an adult saves it |
-| A story in its own language | A line opened word by word, then what it means to someone who grew up with it. A word the app is not sure of says so |
+| Hindi story, in Hindi | A line opened word by word, then what it means to someone who grew up with it. A word the app is not sure of says so |
 | Self-help and money | Try one small thing, then come back and say what happened |
 
 Reading something the app does not hold? Bring your own copy. The app says it hasn't read it, and asks only about what you tell it, or about a photo of your own handwritten notes. It asks for no photo of the book's own pages. When it recognises one, which it does not always manage, it throws the words away.
@@ -30,7 +30,7 @@ Reading something the app does not hold? Bring your own copy. The app says it ha
 ## While you read, together or with your hands full
 
 - **A note for someone, at a line.** Leave a note at one line of a book and send the link. It opens only when they get to that line, first in your words and then in their language, and they can answer. Three Sarvam models each translate it, and a fourth compares each one with your words and throws out those that change the meaning, such as one that loses a "not".
-- **Hands-free.** The phone reads a section to you, asks its question, listens until you stop talking, and answers aloud. Scripture is never marked there either, and a children's story never opens the microphone.
+- **Hands-free.** The phone reads a section to you, asks its question, listens until you stop talking, and answers aloud. Scripture is never marked there either, and a children's story never opens the microphone. If the voice or the microphone fails, it says why, and a second try starts where it stopped.
 - **A hard word.** Tap a word on the page and Sarvam says, in your language, what it means in that very line, or what the whole expression means when the word belongs to one. Prism compares the meaning with the line, and when two tries do not pass, the app says it is not sure. Keep a word and it meets you again at the end of the section. Not in scripture, where the words are left to you. So far we have tried it on only ten hard words.
 - **English or Hindi.** The app itself speaks both, and the pages and the voice go into 11 languages. The Hindi has not been read through by a native reader yet.
 
@@ -114,19 +114,19 @@ Every text is in the public domain, openly licensed, or written for this app, an
 | How a Leaf Makes Its Food | Reading Circle | Textbook | 3 | Written for this app | `web/src/books/leaf.ts` |
 | The Chemical History of a Candle | Michael Faraday, ed. William Crookes | Textbook | 4 | Public domain | [Project Gutenberg eBook #14474](https://www.gutenberg.org/ebooks/14474) |
 | Samira's Awful Lunch | Bharati Jagannathan | Children's | 4 | CC BY 4.0 | [StoryWeaver, Pratham Books](https://storyweaver.org.in/en/stories/921-samira-s-awful-lunch) |
-| यह भी कोई खाना है! | Bharati Jagannathan, tr. Ritu Singh | Language | 4 | CC BY 4.0 | [StoryWeaver, Pratham Books](https://storyweaver.org.in/en/stories/922-yeh-bhi-koi-khana-hai) |
+| यह भी कोई खाना है! | Bharati Jagannathan, tr. Ritu Singh | Hindi story | 4 | CC BY 4.0 | [StoryWeaver, Pratham Books](https://storyweaver.org.in/en/stories/922-yeh-bhi-koi-khana-hai) |
 | As a Man Thinketh | James Allen | Self-help | 4 | Public domain | [Project Gutenberg eBook #4507](https://www.gutenberg.org/ebooks/4507) |
 | The Home and the World | Rabindranath Tagore, tr. Surendranath Tagore | Novel | 6 | Public domain | [Project Gutenberg eBook #7166](https://www.gutenberg.org/ebooks/7166) |
 | The Cabuliwallah | Rabindranath Tagore, translator not named in the book | Novel | 6 | Public domain | [Project Gutenberg eBook #2518](https://www.gutenberg.org/ebooks/2518) |
 | The Tiger, the Brahman, and the Jackal | Joseph Jacobs | Children's | 3 | Public domain | [Project Gutenberg eBook #7128](https://www.gutenberg.org/ebooks/7128) |
 | A Scandal in Bohemia | Arthur Conan Doyle | Novel | 19 | Public domain | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) |
 | Sultana's Dream | Rokeya Sakhawat Hossain | Novel | 5 | Public domain | [A Celebration of Women Writers, University of Pennsylvania](https://digital.library.upenn.edu/women/sultana/dream/dream.html) |
-| Idgah | Premchand | Language | 12 | CC BY-SA 4.0 | [Hindi Wikisource](https://hi.wikisource.org/wiki/मानसरोवर_१/ईदगाह) |
+| Idgah | Premchand | Hindi story | 12 | CC BY-SA 4.0 | [Hindi Wikisource](https://hi.wikisource.org/wiki/मानसरोवर_१/ईदगाह) |
 | The Art of Money Getting | P. T. Barnum | Self-help | 5 | Public domain | [Project Gutenberg eBook #8581](https://www.gutenberg.org/ebooks/8581) |
 | Songs of Kabir | Kabir, tr. Rabindranath Tagore, with Evelyn Underhill | Scripture | 4 | Public domain | [Project Gutenberg eBook #6519](https://www.gutenberg.org/ebooks/6519) |
 | Gitanjali | Rabindranath Tagore, tr. Rabindranath Tagore | Scripture | 4 | Public domain | [Project Gutenberg eBook #7164](https://www.gutenberg.org/ebooks/7164) |
 | Meditations | Marcus Aurelius, tr. George Long | Self-help | 4 | Public domain | [Project Gutenberg eBook #15877](https://www.gutenberg.org/ebooks/15877) |
-| Poos ki Raat | Premchand | Language | 5 | CC BY-SA 4.0 | [Hindi Wikisource](https://hi.wikisource.org/wiki/मानसरोवर_१/पूस_की_रात) |
+| Poos ki Raat | Premchand | Hindi story | 5 | CC BY-SA 4.0 | [Hindi Wikisource](https://hi.wikisource.org/wiki/मानसरोवर_१/पूस_की_रात) |
 | The Red-Headed League | Arthur Conan Doyle | Novel | 18 | Public domain | [Project Gutenberg eBook #1661](https://www.gutenberg.org/ebooks/1661) |
 | Rikki-Tikki-Tavi | Rudyard Kipling | Children's | 13 | Public domain | [Project Gutenberg eBook #236](https://www.gutenberg.org/ebooks/236) |
 | Alice's Adventures in Wonderland | Lewis Carroll | Novel | 53, in 12 chapters | Public domain | [Project Gutenberg eBook #11](https://www.gutenberg.org/ebooks/11) |

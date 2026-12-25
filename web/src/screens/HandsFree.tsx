@@ -34,12 +34,12 @@ export default function HandsFree({ book, section }: { book: Book; section: Sect
   const forChildren = book.kind === 'children' // read aloud only: a child's voice is never recorded
   useAwakeScreen(begun)
 
-  const begin = useCallback((asked: boolean, place?: { from: number; resume: Stage }) => {
+  const begin = useCallback((asked: boolean, place?: { from: number; resume: Stage; knots: number }) => {
     voice.wake() // must happen inside the tap
     setBegun(true)
-    setScene({ ...start, turn: 'thinking' })
+    setScene({ ...start, turn: 'thinking', knots: place?.knots ?? 0 })
     const mine = readHandsFree({
-      book, section, lang, from: place?.from ?? from, resume: place?.resume,
+      book, section, lang, from: place?.from ?? from, resume: place?.resume, knots: place?.knots,
       show: (change) => setScene((s) => {
         if (change.turn === 'paused' && s.turn !== 'paused') before.current = s.turn
         return { ...s, ...change }

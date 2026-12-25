@@ -32,7 +32,7 @@ export type Scene = {
   knots: number // how many things were tied in on the way
   trouble: string | null
 }
-type Setup = { book: Book; section: Section; lang: LangCode; from: number; resume?: Stage; show: (change: Partial<Scene>) => void; leave: (to: 'page' | 'next', stage: Stage) => void }
+type Setup = { book: Book; section: Section; lang: LangCode; from: number; resume?: Stage; knots?: number; show: (change: Partial<Scene>) => void; leave: (to: 'page' | 'next', stage: Stage) => void }
 
 class Over extends Error {} // thrown inside the sequence when the reader has left
 class NoVoice extends Error {} // Sarvam cannot be reached
@@ -42,7 +42,7 @@ class NoWords extends Error {} // what they said could not be written down
 const ANSWER = { pauseMs: 1200, waitMs: 9000 } // people stop to think in the middle of an answer
 const SHORT_REPLY = { pauseMs: 700, waitMs: 6000 } // yes or no
 
-export function readHandsFree({ book, section, lang, from, resume = 'read', show, leave }: Setup) {
+export function readHandsFree({ book, section, lang, from, resume = 'read', knots = 0, show, leave }: Setup) {
   const lines = numberedLines(section)
   const clips = new Map<string, Promise<voice.Clip>>()
   const lineSteps: TraceStep[] = []
@@ -52,13 +52,13 @@ export function readHandsFree({ book, section, lang, from, resume = 'read', show
   let gate = Promise.resolve()
   let ear: EarTurn | null = null
   let live: Live | null = null
-  let stage: Stage = resume // a second try starts at the part that failed
-  let knots = 0
+  let stage: Stage = resume
+  let retryAt: Stage = resume // where a second try starts: the part that failed, or the one after it once something is saved
   let at = Math.max(0, Math.min(lines.length - 1, from - 1))
   let finishedSpeakingAt = 0 // the reader's last word, for measuring how long the answer took
 
   const check = () => { if (over) throw new Over() }
-  const setStage = (next: Stage) => { stage = next; updateSection(book.id, section.id, { stage: next }) }
+  const setStage = (next: Stage) => { stage = retryAt = next; updateSection(book.id, section.id, { stage: next }) }
 
   // ---- the voice ----
   // Every clip is fetched once and kept until the section is over. A failed one may be tried again.
@@ -186,6 +186,7 @@ export function readHandsFree({ book, section, lang, from, resume = 'read', show
         outcome = outcomeOf(reply)
       } catch { outcome = 'unreachable' }
       addAnswer(book.id, section.id, { question: q.question, expected: q.expected, lineIds: q.lineIds, answer, by: 'voice', result: outcome === 'unreachable' || outcome === 'on_page' ? 'unsure' : outcome, at: now() })
+      retryAt = 'keep' // their answer is saved, so it is not asked for twice
       check()
       tie()
     }
@@ -204,6 +205,7 @@ export function readHandsFree({ book, section, lang, from, resume = 'read', show
     const view = await askAndListen(phrase(verse.ask, lang), ANSWER)
     if (!view) return
     addThought({ bookId: book.id, sectionId: section.id, lineId: verse.lineIds[0], kind: 'view', text: view, lang, by: 'voice' })
+    retryAt = 'keep'
     tie()
   }
 
@@ -213,6 +215,7 @@ export function readHandsFree({ book, section, lang, from, resume = 'read', show
     const kept = await askAndListen(phrase('What will you keep from this?', lang), ANSWER, 1)
     if (!kept || commandIn(kept) === 'no') return
     addThought({ bookId: book.id, sectionId: section.id, kind: 'keep', text: kept, lang, by: 'voice' })
+    retryAt = 'done'
     tie()
     // The companion thinks of its reply while the knot is being tied. If it takes too long, the reading goes on without it.
     const reply = api.reflect({ book: book.id, section: section.id, lang, thought: kept })
@@ -232,7 +235,7 @@ export function readHandsFree({ book, section, lang, from, resume = 'read', show
 
   const goOn = () => phrase('Shall we go on to the next part?', lang)
   async function offerNext() {
-    stage = 'done'
+    stage = retryAt = 'done'
     updateSection(book.id, section.id, { stage: 'done', doneAt: now() })
     const next = nextSection(book, section.id)
     if (!next) {
@@ -311,7 +314,7 @@ export function readHandsFree({ book, section, lang, from, resume = 'read', show
     noMicrophone: () => giveUp(new NoMicrophone()),
     level: () => (ear ? ear.level() : voice.level()), // whoever is speaking now
     leave: () => finish('page'),
-    place: () => ({ from: Math.min(at, lines.length - 1) + 1, resume: stage }), // where a second try would start
+    place: () => ({ from: Math.min(at, lines.length - 1) + 1, resume: retryAt, knots }), // where a second try would start
     // The one big tap: pause while the app speaks, carry on when paused, "I have finished" while the reader speaks.
     tap(turn: Turn) {
       if (ear) return ear.finish()
