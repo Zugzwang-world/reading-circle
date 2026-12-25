@@ -11,17 +11,21 @@ import type { Book, LangCode, Section } from '../src/engine/types.js'
 import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { decide } from '../lib/prism.js'
 import { Problem, englishName, findSection, readLang, serve } from '../lib/request.js'
-import { CACHE_FOR_A_DAY, json, translateLines } from '../lib/sarvam.js'
+import { CACHE_FOR_A_DAY, batchesOf, json, translateLines } from '../lib/sarvam.js'
 import { cut, remember } from '../lib/trace.js'
 
 const ROUNDS = 3 // how often we ask for a new question when Prism does not accept the first
+// In testing, clear questions scored 0.9 or more and muddled ones about 0.6. Under WELL_PROVED we ask again;
+// if nothing better comes, the best one over PROVED will do.
+const WELL_PROVED = 0.8
 const PROVED = 0.5
 
 const SYSTEM = [
   'You write one question about a short section of a book, for someone who has just read it and will answer out loud.',
   'Use only the numbered lines you are given. Never use anything you know about the rest of the book.',
-  'Best is a question about why someone did something, or what they chose when it mattered. Avoid names, numbers and small details.',
+  'Ask about the moment the section turns on, not how it begins: why someone did something, or what they chose when it mattered. Avoid names, numbers and small details.',
   'It must have one clear answer that the lines state, short enough to say in one sentence.',
+  'If a careful reader could fairly give another answer from the same lines, ask something else.',
   'Keep the question under 16 words, in short everyday words a friend would use.',
   'Do not give the answer away in the question, and do not mention "the passage", "the text" or line numbers.',
   'Reply with a JSON object: question, answer (one short sentence in your own words),',
@@ -51,18 +55,21 @@ async function writeQuestion(book: Book, section: Section): Promise<Question> {
   const lines = numberedLines(section)
   const language = englishName(book.language)
   const trace: TraceStep[] = []
+  const refused: string[] = []
+  let best: { score: number; question: Omit<Question, 'trace'> } | undefined
 
   for (let round = 0; round < ROUNDS; round++) {
     const { value, step } = await askJson({
       did: 'Wrote a question about this section',
       system: book.kind === 'scripture' ? `${SYSTEM} ${SCRIPTURE}` : SYSTEM,
       example: EXAMPLE,
-      user: [`Write in ${language}.`, `Book: "${book.title}"`, ...lines.map((l) => `[${l.n}] ${l.text}`)].join('\n'),
+      user: [`Write in ${language}.`, `Book: "${book.title}"`, ...lines.map((l) => `[${l.n}] ${l.text}`), ...refused.map((q) => `Do not ask: ${q}`)].join('\n'),
       temperature: 0.5,
       check(raw) {
         const question = realText(raw.question, 'question', 160)
         const expected = realText(raw.answer, 'answer', 200)
         if (!question.includes('?')) throw new Error('it was not a question')
+        if (/\b(the|this) (passage|text|section|lines?)\b/i.test(question + expected)) throw new Error('it talked about the text instead of the book')
         if (!isWrittenIn(book.language, question)) throw new Error(`it was not in ${language}`)
         // Sometimes the numbers come as [3], sometimes as "[3]" or "lines 3 and 4", so we just read the digits.
         const numbers = (JSON.stringify(raw.line_numbers ?? '').match(/\d+/g) ?? []).map(Number)
@@ -71,9 +78,11 @@ async function writeQuestion(book: Book, section: Section): Promise<Question> {
         return { question, expected, proof }
       },
     })
+    const { question, expected, proof } = value
+    step.input = cut(lines.map((l) => l.text).join(' '))
+    step.output = question
     trace.push(step)
 
-    const { question, expected, proof } = value
     const { answers, step: check } = await decide(
       { lines: proof.map((l) => l.text), question, answer: expected },
       {
@@ -87,16 +96,28 @@ async function writeQuestion(book: Book, section: Section): Promise<Question> {
     )
     check.input = cut(expected)
     trace.push(check)
-    if ((answers.proved.noul ?? 0) >= PROVED) return { question, expected, lineIds: proof.map((l) => l.id), trace }
-    check.rejected = `The lines did not prove the answer to "${cut(question, 120)}", so we asked for another question.`
+    const score = answers.proved.noul ?? 0
+    const candidate = { question, expected, lineIds: proof.map((l) => l.id) }
+    if (score >= WELL_PROVED) return { ...candidate, trace }
+    if (score >= PROVED && score > (best?.score ?? 0)) best = { score, question: candidate }
+    refused.push(question)
+    check.rejected = `The lines did not prove the answer to "${cut(question, 120)}" clearly enough, so we asked for another question.`
   }
+  if (best) return { ...best.question, trace }
   throw new Problem(502, 'We could not find a good question for this section. Try again in a moment.')
 }
 
-async function inLanguage(q: Question, from: LangCode, to: LangCode): Promise<Question> {
-  if (from === to) return q
-  const { texts, step } = await translateLines([q.question, q.expected], from, to, `Carried the question into ${englishName(to)}`)
-  return { ...q, question: texts[0], expected: texts[1], trace: [...q.trace, step] }
+// The piece of the page around the proof goes along to the translator and is then dropped. With it in view, names are
+// spelt and things are called as they are on the page. On its own, the same boy came back under two spellings.
+async function inLanguage(q: Question, book: Book, section: Section, to: LangCode): Promise<Question> {
+  if (book.language === to) return q
+  const around = batchesOf(section).find((batch) => batch.some((l) => l.id === q.lineIds[0])) ?? []
+  const all = [...around.map((l) => l.text), q.question, q.expected]
+  const { texts, step } = await translateLines(all, book.language, to, `Carried the question into ${englishName(to)}`)
+  const [question, expected] = texts.slice(-2)
+  step.input = cut(q.question)
+  step.output = cut(question)
+  return { ...q, question, expected, trace: [...q.trace, step] }
 }
 
 export default serve({
@@ -105,13 +126,14 @@ export default serve({
     const lang = readLang(url.searchParams.get('lang') ?? book.language)
 
     // For testing on our own machine only: ?fresh=1 writes a new question instead of using the remembered one.
-    if (url.searchParams.get('fresh') && !process.env.VERCEL) {
-      return json((await inLanguage(await writeQuestion(book, section), book.language, lang)) satisfies QuestionReply)
+    if (url.searchParams.get('fresh') && url.hostname === 'localhost') {
+      const reply: QuestionReply = await inLanguage(await writeQuestion(book, section), book, section, lang)
+      return json(reply)
     }
     // The original is remembered on its own, so every language asks the same question.
     const key = `question/${book.id}/${section.id}`
     const reply: QuestionReply = await remember(`${key}/${lang}`, async () =>
-      inLanguage(await remember(key, () => writeQuestion(book, section)), book.language, lang),
+      inLanguage(await remember(key, () => writeQuestion(book, section)), book, section, lang),
     )
     return json(reply, 200, CACHE_FOR_A_DAY)
   },

@@ -28,10 +28,6 @@ const bookVectors = new Map<string, number[]>()
 
 export type Near = { book: Book; score: number; thought: string }
 
-// A thought already used for a nearer book is passed over when another one is almost as close,
-// so three picks do not all lean on the same sentence.
-const ALMOST = 0.06
-
 // Every book with the one thing the reader said that comes closest to it, nearest book first.
 export async function nearestBooks(thoughts: string[], books: Book[]): Promise<{ near: Near[]; trace: TraceStep[] }> {
   const trace: TraceStep[] = []
@@ -45,20 +41,12 @@ export async function nearestBooks(thoughts: string[], books: Book[]): Promise<{
     missing.forEach((b, i) => bookVectors.set(b.id, fresh.vectors[i]))
     trace.push(fresh.step)
   }
-  const scored = books.map((book) => {
+  const near = books.map((book) => {
     const scores = said.vectors.map((v) => cosine(v, bookVectors.get(book.id)!))
-    return { book, scores, best: Math.max(...scores) }
+    const best = Math.max(...scores)
+    return { book, score: Math.round(best * 1000) / 1000, thought: thoughts[scores.indexOf(best)] }
   })
-  scored.sort((a, b) => b.best - a.best)
-
-  const used = new Set<number>()
-  const near = scored.map(({ book, scores, best }) => {
-    const unused = scores.map((score, i) => ({ score, i })).filter((t) => !used.has(t.i) && t.score >= best - ALMOST)
-    const at = unused.length > 0 ? unused.sort((a, b) => b.score - a.score)[0].i : scores.indexOf(best)
-    used.add(at)
-    return { book, score: Math.round(best * 1000) / 1000, thought: thoughts[at] }
-  })
-  return { near, trace }
+  return { near: near.sort((a, b) => b.score - a.score), trace }
 }
 
 // The vectors come back at length one, so multiplying them is the cosine similarity.

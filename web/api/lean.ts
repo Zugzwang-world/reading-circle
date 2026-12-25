@@ -24,7 +24,15 @@ const question = (phrase: string): PrismQuestion => ({
 
 // Prism rarely goes under 0.1 or over 0.9 here. One fixed stretch, the same for every reading, uses the whole range.
 // It is never stretched reading by reading: a view about something else must stay small everywhere.
-const stretch = (p: number) => Math.round(Math.min(1, Math.max(0, (p - 0.15) / 0.75)) * 100) / 100
+const stretch = (p: number) => Math.min(1, Math.max(0, (p - 0.15) / 0.75))
+
+// A reading that comes at the verse sideways gets small numbers, though one phrase still stands out. We lift the whole
+// pattern so that phrase can be seen. When nothing stands out (under 0.2) it stays flat, and the true numbers are in the trace.
+function lift(weights: number[]): number[] {
+  const top = Math.max(...weights)
+  const by = top >= 0.2 && top < 0.6 ? 0.6 / top : 1
+  return weights.map((w) => Math.round(w * by * 100) / 100)
+}
 
 export default serve({
   POST: async (request) => {
@@ -43,7 +51,8 @@ export default serve({
       Object.fromEntries(verse.phrases.map((p) => [p.id, question(p.text)])),
       'Weighed which words of the verse this reading leans on',
     )
-    const weights = Object.fromEntries(verse.phrases.map((p) => [p.id, stretch(answers[p.id].noul ?? 0)]))
+    const leaning = lift(verse.phrases.map((p) => stretch(answers[p.id].noul ?? 0)))
+    const weights = Object.fromEntries(verse.phrases.map((p, i) => [p.id, leaning[i]]))
     const reply: LeanReply = { weights, trace: [step] }
     if (section.moment?.views?.some((v) => v.text === view)) known.set(key, reply)
     return json(reply)

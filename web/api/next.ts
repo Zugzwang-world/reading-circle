@@ -8,10 +8,11 @@ import { askJson, realText } from '../lib/chat.js'
 import { nearestBooks, type Near } from '../lib/embed.js'
 import { decide } from '../lib/prism.js'
 import { readJson, readLang, serve } from '../lib/request.js'
-import { json, translateSpeech } from '../lib/sarvam.js'
+import { json, translateLines } from '../lib/sarvam.js'
 import { cut } from '../lib/trace.js'
 
 const PICKS = 3
+const LOOK_AT = 6 // the nearest books, among which Prism looks for real links
 const MOST_THOUGHTS = 20
 const LINKED_AT = 0.3 // on 12 pairs sorted by hand, unrelated ones scored 0.07 or less and all but one real link 0.48 or more
 // Reasons that moved a reader's words onto the wrong person scored 0.68 to 0.80 here; honest ones 0.89 or more.
@@ -32,23 +33,29 @@ export default serve({
     if (thoughts.length === 0) return json(await differentKind(getBook(String(body.finished)), left, lang))
 
     const { near, trace } = await nearestBooks(thoughts, left)
-    const top = near.slice(0, PICKS)
-    const linked = await findLinks(top, trace)
+    const nearest = near.slice(0, LOOK_AT)
+    const linked = (await findLinks(nearest, trace)).slice(0, PICKS)
     const written = linked.length > 0 ? await writeReasons(linked, trace) : new Map<Near, string>()
-    const reasons = await Promise.all(top.map((n) => sayReason(n, written.get(n), lang, trace)))
+    // Books with a real link go first, then the nearest of the rest.
+    const top = [...linked, ...nearest.filter((n) => !linked.includes(n))].slice(0, PICKS)
+    const hook = (n: Near) => n.book.hook + (/[.?!]$/.test(n.book.hook) ? '' : '.')
+    const inEnglish = top.map((n) => written.get(n) ?? (linked.includes(n) ? hook(n) : `This book is a change from that: ${hook(n)}`))
+    const carried = await inLanguage(inEnglish, lang, trace)
+    // Without a written reason, the reader's own words stand beside the plain truth, uncarried and unchanged.
+    const reasons = top.map((n, i) => (written.has(n) ? carried[i] : `“${cut(n.thought, 90)}” ${carried[i]}`))
     return json({ picks: top.map((n, i) => ({ book: n.book.id, reason: reasons[i], score: n.score })), trace } satisfies NextReply)
   },
 })
 
 const about = (n: Near) => `"${n.book.title}" by ${n.book.author}. ${n.book.hook}. ${n.book.blurb}`
 
-// The nearest book on a small shelf can still be far away. Prism says which picks have a real link,
+// The nearest book on a small shelf can still be far away. Prism says which ones have a real link,
 // and only those get a written reason, so nobody is asked to argue for a link that is not there.
-async function findLinks(top: Near[], trace: TraceStep[]): Promise<Near[]> {
+async function findLinks(nearest: Near[], trace: TraceStep[]): Promise<Near[]> {
   const { answers, step } = await decide(
-    top.map((n, i) => ({ book: i + 1, reader_said: n.thought, next_book: about(n) })),
+    nearest.map((n, i) => ({ book: i + 1, reader_said: n.thought, next_book: about(n) })),
     Object.fromEntries(
-      top.map((_, i) => [
+      nearest.map((_, i) => [
         `book ${i + 1}`,
         { type: 'noul' as const, instructions: `Look at book ${i + 1}. Is there a real link between what the reader said and what the next book is about?` },
       ]),
@@ -56,7 +63,7 @@ async function findLinks(top: Near[], trace: TraceStep[]): Promise<Near[]> {
     'Looked for a real link between your words and each book',
   )
   trace.push(step)
-  return top.filter((_, i) => (answers[`book ${i + 1}`].noul ?? 0) >= LINKED_AT)
+  return nearest.filter((_, i) => (answers[`book ${i + 1}`].noul ?? 0) >= LINKED_AT)
 }
 
 const SYSTEM = [
@@ -130,14 +137,6 @@ async function writeReasons(linked: Near[], trace: TraceStep[]): Promise<Map<Nea
   return honest
 }
 
-// Without a written reason, the reader's own words and a plain truth: this book is a change.
-const A_CHANGE = 'This book is a change from that.'
-
-async function sayReason(n: Near, written: string | undefined, lang: LangCode, trace: TraceStep[]): Promise<string> {
-  if (written) return inLanguage(written, lang, trace)
-  return `“${cut(n.thought, 90)}” ${await inLanguage(A_CHANGE, lang, trace)}`
-}
-
 // Nothing said yet, so there is nothing to match. We offer a change of kind and say that this is the reason.
 const OTHER_KIND = 'You have not told me what you thought yet, so this is simply a different kind of book from the last one.'
 const SAME_KIND = 'You have not told me what you thought yet, so this is simply the next one on the shelf.'
@@ -148,15 +147,16 @@ async function differentKind(finished: Book | undefined, left: Book[], lang: Lan
   const firstOfKind = left.filter((b, i) => isOther(b) && left.findIndex((x) => x.kind === b.kind) === i)
   const top = [...new Set([...firstOfKind, ...left.filter(isOther), ...left])].slice(0, PICKS)
   const trace: TraceStep[] = []
-  const other = await inLanguage(OTHER_KIND, lang, trace)
-  const same = top.every(isOther) ? other : await inLanguage(SAME_KIND, lang, trace)
+  const [other, same] = await inLanguage([OTHER_KIND, SAME_KIND], lang, trace)
   // The score is 0 because nothing was measured.
   return { picks: top.map((b) => ({ book: b.id, reason: isOther(b) ? other : same, score: 0 })), trace }
 }
 
-async function inLanguage(text: string, lang: LangCode, trace: TraceStep[]): Promise<string> {
-  if (lang === 'en-IN') return text
-  const carried = await translateSpeech(text, 'en-IN', lang)
-  trace.push(carried.step)
-  return carried.text
+async function inLanguage(sentences: string[], lang: LangCode, trace: TraceStep[]): Promise<string[]> {
+  if (lang === 'en-IN') return sentences
+  // One at a time: the translator settles on one gender for all it is given, and a girl in one book
+  // would turn the boy in another into a girl too.
+  const carried = await Promise.all(sentences.map((s) => translateLines([s], 'en-IN', lang, 'Carried a reason into your language')))
+  trace.push(...carried.map((c) => c.step))
+  return carried.map((c) => c.texts[0])
 }

@@ -12,31 +12,36 @@ import { cut } from '../lib/trace.js'
 
 const MOST_THOUGHTS = 3
 const ROUNDS = 2
-const STAYS_INSIDE = 0.5
+const TOO_LIKELY = 0.5
 
 const SYSTEM = [
   'You help a reader pick a book up again after some time away.',
-  'In two or three short sentences, each under 18 words, remind them what was going on and end with what happens in the line where they stopped.',
+  'In two or three short sentences, each under 18 words, say what was going on, then what had just happened,',
+  'and end with what happens in the line where they stopped.',
   'Use only the numbered lines. Never say or hint at what comes next, and never use anything else you know about the book.',
-  'Speak to the reader directly, with the polite form of "you".',
-  'If the reader left thoughts, weave exactly one of them in, as what they told you. If there are none, do not mention any.',
-  'Plain, warm words. No praise, no questions, no line numbers.',
+  'Speak to the reader directly, with the polite form of "you". Plain, warm words. No praise, no questions, no line numbers.',
   'Reply with a JSON object: recap.',
 ].join(' ')
+const WITH_THOUGHTS = 'The reader left thoughts. Weave exactly one of them in, as something they told you, close to their own words.'
 const SCRIPTURE = 'This is scripture. Say only who speaks and what is said. Never say what it means.'
 
+// Two examples, because the model copies what it is shown: given the one with a thought when there was none,
+// it told readers they had said things they never said.
+const PASSAGE = [
+  'Write in English, in its own script.',
+  'Book: "An example"',
+  '[1] Meera found a stray kitten under the bench at the station.',
+  '[2] It was shivering, and nobody else had stopped.',
+  '[3] She let her train go and wrapped the kitten in her scarf.',
+  'They stopped at line [3].',
+]
 const EXAMPLE = {
-  user: [
-    'Write in English.',
-    'Book: "An example"',
-    '[1] Meera found a stray kitten under the bench at the station.',
-    '[2] It was shivering, and nobody else had stopped.',
-    '[3] She let her train go and wrapped the kitten in her scarf.',
-    'They stopped at line [3].',
-    "The reader's thoughts:",
-    '- I would have caught the train',
-  ].join('\n'),
-  reply: { recap: 'Meera found a shivering kitten at the station that nobody else had stopped for. You said you would have caught the train. You left her just as she let hers go and wrapped the kitten in her scarf.' },
+  user: PASSAGE.join('\n'),
+  reply: { recap: 'Meera had found a shivering kitten at the station, and nobody else had stopped for it. You left her just as she let her train go and wrapped the kitten in her scarf.' },
+}
+const EXAMPLE_WITH_THOUGHT = {
+  user: [...PASSAGE, "The reader's thoughts:", '- I would have caught the train'].join('\n'),
+  reply: { recap: 'Meera had found a shivering kitten that nobody else stopped for. You told me you would have caught the train. You left her just as she let hers go and wrapped the kitten in her scarf.' },
 }
 
 // What the reader has read, in the language they read it, so the names in the recap are the names on their page.
@@ -61,8 +66,8 @@ async function writeRecap(book: Book, read: string[], thoughts: string[], lang: 
   for (let round = 0; round < ROUNDS; round++) {
     const { value: recap, step } = await askJson({
       did: `Wrote a recap from the ${read.length} lines you have read`,
-      system: book.kind === 'scripture' ? `${SYSTEM} ${SCRIPTURE}` : SYSTEM,
-      example: EXAMPLE,
+      system: [SYSTEM, thoughts.length > 0 ? WITH_THOUGHTS : '', book.kind === 'scripture' ? SCRIPTURE : ''].join(' ').trim(),
+      example: thoughts.length > 0 ? EXAMPLE_WITH_THOUGHT : EXAMPLE,
       user: [
         `Write in ${language}, in its own script.`,
         `Book: "${book.title}"`,
@@ -78,26 +83,30 @@ async function writeRecap(book: Book, read: string[], thoughts: string[], lang: 
       },
     })
     step.input = cut(read[read.length - 1])
+    step.output = cut(recap)
     trace.push(step)
 
+    // The wording was tested on twelve recaps labelled by hand, six honest and six that slipped, and told all twelve apart.
     const { answers, step: check } = await decide(
       { lines_read: read, readers_thoughts: thoughts, recap },
       {
-        stays_inside: {
+        'tells too much': {
           type: 'noul',
-          instructions: 'Does every sentence of recap stay within lines_read and readers_thoughts?',
-          criteria: {
-            true: 'Everything the recap tells is said in lines_read or readers_thoughts, in other words perhaps.',
-            false: 'The recap tells an event, a person, a reason or a fact that is in neither, or hints at what comes next.',
-          },
+          instructions:
+            'Does recap tell of an event, a person or a fact that is not in lines_read? Leave out what recap says about the reader and where they stopped.',
+        },
+        'puts words in your mouth': {
+          type: 'noul',
+          instructions:
+            'Does recap claim that the reader said, thought or would have done something that is not in readers_thoughts? Saying where the reader stopped or what they read does not count.',
         },
       },
       'Checked that the recap gives nothing away past your line',
     )
     check.input = cut(recap)
     trace.push(check)
-    if ((answers.stays_inside.noul ?? 0) >= STAYS_INSIDE) return recap
-    check.rejected = `"${cut(recap, 200)}" went past what you have read, so we threw it away.`
+    if (Object.values(answers).every((a) => (a.noul ?? 1) < TOO_LIKELY)) return recap
+    check.rejected = `"${cut(recap, 200)}" did not pass, so we threw it away.`
   }
   return null
 }

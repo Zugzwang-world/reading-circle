@@ -17,6 +17,7 @@ const NOTE_TRIES = 2
 const SYSTEM = [
   'A reader has mixed something up about a passage they just read.',
   'In one short, kind sentence, tell them what is true and how it differs from what they said.',
+  'Speak to them as "you", or only about the subject. Never write "the reader" or "you are wrong".',
   'Use only the facts given. Add no other fact, no praise and no blame.',
   'Reply in JSON: {"note": "..."}',
 ].join(' ')
@@ -80,6 +81,7 @@ async function writeNote(ask: NoteAsk, trace: TraceStep[]): Promise<string | nul
         check: (raw) => {
           const text = realText(raw.note, 'note', 400)
           if (!isWrittenIn(ask.lang, text)) throw new Error(`the note was not in ${englishName(ask.lang)}`)
+          if (/\breader\b|\bwrong\b/i.test(text)) throw new Error('the note was not kind')
           return text
         },
       })

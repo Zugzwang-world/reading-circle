@@ -1,7 +1,7 @@
 // Shared plumbing for the server functions: every call to Sarvam goes through here,
 // so the key check, the retries and the timeout are written once.
 import type { TraceStep } from '../src/engine/api-types.js'
-import { numberedLines } from '../src/engine/lines.js'
+import { numberedLines, type NumberedLine } from '../src/engine/lines.js'
 import type { Book, LangCode, Section } from '../src/engine/types.js'
 import { cut, remember } from './trace.js'
 
@@ -126,17 +126,11 @@ function mostlyAbout(text: string): 'Male' | 'Female' {
   return she > he ? 'Female' : 'Male'
 }
 
-// A section in another language, line by line. With onlyLine, just the batch that holds that line: the same batch,
-// from the same memory, so the line a reader hears is the line they see.
-export async function translateSection(
-  book: Book, section: Section, lang: LangCode, onlyLine?: string,
-): Promise<{ lines: Record<string, string>; trace: TraceStep[] }> {
-  const all = numberedLines(section)
-  if (lang === book.language) return { lines: Object.fromEntries(all.map((l) => [l.id, l.text])), trace: [] }
-
-  const batches: (typeof all)[] = []
+// A section cut into the pieces we translate it in: whole lines, up to BATCH_CHARACTERS together.
+export function batchesOf(section: Section): NumberedLine[][] {
+  const batches: NumberedLine[][] = []
   let size = Infinity
-  for (const line of all) {
+  for (const line of numberedLines(section)) {
     if (size + line.text.length > BATCH_CHARACTERS) {
       batches.push([])
       size = 0
@@ -144,7 +138,17 @@ export async function translateSection(
     batches[batches.length - 1].push(line)
     size += line.text.length
   }
-  const wanted = batches.map((batch, i) => ({ batch, i })).filter(({ batch }) => !onlyLine || batch.some((l) => l.id === onlyLine))
+  return batches
+}
+
+// A section in another language, line by line. With onlyLine, just the batch that holds that line. The model gives
+// the same batch the same translation every time, so the line a reader hears is the line they see.
+export async function translateSection(
+  book: Book, section: Section, lang: LangCode, onlyLine?: string,
+): Promise<{ lines: Record<string, string>; trace: TraceStep[] }> {
+  if (lang === book.language) return { lines: Object.fromEntries(numberedLines(section).map((l) => [l.id, l.text])), trace: [] }
+
+  const wanted = batchesOf(section).map((batch, i) => ({ batch, i })).filter(({ batch }) => !onlyLine || batch.some((l) => l.id === onlyLine))
   const done = await inParallel(wanted, ({ batch, i }) =>
     remember(`translate/${book.id}/${section.id}/${lang}/${i}`, async () => {
       const did = `Translated lines ${batch[0].n} to ${batch[batch.length - 1].n}`

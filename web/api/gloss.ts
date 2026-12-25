@@ -1,10 +1,11 @@
 // POST /api/gloss { book, section, lineId, lang }
 // For a story read in its own language: one line word for word, and what someone who grew up with it hears in it.
-import type { GlossReply } from '../src/engine/api-types.js'
+import type { GlossReply, TraceStep } from '../src/engine/api-types.js'
 import { numberedLines } from '../src/engine/lines.js'
+import type { LangCode } from '../src/engine/types.js'
 import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { Problem, englishName, findSection, readJson, readLang, readText, serve } from '../lib/request.js'
-import { CACHE_FOR_A_DAY, json } from '../lib/sarvam.js'
+import { CACHE_FOR_A_DAY, json, translateLines } from '../lib/sarvam.js'
 import { fromMemory } from '../lib/trace.js'
 
 const SYSTEM = [
@@ -19,7 +20,7 @@ const SYSTEM = [
 ].join(' ')
 
 const EXAMPLE = {
-  user: 'Story: "An example" (Hindi)\nLines before: माँ ने दरवाज़ा खोला।\nTHE LINE: बेटे को देखते ही उसकी आँखें भर आईं।\nLines after: वह कुछ बोल न सकी।\n\nExplain in English.',
+  user: 'Story: "An example" (Hindi)\nLines before: माँ ने दरवाज़ा खोला।\nTHE LINE: बेटे को देखते ही उसकी आँखें भर आईं।\nLines after: वह कुछ बोल न सकी।\n\nExplain in English. Copy each "word" from THE LINE as it stands, in Hindi, and give its "means" in English.',
   reply: {
     literal: 'The moment she saw her son, her eyes came full.',
     meaning:
@@ -61,7 +62,7 @@ export default serve({
         `THE LINE: ${line}`,
         `Lines after: ${after || '(this is the last line)'}`,
         '',
-        `Explain in ${englishName(lang)}.`,
+        `Explain in English. Copy each "word" from THE LINE as it stands, in ${englishName(book.language)}, and give its "means" in English.`,
       ].join('\n'),
       did: 'Explained the line from itself and its neighbours',
       temperature: 0.2,
@@ -69,17 +70,26 @@ export default serve({
       check: (raw) => {
         const literal = realText(raw.literal, 'word for word version', 700)
         const meaning = realText(raw.meaning, 'meaning', 900)
-        if (!isWrittenIn(lang, literal)) throw new Error(`the word for word version was not in ${englishName(lang)}`)
+        if (!isWrittenIn('en-IN', literal)) throw new Error('the word for word version was not in English')
         const words = readWords(raw.words, line)
         if (words.length < Math.min(2, line.split(/\s+/).length)) throw new Error('its key words were not in the line')
         return { literal, meaning, words }
       },
     })
-    const reply: GlossReply = { ...value, trace: [step] }
+    // Explained in English, where the model keeps to the shape we ask for, then carried into the reader's language.
+    const reply: GlossReply = lang === 'en-IN' ? { ...value, trace: [step] } : await carry(value, step, lang)
     known.set(key, reply)
     return json(reply, 200, CACHE_FOR_A_DAY)
   },
 })
+
+async function carry(value: Omit<GlossReply, 'trace'>, step: TraceStep, lang: LangCode): Promise<GlossReply> {
+  const carried = await translateLines(
+    [value.literal, value.meaning, ...value.words.map((w) => w.means)], 'en-IN', lang, 'Carried the explanation into your language',
+  )
+  const [literal, meaning, ...means] = carried.texts
+  return { literal, meaning, words: value.words.map((w, i) => ({ word: w.word, means: means[i] })), trace: [step, carried.step] }
+}
 
 // Keeps only words that really stand in the line, so the screen can point at them.
 function readWords(raw: unknown, line: string): GlossReply['words'] {

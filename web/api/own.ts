@@ -11,8 +11,8 @@ import { json, translateSpeech } from '../lib/sarvam.js'
 
 const MOST_SAID = 6
 const TRIES = 3
-// Measured on 18 questions sorted by hand: the ones that gave something away scored 0.69 or more, the clean ones 0.23 or less.
-const LEAKS_AT = 0.4
+// Measured on 32 questions sorted by hand: the 18 that gave something away scored 0.69 or more, the 14 clean ones 0.57 or less.
+const LEAKS_AT = 0.6
 
 // For when nothing has been said yet, or no question passes. Each one works for any book.
 const SAFE_QUESTIONS = [

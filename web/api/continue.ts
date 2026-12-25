@@ -7,7 +7,7 @@ import { numberedLines } from '../src/engine/lines.js'
 import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { decide } from '../lib/prism.js'
 import { Problem, englishName, findSection, readJson, readLang, readText, serve } from '../lib/request.js'
-import { json, translateSpeech } from '../lib/sarvam.js'
+import { json, translateLines } from '../lib/sarvam.js'
 
 const FEWEST_WORDS = 105 // we ask for 125 to 145; a little over or under is fine
 const MOST_WORDS = 170
@@ -111,12 +111,11 @@ export default serve({
         continue
       }
       // The last try is shown even if it strays a little: it is the reader's play, not a fact.
-      const paragraphs = text.split(/\n\s*\n/)
       if (lang === book.language) return json({ text, trace } satisfies ContinueReply)
-      // Each paragraph goes on its own, so the breaks between them survive.
-      const carried = await Promise.all(paragraphs.map((p) => translateSpeech(p, book.language, lang)))
-      trace.push(...carried.map((c) => c.step))
-      return json({ text: carried.map((c) => c.text).join('\n\n'), trace } satisfies ContinueReply)
+      // The same translator as the page itself, so names are spelt the way the reader has been seeing them.
+      const carried = await translateLines(text.split(/\n+/).filter((p) => p.trim()), book.language, lang, 'Carried the scene into your language')
+      trace.push(carried.step)
+      return json({ text: carried.texts.join('\n\n'), trace } satisfies ContinueReply)
     }
     throw new Error('no usable scene')
   },
