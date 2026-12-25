@@ -102,7 +102,7 @@ export default function EventCloth({ event, technical, film, plays }: Props) {
   const dropped = useTransform(ending, [0, 1], [14, 0])
 
   return (
-    <div className="trace-event" data-way={across ? 'across' : 'down'} ref={box}>
+    <div className="trace-event" data-way={across ? 'across' : 'down'} data-many={steps.length > 4 || undefined} ref={box}>
       <svg className="trace-thread" width={route.width} height={route.height} aria-hidden>
         {route.paths.map((d, i) => {
           const last = i === steps.length
@@ -114,7 +114,7 @@ export default function EventCloth({ event, technical, film, plays }: Props) {
           <span className="trace-end__dot" ref={from} />
           <div className="trace-end__card">
             <h3>What went in</h3>
-            <p {...scriptOf(wentIn)}>{wentIn ? cut(wentIn, technical ? 300 : 130) : 'This step did not record what it was given.'}</p>
+            <p {...scriptOf(wentIn)}>{wentIn ? cut(wentIn, technical ? 300 : across ? 95 : 130) : 'This step did not record what it was given.'}</p>
           </div>
         </li>
         {steps.map((step, i) => (

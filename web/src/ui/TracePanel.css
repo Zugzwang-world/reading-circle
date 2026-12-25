@@ -1,15 +1,18 @@
 /* ---- the way in ---- */
-.trace-tab { position: fixed; left: 0; bottom: calc(var(--safe-b) + 104px); z-index: 60; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--turmeric); display: flex; align-items: center; }
-.trace-tab svg { flex: none; width: 24px; height: 34px; overflow: visible; }
+/* A mill weaves its name along the edge of the cloth; this sits there too, inside the page's left margin,
+   so it never covers words or takes a tap meant for them. It is narrow for that reason, and tall so a thumb still finds it. */
+.trace-tab { position: fixed; left: 0; bottom: calc(var(--safe-b) + 92px); z-index: 60; width: 24px; min-height: 76px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; touch-action: manipulation; }
+.trace-tab svg { flex: none; width: 22px; height: 31px; margin-bottom: 8px; overflow: visible; }
 .trace-tab__line, .trace-tab__spark { fill: none; stroke-linecap: round; }
-.trace-tab__line { stroke: var(--turmeric-deep); stroke-width: 3; }
-.trace-tab__spark { stroke: var(--turmeric); stroke-width: 6; }
-.trace-tab__label { display: none; }
+.trace-tab__line { stroke: var(--turmeric-deep); stroke-width: 3.4; }
+.trace-tab__spark { stroke: var(--turmeric); stroke-width: 7; }
+.trace-tab__label { writing-mode: vertical-rl; rotate: 180deg; padding: 9px 2px; border-radius: 4px 0 0 4px; font-size: 13px; line-height: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--indigo-800); color: var(--indigo-100); transition: background-color var(--mid), color var(--mid); }
+.trace-tab__label[data-news] { background: var(--turmeric); color: var(--indigo-900); font-weight: 600; }
+@media (max-width: 899px) { .trace-tab__label:not([data-news]) { display: none; } }
 @media (min-width: 900px) {
-  .trace-tab { bottom: 20px; width: auto; min-width: 48px; padding-right: 14px; }
-  .trace-tab svg { width: 34px; height: 48px; }
-  .trace-tab__label { display: block; margin-left: 6px; padding: 5px 10px; border-radius: 6px; background: var(--indigo-800); color: var(--cotton); font-size: var(--step--1); opacity: 0; transform: translateX(-8px); transition: opacity var(--fast), transform var(--mid) var(--ease-out); pointer-events: none; }
-  .trace-tab:hover .trace-tab__label, .trace-tab:focus-visible .trace-tab__label { opacity: 1; transform: none; }
+  .trace-tab { bottom: 16px; width: 26px; }
+  .trace-tab__label { font-size: 14px; line-height: 20px; }
+  .trace-tab:hover .trace-tab__label:not([data-news]) { background: var(--indigo-700); color: var(--cotton); }
 }
 
 /* ---- turning the cloth over ---- */
@@ -96,15 +99,21 @@
 .trace-facts dt::first-letter { text-transform: uppercase; }
 .trace-facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
-.trace-cut { --snip: color-mix(in oklab, var(--madder) 62%, var(--cotton)); display: grid; grid-template-columns: 5.6em 1fr; gap: .7em; align-items: center; margin-top: 1em; line-height: 1.35; }
-.trace-cut__thread { width: 5.6em; overflow: visible; }
-.trace-cut__thread path { fill: none; stroke: var(--snip); stroke-width: 4.5; stroke-linecap: round; }
+.trace-cut { --snip: color-mix(in oklab, var(--madder) 62%, var(--cotton)); display: grid; grid-template-columns: 6.6em 1fr; gap: .9em; align-items: center; margin-top: 1.2em; line-height: 1.35; }
+.trace-cut__thread { width: 6.6em; overflow: visible; }
+.trace-cut__thread path { fill: none; stroke: var(--snip); stroke-width: 5.5; stroke-linecap: round; }
 .trace-cut__thread .trace-cut__fray { stroke-width: 1.8; }
-.trace-cut strong { display: block; font-weight: 700; }
+.trace-cut strong { display: block; font-size: 1.12em; font-weight: 700; margin-bottom: .1em; }
 
 .trace-tag { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
 .trace-tag__bead { position: absolute; width: 1.1em; height: 1.1em; margin: -.55em; border-radius: 50%; background: var(--turmeric); box-shadow: 0 0 0 .28em color-mix(in oklab, var(--turmeric) 35%, transparent); }
 .trace-tag__words { position: absolute; left: 1em; top: -1.05em; white-space: nowrap; background: var(--turmeric); color: var(--indigo-900); font-weight: 600; padding: .28em .7em; border-radius: .2em; }
+
+@media (max-width: 599px) {
+  .trace-facts { grid-template-columns: 1fr; gap: 0; }
+  .trace-facts dd { margin-bottom: .5em; }
+  .trace-cut { grid-template-columns: 1fr; gap: .4em; }
+}
 
 /* ---- everything so far ---- */
 .trace__list { padding: 0 20px calc(var(--safe-b) + 32px); }
@@ -120,18 +129,26 @@
 .trace-row:hover .trace-row__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 /* ---- side by side, when there is room ---- */
+.trace-event[data-way='across'] .trace-facts { grid-template-columns: 1fr; gap: 0; }
+.trace-event[data-way='across'] .trace-facts dd { margin-bottom: .5em; }
 .trace-event[data-way='across'] .trace-cut { grid-template-columns: 1fr; gap: .5em; }
 .trace-event[data-way='across'] { font-size: 1.05em; padding: 2.5em 32px 3em; }
-.trace-event[data-way='across'] .trace-event__stops { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1.25fr); grid-template-columns: minmax(0, 1fr); gap: 3em; align-items: start; }
+.trace-event[data-way='across'] .trace-event__stops { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3em; align-items: start; }
 .trace-event[data-way='across'] .trace-end { grid-template-columns: 1fr; gap: 1.5em; }
 .trace-event[data-way='across'] .trace-end__dot { margin-top: 4.5em; }
 .trace-event[data-way='across'] .trace-end__card { margin-top: 3em; }
 .trace-event[data-way='across'] .trace-station { grid-template-columns: 1fr; gap: .8em; padding: 0; }
-.trace-event[data-way='across'] .trace-station__hoop { width: 10em; justify-self: center; }
+.trace-event[data-way='across'] .trace-station__hoop { width: min(10em, 100%); justify-self: center; }
+.trace-event[data-way='across'][data-many] .trace-event__stops { gap: 1.9em; }
+.trace-event[data-way='across'][data-many] .trace-station__hoop { width: min(7em, 100%); }
+.trace-event[data-way='across'][data-many] .trace-end__dot { margin-top: 3em; }
+.trace-event[data-way='across'][data-many] .trace-end__card { margin-top: 1.6em; }
 
 @media (min-width: 900px) {
   .trace__top { padding-left: 32px; }
   .trace__body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; min-height: calc(100dvh - 60px); }
+  .trace__body[data-only] { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .trace__body[data-only] .trace__list { padding-top: 0; }
   .trace__title { padding: 26px 32px 0; }
   .trace__title h2 { font-size: 3em; }
   .trace__list { padding: 26px 32px; }

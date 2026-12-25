@@ -21,12 +21,12 @@ export default function TellBox({ onSubmit, ...rest }: Props) {
   }
   return (
     <div className="own-tell" onPaste={onPaste}>
-      <VoiceBox {...rest} onSubmit={submit} />
       {pasted && (
         <p className="own-tell__note" role="status">
           {asked ? 'I have not kept that. Clear the copied part and tell me in a sentence or two of your own.' : 'That looks like a long piece from the book. A sentence or two in your own words is all I need.'}
         </p>
       )}
+      <VoiceBox {...rest} onSubmit={submit} />
     </div>
   )
 }

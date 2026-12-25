@@ -10,13 +10,8 @@ import { play } from './sound'
 import EventCloth from './trace/EventCloth'
 import Tab from './trace/Tab'
 import Turn from './trace/Turn'
-import { addToTally, emptyTally, seconds, tallyWords } from './trace/words'
+import { addToTally, emptyTally, tallyWords, timeOf } from './trace/words'
 import './TracePanel.css'
-
-const timeOf = (event: TraceEvent) => {
-  const ms = event.steps.reduce((sum, s) => sum + (s.cached ? 0 : s.ms), 0)
-  return ms ? seconds(ms) : 'kept from earlier'
-}
 
 // A small running stitch, one per step, red where a check cut something.
 const Stitches = ({ event }: { event: TraceEvent }) => (
@@ -92,7 +87,7 @@ export default function TracePanel() {
 
   return (
     <>
-      {!film && <Tab latest={newest?.id ?? 0} onOpen={turnOver} />}
+      {!film && <Tab newest={newest} onOpen={turnOver} />}
       {shown && (
         <Turn open={open} onClosed={() => setShown(false)}>
           <div className="trace" data-film={film || undefined} role="dialog" aria-modal="true" aria-label="What Sarvam did" tabIndex={-1} ref={back} onKeyDown={keepFocus}>
@@ -104,9 +99,9 @@ export default function TracePanel() {
               </header>
             )}
             {!event ? (
-              <p className="trace__empty">Nothing here yet. When the app asks Sarvam to listen, check, write or speak, the path your words took is stitched here.</p>
+              <p className="trace__empty">When the app asks Sarvam to listen, check, write or speak, the path your words took is stitched here.</p>
             ) : (
-              <div className="trace__body">
+              <div className="trace__body" data-only={events.length < 2 || undefined}>
                 <section className="trace__now" ref={top}>
                   <div className="trace__title">
                     <h2>{event.title}</h2>

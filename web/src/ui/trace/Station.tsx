@@ -4,7 +4,7 @@ import type { TraceStep } from '../../engine/api-types'
 import CutThread from './CutThread'
 import Hoop from './Hoop'
 import { through, type StepBeats } from './timeline'
-import { counts, cut, percent, probabilities, scriptOf, seconds, sentence, stations, took, type Amount } from './words'
+import { counts, cut, percent, probabilities, readable, scriptOf, seconds, sentence, stations, took, type Amount } from './words'
 
 // A measured time that counts up while the station works, then stays on the real value.
 function Clock({ step, clock, beats }: { step: TraceStep; clock: MotionValue<number>; beats: StepBeats }) {
@@ -30,11 +30,9 @@ function Bar({ amount, first, clock, beats, exact }: { amount: Amount; first: bo
 }
 
 function Technical({ step }: { step: TraceStep }) {
-  // Only a plain version number is shown for the voice; everything else is the id the server sent.
-  const model = step.product === 'Bulbul' && !/^bulbul:v\d+$/.test(step.model) ? 'bulbul' : step.model
   return (
     <dl className="trace-facts">
-      <dt>Model</dt><dd>{model}</dd>
+      <dt>Model</dt><dd>{step.model}</dd>
       <dt>Endpoint</dt><dd>{stations[step.product].endpoint}</dd>
       <dt>Time</dt><dd>{step.cached ? 'From our cache, no call made' : step.ms > 0 ? `${Math.round(step.ms)} ms, measured` : 'Not measured'}</dd>
       {counts(step).map((c) => <div key={c.key} className="trace-facts__pair"><dt>{c.label}</dt><dd>{c.value.toLocaleString('en-IN')}</dd></div>)}
@@ -70,10 +68,10 @@ export default function Station({ step, clock, beats, technical, last, hoopRef }
         <motion.div style={{ opacity: landed, y: rise }}>
           <p className="trace-station__sentence">{sentence(step)}</p>
           {/* The last output is shown large at the end of the thread, so it is not repeated here. */}
-          {step.output && (technical || !last) && <p className="trace-station__output" {...scriptOf(step.output)}>{technical ? step.output : cut(step.output, 110)}</p>}
-          {technical && <Technical step={step} />}
+          {step.output && (technical || !last) && <p className="trace-station__output" {...scriptOf(step.output)}>{technical ? step.output : cut(readable(step.output), 110)}</p>}
         </motion.div>
         {step.rejected && <CutThread reason={step.rejected} clock={clock} at={beats.work.to} />}
+        {technical && <motion.div style={{ opacity: landed }}><Technical step={step} /></motion.div>}
       </div>
     </li>
   )

@@ -18,6 +18,7 @@ export const stations: Record<Product, { name: string; verb: string; endpoint: s
 }
 
 export type Amount = { key: string; label: string; value: number }
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 const spaced = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase()
 const isCount = (key: string, value: number) => /token|count|char|second|tries|attempt|^texts$/i.test(key) || value < 0 || value > 1
 
@@ -36,12 +37,23 @@ export function counts(step: TraceStep): Amount[] {
 
 export const percent = (p: number) => `${Math.round(p * 100)}%`
 export const seconds = (ms: number) => (ms < 950 ? `${Math.max(0.1, Math.round(ms / 100) / 10)} seconds` : `${(ms / 1000).toFixed(1)} seconds`)
+// "105B and Prism, 1.1 seconds": the shortest true account of an event.
+export function brief(event: TraceEvent): string {
+  const names = [...new Set(event.steps.map((s) => stations[s.product].name))]
+  const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]
+  return `${who}, ${timeOf(event)}`
+}
+export function timeOf(event: TraceEvent): string {
+  const ms = event.steps.reduce((sum, s) => sum + (s.cached ? 0 : s.ms), 0)
+  return ms ? seconds(ms) : 'kept from earlier'
+}
 export const took = (step: TraceStep) => (step.cached ? 'kept from earlier' : step.ms > 0 ? seconds(step.ms) : '')
 
 // "Prism compared your answer with line 17 and was 91% sure."
 // "Sure" is only said when the probabilities are one choice between several, so they add up to about one.
 export function sentence(step: TraceStep): string {
-  const did = step.did.trim().replace(/[.\s]+$/, '')
+  // A check that found something wrong did not confirm it, so "checked that" would be untrue.
+  const did = step.did.trim().replace(/[.\s]+$/, '').replace(/^Checked that /, step.rejected ? 'Checked whether ' : 'Checked that ')
   const first = did.split(' ')[0]
   // Keep a leading name or acronym as it is, and lower the first letter of an ordinary verb.
   const verb = /^[A-Z][a-z]+$/.test(first) ? did[0].toLowerCase() + did.slice(1) : did
@@ -59,10 +71,11 @@ export function cameOut(steps: TraceStep[]): { step?: TraceStep; text: string } 
   const passed = made.filter((s) => !s.rejected && !steps[steps.indexOf(s) + 1]?.rejected)
   if (made.length && !passed.length) return { text: 'A check held something back here. Only what passed was shown.' }
   const step = passed[passed.length - 1] ?? [...steps].reverse().find((s) => s.output)
-  if (step?.output) return { step, text: readable(step.output) }
+  if (step?.product === 'Bulbul') return { step, text: 'The words, read aloud.' }
+  if (step?.output) return { step, text: capital(readable(step.output)) }
   // Prism writes no words, so its strongest answer is the result.
   const strongest = steps.flatMap((s) => probabilities(s).slice(0, 1)).pop()
-  if (strongest) return { text: `${strongest.label[0].toUpperCase()}${strongest.label.slice(1)}: ${percent(strongest.value)}` }
+  if (strongest) return { text: `${capital(strongest.label)}: ${percent(strongest.value)}` }
   return { text: 'Nothing was written down for this one.' }
 }
 
@@ -88,10 +101,14 @@ export function tallyWords({ calls, ms, kept }: Tally): string {
   return `${made}${time}${cache}.`
 }
 
-// Prism is often sent its facts as JSON. For the plain view the brackets and quotes go, and the words stay.
+// Models are often sent facts, and reply, as JSON. For the plain view the brackets and quotes go, and the words stay.
 export function readable(text: string): string {
-  if (!/^\s*[{[]/.test(text)) return text
-  return text.replace(/"([\w ]+)":/g, (_, key: string) => `${spaced(key)}: `).replace(/[{}[\]"]/g, '').replace(/,(?=\S)/g, ', ').replace(/\s+/g, ' ').trim()
+  if (!/^\s*[{[]/.test(text)) return text.replace(/: - /g, ': ')
+  try {
+    const values = Object.values(JSON.parse(text) as object)
+    if (values.length === 1 && typeof values[0] === 'string') return values[0] // {"question": "..."} is just a question
+  } catch { /* long ones are cut short, so they no longer parse */ }
+  return text.replace(/"([\w ]+)":\s*/g, (_, key: string) => `${spaced(key)}: `).replace(/[{}[\]"]/g, '').replace(/,(?=\S)/g, ', ').replace(/\s+/g, ' ').trim()
 }
 
 export const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, '')} …` : text)

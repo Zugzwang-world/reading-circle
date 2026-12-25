@@ -17,7 +17,8 @@ import './OwnBook.css'
 
 export default function OwnBook({ id }: { id: string }) {
   const books = useReader((s) => s.ownBooks)
-  const book = books.find((b) => b.id === id)
+  // Knots on the thread name this book as "own:id", so a link made from one of them finds it too.
+  const book = books.find((b) => b.id === id || threadId(b.id) === decodeURIComponent(id))
   if (id === 'new') return <Begin />
   if (!book) {
     return (
