@@ -14,13 +14,21 @@ export function voiceSupport(): VoiceSupport {
   return able ? 'yes' : 'unsupported'
 }
 
+// Something else that wants to hear the same microphone, such as the words that appear while the reader speaks.
+export type Listener = {
+  prepare: (context: AudioContext) => void // inside the tap, before the microphone opens
+  hear: (source: AudioNode) => Promise<void> // the recording starts when this resolves
+  flush: () => Promise<void> // the recording is about to stop
+  drop: () => void // the recording was given up
+}
+
 // First type that works: webm (Chrome, Firefox), then mp4 (iPhone), then ogg, else the browser's own choice.
 const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus']
 
 // Measures loudness for the wave on screen. It never plays or keeps the sound.
 function createMeter() {
   const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-  if (!Context) return { listen: () => {}, level: () => 0, close: () => {} }
+  if (!Context) return { context: null, listen: () => null, level: () => 0, close: () => {} }
   const context = new Context()
   // iPhone starts every AudioContext asleep and only lets a tap wake it, so this runs before the first wait.
   void context.resume().catch(() => {})
@@ -28,7 +36,12 @@ function createMeter() {
   analyser.fftSize = 1024
   const samples = new Uint8Array(analyser.fftSize)
   return {
-    listen: (stream: MediaStream) => { context.createMediaStreamSource(stream).connect(analyser) },
+    context,
+    listen: (stream: MediaStream) => {
+      const source = context.createMediaStreamSource(stream)
+      source.connect(analyser)
+      return source
+    },
     level: () => {
       analyser.getByteTimeDomainData(samples)
       let sum = 0
@@ -41,25 +54,30 @@ function createMeter() {
 }
 
 // Call this straight from a tap, or iPhone will not wake the level meter.
-export async function startRecording(maxMs: number): Promise<Recording> {
+export async function startRecording(maxMs: number, also?: Listener): Promise<Recording> {
   const meter = createMeter()
+  if (meter.context) also?.prepare(meter.context)
   let stream: MediaStream
   try {
     // One voice, close to the microphone, with the browser's own clean-up.
     stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
   } catch (err) {
+    also?.drop()
     meter.close()
     throw err
   }
   // From here on the microphone is open, so any failure has to close it again.
   const release = () => { stream.getTracks().forEach((t) => t.stop()); meter.close() }
   try {
-    meter.listen(stream)
+    const source = meter.listen(stream)
+    if (source) await also?.hear(source)
     const mimeType = TYPES.find((t) => MediaRecorder.isTypeSupported(t))
     const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
     const chunks: BlobPart[] = []
     let cancelled = false
-    const stop = () => { if (recorder.state !== 'inactive') recorder.stop() }
+    const halt = () => { if (recorder.state !== 'inactive') recorder.stop() }
+    // Whatever else is listening sends its last piece first, then the recording stops.
+    const stop = () => { if (also) void also.flush().then(halt); else halt() }
 
     const done = new Promise<Blob | null>((resolve) => {
       const limit = setTimeout(stop, maxMs)
@@ -74,8 +92,9 @@ export async function startRecording(maxMs: number): Promise<Recording> {
     // A phone call or an unplugged headset ends the track; keep what was said so far.
     stream.getTracks().forEach((t) => t.addEventListener('ended', stop))
     recorder.start()
-    return { stop, cancel: () => { cancelled = true; stop() }, level: meter.level, done }
+    return { stop, cancel: () => { cancelled = true; also?.drop(); halt() }, level: meter.level, done }
   } catch (err) {
+    also?.drop()
     release()
     throw err
   }

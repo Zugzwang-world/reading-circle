@@ -7,6 +7,7 @@ export type TraceStep = {
   product: 'Sarvam 105B' | 'Sarvam Prism' | 'Saaras' | 'Bulbul' | 'Mayura' | 'Sarvam Translate' | 'EmbeddingGemma' | 'Sarvam Vision' | 'This app'
   model: string
   did: string // plain words: "Compared your answer with line 17"
+  endpoint?: string // when it is not the product's usual one
   ms: number // measured, or 0 when the reply came from our cache
   cached?: boolean
   input?: string // short, cut to 300 characters
@@ -24,6 +25,13 @@ export type MarkRequest = { book: string; section: string; question: string; exp
 export type MarkReply = Traced & { result: MarkResult; probabilities: Record<string, number> }
 // POST /api/listen?book&section&lang  (audio bytes as the body)
 export type ListenReply = Traced & { text: string; language: string | null }
+// GET /api/live?book&section&lang, as a WebSocket: the reader's words while they are still speaking.
+// Up go binary frames of 16 kHz mono 16-bit sound, then {"event":"end"}. These come down.
+export type LiveEvent =
+  | { event: 'session.begin'; model: string; names: boolean } // names: the book's names went along
+  | { event: 'vad.speech_start' | 'vad.speech_end'; utterance_idx: number }
+  | { event: 'transcript.partial' | 'transcript.final'; utterance_idx: number; text: string }
+  | { event: 'session.end' | 'error' }
 // GET /api/speak?book&section&line&lang  -> audio/mpeg, trace in the x-trace header (encodeURIComponent JSON)
 // POST /api/speak { text, lang }         -> the same, text up to 400 characters
 export type SpeakRequest = { text: string; lang: LangCode }

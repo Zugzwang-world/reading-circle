@@ -2,7 +2,8 @@
 // On Vercel this file is not used: Vercel runs the same functions itself.
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { IncomingMessage } from 'node:http'
+import type { IncomingMessage, Server } from 'node:http'
+import type { Duplex } from 'node:stream'
 import { createServer } from 'vite'
 import type { Connect, Logger, Plugin } from 'vite'
 
@@ -31,6 +32,8 @@ const runApi = (root: string, logger: Logger, load: Load): Connect.NextHandleFun
   if (!existsSync(file)) { res.statusCode = 404; res.end('{"error":"No such function"}'); return }
   try {
     const mod = await load(file)
+    // live is a server of its own, for its socket. A plain request to it is answered by that server.
+    if (!mod.default.fetch) return void mod.default.emit('request', req, res)
     const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : new Uint8Array(await readBody(req))
     const reply: Response = await mod.default.fetch(new Request(url, { method: req.method, headers: req.headers as Record<string, string>, body }))
     res.statusCode = reply.status
@@ -44,18 +47,38 @@ const runApi = (root: string, logger: Logger, load: Load): Connect.NextHandleFun
   }
 }
 
+// api/live.ts takes a WebSocket, so upgrade requests for it are handed to the server it exports.
+// Every other upgrade, such as Vite's own for hot reload, is left alone.
+function takeSockets(httpServer: Server, root: string, logger: Logger, load: Load) {
+  httpServer.on('upgrade', async (req: IncomingMessage, socket: Duplex, head: Buffer) => {
+    if (new URL(req.url ?? '/', 'http://localhost').pathname !== '/api/live') return
+    socket.on('error', () => socket.destroy())
+    try {
+      const mod = await load(resolve(root, 'api/live.ts'))
+      mod.default.emit('upgrade', req, socket, head)
+    } catch (err) {
+      logger.error(`api/live: ${err instanceof Error ? err.message : err}`)
+      socket.destroy()
+    }
+  })
+}
+
 export function devApi(): Plugin {
   return {
     name: 'dev-api',
     configureServer(server) {
       loadKey(server.config.root)
-      server.middlewares.use(runApi(server.config.root, server.config.logger, (file) => server.ssrLoadModule(file)))
+      const load: Load = (file) => server.ssrLoadModule(file)
+      server.middlewares.use(runApi(server.config.root, server.config.logger, load))
+      if (server.httpServer) takeSockets(server.httpServer as Server, server.config.root, server.config.logger, load)
     },
     // The built page has no module loader of its own, so a small one is started just for the functions.
-    async configurePreviewServer({ config, middlewares }) {
+    async configurePreviewServer({ config, middlewares, httpServer }) {
       loadKey(config.root)
       const loader = await createServer({ root: config.root, configFile: false, appType: 'custom', cacheDir: 'node_modules/.vite-functions', optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null } })
-      middlewares.use(runApi(config.root, config.logger, (file) => loader.ssrLoadModule(file)))
+      const load: Load = (file) => loader.ssrLoadModule(file)
+      middlewares.use(runApi(config.root, config.logger, load))
+      takeSockets(httpServer as Server, config.root, config.logger, load)
     },
   }
 }

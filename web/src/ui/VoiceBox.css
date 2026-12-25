@@ -1,5 +1,8 @@
 .VoiceBox { width: 100%; font-family: var(--ui); color: var(--cotton); }
 .VoiceBox-voice { display: grid; justify-items: center; gap: 6px; }
+/* the words' three lines reach into the empty top of the thread's room, so the microphone sits little lower for them */
+.VoiceBox-voice .LiveWords { margin-bottom: -28px; }
+@media (max-height: 700px) { .VoiceBox-voice .LiveWords { height: 2lh; } }
 
 /* the thread runs the full width of the screen, whatever column the box sits in */
 .VoiceBox-stage { position: relative; width: 100%; height: 148px; display: grid; place-items: center; }

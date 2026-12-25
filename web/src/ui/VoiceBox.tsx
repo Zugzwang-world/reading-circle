@@ -8,6 +8,8 @@ import { showTrace } from '../engine/trace'
 import type { Book, LangCode, Section } from '../engine/types'
 import { Bead } from '../thread'
 import { startRecording, voiceSupport, type Recording } from '../audio/recorder'
+import { canHearLive, nothingSaid, openLive, type Live, type Said } from '../audio/live'
+import { LiveWords } from './LiveWords'
 import { Button, Icon } from './parts'
 import VoiceString, { type StringHandle } from './VoiceString'
 import './VoiceBox.css'
@@ -46,7 +48,10 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
   const [seconds, setSeconds] = useState(0)
   const [trouble, setTrouble] = useState('')
   const [unsent, setUnsent] = useState<Blob | null>(null) // a recording the server could not take yet
+  const [coming, setComing] = useState<Said>(nothingSaid) // the words so far, while the reader is speaking
   const recording = useRef<Recording | null>(null)
+  const live = useRef<Live | null>(null)
+  const tappedAt = useRef(0) // when the reader tapped to finish
   const alive = useRef(true)
   const turn = useRef(0) // goes up when the reader starts or gives up, so a late microphone is closed at once
   const field = useRef<HTMLTextAreaElement>(null)
@@ -59,7 +64,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
   useEffect(() => {
     alive.current = true
     // Leaving the screen must never leave the microphone open.
-    return () => { alive.current = false; recording.current?.cancel() }
+    return () => { alive.current = false; recording.current?.cancel(); live.current?.drop() }
   }, [])
 
   useEffect(() => {
@@ -96,15 +101,24 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     return () => { cancelAnimationFrame(frame); seen.removeEventListener('resize', look) }
   }, [phase])
 
-  async function writeDown(blob: Blob) {
+  async function writeDown(blob: Blob, early?: Live, stoppedAt = 0) {
     setPhase('writing')
     setTrouble('')
     setUnsent(null)
     try {
-      const reply = await api.listen(blob, { book: book?.id, section: section?.id, lang })
-      showTrace('Wrote down what you said', reply.trace)
+      // The words that came while the reader spoke, if they all came. If not, the recording is sent as a whole.
+      const quick = await early?.finish(stoppedAt)
       if (!alive.current) return
-      const heard = reply.text.trim()
+      let heard = quick?.text ?? ''
+      if (quick) showTrace('Wrote down what you said', [quick.step])
+      else {
+        // In a silent recording, the book's names sent as hints can come back as words nobody said.
+        const names = early?.heardNothing() ? undefined : book?.id
+        const reply = await api.listen(blob, { book: names, section: section?.id, lang })
+        showTrace('Wrote down what you said', reply.trace)
+        if (!alive.current) return
+        heard = reply.text.trim()
+      }
       if (!heard) {
         setTrouble(say('I did not catch any words. Try once more, a little closer to the phone.'))
         setPhase('ready')
@@ -131,8 +145,14 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     setTrouble('')
     setUnsent(null)
     setSeconds(0)
+    setComing(nothingSaid)
+    tappedAt.current = 0
+    const early = canHearLive()
+      ? openLive({ book: book?.id, section: section?.id, lang }, (words) => { if (alive.current && turn.current === mine) setComing(words) })
+      : undefined
+    live.current = early ?? null
     try {
-      const started = await startRecording(MAX_SECONDS * 1000)
+      const started = await startRecording(MAX_SECONDS * 1000, early)
       if (!alive.current || turn.current !== mine) return started.cancel()
       const from = performance.now()
       recording.current = started
@@ -140,12 +160,14 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
       const blob = await started.done
       recording.current = null
       if (!blob || !alive.current) return
+      const stoppedAt = tappedAt.current || performance.now()
       if (performance.now() - from < 600) {
+        early?.drop()
         setTrouble(say('That was very short. Tap, speak, then tap again when you finish.'))
         setPhase('ready')
         return
       }
-      await writeDown(blob)
+      await writeDown(blob, early, stoppedAt)
     } catch (err) {
       if (!alive.current || turn.current !== mine) return
       setTrouble(micTrouble(err))
@@ -191,6 +213,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
 
       {phase !== 'words' ? (
         <div className="VoiceBox-voice">
+          {voice && canHearLive() && <LiveWords said={phase === 'recording' || phase === 'writing' ? coming : nothingSaid} lang={lang} />}
           <div className="VoiceBox-stage">
             <VoiceString ref={string} hang={12} rider={bead} live={phase === 'recording'} busy={phase === 'writing' || phase === 'asking'} level={() => recording.current?.level() ?? 0} />
             <button
@@ -198,7 +221,11 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
               className="VoiceBox-mic"
               disabled={busy || phase === 'asking' || phase === 'writing'}
               onPointerDown={() => string.current?.pluck(0.5, phase === 'recording' ? -16 : 20)}
-              onClick={() => (phase === 'recording' ? recording.current?.stop() : void begin())}
+              onClick={() => {
+                if (phase !== 'recording') return void begin()
+                tappedAt.current = performance.now()
+                recording.current?.stop()
+              }}
               aria-label={phase === 'recording' ? say('Stop recording') : say('{label}: speak', { label })}
             >
               <span className="VoiceBox-rider" ref={bead}>

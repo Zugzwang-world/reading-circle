@@ -746,6 +746,8 @@ export const hindi: Record<string, string> = {
   'Wrote a question about this section': 'इस हिस्से पर एक सवाल लिखा',
   'Put the lines in your language': 'पंक्तियाँ आपकी भाषा में कीं',
   'Wrote down what you said': 'आपकी बात लिखी',
+  'Wrote your words down while you spoke': 'आपके बोलते-बोलते आपकी बात लिखी',
+  'Wrote your words down while you spoke, knowing the names in this book': 'आपके बोलते-बोलते आपकी बात लिखी, इस किताब के नाम जानते हुए',
   'Answered what you kept': 'आपकी रखी बात का जवाब दिया',
   'Translated this section': 'इस हिस्से का अनुवाद किया',
   'Read one line aloud': 'एक पंक्ति पढ़कर सुनाई',

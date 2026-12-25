@@ -14,10 +14,11 @@ import SpokenWords from '../handsfree/SpokenWords'
 import Strand from '../handsfree/Strand'
 import { useAwakeScreen } from '../handsfree/useAwakeScreen'
 import * as voice from '../handsfree/voice'
+import { LiveWords } from '../ui/LiveWords'
 import { AIVoice, Icon, type IconName } from '../ui/parts'
 import './HandsFree.css'
 
-const start: Scene = { turn: 'waiting', words: '', lang: 'en-IN', look: 'own', heard: null, line: 1, knots: 0, trouble: null }
+const start: Scene = { turn: 'waiting', words: '', lang: 'en-IN', look: 'own', heard: null, saying: null, line: 1, knots: 0, trouble: null }
 
 export default function HandsFree({ book, section }: { book: Book; section: Section }) {
   const lang = useReader((s) => s.lang)
@@ -76,7 +77,8 @@ export default function HandsFree({ book, section }: { book: Book; section: Sect
     return () => removeEventListener('keydown', onKey)
   })
 
-  const { turn, words, heard } = scene
+  const { turn, words, heard, saying } = scene
+  const arriving = saying && (saying.settled || saying.open) ? saying : null // the reader's words, live
   const main: { icon: IconName; words: string } =
     turn === 'waiting' ? { icon: 'play', words: say('Start') }
     : turn === 'yours' ? { icon: 'check', words: say('I have finished') }
@@ -107,13 +109,16 @@ export default function HandsFree({ book, section }: { book: Book; section: Sect
         </AnimatePresence>
         {(turn === 'yours' || turn === 'thinking') && (
           <div className="HandsFree-reply">
-            {heard && <motion.p className="HandsFree-heard" data-long={heard.text.length > 90 || undefined} lang={heard.lang} style={font} initial={arrive} animate={{ opacity: 1, y: 0 }}>{heard.text}</motion.p>}
-            {turn === 'yours' && <p className="HandsFree-turn" style={font}>{yourTurn}</p>}
+            {arriving
+              ? <LiveWords said={arriving} lang={lang} />
+              : heard && <motion.p className="HandsFree-heard" data-long={heard.text.length > 90 || undefined} lang={heard.lang} style={font} initial={arrive} animate={{ opacity: 1, y: 0 }}>{heard.text}</motion.p>}
+            {turn === 'yours' && !arriving && <p className="HandsFree-turn" style={font}>{yourTurn}</p>}
           </div>
         )}
         {turn === 'paused' && <p className="HandsFree-paused">{say('Paused. Tap anywhere to go on.')}</p>}
       </div>
-      <p className="sr-only" role="status">{turn === 'yours' ? yourTurn : turn === 'paused' ? say('Paused') : turn === 'thinking' && heard ? heard.text : scene.trouble ?? ''}</p>
+      <p className="sr-only" role="status">{turn === 'yours' ? yourTurn : turn === 'paused' ? say('Paused') : scene.trouble ?? ''}</p>
+      <p className="sr-only" role="status">{heard?.text}</p>
 
       <p className="HandsFree-voice"><AIVoice named on={turn === 'app'} /></p>
 

@@ -1,0 +1,11 @@
+/* Words arriving above the thread. Always three lines tall, so nothing around them moves. */
+.LiveWords {
+  width: 100%; max-width: 28ch; height: 3lh; margin: 0 auto; overflow: hidden;
+  font-size: var(--step-2); font-weight: 560; line-height: 1.38; text-align: start; overflow-wrap: break-word;
+}
+.LiveWords:not(:lang(en)) { line-height: 1.55; }
+.LiveWords span { color: var(--cotton); animation: LiveWords-in 240ms var(--ease-out); transition: color 240ms linear; }
+.LiveWords span[data-open] { color: var(--indigo-300); }
+/* the line above fades as it leaves */
+.LiveWords[data-older] { -webkit-mask-image: linear-gradient(transparent, black .6lh); mask-image: linear-gradient(transparent, black .6lh); }
+@keyframes LiveWords-in { from { opacity: 0; } }

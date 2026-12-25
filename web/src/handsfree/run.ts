@@ -1,5 +1,6 @@
 // One section from the first line to the next section, by ear and mouth only. Written as one plain sequence:
 // read, ask, listen, tell, keep, offer. Everything slow is asked for one step early, while something else is playing.
+import { canHearLive, openLive, type Live, type Said } from '../audio/live'
 import { api, type Spoken } from '../engine/api'
 import type { TraceStep } from '../engine/api-types'
 import { numberedLines } from '../engine/lines'
@@ -24,6 +25,7 @@ export type Scene = {
   lang: LangCode
   look: 'line' | 'own' | 'proof' // from the book, the app's own, or the line that proves the answer
   heard: { text: string; lang: LangCode } | null // what the reader just said
+  saying: Said | null // the same, as it arrives while they are still speaking
   line: number // the line being read, counted from 1
   knots: number // how many things were tied in on the way
   trouble: string | null
@@ -46,6 +48,7 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
   let held: (() => void) | null = null // set while paused
   let gate = Promise.resolve()
   let ear: EarTurn | null = null
+  let live: Live | null = null
   let stage: Stage = 'read'
   let knots = 0
   let at = Math.max(0, Math.min(lines.length - 1, from - 1))
@@ -109,24 +112,40 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
     await gate
     check()
     // The voice has finished before the microphone opens, so the app never hears itself.
-    ear = await openEar(timing).catch(() => { throw new NoMicrophone() })
+    let cameLive = false
+    const early = canHearLive()
+      ? openLive({ book: book.id, section: section.id, lang }, (words) => { if (!over && live === early) { cameLive = true; show({ saying: words }) } })
+      : undefined
+    live = early ?? null
+    ear = await openEar({ ...timing, live: early }).catch(() => { early?.drop(); throw new NoMicrophone() })
     if (over) { ear.cancel(); check() }
-    show({ turn: 'yours', heard: null })
+    show({ turn: 'yours', heard: null, saying: null })
     play('pluck')
     const heard = await ear.heard
     ear = null
     check()
-    if (!heard) return null // cancelled, to hear the question again
+    if (!heard) { show({ saying: null }); return null } // cancelled, to hear the question again
     finishedSpeakingAt = heard.voice ? heard.lastVoiceAt : 0
     show({ turn: 'thinking' })
     try {
-      const reply = await api.listen(heard.sound, { book: book.id, section: section.id, lang })
-      showTrace('Wrote down what you said', reply.trace)
+      // The words that came while they spoke, if they all came. If not, the recording is sent as a whole.
+      const quick = await early?.finish(heard.stoppedAt)
       check()
-      show({ heard: { text: reply.text, lang } })
-      return reply.text.trim().slice(0, 600) || null
+      let text = quick?.text ?? ''
+      if (quick) showTrace('Wrote down what you said', [quick.step])
+      else {
+        // In a silent recording, the book's names sent as hints can come back as words nobody said.
+        const names = early?.heardNothing() ? undefined : book.id
+        const reply = await api.listen(heard.sound, { book: names, section: section.id, lang })
+        showTrace('Wrote down what you said', reply.trace)
+        check()
+        text = reply.text
+      }
+      show({ heard: { text, lang }, saying: cameLive ? { settled: text, open: '' } : null })
+      return text.trim().slice(0, 600) || null
     } catch (err) {
       check()
+      show({ saying: null })
       if (err instanceof Error && /hear any words|was empty/.test(err.message)) return null
       throw new NoVoice()
     }
@@ -145,7 +164,7 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
       updateSection(book.id, section.id, { lineId: line.id })
       again = false
       const after = lines[at + 1]
-      const playing = hear(() => lineClip(line.id), { words: words ?? line.text, lang: words ? lineLang : book.language, look: 'line', line: line.n, heard: null })
+      const playing = hear(() => lineClip(line.id), { words: words ?? line.text, lang: words ? lineLang : book.language, look: 'line', line: line.n, heard: null, saying: null })
       lineClip(line.id).then(() => { if (after && !over) lineClip(after.id).catch(() => {}) }, () => {})
       await playing
       if (!again) at += 1
@@ -178,7 +197,7 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
       tie()
     }
     await tell(verdictWords(outcome))
-    if (proof) do { again = false; await hear(() => lineClip(proof.id), { words: proof.shown, lang: proof.shownLang, look: 'proof', heard: null }) } while (again)
+    if (proof) do { again = false; await hear(() => lineClip(proof.id), { words: proof.shown, lang: proof.shownLang, look: 'proof', heard: null, saying: null }) } while (again)
   }
   const verdictWords = (outcome: MarkResult | 'unreachable') =>
     phrase(outcome === 'not_yet' ? 'Not quite. Listen to this line again.' : verdicts[outcome].words, lang)
@@ -244,6 +263,7 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
     held?.()
     voice.stop()
     ear?.cancel()
+    live?.drop()
     for (const made of clips.values()) made.then((c) => URL.revokeObjectURL(c.url), () => {})
   }
 
@@ -271,7 +291,7 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
   async function giveUp(err: unknown) {
     const noVoice = !(err instanceof NoMicrophone)
     const p = await phrase(noVoice ? 'I cannot reach the voice just now. Here is the page, at the same line.' : 'I cannot use the microphone. Here is the page, at the same line.', lang)
-    show({ turn: 'over', words: p.text, lang: p.lang, look: 'own', trouble: p.text, heard: null })
+    show({ turn: 'over', words: p.text, lang: p.lang, look: 'own', trouble: p.text, heard: null, saying: null })
     const long = new Promise((r) => setTimeout(r, 3500))
     const said = noVoice ? voice.sayWithThePhone(p.text, p.lang) : phraseClip(p).then((c) => voice.speak(c)).catch(() => voice.sayWithThePhone(p.text, p.lang))
     await Promise.all([said, long])

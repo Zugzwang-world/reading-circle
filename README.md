@@ -43,7 +43,7 @@ In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follow
 | --- | --- | --- |
 | **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story, what a line means to someone who grew up with it, the reason for the next book, a short talk about the whole book | `question` `recap` `reflect` `continue` `gloss` `discuss` `next` `own` |
 | **Sarvam Prism** | Decides, in about a second: is the answer in the lines, does your answer agree with the text, which words of a verse does your view lean on, which part of a picture clears up your mix-up, should a sentence 105B wrote be thrown away, which of three replies stays closest to what you said, is this photo your notes or a book's page | `mark` `lean` `diagram` `handwriting` and a check inside most of the others |
-| **Saaras v4** | Writes down what you say, helped by the names in the book | `listen` |
+| **Saaras v4** | Writes down what you say, helped by the names in the book. While you speak, its realtime service sends the words back as you say them; if that line drops, the recording is sent whole instead | `live` `listen` |
 | **Bulbul v4 Flash** | Reads lines, questions and recaps aloud in 11 languages | `speak` |
 | **Sarvam Translate** | Carries the pages into your language, line by line, so every line keeps its id | `translate` |
 | **Mayura** | Carries your own words, the companion's, and a note from someone else into another language in a spoken tone. Understands Hindi and the other languages typed in English letters | `carry` `reflect` `own` `discuss` |
@@ -92,7 +92,7 @@ While changing it, use `npm run dev` (http://localhost:5173), which runs the pag
 
 ## What stays on your device
 
-Everything you say, keep and finish is stored in your browser only. There is no account and no database. Your answers and recordings go to Sarvam's API to be understood, and the app does not store them anywhere else.
+Everything you say, keep and finish is stored in your browser only. There is no account and no database. Your answers and recordings go to Sarvam's API to be understood, and the app does not store them anywhere else. While you speak, the sound goes there as you say it, so your words can appear on the screen. In a children's book the microphone is never opened.
 
 - A child's drawing is never sent and never stored.
 - A note for someone travels inside the link itself, so whoever has the link can read it and no server keeps it. Sarvam sees its words only when it is translated or read aloud.

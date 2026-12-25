@@ -34,7 +34,7 @@ function Technical({ step }: { step: TraceStep }) {
   return (
     <dl className="trace-facts">
       <dt>{say('Model')}</dt><dd>{step.model}</dd>
-      <dt>{say('Endpoint')}</dt><dd>{say(stations[step.product].endpoint)}</dd>
+      <dt>{say('Endpoint')}</dt><dd>{step.endpoint ?? say(stations[step.product].endpoint)}</dd>
       <dt>{say('Time')}</dt><dd>{step.cached ? say('From our cache, no call made') : step.ms > 0 ? say('{n} ms, measured', { n: Math.round(step.ms) }) : say('Not measured')}</dd>
       {counts(step).map((c) => <div key={c.key} className="trace-facts__pair"><dt>{c.label}</dt><dd>{c.value.toLocaleString('en-IN')}</dd></div>)}
       {step.input && <><dt>{say('Sent')}</dt><dd {...scriptOf(step.input)}>{step.input}</dd></>}
