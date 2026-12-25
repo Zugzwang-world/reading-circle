@@ -47,6 +47,19 @@ async function sound(url: string, init?: RequestInit): Promise<Spoken> {
   return spoken
 }
 
+// Several screens show the same page in the reader's language, one after another. It is asked for once while the app is
+// open, and only the first to ask is given the steps, so the panel does not tell of the same work twice.
+const pages = new Map<string, Promise<T.TranslateReply>>()
+function translate(book: string, section: string, lang: LangCode): Promise<T.TranslateReply> {
+  const key = `${book}/${section}/${lang}`
+  const had = pages.get(key)
+  if (had) return had.then((page) => ({ ...page, trace: [] }))
+  const asked = get<T.TranslateReply>('translate', { book, section, lang })
+  pages.set(key, asked)
+  asked.catch(() => pages.delete(key)) // one that failed may be asked for again
+  return asked
+}
+
 export const api = {
   question: (book: string, section: string, lang: LangCode) => get<T.QuestionReply>('question', { book, section, lang }),
   mark: (r: T.MarkRequest) => post<T.MarkReply>('mark', r),
@@ -54,7 +67,7 @@ export const api = {
     send<T.ListenReply>(`/api/listen?${query(o)}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob }),
   speakLine: (book: string, section: string, line: string, lang: LangCode) => sound(`/api/speak?${query({ book, section, line, lang })}`),
   speakText: (r: T.SpeakRequest) => sound('/api/speak', json(r)),
-  translate: (book: string, section: string, lang: LangCode) => get<T.TranslateReply>('translate', { book, section, lang }),
+  translate,
   carry: (r: T.CarryRequest) => post<T.CarryReply>('carry', r),
   recap: (r: T.RecapRequest) => post<T.RecapReply>('recap', r),
   reflect: (r: T.ReflectRequest) => post<T.ReflectReply>('reflect', r),

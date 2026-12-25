@@ -6,6 +6,8 @@
 /* phone: the folded page is above, the talk below, within reach of the thumb */
 .Say-page { order: -1; position: relative; }
 .Say[data-step='asking'] .Say-page { max-height: 19vh; overflow: hidden; -webkit-mask-image: linear-gradient(black 30%, transparent); mask-image: linear-gradient(black 30%, transparent); opacity: .7; }
+/* What it is doing, and the way on when no question comes, stay on the screen under a long page. */
+.Say[data-step='thinking'] .Say-page { max-height: 46svh; overflow: hidden; -webkit-mask-image: linear-gradient(black 72%, transparent); mask-image: linear-gradient(black 72%, transparent); }
 .Say[data-step='asking'] .Say-talk { flex: 1; display: flex; }
 .Say[data-step='checking'] .Say-page { max-height: 42svh; overflow: hidden; }
 /* the keyboard is up: the question and the field share what can still be seen */
@@ -91,7 +93,7 @@
   .Say-talk { grid-area: talk; }
   .Say-page { grid-area: page; }
   .Say-result { grid-area: result; padding-top: 28px; min-height: 210px; }
-  .Say[data-step='asking'] .Say-page { max-height: none; -webkit-mask-image: none; mask-image: none; opacity: 1; }
+  .Say:is([data-step='thinking'], [data-step='asking']) .Say-page { max-height: none; -webkit-mask-image: none; mask-image: none; opacity: 1; }
   .Say[data-step='thinking'] .Say-result, .Say[data-step='asking'] .Say-result { display: none; }
   .Say-answerbox { margin-top: 3vh; }
   .Say[data-step='verdict'] .Say-talk { align-self: end; }
