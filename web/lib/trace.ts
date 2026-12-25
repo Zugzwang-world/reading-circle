@@ -1,5 +1,6 @@
 // Small helpers for the steps every reply carries, so a reader can see exactly what Sarvam did.
 import type { TraceStep } from '../src/engine/api-types.js'
+import { dropRun, keepRun, newRun, within, type Run } from './kept.js'
 
 const MOST = 300 // characters of input or output a step may show
 
@@ -35,6 +36,7 @@ export function traceHeader(steps: TraceStep[]): Record<string, string> {
       ...s,
       input: s.input && most ? cut(s.input, most) : undefined,
       output: s.output && most ? cut(s.output, most) : undefined,
+      rejected: s.rejected && most ? cut(s.rejected, most) : undefined,
     }))
     const value = encodeURIComponent(JSON.stringify(small))
     if (value.length < 4000) return { 'x-trace': value }
@@ -45,19 +47,28 @@ export function traceHeader(steps: TraceStep[]): Record<string, string> {
 // ---- memory ----
 // Replies that are the same for every reader are kept while this server stays warm, so we never pay for one twice.
 // The promise is kept, not the value, so two readers who ask at the same moment share one call.
-const kept = new Map<string, Promise<{ trace: TraceStep[] }>>()
+// On your own computer they also outlive the server, as files: see kept.ts.
+const kept = new Map<string, { reply: Promise<{ trace: TraceStep[] }>; run: Run }>()
 const MOST_KEPT = 300
 // A reply that turned out poor can be let go, so that the next reader gets a new one.
-export const forget = (key: string) => void kept.delete(key)
+export function forget(key: string): void {
+  const had = kept.get(key)
+  if (had) dropRun(had.run)
+  kept.delete(key)
+}
 
 export async function remember<T extends { trace: TraceStep[] }>(key: string, make: () => Promise<T>): Promise<T> {
-  const had = kept.get(key) as Promise<T> | undefined
+  const had = kept.get(key)
   if (had) {
-    const reply = await had
+    const reply = (await had.reply) as T
     return { ...reply, trace: fromMemory(reply.trace) }
   }
-  const making = make()
-  kept.set(key, making)
+  const run = newRun()
+  const making = within(run, make).then(async (reply) => {
+    await keepRun(run)
+    return run.fresh ? reply : { ...reply, trace: fromMemory(reply.trace) }
+  })
+  kept.set(key, { reply: making, run })
   if (kept.size > MOST_KEPT) kept.delete(kept.keys().next().value!)
   try {
     return await making

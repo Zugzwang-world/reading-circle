@@ -3,6 +3,8 @@
 import type { TraceStep } from '../src/engine/api-types.js'
 import { numberedLines, type NumberedLine } from '../src/engine/lines.js'
 import type { Book, LangCode, Section } from '../src/engine/types.js'
+import { countCost } from './cost.js'
+import { findKept, noteFresh } from './kept.js'
 import { putNames } from './names.js'
 import { cut } from './trace.js'
 
@@ -44,7 +46,11 @@ export async function sarvamFetch(
 }
 
 // The same call for the endpoints that answer in JSON: returns the parsed reply and how long it took, or throws.
+// Work that is the same for every reader looks first whether the very same request was answered before (kept.ts).
 export async function sarvamJson(path: string, body: object | FormData): Promise<{ data: any; ms: number }> {
+  const asked = body instanceof FormData ? null : body
+  const kept: any = asked && (await findKept(path, asked))
+  if (kept) return { data: kept, ms: 0 }
   const started = Date.now()
   const res = await sarvamFetch(path, { body: body instanceof FormData ? body : JSON.stringify(body) })
   if (!res.ok) {
@@ -52,6 +58,8 @@ export async function sarvamJson(path: string, body: object | FormData): Promise
     throw new SarvamError(res.status, `Sarvam answered ${res.status} on ${path}: ${detail.slice(0, 300)}`)
   }
   const data = await res.json()
+  noteFresh(path, asked, data)
+  countCost(path, body, data)
   return { data, ms: Date.now() - started }
 }
 

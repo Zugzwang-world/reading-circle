@@ -21,6 +21,7 @@ node_modules/
 *.tsbuildinfo
 
 # Local data
+.replies/
 *.sqlite
 *.sqlite3
 *.db

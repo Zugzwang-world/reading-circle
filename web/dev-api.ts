@@ -1,6 +1,6 @@
 // Runs the functions in api/ inside `npm run dev` and `npm start`, so the whole app works locally with one command and one key.
 // On Vercel this file is not used: Vercel runs the same functions itself.
-import { existsSync, readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { IncomingMessage, Server } from 'node:http'
 import type { Duplex } from 'node:stream'
@@ -15,6 +15,20 @@ function loadKey(root: string) {
     const line = readFileSync(file, 'utf8').split('\n').find((l) => l.startsWith('SARVAM_API_KEY='))
     if (line) { process.env.SARVAM_API_KEY = line.slice(15).trim().replace(/^["']|["']$/g, ''); return }
   }
+}
+// Replies that are the same for every reader are kept in web/.replies, so opening a page twice is not paid for twice.
+// Delete the folder to start afresh. spent.log in it says about what each call cost.
+function keepReplies(root: string) {
+  process.env.KEPT_REPLIES ??= resolve(root, '.replies')
+  mkdirSync(process.env.KEPT_REPLIES, { recursive: true })
+}
+let counted = 0
+async function noteCost(name: string, root: string, logger: Logger, load: Load) {
+  const spent: number = (await load(resolve(root, 'lib/cost.ts'))).spentSoFar()
+  if (spent <= counted) return void (counted = spent)
+  logger.info(`api/${name}: about ₹${(spent - counted).toFixed(2)}, ₹${spent.toFixed(2)} since the start`)
+  appendFileSync(resolve(process.env.KEPT_REPLIES!, 'spent.log'), `${new Date().toISOString()} ${name} ${(spent - counted).toFixed(4)}\n`)
+  counted = spent
 }
 const readBody = (req: IncomingMessage) =>
   new Promise<Buffer>((done, fail) => {
@@ -39,6 +53,7 @@ const runApi = (root: string, logger: Logger, load: Load): Connect.NextHandleFun
     res.statusCode = reply.status
     reply.headers.forEach((v, k) => res.setHeader(k, v))
     res.end(Buffer.from(await reply.arrayBuffer()))
+    await noteCost(name, root, logger, load).catch(() => {}) // the count must never get in the way of a reply
   } catch (err) {
     logger.error(`api/${name}: ${err instanceof Error ? err.message : err}`)
     res.statusCode = 500
@@ -68,6 +83,7 @@ export function devApi(): Plugin {
     name: 'dev-api',
     configureServer(server) {
       loadKey(server.config.root)
+      keepReplies(server.config.root)
       const load: Load = (file) => server.ssrLoadModule(file)
       server.middlewares.use(runApi(server.config.root, server.config.logger, load))
       if (server.httpServer) takeSockets(server.httpServer as Server, server.config.root, server.config.logger, load)
@@ -75,6 +91,7 @@ export function devApi(): Plugin {
     // The built page has no module loader of its own, so a small one is started just for the functions.
     async configurePreviewServer({ config, middlewares, httpServer }) {
       loadKey(config.root)
+      keepReplies(config.root)
       const loader = await createServer({ root: config.root, configFile: false, appType: 'custom', cacheDir: 'node_modules/.vite-functions', optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null } })
       const load: Load = (file) => loader.ssrLoadModule(file)
       middlewares.use(runApi(config.root, config.logger, load))
