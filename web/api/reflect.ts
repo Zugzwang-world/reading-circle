@@ -23,21 +23,22 @@ const SYSTEM = [
   'Reply with a JSON object: reply, line_number (the one line you connected to).',
 ].join(' ')
 const SCRIPTURE = [
-  'This is scripture, and people read it in many ways. Never say what a verse means, what it teaches, or whose reading is right.',
-  'Point to the words of the line and ask what they are to the reader.',
+  'This is scripture, and people read it in many ways, so your reply says nothing at all about the verses: not what one says, means or teaches, and not whose reading is right.',
+  'First only their thought, said back as theirs, in one short sentence. Then the question, which is about their own life. The line you chose stands on the page beside your words.',
 ].join(' ')
 
 const EXAMPLE = {
   user: [
-    'Reply in English.',
     'Book: "An example"',
     '[1] Meera found a stray kitten under the bench at the station.',
     '[2] It was shivering, and nobody else had stopped.',
     '[3] She let her train go and wrapped the kitten in her scarf.',
     'The reader said: I would have caught the train, honestly',
+    'Reply in English, in its own script.',
   ].join('\n'),
   reply: { reply: 'You would have been on that train, and Meera let hers go. What is worth missing a train for, to you?', line_number: 3 },
 }
+const SCRIPTURE_EXAMPLE = { ...EXAMPLE, reply: { reply: 'You would have caught that train. What is worth missing a train for, to you?', line_number: 3 } }
 const PRAISE = /\b(great|good|wonderful|excellent|brilliant|amazing|insightful|lovely|beautiful|interesting|thoughtful)\s+(point|thought|question|observation|insight|reflection|way)\b/i
 
 export default serve({
@@ -52,15 +53,15 @@ export default serve({
     const trace: TraceStep[] = []
 
     for (let round = 0; round < ROUNDS; round++) {
-      const { value, step } = await askJson({
+      const written = await askJson({
         did: 'Tied your thought to a line and asked you something back',
         system: isScripture ? `${SYSTEM} ${SCRIPTURE}` : SYSTEM,
-        example: EXAMPLE,
+        example: isScripture ? SCRIPTURE_EXAMPLE : EXAMPLE,
         user: [
-          `Reply in ${language}, in its own script.`,
           `Book: "${book.title}"`,
           ...lines.map((l) => `[${l.n}] ${l.text}`),
           `The reader said: ${thought.replace(/\s+/g, ' ')}`,
+          `Reply in ${language}, in its own script.`, // last, or a page of English pulls the reply into English
         ].join('\n'),
         temperature: 0.6,
         check(raw) {
@@ -71,7 +72,14 @@ export default serve({
           if (PRAISE.test(text)) throw new Error('it praised instead of listening')
           return { text, line: lines.find((l) => l.n === Number(String(raw.line_number).match(/\d+/)?.[0])) }
         },
+      }).catch((err) => {
+        // Sarvam out of reach is told to the reader. Replies we could not use only mean the plain question below.
+        if (!(err instanceof Error) || !err.message.startsWith('No usable reply')) throw err
+        console.error(err.message) // it says what was wrong with the replies, never what the reader said
+        return null
       })
+      if (!written) break
+      const { value, step } = written
       step.input = cut(thought)
       step.output = cut(value.text)
       trace.push(step)

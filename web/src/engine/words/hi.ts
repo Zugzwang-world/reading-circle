@@ -605,6 +605,7 @@ export const hindi: Record<string, string> = {
   'The voice did not come through. You can type here.': 'आवाज़ नहीं आ पाई। आप यहाँ लिख सकते हैं।',
   'Say it instead': 'बोलकर बताएँ',
   'It could not be carried over just now.': 'अभी इसका अनुवाद नहीं हो पाया।',
+  'Translated by Sarvam': 'अनुवाद Sarvam का है',
   'Translated by AI, by Sarvam. Tap {language} for their own words.': 'अनुवाद Sarvam के AI का है। उनके अपने शब्दों के लिए {language} दबाएँ।',
   'An AI translation, and it may have the meaning wrong. Their own words are the ones to trust.': 'यह AI का अनुवाद है और इसमें मतलब ग़लत हो सकता है। भरोसा उनके अपने शब्दों पर करें।',
   'On its way into your language': 'आपकी भाषा में आ रही है',
