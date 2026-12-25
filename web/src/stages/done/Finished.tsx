@@ -10,6 +10,7 @@ import { Button, Icon } from '../../ui/parts'
 import NextBooks from './NextBooks'
 import SaidThread from './SaidThread'
 import BookTalk from './BookTalk'
+import { Procession } from '../../moments/children/Procession'
 import { savePicture } from './picture'
 import { keptIn } from './words'
 import type { Said } from './words'
@@ -52,6 +53,7 @@ export default function Finished({ book, section, said, woven, open }: { book: B
         <p>{clothLine(eveningsOf(reader, book.id, section.id).length, knots)}</p>
         <Button tone="quiet" onClick={save} disabled={saving === 'saving'}><Icon name="share" /> {say({ idle: 'Save it as a picture', saving: 'Drawing it', saved: 'Saved', failed: 'It did not save. Try again' }[saving])}</Button>
       </motion.div>
+      {book.kind === 'children' && ready && <div className="finished-drawings"><Procession book={book} /></div>}
       <BookTalk key={lang} book={book} section={section} lang={lang} show={ready} onOver={() => setTalked(true)} onSkip={() => next.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })} />
       {/* After the talk the next book is looked for again, because what they just said is a better reason. */}
       <div ref={next}><NextBooks key={talked ? 'talked' : 'finished'} finished={book} from={section} show={ready} /></div>

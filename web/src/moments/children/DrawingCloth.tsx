@@ -1,15 +1,16 @@
 // The cloth a child draws on. Three canvases: the plain weave, the stitches, and the border woven in at the end.
-import { useEffect, useLayoutEffect, useRef } from 'react'
+// Whatever is passed as children lies between the stitches and the border.
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { INSIDE, paintBorder, paintCloth, paintPiece, paintStitches } from './paint'
 import { Needle, widths, type Dye, type Piece, type Sewn, type StampName, type Width } from './stitches'
 
 export const SHAPE = 4 / 5 // width over height, the same on every screen so the saved picture matches
 
 export type Tool = { dye: Dye; width: Width; stamp: StampName | null }
-type Props = { pieces: Piece[]; tool: Tool; finished: boolean; still: boolean; onAdd: (piece: Piece) => void; label: string }
+type Props = { pieces: Piece[]; tool: Tool; finished: boolean; still: boolean; onAdd: (piece: Piece) => void; label: string; lifted: boolean; children?: ReactNode } // lifted: the stitches have left the cloth
 const WEAVING = 1900
 
-export function DrawingCloth({ pieces, tool, finished, still, onAdd, label }: Props) {
+export function DrawingCloth({ pieces, tool, finished, still, onAdd, label, lifted, children }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const weave = useRef<HTMLCanvasElement>(null)
   const sheet = useRef<HTMLCanvasElement>(null)
@@ -97,9 +98,11 @@ export function DrawingCloth({ pieces, tool, finished, still, onAdd, label }: Pr
   }
 
   return (
-    <div ref={box} className="children-drawing" data-finished={finished || undefined} role="img" aria-label={label}
+    <div ref={box} className="children-drawing" data-finished={finished || undefined} role={finished ? 'group' : 'img'} aria-label={label}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>
-      <canvas ref={weave} /><canvas ref={sheet} className="children-drawing-sheet" style={{ transform: finished ? `scale(${INSIDE})` : undefined }} /><canvas ref={border} />
+      <canvas ref={weave} /><canvas ref={sheet} className="children-drawing-sheet" style={{ transform: finished ? `scale(${INSIDE})` : undefined, visibility: lifted ? 'hidden' : undefined }} />
+      {children}
+      <canvas ref={border} />
     </div>
   )
 }

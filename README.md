@@ -21,7 +21,7 @@ At the end of a book you talk it over: three short turns that start from somethi
 | Scripture | One verse, many readers. Say what it says to you, and the words you lean on grow. Then see how real people, with names, dates and sources, read the same verse. The app never says what a verse means or who is right |
 | Novel | Pick whose side you are on, then steer what happens next. It is labelled as written by you and Sarvam, not by the author |
 | Textbook | A picture of exactly what you did not understand |
-| Children's story | The child draws what they saw while an adult holds the phone. The drawing stays on the phone |
+| Children's story | The child draws what they saw while an adult holds the phone. Then the drawing gets up and walks into the story. It is never sent or stored, and is gone when the app closes unless an adult saves it |
 | A story in its own language | What a line really means to someone who grew up with it |
 | Self-help and money | Try one small thing, then come back and say what happened |
 

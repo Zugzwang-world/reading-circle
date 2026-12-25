@@ -1,0 +1,9 @@
+/* A long strip of the same cotton the drawings were made on. They come in from under its border. */
+.procession { width: 100%; max-width: 1040px; margin: 0 auto; display: grid; gap: 14px; }
+.procession h2 { font-size: var(--step-2); font-weight: 700; font-stretch: 90%; line-height: 1.14; }
+.procession-strip { position: relative; overflow: hidden; border-radius: 6px; background: var(--cotton); box-shadow: 0 14px 34px var(--indigo-950); }
+.procession-strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.procession-strip button { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; border-radius: 14px; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.procession-strip button:focus-visible { outline: 3px solid var(--indigo-500); outline-offset: 2px; }
+.procession-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 48px; }
+.procession-ask p { color: var(--indigo-100); }

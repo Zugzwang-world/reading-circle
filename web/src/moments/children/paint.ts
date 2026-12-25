@@ -1,5 +1,5 @@
 // Draws the cloth, the stitches, the stamps and the border on a canvas. Used for the screen and for the saved picture.
-import { seams, stamps, type Dye, type Piece, type Stitch } from './stitches'
+import { seams, stamps, type Dye, type Piece, type Stamped, type Stitch } from './stitches'
 
 const paints = new Map<string, string>()
 // The dyes live in the app's stylesheet, so the drawing always uses the same colours as the rest of the app.
@@ -10,12 +10,13 @@ export function paint(name: string): string {
 }
 type Ctx = CanvasRenderingContext2D
 
-export function paintCloth(c: Ctx, w: number, h: number) {
+// size: how wide the cloth would be if it were the one the child draws on, so a long strip has the same weave.
+export function paintCloth(c: Ctx, w: number, h: number, size = w) {
   c.fillStyle = paint('cotton')
   c.fillRect(0, 0, w, h)
   c.strokeStyle = paint('cotton-line')
-  c.lineWidth = Math.max(0.5, w / 900)
-  const step = w / 90
+  c.lineWidth = Math.max(0.5, size / 900)
+  const step = size / 90
   c.globalAlpha = 0.34
   c.beginPath()
   for (let x = step / 2; x < w; x += step) { c.moveTo(x, 0); c.lineTo(x, h) }
@@ -47,14 +48,19 @@ export function paintStitches(c: Ctx, w: number, dye: Dye, list: Stitch[]) {
 const shapes = new Map<string, Path2D>()
 export function paintPiece(c: Ctx, w: number, piece: Piece) {
   if (piece.kind === 'line') return paintStitches(c, w, piece.dye, piece.stitches)
-  const shape = shapes.get(piece.shape) ?? new Path2D(stamps[piece.shape])
-  shapes.set(piece.shape, shape)
   const size = (piece.size * w) / 100
   c.save()
   c.translate(piece.x * w, piece.y * w)
   c.rotate(piece.turn)
   c.scale(size, size)
   c.translate(-50, -50)
+  paintStamp(c, piece)
+  c.restore()
+}
+// One stamp in its own 100 by 100 box. Whoever calls this has already moved the canvas to where it goes.
+export function paintStamp(c: Ctx, piece: Stamped) {
+  const shape = shapes.get(piece.shape) ?? new Path2D(stamps[piece.shape])
+  shapes.set(piece.shape, shape)
   c.fillStyle = c.strokeStyle = paint(piece.dye)
   c.lineJoin = 'round'
   c.lineWidth = 5
@@ -65,7 +71,8 @@ export function paintPiece(c: Ctx, w: number, piece: Piece) {
   c.setLineDash([4.5, 4.5])
   c.globalAlpha = 0.85
   c.stroke(new Path2D(seams[piece.shape] ?? stamps[piece.shape]))
-  c.restore()
+  c.setLineDash([])
+  c.globalAlpha = 1
 }
 
 // The border goes around the drawing, never over it: the finished drawing is drawn at this share of the cloth.
@@ -73,8 +80,9 @@ export const INSIDE = 0.81
 
 // A woven border like the edge of a sari: a madder band, temple points facing in, and a turmeric line.
 // done, 0 to 1, is how much of the way round it has been woven, starting at the top left.
-export function paintBorder(c: Ctx, w: number, h: number, done: number) {
-  const band = w * 0.062, tooth = w * 0.036
+// size sets how broad it is: the cloth's width, unless the cloth is a long strip.
+export function paintBorder(c: Ctx, w: number, h: number, done: number, size = w) {
+  const band = size * 0.062, tooth = size * 0.036
   const sides = [[0, 0, w, 0], [w, 0, h, 1], [w, h, w, 2], [0, h, h, 3]] as const
   let left = done * (w * 2 + h * 2)
   const corners: (readonly [number, number])[] = []
