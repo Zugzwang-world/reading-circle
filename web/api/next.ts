@@ -9,7 +9,7 @@ import { nearestBooks, type Near } from '../lib/embed.js'
 import { decide } from '../lib/prism.js'
 import { readJson, readLang, serve } from '../lib/request.js'
 import { json, translateLines } from '../lib/sarvam.js'
-import { cut } from '../lib/trace.js'
+import { named, quoted } from '../lib/trace.js'
 
 const PICKS = 3
 const LOOK_AT = 6 // the nearest books, among which Prism looks for real links
@@ -40,10 +40,8 @@ export default serve({
     const forTheChild = getBook(String(body.finished))?.kind === 'children' ? near.filter((n) => n.book.kind === 'children') : []
     const top = [...new Set([...forTheChild, ...linked, ...nearest])].slice(0, PICKS)
     const hook = (n: Near) => n.book.hook + (/[.?!]$/.test(n.book.hook) ? '' : '.')
-    const inEnglish = top.map((n) => written.get(n) ?? (forTheChild.includes(n) ? `Another story to read aloud and draw. ${hook(n)}` : linked.includes(n) ? hook(n) : `Something different after that. ${hook(n)}`))
-    const carried = await inLanguage(inEnglish, lang, trace)
-    // Without a written reason, the reader's own words stand beside the plain truth, uncarried and unchanged.
-    const reasons = top.map((n, i) => (written.has(n) ? carried[i] : `“${cut(n.thought, 90)}” ${carried[i]}`))
+    const inEnglish = top.map((n) => written.get(n) ?? (forTheChild.includes(n) ? `Another story to read aloud and draw. ${hook(n)}` : linked.includes(n) ? `Close to what you said. ${hook(n)}` : `Something quite different next. ${hook(n)}`))
+    const reasons = await inLanguage(inEnglish, lang, trace)
     return json({ picks: top.map((n, i) => ({ book: n.book.id, reason: reasons[i], score: n.score })), trace } satisfies NextReply)
   },
 })
@@ -63,6 +61,7 @@ async function findLinks(nearest: Near[], trace: TraceStep[]): Promise<Near[]> {
     ),
     'Looked for a real link between your words and each book',
   )
+  named(step, Object.fromEntries(nearest.map((n, i) => [`book ${i + 1}`, `a link to ${quoted(n.book.title)}`])))
   trace.push(step)
   return nearest.filter((_, i) => (answers[`book ${i + 1}`].noul ?? 0) >= LINKED_AT)
 }
@@ -127,6 +126,7 @@ async function writeReasons(linked: Near[], trace: TraceStep[]): Promise<Map<Nea
       ),
       'Checked each reason against your words and the book',
     )
+    named(checked, Object.fromEntries(waiting.map((n, i) => [`book ${i + 1}`, `the reason for ${quoted(n.book.title)} is honest`])))
     trace.push(step, checked)
     const dropped: string[] = []
     waiting.forEach((n, i) => {

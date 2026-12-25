@@ -7,7 +7,7 @@ import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { decide } from '../lib/prism.js'
 import { englishName, findSection, readJson, readLang, readText, serve } from '../lib/request.js'
 import { json, translateSpeech } from '../lib/sarvam.js'
-import { cut } from '../lib/trace.js'
+import { cut, named } from '../lib/trace.js'
 
 const ROUNDS = 2
 
@@ -108,6 +108,7 @@ export default serve({
         'Checked that the reply stays in this section and judges nothing',
       )
       check.input = cut(value.text)
+      named(check, { 'manner: repeats': 'gives your words back', 'manner: judges': 'judges you', 'manner: explains': 'says what the text means' })
       trace.push(check)
       const strays = answers['goes past the section'].noul ?? 1
       const listens = answers.manner.probabilities?.repeats ?? 0

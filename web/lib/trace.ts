@@ -15,7 +15,10 @@ export function named(step: TraceStep, names: Record<string, string>): void {
   const out: Record<string, number> = {}
   for (const [id, value] of Object.entries(step.numbers ?? {})) {
     const name = names[id] ?? id
-    out[name in out ? `${name} (${id})` : name] = value
+    // Two answers can open with the same words. A small number keeps both bars.
+    let own = name
+    for (let n = 2; own in out; n++) own = `${name} (${n})`
+    out[own] = value
   }
   step.numbers = out
 }

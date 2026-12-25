@@ -22,7 +22,7 @@ export default function CutThread({ reason, clock, at }: { reason: string; clock
           <motion.path d="M54 17 C66 12 76 24 90 16" style={{ pathLength }} />
         </motion.g>
       </motion.svg>
-      <motion.p style={{ opacity: words }}><strong>{say('Our check cut this thread.')}</strong> {reason}</motion.p>
+      <motion.p style={{ opacity: words }}><strong>{say('Our check cut this thread.')}</strong> {reason.replace(/(?<=[a-z])_(?=[a-z])/g, ' ')}</motion.p>
     </div>
   )
 }

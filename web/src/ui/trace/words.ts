@@ -1,5 +1,6 @@
 // Turns the steps the server recorded into words and numbers a reader can follow.
 // Nothing here is guessed: every value shown comes from a step.
+import { waitOf, type Span } from '../../engine/api'
 import type { TraceStep } from '../../engine/api-types'
 import type { TraceEvent } from '../../engine/trace'
 import { say } from '../../engine/words'
@@ -22,8 +23,11 @@ export const stations: Record<Product, { name: string; verb: string; endpoint: s
 
 export type Amount = { key: string; label: string; value: number }
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-const spaced = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase()
-const isCount = (key: string, value: number) => /token|count|char|second|tries|attempt|^texts$/i.test(key) || value < 0 || value > 1
+// Most numbers arrive already named for what they are about. A bare id such as not_yet is spelled out.
+const spaced = (key: string) => (/\s/.test(key) ? key : key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase())
+// The counts are few and known. A name can hold any words at all, so it is never guessed from those.
+const COUNTS = new Set(['tokens read', 'tokens written', 'texts', 'words checked', 'updateCount'])
+const isCount = (key: string, value: number) => COUNTS.has(key) || value < 0 || value > 1 || /^\w*(count|tries|attempts)$/i.test(key)
 
 // `numbers` holds probabilities (0 to 1) and counts such as tokens. Only the first kind is drawn as bars.
 export function probabilities(step: TraceStep): Amount[] {
@@ -46,8 +50,27 @@ export function brief(event: TraceEvent): string {
   const who = names.length > 1 ? say('{first} and {last}', { first: names.slice(0, -1).join(', '), last: names[names.length - 1] }) : names[0]
   return `${who}, ${timeOf(event)}`
 }
+
+// Stretches of waiting, with any that overlap joined into one.
+function merged(spans: Span[]): Span[] {
+  const out: Span[] = []
+  for (const span of [...spans].sort((a, b) => a.from - b.from)) {
+    const last = out[out.length - 1]
+    if (last && span.from <= last.to) last.to = Math.max(last.to, span.to)
+    else out.push({ ...span })
+  }
+  return out
+}
+const lengthOf = (spans: Span[]) => spans.reduce((sum, s) => sum + s.to - s.from, 0)
+// What was waited for in these steps. A step this phone timed itself has no request of its own, so its time is added.
+function waitsIn(steps: TraceStep[]) {
+  const made = steps.filter((s) => !s.cached && s.ms > 0)
+  return { spans: made.flatMap((s) => waitOf(s) ?? []), loose: made.reduce((sum, s) => sum + (waitOf(s) ? 0 : s.ms), 0) }
+}
 export function timeOf(event: TraceEvent): string {
-  const ms = event.steps.reduce((sum, s) => sum + (s.cached ? 0 : s.ms), 0)
+  if (event.ahead) return say('kept from earlier')
+  const { spans, loose } = waitsIn(event.steps)
+  const ms = lengthOf(merged(spans)) + loose
   return ms ? seconds(ms) : say('kept from earlier')
 }
 export const took = (step: TraceStep) => (step.cached ? say('kept from earlier') : step.ms > 0 ? seconds(step.ms) : '')
@@ -75,44 +98,47 @@ export function cameOut(steps: TraceStep[]): { step?: TraceStep; text: string } 
   if (made.length && !passed.length) return { text: say('A check held something back here. Only what passed was shown.') }
   const step = passed[passed.length - 1] ?? [...steps].reverse().find((s) => s.output)
   if (step?.product === 'Bulbul') return { step, text: say('The words, read aloud.') }
-  if (step?.output) return { step, text: capital(readable(step.output)) }
+  const words = step?.output && readable(step.output) // empty when a model replied with numbers alone
+  if (words) return { step, text: capital(words) }
   // Prism writes no words, so its strongest answer is the result.
   const strongest = steps.flatMap((s) => probabilities(s).slice(0, 1)).pop()
   if (strongest) return { text: `${capital(say(strongest.label))}: ${percent(strongest.value)}` }
   return { text: say('Nothing was written down for this one.') }
 }
 
-export type Tally = { calls: number; ms: number; kept: number; lastId: number }
-export const emptyTally: Tally = { calls: 0, ms: 0, kept: 0, lastId: 0 }
+export type Tally = { calls: number; spans: Span[]; loose: number; kept: number; lastId: number }
+export const emptyTally: Tally = { calls: 0, spans: [], loose: 0, kept: 0, lastId: 0 }
 // The trace keeps its last 40 events, so the session's totals are added up as events arrive.
 export function addToTally(tally: Tally, events: TraceEvent[]): Tally {
   const fresh = events.filter((e) => e.id > tally.lastId)
   if (!fresh.length) return tally
   const steps = fresh.flatMap((e) => e.steps).filter((s) => s.product !== 'This app') // the tally is of calls to Sarvam
   const made = steps.filter((s) => !s.cached)
+  const waits = waitsIn(fresh.filter((e) => !e.ahead).flatMap((e) => e.steps).filter((s) => s.product !== 'This app'))
   return {
     calls: tally.calls + made.length,
-    ms: tally.ms + made.reduce((sum, s) => sum + s.ms, 0),
+    spans: merged([...tally.spans, ...waits.spans]),
+    loose: tally.loose + waits.loose,
     kept: tally.kept + (steps.length - made.length),
     lastId: fresh[fresh.length - 1].id,
   }
 }
-export function tallyWords({ calls, ms, kept }: Tally): string {
+export function tallyWords({ calls, spans, loose, kept }: Tally): string {
   const made = !calls ? '{n} calls to Sarvam since you opened the app.'
     : calls === 1 ? '1 call to Sarvam since you opened the app, {time} in all.' : '{n} calls to Sarvam since you opened the app, {time} in all.'
   const cache = !kept ? '' : ` ${say(kept === 1 ? '1 more was kept from earlier.' : '{n} more were kept from earlier.', { n: kept })}`
-  return say(made, { n: calls, time: seconds(ms) }) + cache
+  return say(made, { n: calls, time: seconds(lengthOf(spans) + loose) }) + cache
 }
 
-// Models are often sent facts, and reply, as JSON. For the plain view the brackets and quotes go, and the words stay.
+// Models are sent facts, and reply, as JSON. The plain view keeps the words and drops the names they were filed under.
 export function readable(text: string): string {
   if (/^[a-z]+(_[a-z]+)+$/.test(text)) return text.replace(/_/g, ' ') // a label such as not_yet
-  if (!/^\s*[{[]/.test(text)) return text.replace(/: - /g, ': ')
-  try {
-    const values = Object.values(JSON.parse(text) as object)
-    if (values.length === 1 && typeof values[0] === 'string') return values[0] // {"question": "..."} is just a question
-  } catch { /* long ones are cut short, so they no longer parse */ }
-  return text.replace(/"([\w ]+)":\s*/g, (_, key: string) => `${spaced(key)}: `).replace(/[{}[\]"]/g, '').replace(/,(?=\S)/g, ', ').replace(/\s+/g, ' ').trim()
+  // The model that places texts is told what each one is for. Those openings are not anybody's words.
+  const plain = text.replace(/task: search result \| query: /g, '').replace(/title: (.*?) \| text: /g, '$1. ')
+  if (!/^\s*[{[]/.test(plain)) return plain.replace(/: - /g, ': ')
+  // Every quoted string that is not a name. Long ones are cut short, so this cannot wait for the whole to parse.
+  const strings = [...plain.matchAll(/"((?:[^"\\]|\\.)*)(?:"(\s*:)?|\\?$)/g)].filter((m) => !m[2]).map((m) => m[1].replace(/\\n/g, ' ').replace(/\\(.)/g, '$1').trim())
+  return strings.filter(Boolean).join(' · ')
 }
 
 export const cut = (text: string, max: number) => (text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, '')} …` : text)

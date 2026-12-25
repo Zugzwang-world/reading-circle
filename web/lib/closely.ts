@@ -8,7 +8,7 @@ import { mayBeMixed } from './mixed.js'
 import { decide, type PrismQuestion } from './prism.js'
 import { englishName } from './request.js'
 import { translateOne, translateSpeech } from './sarvam.js'
-import { cut } from './trace.js'
+import { cut, named, quoted } from './trace.js'
 
 const SYSTEM = [
   'You translate a short personal note that one person left for someone close to them.',
@@ -57,6 +57,11 @@ export async function carryClosely(text: string, from: LangCode, to: LangCode): 
   }
   try {
     const { answers, step } = await decide({ original: text, ...Object.fromEntries(tries.map((t, i) => [name(i), t.text])) }, questions, 'Checked every translation against the words themselves')
+    // Each try is from a different model, so its name tells two much the same translations apart.
+    named(step, Object.fromEntries(tries.flatMap((t, i) => {
+      const whose = `${t.step.product}’s ${quoted(t.text, 32)}`
+      return [[`${name(i)}: changes the meaning`, `${whose} changes the meaning`], [`closest: ${name(i)}`, `closest: ${whose}`]]
+    })))
     trace.push(step)
     const judged = tries
       .map((t, i) => ({ text: t.text, by: t.step.product, changes: answers[`${name(i)}: changes the meaning`].noul ?? 1, close: answers.closest?.probabilities?.[name(i)] ?? 1 }))

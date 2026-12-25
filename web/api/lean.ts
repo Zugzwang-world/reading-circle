@@ -5,7 +5,7 @@ import type { LeanReply } from '../src/engine/api-types.js'
 import { decide, type PrismQuestion } from '../lib/prism.js'
 import { Problem, findSection, readJson, readText, serve } from '../lib/request.js'
 import { json } from '../lib/sarvam.js'
-import { fromMemory } from '../lib/trace.js'
+import { fromMemory, named, quoted } from '../lib/trace.js'
 
 // The readings printed in the app are the same for everyone, so their numbers are worked out once.
 // What a reader says is never kept here.
@@ -51,6 +51,7 @@ export default serve({
       Object.fromEntries(verse.phrases.map((p) => [p.id, question(p.text)])),
       'Weighed which words of the verse this reading leans on',
     )
+    named(step, Object.fromEntries(verse.phrases.map((p) => [p.id, quoted(p.text)])))
     const leaning = lift(verse.phrases.map((p) => stretch(answers[p.id].noul ?? 0)))
     const weights = Object.fromEntries(verse.phrases.map((p, i) => [p.id, leaning[i]]))
     const reply: LeanReply = { weights, trace: [step] }

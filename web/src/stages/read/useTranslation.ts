@@ -26,7 +26,8 @@ function ask(book: string, section: string, lang: LangCode) {
   const page = fetchOnce(book, section, lang)
   if (!page.told) {
     page.told = true
-    page.reply.then((r) => showTrace('Translated this section', r.trace), () => {})
+    const asked = performance.now()
+    page.reply.then((r) => showTrace('Translated this section', r.trace, asked), () => {})
   }
   return page.reply
 }
