@@ -1,6 +1,7 @@
 // Draws their finished cloth as a picture to keep or send: 1080 by 1350, made on the device and never uploaded.
 import type { Book, Thought } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
+import { say, wordsLang } from '../../engine/words'
 
 const W = 1080
 const H = 1350
@@ -27,7 +28,10 @@ export async function drawPicture({ cloth, book, kept }: { cloth: HTMLElement | 
   const style = getComputedStyle(cloth ?? document.documentElement)
   const dye = (name: string) => style.getPropertyValue(name).trim()
   const font = kept ? languageOf(kept.lang).font : 'Anek Latin Variable'
-  await Promise.all([document.fonts.load(`700 60px '${font}'`, kept?.text), document.fonts.load("760 60px 'Anek Latin Variable'")])
+  const maker = say('Woven with Reading Circle')
+  // The title and the last line may each be in another script, and a canvas only uses fonts that are already loaded.
+  const titleFont = languageOf(book.language).font, makerFont = languageOf(wordsLang()).font
+  await Promise.all([document.fonts.load(`700 60px '${font}'`, kept?.text), document.fonts.load("760 60px 'Anek Latin Variable'"), document.fonts.load(`640 38px '${titleFont}'`, book.title), document.fonts.load(`440 30px '${makerFont}'`, maker)])
 
   // The cloth itself, exactly as it is on the screen.
   c.fillStyle = dye('--dye')
@@ -68,11 +72,11 @@ export async function drawPicture({ cloth, book, kept }: { cloth: HTMLElement | 
   c.font = `700 ${size}px '${font}', sans-serif`
   lines.forEach((text, i) => c.fillText(text, left + 128, top + 105 + size * (0.82 + i * 1.2)))
   const under = top + 105 + lines.length * size * 1.2 + 74
-  c.font = "640 38px 'Anek Latin Variable', sans-serif"
+  c.font = `640 38px 'Anek Latin Variable', '${titleFont}', sans-serif`
   c.fillText(kept ? book.title : book.author, left + 128, under)
   c.fillStyle = dye('--ink-soft')
-  c.font = "440 30px 'Anek Latin Variable', sans-serif"
-  c.fillText('Woven with Reading Circle', left + 128, under + 46)
+  c.font = `440 30px 'Anek Latin Variable', '${makerFont}', sans-serif`
+  c.fillText(maker, left + 128, under + 46)
 
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The picture did not draw'))), 'image/png'))
 }

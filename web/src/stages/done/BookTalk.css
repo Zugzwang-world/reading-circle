@@ -1,0 +1,78 @@
+/* the talk about a finished book: the reader's side on the right, the book's side on the left, one thread between them */
+.talk { position: relative; max-width: 1120px; margin: 0 auto; padding: 0 22px 76px; opacity: 0; transition: opacity var(--slow); }
+.talk[data-show] { opacity: 1; }
+.talk-thread { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.talk-knot { display: block; width: 28px; height: 28px; }
+
+.talk-head { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 14px; }
+.talk-head .talk-knot { margin-top: 4px; }
+.talk-head h2 { font-size: var(--step-4); font-weight: 780; font-stretch: 82%; line-height: .96; letter-spacing: -.018em; }
+.talk-head p { max-width: 34ch; margin: 14px 0 20px; font-size: var(--step-1); line-height: 1.38; color: var(--indigo-100); text-wrap: pretty; }
+.talk-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* every crossing of the thread gets this much air above the words it runs to */
+.talk-pulls { margin: 0; padding: 0; list-style: none; }
+/* a new line comes up under the end of their own words, so the two are seen together */
+.talk-pull .talk-line { scroll-margin-top: 64px; }
+.talk-mine { display: grid; grid-template-columns: 1fr 28px; gap: 14px; padding-top: 72px; }
+.talk-mine .talk-knot { grid-column: 2; grid-row: 1; }
+.talk-mine .talk-rise { grid-column: 1; grid-row: 1; padding-left: 26px; }
+.talk-whose { font-size: var(--step--1); line-height: 28px; color: var(--indigo-300); }
+.talk-words { font-size: var(--step-3); font-weight: 700; font-stretch: 88%; line-height: 1.1; letter-spacing: -.008em; text-wrap: pretty; overflow-wrap: anywhere; }
+.talk-words[data-long] { font-size: var(--step-2); font-weight: 640; line-height: 1.18; }
+
+/* Indian scripts carry marks above and below the letters, so their lines need more room */
+.talk-words:not([lang='en-IN']), .talk-ask:not([lang='en-IN']) { line-height: 1.32; letter-spacing: 0; font-stretch: 100%; }
+
+/* the line of the book is on cotton, because that is what they read it on */
+.talk-line { display: grid; grid-template-columns: 28px 1fr; gap: 14px; margin: 0; padding-top: 72px; }
+.talk-line .talk-rise { position: relative; padding: 18px 20px 14px; background: var(--cotton); color: var(--ink); }
+.talk-line blockquote { margin: 0; font-size: var(--step-1); line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+.talk-line[data-long] blockquote { font-size: var(--step-0); }
+.talk-line figcaption { display: grid; gap: 6px; margin-top: 10px; font-size: var(--step--1); line-height: 1.4; color: var(--ink-soft); }
+.talk-line figcaption span { font-family: var(--read); }
+
+.talk-theirs { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding-top: 26px; }
+.talk-say { font-size: var(--step-1); line-height: 1.42; color: var(--indigo-100); text-wrap: pretty; }
+.talk-ask { margin-top: 12px; font-size: var(--step-3); font-weight: 740; font-stretch: 86%; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+.talk-hear { margin: 8px 0 0 30px; }
+/* the last thing the companion says is the one they leave with, so it is the large one */
+.talk-pull[data-last] .talk-say { font-size: var(--step-2); font-weight: 600; font-stretch: 94%; line-height: 1.26; color: var(--cotton); }
+
+.talk-look { display: grid; grid-template-columns: 28px 1fr; gap: 14px; align-items: start; padding-top: 72px; }
+.talk-look .bead { position: absolute; left: 36px; translate: -50% -4px; }
+.talk-look > div { grid-column: 2; padding-left: 40px; }
+.talk-look p { font-size: var(--step-1); line-height: 1.38; color: var(--indigo-100); text-wrap: pretty; }
+.talk-look .talk-row { margin-top: 16px; }
+
+.talk-turn { display: grid; grid-template-columns: 1fr 28px; gap: 8px 14px; padding-top: 96px; }
+.talk-turn .talk-knot { grid-column: 2; grid-row: 1; }
+.talk-turn .VoiceBox { grid-column: 1; grid-row: 1; }
+.talk-turn .VoiceBox[data-phase='words'] { padding-left: 26px; }
+.talk-enough { grid-column: 1 / -1; justify-self: center; }
+.talk-end { margin: 24px 0 0 42px; }
+
+@media (min-width: 900px) {
+  .talk { padding: 0 40px 110px; }
+  .talk-head { padding-bottom: 12px; }
+  .talk-head .talk-knot { margin-top: 14px; }
+  .talk-head p { max-width: 46ch; }
+  /* their words and the line stand side by side, and the thread hangs between them */
+  .talk-pull { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 72px; align-items: start; }
+  .talk-mine { grid-column: 2; grid-row: 1; grid-template-columns: 28px 1fr; padding-top: 92px; }
+  .talk-mine .talk-knot { grid-column: 1; }
+  .talk-mine .talk-rise { grid-column: 2; padding-left: 0; }
+  .talk-line { grid-column: 1; grid-row: 1; grid-template-columns: 1fr 28px; gap: 0; margin-left: 42px; padding-top: 92px; }
+  .talk-line .talk-knot { grid-column: 2; grid-row: 1; margin-left: -14px; z-index: 1; }
+  .talk-line .talk-rise { grid-column: 1; grid-row: 1; padding: 24px 28px 18px; }
+  .talk-theirs { grid-column: 1 / -1; grid-row: 2; padding-top: 80px; }
+  .talk-theirs .talk-rise { max-width: 760px; }
+  .talk-hear { grid-column: 1; grid-row: 3; }
+  .talk-look { padding-top: 92px; }
+  .talk-look .bead { left: 54px; }
+  .talk-turn { width: calc(50% - 36px); margin-left: auto; grid-template-columns: 28px 1fr; padding-top: 84px; }
+  .talk-turn .talk-knot { grid-column: 1; }
+  .talk-turn .VoiceBox { grid-column: 2; }
+  .talk-turn .VoiceBox[data-phase='words'] { padding-left: 0; }
+  .talk-enough { grid-column: 2; justify-self: start; }
+}

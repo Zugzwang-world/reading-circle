@@ -1,4 +1,5 @@
 // Their own words as knots, with the thread pulled through one after another.
+import { say } from '../../engine/words'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
@@ -60,7 +61,7 @@ export default function SaidThread({ said, into, woven = 0.5 }: Props) {
           <li key={s.id} className="saidThread-item" data-keep={s.keep || undefined}>
             <span className="saidThread-place" data-knot aria-hidden />
             <motion.div initial={still ? false : { opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.34 + i * EACH, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
-              <p className="saidThread-label">{s.label}</p>
+              <p className="saidThread-label">{say(s.label)}</p>
               <p className="saidThread-text" lang={s.lang} style={s.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(s.lang).font}', var(--ui)` }}>{s.text}</p>
             </motion.div>
           </li>

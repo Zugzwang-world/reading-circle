@@ -1,6 +1,7 @@
 // The thread runs on from the finished cloth to the next book. The reason comes from what the reader said.
 import { useEffect, useRef, useState } from 'react'
 import { useInView, useReducedMotion } from 'motion/react'
+import { say } from '../../engine/words'
 import type { Book, Section } from '../../engine/types'
 import { api } from '../../engine/api'
 import { getReader } from '../../engine/store'
@@ -40,16 +41,16 @@ export default function NextBooks({ finished, from, show }: { finished: Book; fr
     return () => { gone = true }
   }, [finished.id, from.id])
 
-  const start = { x: at[0]?.x ?? 20, y: -240 }
+  const start = { x: at[0]?.x ?? 20, y: -8 }
   return (
     <section className="nextBooks" ref={box} data-show={show || undefined}>
       <svg className="nextBooks-thread" width={w} height={h} aria-hidden>
         {at.length > 0 && <ThreadPath d={threadThrough([start, ...at], 8)} progress={show && (seen || still) ? 1 : 0} slack={seen ? 0 : 0.6} width={3.4} />}
         {at.map((p, i) => <Knot key={i} x={p.x} y={p.y} r={i ? 7 : 10} tied={show && seen} />)}
       </svg>
-      <h2 className="nextBooks-title">{picks && !picks.length ? 'You have read the whole shelf' : fromWords ? 'Your thread goes on, from what you said' : 'Your thread goes on'}</h2>
-      {!picks && <p className="nextBooks-wait"><Bead state="thinking" size={18} /> Looking for the book that comes after this one</p>}
-      {picks && !picks.length && <p className="nextBooks-wait"><span>Bring a book of your own, and read it here.</span> <Button tone="main" onClick={() => go(routes.own())}>Add your book</Button></p>}
+      <h2 className="nextBooks-title">{say(picks && !picks.length ? 'You have read the whole shelf' : fromWords ? 'Your thread goes on, from what you said' : 'Your thread goes on')}</h2>
+      {!picks && <p className="nextBooks-wait"><Bead state="thinking" size={18} /> {say('Looking for the book that comes after this one')}</p>}
+      {picks && !picks.length && <p className="nextBooks-wait"><span>{say('Bring a book of your own, and read it here.')}</span> <Button tone="main" onClick={() => go(routes.own())}>{say('Add your book')}</Button></p>}
       <ol className="nextBooks-list">
         {picks?.slice(0, 3).map(({ book, reason }, i) => (
           <li key={book.id} className="nextBooks-pick" data-first={i === 0 || undefined} data-kind={book.kind}>
@@ -59,7 +60,7 @@ export default function NextBooks({ finished, from, show }: { finished: Book; fr
               <h3>{book.title}</h3>
               <p className="nextBooks-by">{book.author}</p>
               <p className="nextBooks-reason">{reason}</p>
-              <Button tone={i === 0 ? 'main' : 'quiet'} aria-label={`Open ${book.title}`} onClick={() => go(routes.book(book.id))}>{i === 0 ? 'Read this next' : 'Open this one'}</Button>
+              <Button tone={i === 0 ? 'main' : 'quiet'} aria-label={say('Open {title}', { title: book.title })} onClick={() => go(routes.book(book.id))}>{say(i === 0 ? 'Read this next' : 'Open this one')}</Button>
             </div>
           </li>
         ))}

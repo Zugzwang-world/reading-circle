@@ -54,3 +54,8 @@ export type NextReply = Traced & { picks: { book: string; reason: string; score:
 // POST /api/own: a question about a book the app does not hold, from the reader's own words only
 export type OwnRequest = { title: string; author: string; chapter: string; said: string[]; lang: LangCode }
 export type OwnReply = Traced & { question: string }
+// POST /api/discuss: talking a finished book over. Each reply sets the reader's words beside one exact line.
+export type DiscussRound = { words: string; say: string | null; ask: string | null; section: string; line: string }
+export type DiscussRequest = { book: string; lang: LangCode; said: { section: string; line?: string; text: string }[]; rounds: DiscussRound[]; words?: string }
+// said: which of the things they said it starts from. ask is null in the last reply. line is in the reader's language.
+export type DiscussReply = Traced & { said: number | null; say: string | null; ask: string | null; sectionId: string; lineId: string; line: string }

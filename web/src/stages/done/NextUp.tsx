@@ -1,5 +1,6 @@
 // The way on: the next section with its own first line as the reason, and an honest place to stop.
 import { useState } from 'react'
+import { say, sayWith } from '../../engine/words'
 import type { Book, Section } from '../../engine/types'
 import { excerpt } from '../../engine/notices'
 import { go, routes } from '../../engine/router'
@@ -11,18 +12,18 @@ import RemindMe from '../../ui/notices/RemindMe'
 export default function NextUp({ book, next }: { book: Book; next: Section }) {
   const [stopping, setStopping] = useState(false)
   const first = next.paragraphs[0]?.lines[0]?.text ?? ''
-  const minutes = `${next.minutes} minute${next.minutes === 1 ? '' : 's'}`
+  const about = { title: next.title, minutes: say(next.minutes === 1 ? '1 minute' : '{n} minutes', { n: next.minutes }) }
 
   if (stopping) {
     return (
       <section className="nextUp" aria-live="polite">
         <Loose />
-        <h2 className="nextUp-title">Your place is kept</h2>
-        <p className="nextUp-why">Next time you start at {next.title}. It takes about {minutes}.</p>
-        <RemindMe about={{ title: book.title, body: `${next.title} is next. It takes about ${minutes}.`, to: routes.read(book.id, next.id) }} />
+        <h2 className="nextUp-title">{say('Your place is kept')}</h2>
+        <p className="nextUp-why">{say('Next time you start at {title}. It takes about {minutes}.', about)}</p>
+        <RemindMe about={{ title: book.title, body: say('{title} is next. It takes about {minutes}.', about), to: routes.read(book.id, next.id) }} />
         <div className="nextUp-actions">
-          <Button tone="main" onClick={() => go(routes.shelf)}>Back to the shelf</Button>
-          <Button tone="ghost" onClick={() => setStopping(false)}>Read on after all</Button>
+          <Button tone="main" onClick={() => go(routes.shelf)}>{say('Back to the shelf')}</Button>
+          <Button tone="ghost" onClick={() => setStopping(false)}>{say('Read on after all')}</Button>
         </div>
       </section>
     )
@@ -30,13 +31,13 @@ export default function NextUp({ book, next }: { book: Book; next: Section }) {
   return (
     <section className="nextUp">
       <Loose />
-      <h2 className="nextUp-title">Next, {next.title}</h2>
-      {first && <p className="nextUp-why">It opens: <span lang={book.language}>“{excerpt(first.replace(/^["“]|["”]$/g, ''), 120)}”</span></p>}
+      <h2 className="nextUp-title">{say('Next, {title}', about)}</h2>
+      {first && <p className="nextUp-why">{sayWith('It opens: {line}', { line: <span lang={book.language}>“{excerpt(first.replace(/^["“]|["”]$/g, ''), 120)}”</span> })}</p>}
       <div className="nextUp-actions">
-        <Button tone="main" onClick={() => { play('page'); go(routes.read(book.id, next.id)) }}>Read {next.title}</Button>
-        <Button tone="quiet" onClick={() => setStopping(true)}>Stop here for today</Button>
+        <Button tone="main" onClick={() => { play('page'); go(routes.read(book.id, next.id)) }}>{say('Read {title}', about)}</Button>
+        <Button tone="quiet" onClick={() => setStopping(true)}>{say('Stop here for today')}</Button>
       </div>
-      <p className="nextUp-stop">The next section takes about {minutes}. If that is more than you have now, the end of a section is a good place to stop.</p>
+      <p className="nextUp-stop">{say('The next section takes about {minutes}. If that is more than you have now, the end of a section is a good place to stop.', about)}</p>
     </section>
   )
 }

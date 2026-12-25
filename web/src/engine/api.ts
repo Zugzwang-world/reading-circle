@@ -38,4 +38,5 @@ export const api = {
   gloss: (r: T.GlossRequest) => post<T.GlossReply>('gloss', r),
   next: (r: T.NextRequest) => post<T.NextReply>('next', r),
   own: (r: T.OwnRequest) => post<T.OwnReply>('own', r),
+  discuss: (r: T.DiscussRequest) => post<T.DiscussReply>('discuss', r),
 }
