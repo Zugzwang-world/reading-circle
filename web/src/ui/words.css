@@ -1,0 +1,24 @@
+/* The app's own words in an Indian script. App.tsx puts the language on the page, and these rules follow it.
+   Matras sit above and below the letters, so headings get more air than Latin ones and are not tightened. */
+:root:lang(hi), :root:lang(mr) { --script: 'Anek Devanagari Variable'; }
+:root:lang(bn) { --script: 'Anek Bangla Variable'; }
+:root:lang(ta) { --script: 'Anek Tamil Variable'; }
+:root:lang(te) { --script: 'Anek Telugu Variable'; }
+:root:lang(gu) { --script: 'Anek Gujarati Variable'; }
+:root:lang(kn) { --script: 'Anek Kannada Variable'; }
+:root:lang(ml) { --script: 'Anek Malayalam Variable'; }
+:root:lang(pa) { --script: 'Anek Gurmukhi Variable'; }
+:root:lang(od) { --script: 'Anek Odia Variable'; }
+:root:not(:lang(en)) {
+  --ui: 'Anek Latin Variable', var(--script), system-ui, sans-serif;
+  --display: 'Anek Latin Variable', var(--script), system-ui, sans-serif;
+  --read: 'Literata Variable', var(--script), Georgia, serif;
+}
+:root:not(:lang(en)) :is(h1, h2, h3):not(:lang(en)) { line-height: 1.24; letter-spacing: 0; font-stretch: 90%; }
+/* On a wide screen the English opening line is kept in one piece. In other scripts it is wider, so it may take two. */
+@media (min-width: 760px) { :root:not(:lang(en)) .shelf-words h1:not(.sr-only) { white-space: normal; font-size: clamp(2.6rem, 4.4vw, 5.4rem); } }
+:root:not(:lang(en)) .kit-button { line-height: 1.3; }
+:root:not(:lang(en)) .Say-now { line-height: 1.4; }
+/* What a reader said in their own language follows the same rule, whatever language the app is in. The small label above it needs a little room too. */
+:root .saidThread-item .saidThread-text:not(:lang(en)), :root .longThread-knot .longThread-text:not(:lang(en)) { line-height: 1.38; }
+:root:not(:lang(en)) :is(.saidThread-label, .talk-whose) { margin-bottom: 4px; }

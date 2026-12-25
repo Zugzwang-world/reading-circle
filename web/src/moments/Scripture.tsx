@@ -18,6 +18,7 @@ import ReaderWords from './scripture/ReaderWords'
 import TimeLine, { type Stop } from './scripture/TimeLine'
 import VerseType from './scripture/VerseType'
 import './Scripture.css'
+import { say } from '../engine/words'
 
 type Step = 'arriving' | 'ask' | 'weighing' | 'yours' | 'others' | 'everyone'
 
@@ -49,7 +50,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
 
   const stops = useMemo<Stop[]>(() => [
     ...others.map((v) => ({ id: v.id, who: v.who, when: v.when, year: v.sortYear })),
-    { id: 'you', who: 'You', when: 'Today', year: new Date().getFullYear() },
+    { id: 'you', who: say('You'), when: say('Today'), year: new Date().getFullYear() },
   ], [others])
 
   // The question is asked in the reader's language when it can be. English stays if the translation does not come.
@@ -59,7 +60,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
     setAsk({ text: verse.ask, lang: book.language })
     if (lang !== book.language) {
       api.carry({ text: verse.ask, from: book.language, to: lang })
-        .then((reply) => { if (here) { setAsk({ text: reply.text, lang }); showTrace(`Asked the question in ${languageOf(lang).english}`, reply.trace) } })
+        .then((reply) => { if (here) { setAsk({ text: reply.text, lang }); showTrace(say('Asked the question in {language}', { language: say(languageOf(lang).english) }), reply.trace) } })
         .catch(() => {})
     }
     return () => { here = false }
@@ -163,7 +164,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
           phrases={verse.phrases} readings={shownReadings} at={everyone ? steady : at}
           waiting={step === 'weighing' && !still} hidden={step === 'arriving'} woven={everyone ? readings : undefined}
         />
-        <p className="scripture-ref">{book.title}, {verse.ref}{book.translator ? `. English by ${book.translator}, ${book.year}` : ''}</p>
+        <p className="scripture-ref">{book.title}, {verse.ref}{book.translator ? say('. English by {name}, {year}', { name: book.translator, year: book.year }) : ''}</p>
       </div>
 
       <div className="scripture-side">
@@ -176,32 +177,33 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
             {step === 'ask' && (
               <>
                 <h1 className="scripture-ask" lang={ask.lang} style={ask.lang === 'en-IN' ? undefined : { fontFamily: theirFont }}>{ask.text}</h1>
-                <VoiceBox book={book} section={section} lang={lang} label="In your words" placeholder="In your own words, in any language" cta="This is how I read it" onSubmit={submit} />
-                {said && <Button tone="ghost" onClick={() => void weigh(said)}>Use what I said last time</Button>}
+                <VoiceBox book={book} section={section} lang={lang} label={say('In your words')} placeholder={say('In your own words, in any language')} cta={say('This is how I read it')} onSubmit={submit} />
+                {said && <Button tone="ghost" onClick={() => void weigh(said)}>{say('Use what I said last time')}</Button>}
+                <Button tone="ghost" onClick={onDone}>{say('Keep going')}</Button>
               </>
             )}
 
             {step === 'weighing' && (
               <>
                 <p className="scripture-said" style={saidFont}>{said}</p>
-                <p className="scripture-note" role="status">Listening for the words you lean on</p>
+                <p className="scripture-note" role="status">{say('Listening for the words you lean on')}</p>
               </>
             )}
 
             {step === 'yours' && (
               <>
-                <h1 className="scripture-ask">{leaned.length ? 'The verse, the way you read it' : 'Your view is on the thread'}</h1>
+                <h1 className="scripture-ask">{leaned.length ? say('The verse, the way you read it') : say('Your view is on the thread')}</h1>
                 <p className="scripture-said" style={saidFont}>{said}</p>
                 <p className="scripture-note">
-                  {failed ? 'We could not weigh your words just now, so the verse stays even. What you said is kept.'
-                    : leaned.length ? 'The heavy words are the ones Sarvam heard you lean on. It is not a mark, and not what the verse means.'
-                      : 'No words stood out from the rest, so the verse stays even.'}
+                  {failed ? say('We could not weigh your words just now, so the verse stays even. What you said is kept.')
+                    : leaned.length ? say('The heavy words are the ones Sarvam heard you lean on. It is not a mark, and not what the verse means.')
+                      : say('No words stood out from the rest, so the verse stays even.')}
                 </p>
                 <div className="scripture-actions">
                   {others.length > 0
-                    ? <Button onClick={openOthers}>{others.length === 1 ? 'Meet another reader' : `Meet ${others.length} other readers`}</Button>
-                    : <Button onClick={onDone}>Keep going</Button>}
-                  <Button tone="ghost" onClick={() => { setMine(undefined); setStep('ask') }}>Say it another way</Button>
+                    ? <Button onClick={openOthers}>{others.length === 1 ? say('Meet another reader') : say('Meet {n} other readers', { n: others.length })}</Button>
+                    : <Button onClick={onDone}>{say('Keep going')}</Button>}
+                  <Button tone="ghost" onClick={() => { setMine(undefined); setStep('ask') }}>{say('Say it another way')}</Button>
                 </div>
               </>
             )}
@@ -210,7 +212,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
               ? <ReaderWords view={reader} from={book.language} lang={lang} onTouch={hold} />
               : (
                 <article className="reader-words">
-                  <header><h2>You</h2><p>Today</p></header>
+                  <header><h2>{say('You')}</h2><p>{say('Today')}</p></header>
                   <blockquote data-form="quote" data-long={said.length > 260 || undefined} style={saidFont}>{said}</blockquote>
                 </article>
               ))}
@@ -218,7 +220,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
             {everyone && <Everyone readings={readings} texts={texts} />}
           </motion.section>
         </AnimatePresence>
-        {lineShown && <p className="scripture-honest">Which words each reader leans on is our reading of what they wrote.</p>}
+        {lineShown && <p className="scripture-honest">{say('Which words each reader leans on is our reading of what they wrote.')}</p>}
       </div>
 
       {lineShown && (
@@ -226,11 +228,11 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
           <TimeLine stops={stops} at={at} active={active} quiet={everyone} onHold={hold} onGo={(i) => { if (everyone) setStep('others'); void goTo(i) }} />
           <div className="scripture-actions">
             {everyone ? (
-              <Button onClick={onDone}>Keep going</Button>
+              <Button onClick={onDone}>{say('Keep going')}</Button>
             ) : (
               <>
-                <Button onClick={() => { hold(); play('weave'); setStep('everyone') }}>See them all at once</Button>
-                <Button tone="ghost" onClick={() => (isPlaying ? hold() : void playThrough())}>{isPlaying ? 'Pause' : 'Play again'}</Button>
+                <Button onClick={() => { hold(); play('weave'); setStep('everyone') }}>{say('See them all at once')}</Button>
+                <Button tone="ghost" onClick={() => (isPlaying ? hold() : void playThrough())}>{isPlaying ? say('Pause') : say('Play again')}</Button>
               </>
             )}
           </div>

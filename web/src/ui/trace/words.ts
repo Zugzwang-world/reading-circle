@@ -2,6 +2,7 @@
 // Nothing here is guessed: every value shown comes from a step.
 import type { TraceStep } from '../../engine/api-types'
 import type { TraceEvent } from '../../engine/trace'
+import { say } from '../../engine/words'
 
 type Product = TraceStep['product']
 export type Motif = 'listen' | 'weigh' | 'write' | 'speak' | 'carry' | 'near'
@@ -36,18 +37,18 @@ export function counts(step: TraceStep): Amount[] {
 }
 
 export const percent = (p: number) => `${Math.round(p * 100)}%`
-export const seconds = (ms: number) => (ms < 950 ? `${Math.max(0.1, Math.round(ms / 100) / 10)} seconds` : `${(ms / 1000).toFixed(1)} seconds`)
+export const seconds = (ms: number) => say('{n} seconds', { n: ms < 950 ? Math.max(0.1, Math.round(ms / 100) / 10) : (ms / 1000).toFixed(1) })
 // "105B and Prism, 1.1 seconds": the shortest true account of an event.
 export function brief(event: TraceEvent): string {
   const names = [...new Set(event.steps.map((s) => stations[s.product].name))]
-  const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]
+  const who = names.length > 1 ? say('{first} and {last}', { first: names.slice(0, -1).join(', '), last: names[names.length - 1] }) : names[0]
   return `${who}, ${timeOf(event)}`
 }
 export function timeOf(event: TraceEvent): string {
   const ms = event.steps.reduce((sum, s) => sum + (s.cached ? 0 : s.ms), 0)
-  return ms ? seconds(ms) : 'kept from earlier'
+  return ms ? seconds(ms) : say('kept from earlier')
 }
-export const took = (step: TraceStep) => (step.cached ? 'kept from earlier' : step.ms > 0 ? seconds(step.ms) : '')
+export const took = (step: TraceStep) => (step.cached ? say('kept from earlier') : step.ms > 0 ? seconds(step.ms) : '')
 
 // "Prism compared your answer with line 17 and was 91% sure."
 // "Sure" is only said when the probabilities are one choice between several, so they add up to about one.
@@ -69,14 +70,14 @@ const makes: Product[] = ['Sarvam 105B', 'Bulbul', 'Mayura', 'Sarvam Translate']
 export function cameOut(steps: TraceStep[]): { step?: TraceStep; text: string } {
   const made = steps.filter((s) => makes.includes(s.product) && s.output)
   const passed = made.filter((s) => !s.rejected && !steps[steps.indexOf(s) + 1]?.rejected)
-  if (made.length && !passed.length) return { text: 'A check held something back here. Only what passed was shown.' }
+  if (made.length && !passed.length) return { text: say('A check held something back here. Only what passed was shown.') }
   const step = passed[passed.length - 1] ?? [...steps].reverse().find((s) => s.output)
-  if (step?.product === 'Bulbul') return { step, text: 'The words, read aloud.' }
+  if (step?.product === 'Bulbul') return { step, text: say('The words, read aloud.') }
   if (step?.output) return { step, text: capital(readable(step.output)) }
   // Prism writes no words, so its strongest answer is the result.
   const strongest = steps.flatMap((s) => probabilities(s).slice(0, 1)).pop()
   if (strongest) return { text: `${capital(strongest.label)}: ${percent(strongest.value)}` }
-  return { text: 'Nothing was written down for this one.' }
+  return { text: say('Nothing was written down for this one.') }
 }
 
 export type Tally = { calls: number; ms: number; kept: number; lastId: number }
@@ -95,14 +96,15 @@ export function addToTally(tally: Tally, events: TraceEvent[]): Tally {
   }
 }
 export function tallyWords({ calls, ms, kept }: Tally): string {
-  const made = calls === 1 ? '1 call to Sarvam since you opened the app' : `${calls} calls to Sarvam since you opened the app`
-  const time = calls ? `, ${seconds(ms)} in all` : ''
-  const cache = kept ? `. ${kept} more ${kept === 1 ? 'was' : 'were'} kept from earlier` : ''
-  return `${made}${time}${cache}.`
+  const made = !calls ? '{n} calls to Sarvam since you opened the app.'
+    : calls === 1 ? '1 call to Sarvam since you opened the app, {time} in all.' : '{n} calls to Sarvam since you opened the app, {time} in all.'
+  const cache = !kept ? '' : ` ${say(kept === 1 ? '1 more was kept from earlier.' : '{n} more were kept from earlier.', { n: kept })}`
+  return say(made, { n: calls, time: seconds(ms) }) + cache
 }
 
 // Models are often sent facts, and reply, as JSON. For the plain view the brackets and quotes go, and the words stay.
 export function readable(text: string): string {
+  if (/^[a-z]+(_[a-z]+)+$/.test(text)) return text.replace(/_/g, ' ') // a label such as not_yet
   if (!/^\s*[{[]/.test(text)) return text.replace(/: - /g, ': ')
   try {
     const values = Object.values(JSON.parse(text) as object)

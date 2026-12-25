@@ -90,3 +90,6 @@
   .door-woven-cloth { height: calc(var(--page) * .42); }
 }
 @media (prefers-reduced-motion: reduce) { .door :is(.door-about, .door-go, .door-block, .door-inside, .door-credit) { transition: none !important; } }
+
+/* On a very short screen the saved line would sit on top of the list, and the button already names it. */
+@media (max-height: 640px) and (max-width: 759px) { .door-line { display: none; } }

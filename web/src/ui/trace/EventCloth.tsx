@@ -7,6 +7,7 @@ import Station from './Station'
 import { measure, threadBetween, type Point } from './route'
 import { easeInOut, through, timeline, type Beat } from './timeline'
 import { cameOut, cut, readable, scriptOf } from './words'
+import { say } from '../../engine/words'
 
 // A small tag tied to the thread, carrying the words from one station to the next.
 function Traveller({ d, text, beat, clock }: { d: string; text: string; beat: Beat; clock: MotionValue<number> }) {
@@ -113,8 +114,8 @@ export default function EventCloth({ event, technical, film, plays }: Props) {
         <li className="trace-end" data-which="in">
           <span className="trace-end__dot" ref={from} />
           <div className="trace-end__card">
-            <h3>What went in</h3>
-            <p {...scriptOf(wentIn)}>{wentIn ? cut(wentIn, technical ? 300 : across ? 95 : 130) : 'This step did not record what it was given.'}</p>
+            <h3>{say('What went in')}</h3>
+            <p {...scriptOf(wentIn)}>{wentIn ? cut(wentIn, technical ? 300 : across ? 95 : 130) : say('This step did not record what it was given.')}</p>
           </div>
         </li>
         {steps.map((step, i) => (
@@ -123,7 +124,7 @@ export default function EventCloth({ event, technical, film, plays }: Props) {
         <li className="trace-end" data-which="out">
           <span className="trace-end__dot" ref={to} />
           <motion.div className="trace-end__card" style={{ opacity: ending, y: dropped }}>
-            <h3>What came out</h3>
+            <h3>{say('What came out')}</h3>
             <p {...scriptOf(result.text)}>{cut(result.text, technical ? 300 : 170)}</p>
           </motion.div>
         </li>

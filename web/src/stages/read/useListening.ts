@@ -6,6 +6,7 @@ import type { TraceStep } from '../../engine/api-types'
 import type { NumberedLine } from '../../engine/lines'
 import { showTrace } from '../../engine/trace'
 import type { LangCode } from '../../engine/types'
+import { say as inWords } from '../../engine/words'
 
 // Phones only let sound start from a tap. Playing this empty clip inside the tap keeps the player allowed until the voice arrives.
 const silence = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA'
@@ -67,7 +68,7 @@ export function useListening(o: { bookId: string; sectionId: string; lines: Numb
       clearTimeout(s.timer)
       player.current?.pause()
       release(s, [])
-      if (s.spoken) showTrace(s.spoken === 1 ? 'Read one line aloud' : `Read ${s.spoken} lines aloud`, s.steps)
+      if (s.spoken) showTrace(inWords(s.spoken === 1 ? 'Read one line aloud' : 'Read {n} lines aloud', { n: s.spoken }), s.steps)
       if (session.current === s) session.current = null
       setStatus('off')
       setLineId(null)

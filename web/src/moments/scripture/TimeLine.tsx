@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEven
 import { useMotionValueEvent, type MotionValue } from 'motion/react'
 import { Knot } from '../../thread'
 import { lineThrough, twist, type Point } from '../../thread/yarn'
+import { say } from '../../engine/words'
 
 export type Stop = { id: string; who: string; when: string; year: number }
 type Props = { stops: Stop[]; at: MotionValue<number>; active: number; onGo: (index: number) => void; onHold: () => void; quiet?: boolean }
@@ -77,7 +78,7 @@ export default function TimeLine({ stops, at, active, onGo, onHold, quiet }: Pro
   return (
     <div
       ref={box} className="time-line" data-quiet={quiet || undefined} data-holding={holding || undefined}
-      role="slider" tabIndex={0} aria-label="Readers, oldest to newest" aria-valuemin={1} aria-valuemax={stops.length}
+      role="slider" tabIndex={0} aria-label={say('Readers, oldest to newest')} aria-valuemin={1} aria-valuemax={stops.length}
       aria-valuenow={active + 1} aria-valuetext={`${now.who}, ${now.when}`} onKeyDown={keys}
       onPointerDown={(e) => { onHold(); e.currentTarget.setPointerCapture(e.pointerId); setHolding(true); move(e) }}
       onPointerMove={(e) => holding && move(e)} onPointerUp={release} onPointerCancel={release}

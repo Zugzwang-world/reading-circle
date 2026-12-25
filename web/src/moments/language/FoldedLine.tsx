@@ -10,6 +10,7 @@ import { Icon } from '../../ui/parts'
 import { play } from '../../ui/sound'
 import { useReadAloud } from '../novel/useReadAloud'
 import { markWords, type KeyWord } from './markWords'
+import { say } from '../../engine/words'
 
 function Fold({ from, delay, still, tone, children, below }: { from: number; delay: number; still: boolean; tone: string; children: ReactNode; below?: ReactNode }) {
   const swing = { type: 'spring', stiffness: 46, damping: 9, delay } as const
@@ -61,24 +62,24 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
               <motion.p key={word.word} initial={{ opacity: 0, y: still ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
                 <strong lang={book.language} style={own}>{word.word}</strong> <span lang={lang} style={theirs}>{word.means}</span>
               </motion.p>
-            ) : gloss ? <p key="hint" className="language-hint">Tap a stitched word to see it and hear it.</p> : null}
+            ) : gloss ? <p key="hint" className="language-hint">{say('Tap a stitched word to see it and hear it.')}</p> : null}
           </AnimatePresence>
         </div>
         <button type="button" className="language-hear" onClick={hearLine}>
           <Icon name={lineVoice === 'playing' ? 'stop' : 'play'} />
-          {{ off: `Hear it in ${native}`, loading: 'One moment', playing: 'Stop', failed: 'The voice did not come. Try again' }[lineVoice]}
+          {{ off: say('Hear it in {language}', { language: say(native) }), loading: say('One moment'), playing: say('Stop'), failed: say('The voice did not come. Try again') }[lineVoice]}
         </button>
       </section>
       {waiting && <div className="language-layers" aria-hidden><i /><i /></div>}
       {gloss && (
         <Fold from={-90} delay={0.1} still={still} tone="literal" below={
           <Fold from={90} delay={0.55} still={still} tone="meaning">
-            <h2>What someone who grew up with it hears</h2>
+            <h2>{say('What someone who grew up with it hears')}</h2>
             <p lang={lang} style={theirs}>{gloss.meaning}</p>
-            <p className="language-by">Explained by Sarvam 105B. Ask someone who grew up with it, too.</p>
+            <p className="language-by">{say('Explained by Sarvam 105B. Ask someone who grew up with it, too.')}</p>
           </Fold>
         }>
-          <h2>Word for word</h2>
+          <h2>{say('Word for word')}</h2>
           <p lang={lang} style={theirs}>{gloss.literal}</p>
         </Fold>
       )}

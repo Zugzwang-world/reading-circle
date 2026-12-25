@@ -14,6 +14,7 @@
 
 .shelf-words { grid-row: 2; padding: 4px 20px 0; z-index: 2; }
 .shelf-words h1:not(.sr-only) { font-size: var(--step-4); font-weight: 780; font-stretch: 78%; line-height: .95; letter-spacing: -.02em; }
+.shelf-lost { margin-bottom: 10px; padding-left: 12px; box-shadow: inset 3px 0 0 var(--turmeric); line-height: 1.35; }
 .shelf-promise { display: flex; gap: 10px; margin-top: 10px; line-height: 1.35; color: var(--indigo-100); max-width: 46ch; text-wrap: pretty; }
 .shelf-promise > :first-child { flex: none; margin-top: 3px; }
 

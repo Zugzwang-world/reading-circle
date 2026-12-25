@@ -5,6 +5,7 @@ import { Bead, Knot } from '../../thread'
 import { twist, type Point as YarnPoint } from '../../thread/yarn'
 import type { Places } from './usePlaces'
 import { drawPath, lengthAtY, pluckPush, pointAt, threadShape, type Shape } from './threadShape'
+import { say } from '../../engine/words'
 
 export type LineKnot = { lineId: string; note: boolean; marked: boolean }
 export type Pluck = { lineId: string; times: number }
@@ -112,7 +113,7 @@ export function MarginThread({ places, lineId, within, speaking, atEnd, knots, p
         return line && (
           <button
             key={k.lineId} type="button" className="read-knot" style={{ top: line.first, width: places.textLeft }}
-            aria-label={k.note ? 'Your note on this line' : 'Your bookmark on this line'} onClick={() => onKnot(k.lineId)}
+            aria-label={k.note ? say('Your note on this line') : say('Your bookmark on this line')} onClick={() => onKnot(k.lineId)}
           />
         )
       })}

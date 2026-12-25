@@ -14,6 +14,7 @@ import { StitchedMap } from './textbook/StitchedMap'
 import { sceneFor } from './textbook/scenes'
 import { useClearUp } from './textbook/useClearUp'
 import './Textbook.css'
+import { say } from '../engine/words'
 
 const none: AnswerRecord[] = []
 type Step = 'look' | 'whole' | 'repair' | 'tied'
@@ -31,7 +32,7 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
   const [said, setSaid] = useState<{ text: string; tries: number } | null>(null)
 
   if (!map) return (
-    <div className="textbook textbook--bare"><p>There is no picture for this section yet.</p><Button tone="main" onClick={onDone}>Go on</Button></div>
+    <div className="textbook textbook--bare"><p>{say('There is no picture for this section yet.')}</p><Button tone="main" onClick={onDone}>{say('Go on')}</Button></div>
   )
 
   const all = map.arrows.map((a) => a.id)
@@ -49,14 +50,14 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
   const opened = map.arrows.find((a) => a.id === open)
 
   const note = clearUp.state === 'chosen' ? clearUp.note : null
-  const heading = asking ? 'Finding the threads that clear this up'
-    : step === 'repair' ? 'One thread came loose. Put it back.'
-    : step === 'tied' ? 'Tied, and by your own hand.'
+  const heading = asking ? say('Finding the threads that clear this up')
+    : step === 'repair' ? say('One thread came loose. Put it back.')
+    : step === 'tied' ? say('Tied, and by your own hand.')
     : note ? note
-    : clearUp.state === 'chosen' ? 'These are the threads to look at.'
-    : answer?.result === 'right' ? (theirs.length ? 'You had it. Your part is lit.' : 'You had it. Here is how it all joins up.')
-    : answer && theirs.length ? 'Here is the whole picture, with the part you were asked about lit.'
-    : 'Here is how it all joins up.'
+    : clearUp.state === 'chosen' ? say('These are the threads to look at.')
+    : answer?.result === 'right' ? (theirs.length ? say('You had it. Your part is lit.') : say('You had it. Here is how it all joins up.'))
+    : answer && theirs.length ? say('Here is the whole picture, with the part you were asked about lit.')
+    : say('Here is how it all joins up.')
   const noteIsTheirs = heading === note && lang !== 'en-IN'
 
   const show = (next: Step) => { setStep(next); setOpen(null); setSaid(null) }
@@ -65,9 +66,9 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
     play('notyet')
     const tries = (said?.tries ?? 0) + 1
     const other = map.arrows.find((a) => a.id !== loose.id && ((a.from === from && a.to === to) || (a.from === to && a.to === from)))
-    const text = from === loose.to && to === loose.from ? 'Those are the two parts, but it runs the other way. Start from the other end.'
-      : other ? `Those two do join: ${label(other.from)} ${other.verb} ${label(other.to)}. This thread says something else.`
-      : `${label(from)} ${loose.verb} ${label(to)}? The text does not say that.`
+    const text = from === loose.to && to === loose.from ? say('Those are the two parts, but it runs the other way. Start from the other end.')
+      : other ? say('Those two do join: {from} {verb} {to}. This thread says something else.', { from: label(other.from), verb: other.verb, to: label(other.to) })
+      : say('{from} {verb} {to}? The text does not say that.', { from: label(from), verb: loose.verb, to: label(to) })
     setSaid({ text, tries })
   }
 
@@ -88,8 +89,8 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
         <div className="textbook-line" aria-live="polite">
           {step === 'repair' ? (
             <>
-              <p className="textbook-loose"><span className="textbook-gap" aria-label="something" /> <b>{loose.verb}</b> <span className="textbook-gap" aria-label="something" /></p>
-              <p className="textbook-help">{said ? said.text : 'Pull it from the part it starts at to the part it ends at. You can also tap one, then the other.'}</p>
+              <p className="textbook-loose"><span className="textbook-gap" aria-label={say('something')} /> <b>{loose.verb}</b> <span className="textbook-gap" aria-label={say('something')} /></p>
+              <p className="textbook-help">{said ? said.text : say('Pull it from the part it starts at to the part it ends at. You can also tap one, then the other.')}</p>
               {said && said.tries > 1 && <Quote text={lineOf(loose.lineId)?.text} n={lineOf(loose.lineId)?.n} />}
             </>
           ) : opened ? (
@@ -97,13 +98,13 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
               <p className="textbook-fact">{label(opened.from)} <b>{opened.verb}</b> {label(opened.to)}</p>
               <Quote text={lineOf(opened.lineId)?.text} n={lineOf(opened.lineId)?.n} />
             </motion.div>
-          ) : !asking && <p className="textbook-help">Every thread comes from one line of the text. Tap a thread to read it.</p>}
+          ) : !asking && <p className="textbook-help">{say('Every thread comes from one line of the text. Tap a thread to read it.')}</p>}
         </div>
         <div className="textbook-go">
-          {few && <Button tone="main" onClick={() => { play('weave'); show('whole') }}>See the whole picture</Button>}
-          {!asking && !few && (step === 'look' || step === 'whole') && <Button tone="main" onClick={() => { play('tug'); show('repair') }}>Try it by hand</Button>}
-          {step === 'tied' && <Button tone="main" onClick={onDone}>Go on</Button>}
-          {step !== 'tied' && <Button tone="quiet" onClick={onDone}>{step === 'repair' ? 'Leave it and go on' : 'Go on'}</Button>}
+          {few && <Button tone="main" onClick={() => { play('weave'); show('whole') }}>{say('See the whole picture')}</Button>}
+          {!asking && !few && (step === 'look' || step === 'whole') && <Button tone="main" onClick={() => { play('tug'); show('repair') }}>{say('Try it by hand')}</Button>}
+          {step === 'tied' && <Button tone="main" onClick={onDone}>{say('Go on')}</Button>}
+          {step !== 'tied' && <Button tone="quiet" onClick={onDone}>{step === 'repair' ? say('Leave it and go on') : say('Go on')}</Button>}
         </div>
       </div>
     </div>
@@ -111,5 +112,5 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
 }
 
 function Quote({ text, n }: { text?: string; n?: number }) {
-  return text ? <blockquote className="textbook-quote"><p>{text}</p><footer>Line {n}</footer></blockquote> : null
+  return text ? <blockquote className="textbook-quote"><p>{text}</p><footer>{say('Line {n}', { n: n ?? '' })}</footer></blockquote> : null
 }

@@ -25,6 +25,7 @@ export default function VoiceWave({ level, live }: { level: () => number; live: 
     let msPerFrame = 16
 
     const draw = (time: number) => {
+      if (!width) return // hidden, so there is no thread to measure
       const half = width / 2
       let d = ''
       for (let x = 0; x <= width + STEP; x += STEP) {

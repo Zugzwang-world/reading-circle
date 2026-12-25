@@ -1,21 +1,22 @@
 // The end of the section: the thread makes a loop and leads to the one next step.
 import type { Book, Section } from '../../engine/types'
 import { Button } from '../../ui/parts'
+import { say } from '../../engine/words'
 
 function whatIsLeft(book: Book, section: Section) {
   const after = book.sections.slice(book.sections.findIndex((s) => s.id === section.id) + 1)
   const minutes = after.reduce((sum, s) => sum + s.minutes, 0)
-  if (!after.length) return 'This is the last section here'
-  return `About ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} left in this book`
+  if (!after.length) return say('This is the last section here')
+  return say(minutes === 1 ? 'About {n} minute left in this book' : 'About {n} minutes left in this book', { n: minutes })
 }
 
 // Scripture is never asked about and marked. There the reader gives their own reading, then meets other people's.
 function whatIsNext(book: Book, section: Section) {
-  if (book.kind !== 'scripture') return { step: 'Say what you remember', about: 'One question, by voice or by typing' }
+  if (book.kind !== 'scripture') return { step: say('Say what you remember'), about: say('One question, by voice or by typing') }
   const others = section.moment?.views?.length ?? 0
   return {
-    step: 'Say how you read it',
-    about: !others ? 'There is no right answer to give' : others === 1 ? 'Then meet another reader' : `Then meet ${others} other readers`,
+    step: say('Say how you read it'),
+    about: say(!others ? 'There is no right answer to give' : others === 1 ? 'Then meet another reader' : 'Then meet {n} other readers', { n: others }),
   }
 }
 

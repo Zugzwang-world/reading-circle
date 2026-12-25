@@ -10,6 +10,7 @@ import { play } from '../sound'
 import { Knot } from '../../thread'
 import { along, hanging } from './tangle'
 import ClothNote from './ClothNote'
+import { say } from '../../engine/words'
 
 const REST = 30 // how far it hangs with nothing on it
 const TUGGED = 78 // and with a knot waiting
@@ -95,7 +96,7 @@ export default function HangingThread({ waiting, quiet }: { waiting: Notice[]; q
           type="button"
           className="hangingThread-pull"
           style={{ x, y }}
-          aria-label={waiting.length > 1 ? `${waiting.length} things are waiting. Pull the thread` : 'Something is waiting. Pull the thread'}
+          aria-label={waiting.length > 1 ? say('{n} things are waiting. Pull the thread', { n: waiting.length }) : say('Something is waiting. Pull the thread')}
           onClick={(e) => { if (e.detail === 0) letGo(true) }}
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); held.current = { x: e.clientX, y: e.clientY, moved: false } }}
           onPointerMove={(e) => {

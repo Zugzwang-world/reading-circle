@@ -10,6 +10,7 @@ import VoiceBox from '../ui/VoiceBox'
 import Line, { type Scrap } from './selfhelp/Line'
 import { hangTry, letGo, openTry, tieTry, whens } from './selfhelp/tries'
 import './SelfHelp.css'
+import { say } from '../engine/words'
 
 type Step = 'asking' | 'waiting' | 'tied' | 'choose' | 'own' | 'when' | 'hung'
 
@@ -23,10 +24,10 @@ export default function SelfHelp({ book, section, lang, onDone }: StageProps) {
 
   const scraps = useMemo<Scrap[]>(() => {
     if (step === 'asking' || step === 'waiting' || step === 'tied') return open ? [{ id: open.id, words: open.text, label: open.text }] : []
-    const own = mine?.id === 'own' ? mine.text : <><Icon name="pen" size={20} /> Your own idea</>
+    const own = mine?.id === 'own' ? mine.text : <><Icon name="pen" size={20} /> {say('Your own idea')}</>
     return [
       ...tries.map((t) => ({ id: t.id, words: <>{t.text}{when && mine?.id === t.id && <em>{when}</em>}</>, label: t.text })),
-      { id: 'own', words: <>{own}{when && mine?.id === 'own' && <em>{when}</em>}</>, label: 'Write something of your own' },
+      { id: 'own', words: <>{own}{when && mine?.id === 'own' && <em>{when}</em>}</>, label: say('Write something of your own') },
     ]
   }, [step === 'asking' || step === 'waiting' || step === 'tied', open, mine, when, tries])
 
@@ -59,8 +60,8 @@ export default function SelfHelp({ book, section, lang, onDone }: StageProps) {
 
   const picked = step === 'choose' ? undefined : step === 'own' ? 'own' : step === 'when' || step === 'hung' ? mine?.id : open?.id
   const title = {
-    asking: 'You said you would try this. What happened?', waiting: 'That is fine. It can hang a while longer.', tied: 'That loose end is tied',
-    choose: 'Pick one small thing to try', own: 'What small thing will you try?', when: 'When will you do it?', hung: 'It hangs from today',
+    asking: say('You said you would try this. What happened?'), waiting: say('That is fine. It can hang a while longer.'), tied: say('That loose end is tied'),
+    choose: say('Pick one small thing to try'), own: say('What small thing will you try?'), when: say('When will you do it?'), hung: say('It hangs from today'),
   }[step]
 
   return (
@@ -75,42 +76,42 @@ export default function SelfHelp({ book, section, lang, onDone }: StageProps) {
         >
           {step === 'asking' && (
             <>
-              <VoiceBox book={book} section={section} lang={lang} label="What happened" placeholder="It went well, it went badly, or nothing happened. All of it counts." cta="Tie it off" onSubmit={tell} />
-              <div className="selfhelp-actions"><Button tone="ghost" onClick={() => setStep('waiting')}>I have not tried it yet</Button></div>
+              <VoiceBox book={book} section={section} lang={lang} label={say('What happened')} placeholder={say('It went well, it went badly, or nothing happened. All of it counts.')} cta={say('Tie it off')} onSubmit={tell} />
+              <div className="selfhelp-actions"><Button tone="ghost" onClick={() => setStep('waiting')}>{say('I have not tried it yet')}</Button></div>
             </>
           )}
           {step === 'waiting' && (
             <div className="selfhelp-actions">
-              <Button onClick={onDone}>Keep going</Button>
-              <Button tone="ghost" onClick={() => startAgain(true)}>Let this one go and pick another</Button>
+              <Button onClick={onDone}>{say('Keep going')}</Button>
+              <Button tone="ghost" onClick={() => startAgain(true)}>{say('Let this one go and pick another')}</Button>
             </div>
           )}
           {step === 'tied' && (
             <>
-              <p>What you tried and what happened are one knot on your thread now.</p>
+              <p>{say('What you tried and what happened are one knot on your thread now.')}</p>
               <div className="selfhelp-actions">
-                <Button onClick={() => startAgain(false)}>Pick the next small thing</Button>
-                <Button tone="ghost" onClick={onDone}>Keep going</Button>
+                <Button onClick={() => startAgain(false)}>{say('Pick the next small thing')}</Button>
+                <Button tone="ghost" onClick={onDone}>{say('Keep going')}</Button>
               </div>
             </>
           )}
-          {step === 'choose' && <div className="selfhelp-actions"><Button tone="ghost" onClick={onDone}>Not today</Button></div>}
+          {step === 'choose' && <div className="selfhelp-actions"><Button tone="ghost" onClick={onDone}>{say('Not today')}</Button></div>}
           {step === 'own' && (
             <>
-              <VoiceBox book={book} section={section} lang={lang} label="Small enough to do in ten minutes" placeholder="I will…" cta="Hang it up" onSubmit={(text, by) => { setMine({ id: 'own', text, by }); setStep('when') }} />
-              <div className="selfhelp-actions"><Button tone="ghost" onClick={() => startAgain(false)}>Back to the others</Button></div>
+              <VoiceBox book={book} section={section} lang={lang} label={say('Small enough to do in ten minutes')} placeholder={say('I will…')} cta={say('Hang it up')} onSubmit={(text, by) => { setMine({ id: 'own', text, by }); setStep('when') }} />
+              <div className="selfhelp-actions"><Button tone="ghost" onClick={() => startAgain(false)}>{say('Back to the others')}</Button></div>
             </>
           )}
           {step === 'when' && (
             <>
-              <div className="selfhelp-whens">{whens.map((w) => <Button key={w} tone="quiet" onClick={() => hang(w)}>{w}</Button>)}</div>
-              <div className="selfhelp-actions"><Button tone="ghost" onClick={() => startAgain(false)}>Pick a different one</Button></div>
+              <div className="selfhelp-whens">{whens.map((w) => <Button key={w} tone="quiet" onClick={() => hang(say(w))}>{say(w)}</Button>)}</div>
+              <div className="selfhelp-actions"><Button tone="ghost" onClick={() => startAgain(false)}>{say('Pick a different one')}</Button></div>
             </>
           )}
           {step === 'hung' && (
             <>
-              <p>It stays loose until you tell us what happened. Good or bad, that is what ties it.</p>
-              <div className="selfhelp-actions"><Button onClick={onDone}>Keep going</Button></div>
+              <p>{say('It stays loose until you tell us what happened. Good or bad, that is what ties it.')}</p>
+              <div className="selfhelp-actions"><Button onClick={onDone}>{say('Keep going')}</Button></div>
             </>
           )}
         </motion.section>

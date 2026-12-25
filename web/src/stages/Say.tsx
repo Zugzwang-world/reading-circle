@@ -20,6 +20,7 @@ import Stitches from './say/Stitches'
 import { useLines } from './say/useLines'
 import { nextLabel, verdicts, type Outcome } from './say/verdicts'
 import './Say.css'
+import { say } from '../engine/words'
 
 type Answer = { text: string; by: 'voice' | 'typing' }
 type Step = 'thinking' | 'asking' | 'checking' | 'verdict'
@@ -106,6 +107,12 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
     })
   }, [outcome])
   useEffect(() => { if (step === 'verdict' && !hasLine) onArrive() }, [step, hasLine, onArrive])
+  // The way on must never depend on a drawing: if the thread has not arrived by now, go on without it.
+  useEffect(() => {
+    if (step !== 'verdict' || arrived) return
+    const late = setTimeout(onArrive, 3500)
+    return () => clearTimeout(late)
+  }, [step, arrived, onArrive])
 
   function goOn() {
     // An answer the checker never saw is still the reader's answer, so it is kept as "unsure".
@@ -122,7 +129,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
   return (
     <main className="Say" data-step={step}>
       <header className="Say-top">
-        <Button tone="ghost" onClick={() => updateSection(book.id, section.id, { stage: 'read' })}><Icon name="back" />Back to the page</Button>
+        <Button tone="ghost" onClick={() => updateSection(book.id, section.id, { stage: 'read' })}><Icon name="back" />{say('Back to the page')}</Button>
       </header>
 
       <div className="Say-stage" ref={stage}>
@@ -133,12 +140,12 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
                 <Bead state={lost ? 'idle' : 'thinking'} size={44} />
                 <div>
                   <p role="status" className="Say-now">
-                    {lost ? 'I could not reach my question just now.' : slow ? 'Still going through the lines. The first question for a section takes longest.' : `Going back over these ${lines.length} lines to ask you one good question`}
+                    {lost ? say('I could not reach my question just now.') : slow ? say('Still going through the lines. The first question for a section takes longest.') : say('Going back over these {n} lines to ask you one good question', { n: lines.length })}
                   </p>
                   {(lost || slow) && (
                     <div className="Say-row">
-                      {lost && <Button tone="main" onClick={ask}>Try again</Button>}
-                      <Button tone="quiet" onClick={onDone}>Go on without it</Button>
+                      {lost && <Button tone="main" onClick={ask}>{say('Try again')}</Button>}
+                      <Button tone="quiet" onClick={onDone}>{say('Go on without it')}</Button>
                     </div>
                   )}
                 </div>
@@ -154,13 +161,13 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
                 {hint && <p className="Say-hint" lang={hint.shownLang} style={readingFont(hint.shownLang)}>{hint.shown}</p>}
                 <div className="Say-row">
                   <Button tone="ghost" onClick={() => (speaking ? speech.stop() : void speech.say(question.question, lang))} disabled={speech.state === 'loading'}>
-                    <Icon name={speaking ? 'stop' : 'sound'} />{speaking ? 'Stop' : speech.state === 'loading' ? 'Getting the voice' : speech.state === 'failed' ? 'Try the voice again' : 'Hear it'}
+                    <Icon name={speaking ? 'stop' : 'sound'} />{speaking ? say('Stop') : speech.state === 'loading' ? say('Getting the voice') : speech.state === 'failed' ? say('Try the voice again') : say('Hear it')}
                   </Button>
-                  {!hint && <Button tone="ghost" onClick={() => { setAnswer(null); reveal('shown') }}>Show me the line</Button>}
+                  {!hint && <Button tone="ghost" onClick={() => { setAnswer(null); reveal('shown') }}>{say('Show me the line')}</Button>}
                 </div>
                 {/* The companion stops talking as soon as the reader starts to answer, so the microphone never hears it. */}
                 <div className="Say-answerbox" onClickCapture={() => speech.stop()}>
-                  <VoiceBox book={book} section={section} lang={lang} label="Your answer" placeholder="Say it in your own words" cta="Check it with the book" busy={false} onSubmit={(text, by) => void check({ text: outcome === 'partly' && answer ? `${answer.text} ${text}`.slice(0, 600) : text, by })} />
+                  <VoiceBox book={book} section={section} lang={lang} label={say('Your answer')} placeholder={say('Say it in your own words')} cta={say('Check it with the book')} busy={false} onSubmit={(text, by) => void check({ text: outcome === 'partly' && answer ? `${answer.text} ${text}`.slice(0, 600) : text, by })} />
                 </div>
               </motion.div>
             )}
@@ -169,7 +176,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
               <motion.div key="answered" className="Say-answered" {...arriveUp}>
                 <p className="Say-asked" lang={lang} style={font}>{question.question}</p>
                 {answer
-                  ? <p className="Say-said" ref={said} lang={lang} style={font}><span className="sr-only">You said: </span>{answer.text}</p>
+                  ? <p className="Say-said" data-long={answer.text.length > 160 || undefined} ref={said} lang={lang} style={font}><span className="sr-only">{say('You said: ')}</span>{answer.text}</p>
                   : <p className="Say-said" ref={said} lang={lang} style={font}>{question.expected}</p>}
               </motion.div>
             )}
@@ -184,16 +191,16 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
 
         <div className="Say-result" ref={result} role="status">
           {step === 'checking' && (
-            <p className="Say-checking"><Bead state="thinking" size={30} />{slow ? 'Still comparing. The network is slow today.' : 'Comparing your answer with the lines'}</p>
+            <p className="Say-checking"><Bead state="thinking" size={30} />{slow ? say('Still comparing. The network is slow today.') : say('Comparing your answer with the lines')}</p>
           )}
           {step === 'verdict' && arrived && verdict && outcome && (
             <motion.div className="Say-verdict" {...arriveUp}>
-              <h2>{verdict.words}</h2>
+              <h2>{say(verdict.words)}</h2>
               <div className="Say-row">
-                {outcome === 'not_yet' && <Button tone="main" onClick={again}>{verdict.tryAgain}</Button>}
-                <Button tone={outcome === 'not_yet' ? 'quiet' : 'main'} onClick={goOn}>{nextLabel(book.kind, outcome)}<Icon name="arrow" /></Button>
-                {outcome !== 'not_yet' && verdict.tryAgain && <Button tone="quiet" onClick={again}>{verdict.tryAgain}</Button>}
-                {outcome === 'unreachable' && answer && <Button tone="quiet" onClick={() => void check(answer)}>Check it again</Button>}
+                {outcome === 'not_yet' && verdict.tryAgain && <Button tone="main" onClick={again}>{say(verdict.tryAgain)}</Button>}
+                <Button tone={outcome === 'not_yet' ? 'quiet' : 'main'} onClick={goOn}>{say(nextLabel(book.kind, outcome))}<Icon name="arrow" /></Button>
+                {outcome !== 'not_yet' && verdict.tryAgain && <Button tone="quiet" onClick={again}>{say(verdict.tryAgain)}</Button>}
+                {outcome === 'unreachable' && answer && <Button tone="quiet" onClick={() => void check(answer)}>{say('Check it again')}</Button>}
               </div>
             </motion.div>
           )}

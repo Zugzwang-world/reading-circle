@@ -11,8 +11,9 @@ import BookCover from './shelf/BookCover'
 import SectionKnots from './shelf/SectionKnots'
 import { carrying, land, letGo } from './shelf/handoff'
 import { kindOf } from './shelf/kinds'
-import { placeIn, startLabel } from './shelf/place'
+import { openSection, placeIn, startLabel } from './shelf/place'
 import './BookDoor.css'
+import { dayInWords, say, sayWith } from '../engine/words'
 
 export default function BookDoor({ book }: { book: Book }) {
   const progress = useReader((s) => s.progress[book.id])
@@ -55,14 +56,14 @@ export default function BookDoor({ book }: { book: Book }) {
   }, [])
 
   const shownLine = place.line && !place.afterReading && !place.allDone ? place.line.text : undefined
-  const start = () => go(routes.read(book.id, place.section.id))
+  const start = () => openSection(book, place.section, place.allDone)
   const saysLicence = book.credit.text.toLowerCase().includes(book.credit.licence.toLowerCase())
   const font = book.language === 'en-IN' ? undefined : `'${languageOf(book.language).font}', var(--ui)`
 
   return (
     <main className="door" data-kind={book.kind} data-open={open || undefined} data-waiting={waiting || undefined} data-line={shownLine ? '' : undefined}>
       <svg className="door-thread" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-2,9 Q26,17 50,12 T102,8" vectorEffect="non-scaling-stroke" /></svg>
-      <a className="door-back" href={`#${routes.shelf}`}><Icon name="back" /> All books</a>
+      <a className="door-back" href={`#${routes.shelf}`}><Icon name="back" /> {say('All books')}</a>
 
       <div className="door-stage">
         <article className="door-book" aria-label={book.title}>
@@ -72,26 +73,26 @@ export default function BookDoor({ book }: { book: Book }) {
             {finishedAt && (
               <figure className="door-woven">
                 <Cloth seed={`${book.id}-woven`} kind={book.kind} className="door-woven-cloth" animate={open} />
-                <figcaption>The cloth you wove, finished {new Date(finishedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}</figcaption>
+                <figcaption>{say('The cloth you wove, finished {day}', { day: dayInWords(finishedAt) })}</figcaption>
               </figure>
             )}
-            <h1 data-long={book.title.length > 24 || undefined}>{book.title}</h1>
-            <p className="door-by">{book.author}{book.translator && <>, translated by {book.translator}</>}. {book.year}.{book.language !== 'en-IN' && <> In <span lang={book.language} style={{ fontFamily: font }}>{languageOf(book.language).name}</span>.</>}</p>
+            <h1 lang={book.language} data-long={book.title.length > 24 || undefined}>{book.title}</h1>
+            <p className="door-by">{book.author}{book.translator && say(', translated by {name}', { name: book.translator })}. {book.year}.{book.language !== 'en-IN' && sayWith(' In {language}.', { language: <span lang={book.language} style={{ fontFamily: font }}>{languageOf(book.language).name}</span> })}</p>
             {!finishedAt && <p className="door-blurb">{book.blurb}</p>}
           </div>
 
           <div className="door-inside">
             {finishedAt && kept.length > 0 && (
               <section className="door-kept">
-                <h2>What you kept</h2>
+                <h2>{say('What you kept')}</h2>
                 <ul>{kept.slice(-4).map((t) => <li key={t.id} lang={t.lang}>{t.text}</li>)}</ul>
               </section>
             )}
             <section className="door-sections">
-              <h2>{book.sections.length === 1 ? 'One short section' : `${book.sections.length} short sections`}, {minutes} minutes in all</h2>
+              <h2>{say(book.sections.length === 1 ? 'One short section, {minutes} minutes in all' : '{n} short sections, {minutes} minutes in all', { n: book.sections.length, minutes })}</h2>
               <SectionKnots book={book} progress={progress} hereId={place.started ? place.section.id : undefined} />
             </section>
-            <p className="door-moment"><i aria-hidden="true" />After each section: {kindOf(book.kind).moment.toLowerCase()}.</p>
+            <p className="door-moment"><i aria-hidden="true" />{say('After each section: {moment}.', { moment: say(kindOf(book.kind).moment).toLowerCase() })}</p>
           </div>
 
           <p className="door-credit">

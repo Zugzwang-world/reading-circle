@@ -3,14 +3,15 @@ import type { Book } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
 import { numberedLines } from '../../engine/lines'
 import type { Place } from './place'
+import { sayWith } from '../../engine/words'
 
 export default function PickUp({ book, place, onPickUp }: { book: Book; place: Place; onPickUp: () => void }) {
   const { section, line, afterReading, started } = place
   const where = afterReading
-    ? <>You read “{section.title}” in <b>{book.title}</b>. Next, say what you made of it.</>
+    ? sayWith('You read “{section}” in {book}. Next, say what you made of it.', { section: section.title, book: <b>{book.title}</b> })
     : line
-      ? <>You stopped at line {line.n} of <b>{book.title}</b></>
-      : <>{started ? 'Next' : 'First'} in <b>{book.title}</b>: “{section.title}”</>
+      ? sayWith('You stopped at line {n} of {book}', { n: line.n, book: <b>{book.title}</b> })
+      : sayWith(started ? 'Next in {book}: “{section}”' : 'First in {book}: “{section}”', { section: section.title, book: <b>{book.title}</b> })
   const text = (line ?? numberedLines(section)[0])?.text
   const font = book.language === 'en-IN' ? undefined : `'${languageOf(book.language).font}', var(--read)`
   return (

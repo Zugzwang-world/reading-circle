@@ -1,10 +1,11 @@
 // One section, all the way round: read, say, see something new, keep one line, done.
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Book, Kind, Section, Stage } from '../engine/types'
 import type { StageComponent } from '../engine/stage-types'
-import { updateSection, useReader } from '../engine/store'
-import { useRoute } from '../engine/router'
+import { getReader, updateSection, useReader } from '../engine/store'
+import { go, rename, routeNow, routes, useRoute } from '../engine/router'
+import type { Route } from '../engine/router'
 import { moments } from '../moments'
 import Read from '../stages/Read'
 import Say from '../stages/Say'
@@ -19,12 +20,32 @@ const orderFor = (kind: Kind) => (kind === 'scripture' ? everyStage.filter((s) =
 export default function ReadingRoom({ book, section }: { book: Book; section: Section }) {
   const lang = useReader((s) => s.lang)
   const saved = useReader((s) => s.progress[book.id]?.[section.id]?.stage)
-  const asked = useRoute().params.get('stage') as Stage | null // ?stage=see opens a stage directly
+  // While this room fades out, the address already belongs to the next page, so only our own address counts.
+  const ours = ({ path }: Route) => path[0] === 'read' && path[1] === book.id && (path[2] ?? 's1') === section.id
+  const route = useRoute()
+  const here = ours(route)
+  const asked = here ? (route.params.get('stage') as Stage | null) : null // ?stage=see opens a stage directly
   const order = orderFor(book.kind)
   const stage: Stage = saved && order.includes(saved) ? saved : 'read'
+  // The address always names the stage, so back, forward, reload and a shared link land where the reader expects.
   useEffect(() => {
-    updateSection(book.id, section.id, { stage: asked && order.includes(asked) ? asked : (saved ?? 'read') })
-  }, [book.id, section.id, asked])
+    if (!here) return
+    if (asked && order.includes(asked)) return updateSection(book.id, section.id, { stage: asked })
+    updateSection(book.id, section.id, { stage })
+    rename(`${routes.read(book.id, section.id)}?stage=${stage}`)
+  }, [book.id, section.id, asked, here])
+  useEffect(() => {
+    const at = getReader().progress[book.id]?.[section.id]?.stage
+    if (at && ours(routeNow()) && routeNow().params.get('stage') !== at) go(`${routes.read(book.id, section.id)}?stage=${at}`)
+  }, [saved])
+  // A new stage takes the focus, so the next Tab, and a screen reader, start at its top.
+  const room = useRef<HTMLDivElement>(null)
+  const before = useRef(stage)
+  useEffect(() => {
+    if (before.current === stage) return
+    before.current = stage
+    room.current?.focus({ preventScroll: true })
+  }, [stage])
   // The question is written while the reader reads, so nobody waits for it. A few seconds in, so a glance costs nothing.
   useEffect(() => {
     if (stage !== 'read' || !order.includes('say')) return
@@ -37,7 +58,7 @@ export default function ReadingRoom({ book, section }: { book: Book; section: Se
   const onDone = () => updateSection(book.id, section.id, { stage: order[Math.min(order.indexOf(stage) + 1, order.length - 1)] })
 
   return (
-    <div className="room" data-kind={book.kind} data-stage={stage}>
+    <div className="room" ref={room} tabIndex={-1} style={{ outline: 'none' }} data-kind={book.kind} data-stage={stage}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={stage} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
           <Suspense fallback={null}>

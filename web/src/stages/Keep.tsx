@@ -16,6 +16,7 @@ import { useLines } from './say/useLines'
 import WordsOnThread from './say/WordsOnThread'
 import './Say.css'
 import './Keep.css'
+import { say } from '../engine/words'
 
 const rise = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const } }
 
@@ -59,12 +60,12 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
       <main className="Keep" data-step="asking">
         <motion.div className="Keep-ask" {...rise}>
           <Bead state="idle" size={40} />
-          <h1>What will you keep from this?</h1>
-          <p>One line is enough. It is tied into your thread, on this device only.</p>
+          <h1>{say('What will you keep from this?')}</h1>
+          <p>{say('One line is enough. It is tied into your thread, on this device only.')}</p>
         </motion.div>
         <div className="Keep-box">
-          <VoiceBox book={book} section={section} lang={lang} label="What you will keep" placeholder="One line, in your own words" cta="Tie it in" busy={false} onSubmit={keep} />
-          <div className="Keep-skip"><Button tone="ghost" onClick={onDone}>Nothing this time</Button></div>
+          <VoiceBox book={book} section={section} lang={lang} label={say('What you will keep')} placeholder={say('One line, in your own words')} cta={say('Tie it in')} busy={false} onSubmit={keep} />
+          <div className="Keep-skip"><Button tone="ghost" onClick={onDone}>{say('Nothing this time')}</Button></div>
         </div>
       </main>
     )
@@ -74,11 +75,11 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
     <main className="Keep" data-step="kept">
       <WordsOnThread key={kept.length} text={last} lang={lang} onTied={onTied} />
       <div className="Keep-after" ref={after}>
-        {settled && <motion.p className="Keep-line" lang={lang} style={font} {...rise}>{last}</motion.p>}
+        {settled && <motion.p className="Keep-line" data-long={last.length > 160 || undefined} lang={lang} style={font} {...rise}>{last}</motion.p>}
 
         <div role="status">
-          {settled && !reply && !quiet && <p className="Say-checking"><Bead state="thinking" size={30} />Finding the line that goes with it</p>}
-          {settled && quiet && <motion.p className="Keep-said" {...rise}>Your line is tied in.</motion.p>}
+          {settled && !reply && !quiet && <p className="Say-checking"><Bead state="thinking" size={30} />{say('Finding the line that goes with it')}</p>}
+          {settled && quiet && <motion.p className="Keep-said" {...rise}>{say('Your line is tied in.')}</motion.p>}
           {settled && reply && kept.length === 1 && (
             <motion.div className="Keep-reply" {...rise}>
               <div className="Keep-said">
@@ -88,18 +89,18 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
               {pointed && <ProofLines lines={lines} main={pointed} />}
             </motion.div>
           )}
-          {settled && kept.length > 1 && <motion.p className="Keep-said" {...rise}>That is tied in too.</motion.p>}
+          {settled && kept.length > 1 && <motion.p className="Keep-said" {...rise}>{say('That is tied in too.')}</motion.p>}
         </div>
 
         {answering && (
           <motion.div {...rise}>
-            <VoiceBox book={book} section={section} lang={lang} label="Your reply" placeholder="Say a little more" cta="Tie it in" busy={false} onSubmit={keep} />
+            <VoiceBox book={book} section={section} lang={lang} label={say('Your reply')} placeholder={say('Say a little more')} cta={say('Tie it in')} busy={false} onSubmit={keep} />
           </motion.div>
         )}
         {over && (
           <motion.div className="Say-row Keep-on" {...rise}>
-            <Button tone={answering ? 'ghost' : 'main'} onClick={onDone}>Finish this part<Icon name="arrow" /></Button>
-            {reply && kept.length === 1 && !answering && <Button tone="quiet" onClick={() => setAnswering(true)}>Say a little more</Button>}
+            <Button tone={answering ? 'ghost' : 'main'} onClick={onDone}>{say('Finish this part')}<Icon name="arrow" /></Button>
+            {reply && kept.length === 1 && !answering && <Button tone="quiet" onClick={() => setAnswering(true)}>{say('Say a little more')}</Button>}
           </motion.div>
         )}
       </div>

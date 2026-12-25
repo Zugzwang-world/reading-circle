@@ -10,6 +10,7 @@ import { Tools } from './children/Tools'
 import { savePicture } from './children/save'
 import type { Piece } from './children/stitches'
 import './Children.css'
+import { say } from '../engine/words'
 
 export default function Children({ section, onDone }: StageProps) {
   const still = !!useReducedMotion()
@@ -26,38 +27,38 @@ export default function Children({ section, onDone }: StageProps) {
     setSaving('busy')
     try { setSaving((await savePicture(pieces, SHAPE)) === 'saved' ? 'saved' : 'no') } catch { setSaving('failed') }
   }
-  const ask = section.moment?.draw?.ask ?? 'Draw what you saw in the story.'
+  const ask = section.moment?.draw?.ask ?? say('Draw what you saw in the story.')
 
   return (
     <div className="children" data-finished={finished || undefined}>
       <header className="children-ask">
-        <h1>{finished ? 'Woven, with a border of its own.' : ask}</h1>
-        {!finished && <p>You hold the phone. Let the child draw.</p>}
+        <h1>{finished ? say('Woven, with a border of its own.') : ask}</h1>
+        {!finished && <p>{say('You hold the phone. Let the child draw.')}</p>}
       </header>
 
-      <DrawingCloth pieces={pieces} tool={tool} finished={finished} still={still} onAdd={add} label={finished ? 'The finished drawing' : 'Cloth to draw on'} />
+      <DrawingCloth pieces={pieces} tool={tool} finished={finished} still={still} onAdd={add} label={finished ? say('The finished drawing') : say('Cloth to draw on')} />
 
       <div className="children-side">
         {finished ? (
           <div className="children-go">
-            <Button tone="main" onClick={save} disabled={saving === 'busy'}>{saving === 'saved' ? 'Save it again' : 'Save the picture'}</Button>
-            <Button tone="quiet" onClick={onDone}>Go on</Button>
-            <Button tone="ghost" onClick={() => { setFinished(false); setSaving('no') }}>Draw some more</Button>
-            <p className="children-saved" role="status">{saving === 'saved' ? 'The picture is with you now.' : saving === 'failed' ? 'It could not be saved here. A screenshot of the cloth works too.' : ''}</p>
+            <Button tone="main" onClick={save} disabled={saving === 'busy'}>{saving === 'saved' ? say('Save it again') : say('Save the picture')}</Button>
+            <Button tone="quiet" onClick={onDone}>{say('Go on')}</Button>
+            <Button tone="ghost" onClick={() => { setFinished(false); setSaving('no') }}>{say('Draw some more')}</Button>
+            <p className="children-saved" role="status">{saving === 'saved' ? say('The picture is with you now.') : saving === 'failed' ? say('It could not be saved here. A screenshot of the cloth works too.') : ''}</p>
           </div>
         ) : (
           <>
             <Tools tool={tool} onTool={setTool} />
             <div className="children-go">
-              <button type="button" className="children-small" onClick={undo} disabled={!before.length}><Icon name="undo" />Undo</button>
-              <button type="button" className="children-small" onClick={() => change([])} disabled={!pieces.length}><Icon name="close" />Clear</button>
+              <button type="button" className="children-small" onClick={undo} disabled={!before.length}><Icon name="undo" />{say('Undo')}</button>
+              <button type="button" className="children-small" onClick={() => change([])} disabled={!pieces.length}><Icon name="close" />{say('Clear')}</button>
               {pieces.length
-                ? <Button tone="main" onClick={() => { play('weave'); setFinished(true) }}>It is finished</Button>
-                : <Button tone="quiet" onClick={onDone}>Not today</Button>}
+                ? <Button tone="main" onClick={() => { play('weave'); setFinished(true) }}>{say('It is finished')}</Button>
+                : <Button tone="quiet" onClick={onDone}>{say('Not today')}</Button>}
             </div>
           </>
         )}
-        <p className="children-private">The drawing stays on this phone. We don't keep it.</p>
+        <p className="children-private">{say("The drawing stays on this phone. We don't keep it.")}</p>
       </div>
     </div>
   )

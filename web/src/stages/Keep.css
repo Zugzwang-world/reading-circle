@@ -13,12 +13,13 @@
 .Keep-after { display: grid; gap: 22px; }
 .Keep-line { font-size: var(--step-3); font-weight: 720; font-stretch: 88%; line-height: 1.15; max-width: 22ch; overflow-wrap: anywhere; }
 .Keep-line:not([lang='en-IN']) { line-height: 1.35; }
+.Keep-line[data-long] { font-size: var(--step-1); font-weight: 560; font-stretch: 100%; line-height: 1.4; max-width: 44ch; }
 .Keep-reply { display: grid; gap: 14px; }
 .Keep-said { font-size: var(--step-1); line-height: 1.45; max-width: 44ch; }
 .Keep-said .bead { display: block; margin: 0 0 8px -4px; }
 .Keep-reply .ProofLines-line { box-shadow: 0 -4px 0 var(--turmeric); }
 
-@media (min-width: 900px) {
+@media (min-width: 760px) {
   .Keep { padding-inline: clamp(40px, 6vw, 96px); }
   .Keep[data-step='asking'] { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(56px, 8vw, 128px); max-width: 1320px; margin: 0 auto; }
   .Keep-box { margin-top: 0; }

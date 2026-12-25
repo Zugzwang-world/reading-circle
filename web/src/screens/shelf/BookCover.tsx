@@ -4,6 +4,7 @@
 import type { Book } from '../../engine/types'
 import { Cloth } from '../../thread'
 import './BookCover.css'
+import { say } from '../../engine/words'
 
 // Long titles get smaller letters, by the longest word as well as by the whole length.
 function titleSize(title: string) {
@@ -20,7 +21,7 @@ export default function BookCover({ book, finished }: { book: Book; finished?: b
       <div className="bookcover-label">
         <span className="bookcover-title" style={{ fontSize: `${titleSize(book.title)}cqw` }}>{book.title}</span>
         <span className="bookcover-author">{book.author}</span>
-        {finished && <span className="bookcover-finished">You finished this</span>}
+        {finished && <span className="bookcover-finished">{say('You finished this')}</span>}
       </div>
       <span className="bookcover-hinge" />
     </div>

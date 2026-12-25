@@ -2,6 +2,7 @@
 // When they say what happened, the loose thread is taken down and a knot with both halves takes its place.
 import { addThought, removeThought } from '../../engine/store'
 import type { LangCode, Thought } from '../../engine/types'
+import { say } from '../../engine/words'
 
 type Place = { bookId: string; sectionId: string; lang: LangCode }
 
@@ -21,7 +22,7 @@ export function hangTry(place: Place, text: string, when: string, by: 'voice' | 
 }
 
 export function tieTry(open: Thought, happened: string, lang: LangCode, by: 'voice' | 'typing') {
-  addThought({ bookId: open.bookId, sectionId: open.sectionId, kind: 'note', text: `I tried this: ${open.text}. ${happened}`, lang, by })
+  addThought({ bookId: open.bookId, sectionId: open.sectionId, kind: 'note', text: say('I tried this: {what}. {happened}', { what: open.text, happened }), lang, by })
   removeThought(open.id)
 }
 

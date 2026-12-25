@@ -5,14 +5,16 @@ import { setReader } from '../../engine/store'
 import { getBook } from '../../books'
 import { lineOf, toLine } from '../../engine/notices'
 import { routes } from '../../engine/router'
+import { OWN_KIND, threadId } from '../own/own-books'
 import { labelOf } from '../../stages/done/words'
+import { dayInWords } from '../../engine/words'
 
 export type SaidKnot = {
   type: 'said'; id: string; bookId: string; at: number; label: string; text: string; lang: LangCode
   title: string; kind?: Kind; line?: string; where: string; to: string
   change: (s: ReaderState, keep: boolean) => ReaderState // takes the knot off, or ties it back on
 }
-export type ClothKnot = { type: 'cloth'; id: string; at: number; book: Book }
+export type ClothKnot = { type: 'cloth'; id: string; at: number; book: Pick<Book, 'id' | 'title' | 'author' | 'kind'>; seed: string; to: string }
 export type AnyKnot = SaidKnot | ClothKnot
 
 export function knotsOf(state: Pick<ReaderState, 'thoughts' | 'progress' | 'finished' | 'ownBooks' | 'lang'>): AnyKnot[] {
@@ -20,12 +22,17 @@ export function knotsOf(state: Pick<ReaderState, 'thoughts' | 'progress' | 'fini
   for (const t of state.thoughts) {
     const book = getBook(t.bookId)
     const section = book?.sections.find((s) => s.id === t.sectionId)
-    const own = state.ownBooks.find((b) => b.id === t.bookId)
+    const own = state.ownBooks.find((b) => threadId(b.id) === t.bookId)
+    const copy = own?.said.find((o) => o.text.trim() === t.text.trim()) // a reader's own book keeps the words a second time
     knots.push({
       type: 'said', id: t.id, bookId: t.bookId, at: t.at, label: labelOf(t), text: t.text, lang: t.lang, title: book?.title ?? own?.title ?? 'A book', kind: book?.kind,
-      where: section?.title ?? '', line: section && lineOf(section, t.lineId)?.text,
-      to: book && section ? toLine(book.id, section.id, t.lineId) : routes.own(t.bookId),
-      change: (s, keep) => ({ ...s, thoughts: keep ? [...s.thoughts, t] : s.thoughts.filter((o) => o.id !== t.id) }),
+      where: section?.title ?? (own ? t.sectionId : ''), line: section && lineOf(section, t.lineId)?.text,
+      to: book && section ? toLine(book.id, section.id, t.lineId) : routes.own(own?.id),
+      change: (s, keep) => ({
+        ...s,
+        thoughts: keep ? [...s.thoughts, t] : s.thoughts.filter((o) => o.id !== t.id),
+        ownBooks: !own || !copy ? s.ownBooks : s.ownBooks.map((b) => (b.id !== own.id ? b : { ...b, said: keep ? [...b.said, copy] : b.said.filter((o) => o.at !== copy.at) })),
+      }),
     })
   }
   // Answers are kept with the section's progress. One that was also saved as a thought is shown once.
@@ -46,7 +53,7 @@ export function knotsOf(state: Pick<ReaderState, 'thoughts' | 'progress' | 'fini
   }
   for (const own of state.ownBooks) {
     for (const said of own.said) {
-      if (state.thoughts.some((t) => t.bookId === own.id && t.text.trim() === said.text.trim())) continue
+      if (state.thoughts.some((t) => t.bookId === threadId(own.id) && t.text.trim() === said.text.trim())) continue
       knots.push({
         type: 'said', id: `${own.id}-${said.at}`, bookId: own.id, at: said.at, label: 'What you said', text: said.text, lang: state.lang, title: own.title, where: said.chapter, to: routes.own(own.id),
         change: (s, keep) => ({ ...s, ownBooks: s.ownBooks.map((b) => (b.id !== own.id ? b : { ...b, said: keep ? [...b.said, said] : b.said.filter((o) => o.at !== said.at) })) }),
@@ -55,7 +62,9 @@ export function knotsOf(state: Pick<ReaderState, 'thoughts' | 'progress' | 'fini
   }
   for (const [bookId, at] of Object.entries(state.finished)) {
     const book = getBook(bookId)
-    if (book) knots.push({ type: 'cloth', id: `cloth-${bookId}`, at, book })
+    const own = state.ownBooks.find((b) => threadId(b.id) === bookId)
+    if (book) knots.push({ type: 'cloth', id: `cloth-${bookId}`, at, book, seed: `${bookId}-woven`, to: routes.book(bookId) })
+    if (own) knots.push({ type: 'cloth', id: `cloth-${bookId}`, at, book: { ...own, id: bookId, kind: OWN_KIND }, seed: own.title, to: routes.own(own.id) })
   }
   return knots.sort((a, b) => a.at - b.at)
 }
@@ -69,7 +78,7 @@ function withAnswers(s: ReaderState, bookId: string, sectionId: string, change: 
 export const takeOff = (knot: SaidKnot) => setReader((s) => knot.change(s, false))
 export const tieBack = (knot: SaidKnot) => setReader((s) => knot.change(s, true))
 
-export const dayOf = (at: number) => new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })
+export const dayOf = (at: number) => dayInWords(at)
 
 /** The whole thread as plain text, to keep outside the app. */
 export function asText(knots: AnyKnot[]): string {

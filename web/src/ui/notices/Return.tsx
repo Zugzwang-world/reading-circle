@@ -14,6 +14,7 @@ import { Button, Icon } from '../parts'
 import { play } from '../sound'
 import { pulled } from './tangle'
 import { useSpokenText } from './useSpokenText'
+import { say } from '../../engine/words'
 
 const PULLED = 110 // pixels of pull that straighten the thread
 type Recap = { state: 'loading' } | { state: 'ready'; text: string } | { state: 'failed' }
@@ -43,7 +44,11 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
       .catch(() => { if (!gone) setRecap({ state: 'failed' }) })
     if (lang !== book.language) {
       api.translate(book.id, section.id, lang)
-        .then((r) => { if (!gone && r.lines[line.id]) setLineText({ text: r.lines[line.id], lang }) })
+        .then((r) => {
+          if (gone) return
+          showTrace('Put the lines in your language', r.trace)
+          if (r.lines[line.id]) setLineText({ text: r.lines[line.id], lang })
+        })
         .catch(() => { /* the original line is still true */ })
     }
     return () => { gone = true }
@@ -96,7 +101,7 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
   const before = numberedLines(section)
   const at = before.findIndex((l) => l.id === line.id)
   const lead = before.slice(Math.max(0, at - 3), at).map((l) => l.text).join(' ')
-  const when = away < 2 * DAY ? 'You were here yesterday' : away < 14 * DAY ? `You were here ${Math.round(away / DAY)} days ago` : 'You were here a while ago'
+  const when = away < 2 * DAY ? say('You were here yesterday') : away < 14 * DAY ? say('You were here {n} days ago', { n: Math.round(away / DAY) }) : say('You were here a while ago')
   const speaking = voice.state === 'speaking' || voice.state === 'loading'
 
   return (
@@ -112,12 +117,12 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
         {!taut ? (
           <motion.div key="slack" className="return-slack" exit={{ opacity: 0, transition: { duration: still ? 0 : 0.14 } }}>
             <h1 id="return-title" className="return-title">{when}</h1>
-            <p className="return-hint">Your thread went slack in {book.title}. Pull it straight.</p>
+            <p className="return-hint">{say('Your thread went slack in {book}. Pull it straight.', { book: book.title })}</p>
             <motion.button
               type="button"
               className="return-handle"
               style={{ x: endX, y: endY }}
-              aria-label="Pull the thread straight"
+              aria-label={say('Pull the thread straight')}
               onClick={(e) => { if (e.detail === 0) straighten() }}
               onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); held.current = { x: e.clientX, y: e.clientY } }}
               onPointerMove={(e) => {
@@ -143,17 +148,17 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
             animate="shown"
             transition={{ staggerChildren: 0.09, delayChildren: 0.34 }}
           >
-            <motion.h1 id="return-title" className="return-title" variants={rise}>{recap.state === 'failed' ? 'Just before' : 'So far'}</motion.h1>
+            <motion.h1 id="return-title" className="return-title" variants={rise}>{recap.state === 'failed' ? say('Just before') : say('So far')}</motion.h1>
             <motion.div className="return-recap" variants={rise} aria-live="polite">
-              {recap.state === 'loading' && <p className="return-wait"><Bead state="thinking" size={18} /> Going back over what you read</p>}
+              {recap.state === 'loading' && <p className="return-wait"><Bead state="thinking" size={18} /> {say('Going back over what you read')}</p>}
               {recap.state === 'ready' && <p lang={lang} style={lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(lang).font}', var(--ui)` }}>{recap.text}</p>}
-              {recap.state === 'failed' && <p lang={book.language}>{lead || `You had just opened ${section.title}.`}</p>}
+              {recap.state === 'failed' && <p lang={book.language}>{lead || say('You had just opened {section}.', { section: section.title })}</p>}
             </motion.div>
             {recap.state === 'ready' && (
               <motion.div variants={rise}>
                 <button type="button" className="return-listen" onClick={() => (speaking ? voice.stop() : voice.speak(recap.text, lang))}>
                   <Icon name={speaking ? 'stop' : 'sound'} />
-                  {voice.state === 'loading' ? 'Getting the voice' : speaking ? 'Stop' : voice.state === 'failed' ? 'The voice did not come. Try again' : 'Hear it'}
+                  {voice.state === 'loading' ? say('Getting the voice') : speaking ? say('Stop') : voice.state === 'failed' ? say('The voice did not come. Try again') : say('Hear it')}
                 </button>
               </motion.div>
             )}
@@ -162,11 +167,11 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
                 <ThreadPath d="M0 10 C10 13 18 7 31 10" width={4.5} />
                 <Knot x={0} y={10} r={9} />
               </svg>
-              <p className="return-here">You stopped at this line</p>
+              <p className="return-here">{say('You stopped at this line')}</p>
               <p className="return-words" lang={lineText.lang} style={lineText.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(lineText.lang).font}', var(--ui)` }}>{lineText.text}</p>
             </motion.div>
             <motion.div className="return-go" variants={rise}>
-              <Button tone="main" onClick={pickUp}>Pick up the thread</Button>
+              <Button tone="main" onClick={pickUp}>{say('Pick up the thread')}</Button>
             </motion.div>
           </motion.div>
         )}

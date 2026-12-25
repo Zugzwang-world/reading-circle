@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from 'react'
 import type { Kind } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
 import { excerpt, follow } from '../../engine/notices'
-import { go, routes } from '../../engine/router'
+import { go } from '../../engine/router'
 import { Cloth, Knot, ThreadPath } from '../../thread'
 import { Icon } from '../../ui/parts'
 import { play } from '../../ui/sound'
 import { threadThrough, useKnots } from '../../stages/done/useKnots'
 import { dayOf } from './knots'
 import type { AnyKnot, SaidKnot } from './knots'
+import { say } from '../../engine/words'
 
 const dyes: Record<Kind, string> = { scripture: 'var(--turmeric)', novel: 'var(--madder)', textbook: 'var(--leaf)', children: 'var(--lac)', language: 'var(--teal)', selfhelp: 'var(--walnut)' }
 const dyeOf = (k: AnyKnot) => (k.type === 'cloth' ? dyes[k.book.kind] : k.kind ? dyes[k.kind] : 'var(--indigo-500)')
@@ -39,20 +40,20 @@ export default function LongThread({ knots, onTakeOff }: { knots: AnyKnot[]; onT
             <li key={k.id} className={k.type === 'cloth' ? 'longThread-hung' : 'longThread-knot'} data-kind={k.type === 'cloth' ? k.book.kind : k.kind}>
               <span className="longThread-place" data-knot aria-hidden />
               {k.type === 'cloth' ? (
-                <button type="button" className="longThread-cloth" onClick={() => go(routes.book(k.book.id))}>
+                <button type="button" className="longThread-cloth" onClick={() => go(k.to)}>
                   <svg className="longThread-strings" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden><path d="M50 0 L2 24 M50 0 L98 24" vectorEffect="non-scaling-stroke" /></svg>
-                  <Cloth seed={`${k.book.id}-woven`} kind={k.book.kind} progress={1} className="longThread-weave" />
+                  <Cloth seed={k.seed} kind={k.book.kind} progress={1} className="longThread-weave" />
                   <span className="longThread-text">{k.book.title}</span>
-                  <span className="longThread-when">Finished on {dayOf(k.at)}</span>
+                  <span className="longThread-when">{say('Finished on {day}', { day: dayOf(k.at) })}</span>
                 </button>
               ) : (
                 <>
                   <button type="button" className="longThread-said" onClick={() => { play('pluck'); follow(k.to) }}>
-                    <span className="longThread-when">{k.label}, <span className="longThread-day">{dayOf(k.at)}</span></span>
+                    <span className="longThread-when">{say(k.label)}, <span className="longThread-day">{dayOf(k.at)}</span></span>
                     <span className="longThread-text" lang={k.lang} style={k.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(k.lang).font}', var(--ui)` }}>{k.text}</span>
                     <span className="longThread-line">{k.line && <q>{excerpt(k.line, 84)}</q>} <b>{k.title}</b></span>
                   </button>
-                  <button type="button" className="longThread-off" onClick={() => onTakeOff(k)} aria-label={`Delete: ${excerpt(k.text, 40)}`}><Icon name="close" size={18} /></button>
+                  <button type="button" className="longThread-off" onClick={() => onTakeOff(k)} aria-label={say('Delete: {text}', { text: excerpt(k.text, 40) })}><Icon name="close" size={18} /></button>
                 </>
               )}
             </li>

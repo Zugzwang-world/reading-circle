@@ -9,6 +9,7 @@ import LongThread from './mythread/LongThread'
 import { knotsOf, takeOff, tieBack } from './mythread/knots'
 import type { SaidKnot } from './mythread/knots'
 import './MyThread.css'
+import { say } from '../engine/words'
 
 export default function MyThread() {
   const thoughts = useReader((s) => s.thoughts)
@@ -30,16 +31,16 @@ export default function MyThread() {
   return (
     <main className="myThread">
       <header className="myThread-head">
-        <button type="button" className="myThread-back" onClick={() => go(routes.shelf)} aria-label="Back to the shelf"><Icon name="back" /></button>
-        <h1 className="myThread-title">Your thread</h1>
-        {said.length > 0 && <p className="myThread-count">{said.length} {said.length === 1 ? 'thing' : 'things'} you said, from {from} {from === 1 ? 'book' : 'books'}</p>}
+        <button type="button" className="myThread-back" onClick={() => go(routes.shelf)} aria-label={say('Back to the shelf')}><Icon name="back" /></button>
+        <h1 className="myThread-title">{say('Your thread')}</h1>
+        {said.length > 0 && <p className="myThread-count">{say(said.length === 1 ? '1 thing you said' : from === 1 ? '{n} things you said, from 1 book' : '{n} things you said, from {books} books', { n: said.length, books: from })}</p>}
       </header>
       {knots.length ? <LongThread knots={knots} onTakeOff={(k) => { takeOff(k); setGone(k) }} /> : <BareThread />}
       <Care knots={knots} />
       {gone && (
         <div className="myThread-undo" role="status">
-          <p>That knot is off your thread.</p>
-          <Button tone="ghost" onClick={() => { tieBack(gone); setGone(undefined) }}>Tie it back on</Button>
+          <p>{say('That knot is off your thread.')}</p>
+          <Button tone="ghost" onClick={() => { tieBack(gone); setGone(undefined) }}>{say('Tie it back on')}</Button>
         </div>
       )}
     </main>

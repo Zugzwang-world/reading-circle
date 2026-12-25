@@ -2,7 +2,8 @@
 import type { CSSProperties } from 'react'
 import type { Book, SectionProgress } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
-import { go, routes } from '../../engine/router'
+import { openSection } from './place'
+import { say } from '../../engine/words'
 
 type Props = { book: Book; progress?: Record<string, SectionProgress>; hereId?: string }
 
@@ -16,10 +17,10 @@ export default function SectionKnots({ book, progress, hereId }: Props) {
         const here = s.id === hereId && !done
         return (
           <li key={s.id} data-done={done || undefined} data-here={here || undefined}>
-            <button type="button" onClick={() => go(routes.read(book.id, s.id))} aria-current={here ? 'step' : undefined}>
+            <button type="button" onClick={() => openSection(book, s, done)} aria-current={here ? 'step' : undefined}>
               <i aria-hidden="true" />
               <span className="sectionknots-title">{s.title}</span>
-              <span className="sectionknots-minutes">{done ? 'Read' : `${s.minutes} min`}</span>
+              <span className="sectionknots-minutes">{done ? say('Read') : say('{n} min', { n: s.minutes })}</span>
             </button>
           </li>
         )

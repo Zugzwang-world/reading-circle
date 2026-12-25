@@ -11,7 +11,11 @@ addEventListener('hashchange', () => { current = parse() })
 export const useRoute = (): Route =>
   useSyncExternalStore((l) => (addEventListener('hashchange', l), () => removeEventListener('hashchange', l)), () => current)
 
+// The address as it is this moment, for code that runs before the next render.
+export const routeNow = parse
 export const go = (to: string) => { location.hash = to.startsWith('/') ? to : `/${to}` }
+// Name the page we are already on more exactly, without adding a step for the back button.
+export const rename = (to: string) => { history.replaceState(history.state, '', `#${to}`); dispatchEvent(new Event('hashchange')) }
 export const routes = {
   shelf: '/', book: (id: string) => `/book/${id}`, read: (id: string, section: string) => `/read/${id}/${section}`,
   thread: '/thread', own: (id = 'new') => `/own/${id}`,

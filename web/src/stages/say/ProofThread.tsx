@@ -28,8 +28,16 @@ export default function ProofThread({ stage, from, line, hold, onArrive }: Props
 
   // Measured, not guessed: text wraps differently on every screen, so this follows every change of size.
   useLayoutEffect(() => {
+    let frame = 0
+    const watched = new Set<Element>()
+    const watch = new ResizeObserver(() => measure())
     const measure = () => {
-      if (!stage.current || !from.current || !line.current) return
+      cancelAnimationFrame(frame)
+      if (!stage.current || !from.current || !line.current) {
+        frame = requestAnimationFrame(measure) // the answer is still coming in, so look again until it is there
+        return
+      }
+      for (const el of [stage.current, from.current, line.current]) if (!watched.has(el)) { watched.add(el); watch.observe(el) }
       const origin = stage.current.getBoundingClientRect()
       const a = from.current.getBoundingClientRect()
       const l = line.current
@@ -41,11 +49,10 @@ export default function ProofThread({ stage, from, line, hold, onArrive }: Props
         box: { x: b.left - origin.left + (b.width - l.offsetWidth) / 2, y: b.top - origin.top + (b.height - l.offsetHeight) / 2, w: l.offsetWidth, h: l.offsetHeight },
       })
     }
+    let gone = false
     measure()
-    const watch = new ResizeObserver(measure)
-    for (const el of [stage.current, from.current, line.current]) if (el) watch.observe(el)
-    void document.fonts?.ready.then(measure)
-    return () => watch.disconnect()
+    void document.fonts?.ready.then(() => { if (!gone) measure() })
+    return () => { gone = true; cancelAnimationFrame(frame); watch.disconnect() }
   }, [stage, from, line, arrived]) // the verdict appears on arrival and can move things a little
 
   const measured = places !== null

@@ -6,6 +6,7 @@ import { showTrace } from '../../engine/trace'
 import type { LangCode, View } from '../../engine/types'
 import { Button, Icon } from '../../ui/parts'
 import { useSpeech } from './useSpeech'
+import { say } from '../../engine/words'
 
 type Props = { view: View; from: LangCode; lang: LangCode; onTouch: () => void }
 
@@ -28,7 +29,7 @@ export default function ReaderWords({ view, from, lang, onTouch }: Props) {
     setStep('busy')
     try {
       const reply = await api.carry({ text: view.text, from, to: lang })
-      showTrace(`Put this view into ${theirs.english}`, reply.trace)
+      showTrace(say('Put this view into {language}', { language: say(theirs.english) }), reply.trace)
       setCarried(reply.text)
       setStep('carried')
     } catch { setStep('failed') }
@@ -46,21 +47,21 @@ export default function ReaderWords({ view, from, lang, onTouch }: Props) {
         <h2>{view.who}</h2>
         <p>{view.when}</p>
       </header>
-      {view.form === 'summary' && <p className="reader-words-ours">In our words, from {view.source.name}</p>}
+      {view.form === 'summary' && <p className="reader-words-ours">{say('In our words, from {source}', { source: view.source.name })}</p>}
       <blockquote data-form={view.form} data-long={text.length > 260 || undefined} lang={shownIn} style={inTheirs ? { fontFamily: `'${theirs.font}', var(--ui)` } : undefined}>
         {quoted ? `“${text}”` : text}
       </blockquote>
-      {inTheirs && <p className="reader-words-ours">Translated into {theirs.english} by Sarvam</p>}
+      {inTheirs && <p className="reader-words-ours">{say('Translated into {language} by Sarvam', { language: say(theirs.english) })}</p>}
       <a href={view.source.url} target="_blank" rel="noreferrer" onClick={onTouch}>{view.source.name}</a>
       <div className="reader-words-actions">
         <Button tone="quiet" onClick={hear} aria-busy={speech.state === 'loading'}>
           <Icon name={speech.state === 'playing' ? 'stop' : 'sound'} />
-          {{ idle: 'Hear it', loading: 'Getting the voice', playing: 'Stop', failed: 'Try the voice again' }[speech.state]}
+          {{ idle: say('Hear it'), loading: say('Getting the voice'), playing: say('Stop'), failed: say('Try the voice again') }[speech.state]}
         </Button>
         {lang !== from && (
           <Button tone="quiet" onClick={carry} disabled={step === 'busy'}>
             <Icon name="language" />
-            {step === 'busy' ? 'Translating' : step === 'failed' ? 'Try translating again' : inTheirs ? `Back to ${languageOf(from).english}` : <span lang={lang} style={{ fontFamily: `'${theirs.font}', var(--ui)` }}>{theirs.name}</span>}
+            {step === 'busy' ? say('Translating') : step === 'failed' ? say('Try translating again') : inTheirs ? say('Back to {language}', { language: say(languageOf(from).english) }) : <span lang={lang} style={{ fontFamily: `'${theirs.font}', var(--ui)` }}>{theirs.name}</span>}
           </Button>
         )}
       </div>

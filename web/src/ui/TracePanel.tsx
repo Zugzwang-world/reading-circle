@@ -1,4 +1,4 @@
-// "What Sarvam did": the reverse side of the cloth, where you can see how the threads run.
+// say('What Sarvam did'): the reverse side of the cloth, where you can see how the threads run.
 // Every step here was recorded by the server while it worked. Nothing is made up for the picture.
 // For filming, add film=1 to the address: the buttons go away, B turns the cloth over, R plays it again,
 // T shows the technical side, and the arrow keys move between events.
@@ -12,6 +12,7 @@ import Tab from './trace/Tab'
 import Turn from './trace/Turn'
 import { addToTally, emptyTally, tallyWords, timeOf } from './trace/words'
 import './TracePanel.css'
+import { say } from '../engine/words'
 
 // A small running stitch, one per step, red where a check cut something.
 const Stitches = ({ event }: { event: TraceEvent }) => (
@@ -90,22 +91,22 @@ export default function TracePanel() {
       {!film && <Tab newest={newest} onOpen={turnOver} />}
       {shown && (
         <Turn open={open} onClosed={() => setShown(false)}>
-          <div className="trace" data-film={film || undefined} role="dialog" aria-modal="true" aria-label="What Sarvam did" tabIndex={-1} ref={back} onKeyDown={keepFocus}>
+          <div className="trace" data-film={film || undefined} role="dialog" aria-modal="true" aria-label={say('What Sarvam did')} tabIndex={-1} ref={back} onKeyDown={keepFocus}>
             {!film && (
               <header className="trace__top">
-                <h2>What Sarvam did</h2>
-                {event && <button type="button" role="switch" aria-checked={technical} className="trace__switch" onClick={() => setTechnical((t) => !t)}><span>Technical</span><i aria-hidden /></button>}
-                <button type="button" className="trace__close" onClick={turnBack} aria-label="Turn the cloth back"><Icon name="close" /></button>
+                <h2>{say('What Sarvam did')}</h2>
+                {event && <button type="button" role="switch" aria-checked={technical} className="trace__switch" onClick={() => setTechnical((t) => !t)}><span>{say('Technical')}</span><i aria-hidden /></button>}
+                <button type="button" className="trace__close" onClick={turnBack} aria-label={say('Turn the cloth back')}><Icon name="close" /></button>
               </header>
             )}
             {!event ? (
-              <p className="trace__empty">When the app asks Sarvam to listen, check, write or speak, the path your words took is stitched here.</p>
+              <p className="trace__empty">{say('When the app asks Sarvam to listen, check, write or speak, the path your words took is stitched here.')}</p>
             ) : (
               <div className="trace__body" data-only={events.length < 2 || undefined}>
                 <section className="trace__now" ref={top}>
                   <div className="trace__title">
-                    <h2>{event.title}</h2>
-                    {!film && <button type="button" className="trace__again" onClick={() => setPlays((n) => n + 1)}><Icon name="play" /> Play it again</button>}
+                    <h2>{say(event.title)}</h2>
+                    {!film && <button type="button" className="trace__again" onClick={() => setPlays((n) => n + 1)}><Icon name="play" /> {say('Play it again')}</button>}
                   </div>
                   <EventCloth key={event.id} event={event} technical={technical} film={film} plays={plays} />
                 </section>
@@ -118,7 +119,7 @@ export default function TracePanel() {
                           <li key={e.id}>
                             <button type="button" className="trace-row" aria-current={e.id === event.id || undefined} onClick={() => show(e.id)}>
                               <Stitches event={e} />
-                              <span className="trace-row__title">{e.title}</span>
+                              <span className="trace-row__title">{say(e.title)}</span>
                               <span className="trace-row__time">{timeOf(e)}</span>
                             </button>
                           </li>

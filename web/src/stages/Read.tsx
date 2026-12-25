@@ -22,6 +22,7 @@ import { useReadingPlace } from './read/useReadingPlace'
 import { useTranslation } from './read/useTranslation'
 import { Verse } from './read/Verse'
 import './Read.css'
+import { say, sayWith, wordsLang } from '../engine/words'
 
 const lineUnder = (target: EventTarget) => (target as Element).closest<HTMLElement>('[data-line]')?.dataset.line
 const selecting = () => !!getSelection() && !getSelection()!.isCollapsed
@@ -188,21 +189,21 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
       <div className="read-sheet" ref={sheet} data-numbers={numbersOut ? 'out' : undefined}>
         <div className="read-hem" aria-hidden="true" />
         <header className="read-head" lang={book.language}>
-          <p className="read-where" lang="en">{book.sections.length > 1 ? `Section ${nth} of ${book.sections.length}` : book.title}</p>
+          <p className="read-where" lang={book.sections.length > 1 ? wordsLang() : book.language}>{book.sections.length > 1 ? say('Section {n} of {all}', { n: nth, all: book.sections.length }) : book.title}</p>
           <h1 className={its.code !== 'en-IN' ? 'read-title-indic' : ''} style={its.code !== 'en-IN' ? { fontFamily: `'${its.font}', var(--display)` } : undefined}>{section.title}</h1>
-          <div className="read-ways" lang="en">
-            <p>About {section.minutes} {section.minutes === 1 ? 'minute' : 'minutes'} by eye, or</p>
-            <button type="button" onClick={() => (speaking ? listening.stop() : listenFrom(lines[0].id))}><Icon name={speaking ? 'stop' : 'play'} size={20} />{speaking ? 'stop' : 'hear it read'}</button>
+          <div className="read-ways" lang={wordsLang()}>
+            <p>{say(section.minutes === 1 ? 'About {n} minute by eye, or' : 'About {n} minutes by eye, or', { n: section.minutes })}</p>
+            <button type="button" onClick={() => (speaking ? listening.stop() : listenFrom(lines[0].id))}><Icon name={speaking ? 'stop' : 'play'} size={20} />{speaking ? say('stop') : say('hear it read')}</button>
           </div>
           {translation.offered && (
-            <div className="read-translated" data-state={translation.state} lang="en" aria-live="polite">
-              {translation.state === 'waiting' && <><Bead state="thinking" size={28} /><p>Putting this section into <b lang={lang} style={{ fontFamily: `'${theirs.font}', var(--ui)` }}>{theirs.name}</b>. The original is here meanwhile.</p></>}
-              {translation.state === 'ready' && <><p>Translated by Sarvam. Tap a line to see the original.</p><button type="button" onClick={() => translation.show(false)}>Show it all in {its.english}</button></>}
-              {translation.state === 'none' && <button type="button" onClick={() => translation.show(true)}>Show this in {theirs.english}</button>}
-              {translation.state === 'failed' && <><p>The translation did not come through. Here is the original.</p><button type="button" onClick={translation.retry}>Try again</button></>}
+            <div className="read-translated" data-state={translation.state} lang={wordsLang()} aria-live="polite">
+              {translation.state === 'waiting' && <><Bead state="thinking" size={28} /><p>{sayWith('Putting this section into {language}. The original is here meanwhile.', { language: <b lang={lang} style={{ fontFamily: `'${theirs.font}', var(--ui)` }}>{theirs.name}</b> })}</p></>}
+              {translation.state === 'ready' && <><p>{say('Translated by Sarvam. Tap a line to see the original.')}</p><button type="button" onClick={() => translation.show(false)}>{say('Show it all in {language}', { language: say(its.english) })}</button></>}
+              {translation.state === 'none' && <button type="button" onClick={() => translation.show(true)}>{say('Show this in {language}', { language: say(theirs.english) })}</button>}
+              {translation.state === 'failed' && <><p>{say('The translation did not come through. Here is the original.')}</p><button type="button" onClick={translation.retry}>{say('Try again')}</button></>}
             </div>
           )}
-          {hint && !translation.on && <p className="read-hint" lang="en">Tap a line to hear it, mark it or write a note on it.</p>}
+          {hint && !translation.on && <p className="read-hint" lang={wordsLang()}>{say('Tap a line to hear it, mark it or write a note on it.')}</p>}
         </header>
 
         <article data-text className="read-text" lang={pageLang} onClick={onClick} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPress} onPointerCancel={endPress} onKeyDown={onKeyDown}>

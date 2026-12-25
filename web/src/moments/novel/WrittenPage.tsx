@@ -5,6 +5,7 @@ import { Knot } from '../../thread'
 import { languageOf } from '../../engine/languages'
 import type { LangCode } from '../../engine/types'
 import { sentences } from './sentences'
+import { say, wordsLang } from '../../engine/words'
 
 type Props = {
   before: { text: string; lang: LangCode; author: string }
@@ -60,12 +61,12 @@ export function WrittenPage({ before, text, lang, label, kept, editing, still, o
         <svg viewBox="-20 -20 40 40" data-shown={done || undefined}><Knot x={0} y={0} r={12} tied={kept} /></svg>
       </div>
       <p className="novel-before" lang={before.lang} style={{ fontFamily: fontFor(before.lang) }}>
-        {before.text} <span lang="en">The last line {before.author} wrote here</span>
+        {before.text} <span lang={wordsLang()}>{say('The last line {author} wrote here', { author: before.author })}</span>
       </p>
       {/* Said before the words, so nobody reads them as the author's. */}
       <p className="novel-label">{label}</p>
       {editing ? (
-        <textarea ref={field} className="novel-text" aria-label="Change the words" lang={lang} style={{ fontFamily: fontFor(lang) }} value={text} onChange={(e) => onEdit(e.target.value)} />
+        <textarea ref={field} className="novel-text" aria-label={say('Change the words')} lang={lang} style={{ fontFamily: fontFor(lang) }} value={text} onChange={(e) => onEdit(e.target.value)} />
       ) : done ? (
         <p className="novel-text" lang={lang} style={{ fontFamily: fontFor(lang) }}>{text}</p>
       ) : (

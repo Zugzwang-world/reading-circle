@@ -5,6 +5,7 @@ import { books, getSection } from '../books'
 import { addNotice, getReader, now, readNotice, setReader, setSetting, updateSection } from './store'
 import type { ReaderState } from './store'
 import { go, routes } from './router'
+import { dayInWords, say } from './words'
 
 export const HOUR = 3_600_000
 export const DAY = 24 * HOUR
@@ -80,7 +81,7 @@ const placeOf = (t: { bookId: string; sectionId: string }) => getSection(t.bookI
 function pickUp({ gap, state }: Arrival): Waiting[] {
   const place = gap >= LONG_GAP ? placeIn(state) : undefined
   if (!place) return []
-  return [{ kind: 'pick-up', title: 'Pick up the thread', body: `You stopped where “${excerpt(place.line.text)}”`, to: toLine(place.book.id, place.section.id, place.line.id) }]
+  return [{ kind: 'pick-up', title: say('Pick up the thread'), body: say('You stopped where “{line}”', { line: excerpt(place.line.text) }), to: toLine(place.book.id, place.section.id, place.line.id) }]
 }
 
 function viewsWaiting(state: ReaderState): Waiting[] {
@@ -91,9 +92,12 @@ function viewsWaiting(state: ReaderState): Waiting[] {
       const view = section.moment?.views?.[0]
       // Reached, but not yet past the question that opens the readings.
       if (!view || !progress || progress.doneAt || !['read', 'say'].includes(progress.stage)) continue
-      const when = /^\d{4}$/.test(view.when) ? `in ${view.when}` : `(${view.when})`
-      const what = section.moment?.verse ? 'left a reading of this verse' : 'wrote about this'
-      out.push({ kind: 'view-waiting', title: section.moment?.verse ? 'Go to the verse' : 'Go to the page', body: `${view.who} ${what} ${when}. It opens when you have given yours.`, to: routes.read(book.id, section.id) })
+      const verse = !!section.moment?.verse
+      const inYear = /^\d{4}$/.test(view.when)
+      const body = verse
+        ? inYear ? '{who} left a reading of this verse in {when}. It opens when you have given yours.' : '{who} left a reading of this verse ({when}). It opens when you have given yours.'
+        : inYear ? '{who} wrote about this in {when}. It opens when you have given yours.' : '{who} wrote about this ({when}). It opens when you have given yours.'
+      out.push({ kind: 'view-waiting', title: say(verse ? 'Go to the verse' : 'Go to the page'), body: say(body, { who: view.who, when: view.when }), to: routes.read(book.id, section.id) })
     }
   }
   return out
@@ -102,7 +106,7 @@ function viewsWaiting(state: ReaderState): Waiting[] {
 function notesWaiting(state: ReaderState): Waiting[] {
   return state.thoughts
     .filter((t) => t.kind === 'note' && t.lineId && now() - t.at >= 2 * DAY && placeOf(t))
-    .map((t) => ({ kind: 'note-waiting', title: 'See what you wrote', body: `You left a note here ${howLongAgo(t.at)}: “${excerpt(t.text, 56)}”`, to: toLine(t.bookId, t.sectionId, t.lineId) }))
+    .map((t) => ({ kind: 'note-waiting', title: say('See what you wrote'), body: say('You left a note here {when}: “{note}”', { when: howLongAgo(t.at), note: excerpt(t.text, 56) }), to: toLine(t.bookId, t.sectionId, t.lineId) }))
 }
 
 // A try comes off the thread once they say what happened, so any that is still there is open. The newest one in a section is asked about.
@@ -112,7 +116,7 @@ export const openTries = (state: ReaderState): Thought[] =>
 function triesToCheck(state: ReaderState): Waiting[] {
   return openTries(state)
     .filter((t) => now() - t.at >= DAY / 2)
-    .map((t) => ({ kind: 'try-check', title: 'Say how it went', body: `You said you would try this: “${excerpt(t.text, 60)}” How did it go?`, to: `${routes.read(t.bookId, t.sectionId)}?stage=see` }))
+    .map((t) => ({ kind: 'try-check', title: say('Say how it went'), body: say('You said you would try this: “{what}” How did it go?', { what: excerpt(t.text, 60) }), to: `${routes.read(t.bookId, t.sectionId)}?stage=see` }))
 }
 
 function nextBooks(state: ReaderState): Waiting[] {
@@ -120,13 +124,13 @@ function nextBooks(state: ReaderState): Waiting[] {
   const done = last && books.find((b) => b.id === last[0])
   const next = done && books.find((b) => b.id !== done.id && !state.finished[b.id] && !state.progress[b.id])
   if (!done || !next || now() - last[1] < DAY / 2) return []
-  return [{ kind: 'next-book', title: `Open ${next.title}`, body: `${done.title} is finished, and ${next.title} by ${next.author} is on the shelf.`, to: routes.book(next.id) }]
+  return [{ kind: 'next-book', title: say('Open {title}', { title: next.title }), body: say('{done} is finished, and {next} by {author} is on the shelf.', { done: done.title, next: next.title, author: next.author }), to: routes.book(next.id) }]
 }
 
 const DAYS_IN_WORDS = ['today', 'yesterday', 'two days ago', 'three days ago', 'four days ago', 'five days ago', 'six days ago']
 export function howLongAgo(at: number): string {
   const days = Math.floor((now() - at) / DAY)
-  return DAYS_IN_WORDS[days] ?? (days < 14 ? 'last week' : `on ${new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}`)
+  return say(DAYS_IN_WORDS[days] ?? (days < 14 ? 'last week' : 'on {day}'), { day: dayInWords(at) })
 }
 
 /** Look at the store and the books once, and put anything new on the thread. */

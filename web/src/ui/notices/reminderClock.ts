@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { addNotice } from '../../engine/store'
 import { go } from '../../engine/router'
+import { say } from '../../engine/words'
 
 export type About = { title: string; body: string; to: string }
 type Set = About & { at: number; silent: boolean } // silent: the browser said no, so only the thread is tugged
@@ -36,7 +37,7 @@ function ring() {
   if (!current) return
   const { title, body, to, silent } = current
   change()
-  addNotice({ kind: 'pick-up', title: 'Pick up the thread', body: `You asked to be reminded about ${title}.`, to })
+  addNotice({ kind: 'pick-up', title: say('Pick up the thread'), body: say('You asked to be reminded about {title}.', { title }), to })
   if (silent) return
   try {
     const note = new Notification(title, { body, tag: 'reading-circle' })

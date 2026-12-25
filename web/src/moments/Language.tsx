@@ -17,6 +17,7 @@ import { AskSomeone } from './language/AskSomeone'
 import { FoldedLine } from './language/FoldedLine'
 import { LineScroll } from './language/LineScroll'
 import './Language.css'
+import { say } from '../engine/words'
 
 export default function Language({ book, section, lang, onDone }: StageProps) {
   const still = useReducedMotion() ?? false
@@ -52,7 +53,7 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
     play('knot')
   }
 
-  const onward = nextSection(book, section.id) ? 'On with the story' : 'Take one line with you'
+  const onward = nextSection(book, section.id) ? say('On with the story') : say('Take one line with you')
 
   return (
     <main className="language" data-open={picked ? true : undefined}>
@@ -61,21 +62,21 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
       <div className="language-side">
         {!picked && (
           <header className="language-head">
-            <h1>Which line puzzled you?</h1>
-            <p>Pick one from the page and it will open up.</p>
+            <h1>{say('Which line puzzled you?')}</h1>
+            <p>{say('Pick one from the page and it will open up.')}</p>
           </header>
         )}
 
         {picked && (
           <>
-            <button type="button" className="language-back" onClick={() => { turn.current++; setPicked(null) }}><Icon name="back" /> Pick another line</button>
+            <button type="button" className="language-back" onClick={() => { turn.current++; setPicked(null) }}><Icon name="back" /> {say('Pick another line')}</button>
             <FoldedLine key={picked.line.id} book={book} section={section} line={picked.line} lang={lang} gloss={gloss} waiting={state === 'waiting'} from={picked.from} still={still} />
 
-            {state === 'waiting' && <p className="language-waiting" role="status"><Bead state="thinking" size={40} /> Unfolding it</p>}
+            {state === 'waiting' && <p className="language-waiting" role="status"><Bead state="thinking" size={40} /> {say('Unfolding it')}</p>}
             {state === 'failed' && (
               <div className="language-failed">
-                <p>The explanation did not come through. The line is still yours to puzzle over, and someone who speaks {native} can tell you more than we can.</p>
-                <Button tone="quiet" onClick={() => open(picked.line, picked.from)}>Try again</Button>
+                <p>{say('The explanation did not come through. The line is still yours to puzzle over, and someone who speaks {language} can tell you more than we can.', { language: say(native) })}</p>
+                <Button tone="quiet" onClick={() => open(picked.line, picked.from)}>{say('Try again')}</Button>
               </div>
             )}
 
@@ -84,22 +85,22 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
                 <AskSomeone book={book} line={picked.line} />
                 {kept ? (
                   <div className="language-kept">
-                    <p>Tied to your thread, next to this line.</p>
+                    <p>{say('Tied to your thread, next to this line.')}</p>
                     <Button onClick={onDone}>{onward}</Button>
                   </div>
                 ) : (
                   <div className="language-say">
-                    <h2>Now you</h2>
-                    <div className="language-ways" role="group" aria-label="How to say it">
-                      <button type="button" aria-pressed={way === 'own'} onClick={() => setWay('own')}>In my own words</button>
-                      <button type="button" aria-pressed={way === 'aloud'} onClick={() => setWay('aloud')}>Say the line in {native}</button>
+                    <h2>{say('Now you')}</h2>
+                    <div className="language-ways" role="group" aria-label={say('How to say it')}>
+                      <button type="button" aria-pressed={way === 'own'} onClick={() => setWay('own')}>{say('In my own words')}</button>
+                      <button type="button" aria-pressed={way === 'aloud'} onClick={() => setWay('aloud')}>{say('Say the line in {language}', { language: say(native) })}</button>
                     </div>
                     {way === 'aloud'
                       ? <p className="language-aloud" lang={book.language} style={{ fontFamily: `'${languageOf(book.language).font}', var(--ui)` }}>{picked.line.text}</p>
-                      : <p className="language-hint-own">What does this line say to you now?</p>}
+                      : <p className="language-hint-own">{say('What does this line say to you now?')}</p>}
                     <VoiceBox key={`${picked.line.id} ${way}`} book={book} section={section} lang={way === 'aloud' ? book.language : lang}
-                      label={way === 'aloud' ? 'What you said' : 'In your own words'}
-                      placeholder={way === 'aloud' ? picked.line.text : 'I think it says'} cta="Keep it" onSubmit={keep} />
+                      label={way === 'aloud' ? say('What you said') : say('In your own words')}
+                      placeholder={way === 'aloud' ? picked.line.text : say('I think it says')} cta={say('Keep it')} onSubmit={keep} />
                   </div>
                 )}
               </motion.div>

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { go, routes } from '../../engine/router'
 import { Knot, ThreadPath } from '../../thread'
 import { Button } from '../../ui/parts'
+import { say } from '../../engine/words'
 
 export default function BareThread() {
   const [slack, setSlack] = useState(0.7)
@@ -13,9 +14,9 @@ export default function BareThread() {
         <ThreadPath d="M-900 56 C-300 56 70 62 195 104 C320 62 700 56 1300 56" slack={slack} width={3.4} />
         <Knot x={195} y={101} r={12} tied={false} />
       </svg>
-      <h2>Nothing is tied to it yet</h2>
-      <p>Read a few lines of any book and say one thing about them. That is the first knot, and it leads back to the line it came from.</p>
-      <Button tone="main" onClick={() => go(routes.shelf)}>Choose a book</Button>
+      <h2>{say('Nothing is tied to it yet')}</h2>
+      <p>{say('Read a few lines of any book and say one thing about them. That is the first knot, and it leads back to the line it came from.')}</p>
+      <Button tone="main" onClick={() => go(routes.shelf)}>{say('Choose a book')}</Button>
     </section>
   )
 }

@@ -5,6 +5,7 @@ import CutThread from './CutThread'
 import Hoop from './Hoop'
 import { through, type StepBeats } from './timeline'
 import { counts, cut, percent, probabilities, readable, scriptOf, seconds, sentence, stations, took, type Amount } from './words'
+import { say } from '../../engine/words'
 
 // A measured time that counts up while the station works, then stays on the real value.
 function Clock({ step, clock, beats }: { step: TraceStep; clock: MotionValue<number>; beats: StepBeats }) {
@@ -32,11 +33,11 @@ function Bar({ amount, first, clock, beats, exact }: { amount: Amount; first: bo
 function Technical({ step }: { step: TraceStep }) {
   return (
     <dl className="trace-facts">
-      <dt>Model</dt><dd>{step.model}</dd>
-      <dt>Endpoint</dt><dd>{stations[step.product].endpoint}</dd>
-      <dt>Time</dt><dd>{step.cached ? 'From our cache, no call made' : step.ms > 0 ? `${Math.round(step.ms)} ms, measured` : 'Not measured'}</dd>
+      <dt>{say('Model')}</dt><dd>{step.model}</dd>
+      <dt>{say('Endpoint')}</dt><dd>{stations[step.product].endpoint}</dd>
+      <dt>{say('Time')}</dt><dd>{step.cached ? say('From our cache, no call made') : step.ms > 0 ? say('{n} ms, measured', { n: Math.round(step.ms) }) : say('Not measured')}</dd>
       {counts(step).map((c) => <div key={c.key} className="trace-facts__pair"><dt>{c.label}</dt><dd>{c.value.toLocaleString('en-IN')}</dd></div>)}
-      {step.input && <><dt>Sent</dt><dd {...scriptOf(step.input)}>{step.input}</dd></>}
+      {step.input && <><dt>{say('Sent')}</dt><dd {...scriptOf(step.input)}>{step.input}</dd></>}
     </dl>
   )
 }
@@ -57,7 +58,7 @@ export default function Station({ step, clock, beats, technical, last, hoopRef }
       </div>
       <div className="trace-station__words">
         <motion.div style={{ opacity: named }}>
-          <h3 className="trace-station__name">{station.name} <span>{station.verb}</span></h3>
+          <h3 className="trace-station__name">{station.name} <span>{say(station.verb)}</span></h3>
           <Clock step={step} clock={clock} beats={beats} />
         </motion.div>
         {amounts.length > 0 && (
@@ -66,7 +67,7 @@ export default function Station({ step, clock, beats, technical, last, hoopRef }
           </motion.ul>
         )}
         <motion.div style={{ opacity: landed, y: rise }}>
-          <p className="trace-station__sentence">{sentence(step)}</p>
+          <p className="trace-station__sentence" lang="en">{sentence(step)}</p>
           {/* The last output is shown large at the end of the thread, so it is not repeated here. */}
           {step.output && (technical || !last) && <p className="trace-station__output" {...scriptOf(step.output)}>{technical ? step.output : cut(readable(step.output), 110)}</p>}
         </motion.div>

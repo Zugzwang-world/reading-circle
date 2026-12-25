@@ -4,6 +4,7 @@ import { languageOf } from '../../engine/languages'
 import { numberedLines } from '../../engine/lines'
 import type { Book, Line, Section } from '../../engine/types'
 import { Cloth, Knot } from '../../thread'
+import { say } from '../../engine/words'
 
 export function LineScroll({ book, section, picked, onPick }: { book: Book; section: Section; picked?: string; onPick: (line: Line, top: number) => void }) {
   const bookmarks = useReader((s) => s.bookmarks)
@@ -15,7 +16,7 @@ export function LineScroll({ book, section, picked, onPick }: { book: Book; sect
         {numberedLines(section).map((line) => (
           <li key={line.id}>
             <button type="button" aria-pressed={picked === line.id} onClick={(e) => onPick(line, e.currentTarget.getBoundingClientRect().top)}>
-              {marked.has(line.id) && <svg viewBox="-20 -20 40 40" role="img" aria-label="You marked this line"><Knot x={0} y={0} r={10} /></svg>}
+              {marked.has(line.id) && <svg viewBox="-20 -20 40 40" role="img" aria-label={say('You marked this line')}><Knot x={0} y={0} r={10} /></svg>}
               {line.text}
             </button>
           </li>

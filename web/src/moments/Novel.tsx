@@ -18,6 +18,7 @@ import { Theatre } from './novel/Theatre'
 import { WrittenPage } from './novel/WrittenPage'
 import { useReadAloud } from './novel/useReadAloud'
 import './Novel.css'
+import { say } from '../engine/words'
 
 type Phase = 'side' | 'next' | 'writing' | 'alone' | 'page'
 type Written = { text: string; by: 'voice' | 'typing' | 'together'; turn: number }
@@ -66,7 +67,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const chosen = people.find((p) => p.id === picked)
 
   function saySide(text: string, by: 'voice' | 'typing') {
-    addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: `With ${chosen!.name}: ${text}`, lang, by })
+    addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: say('With {name}: {text}', { name: chosen!.name, text }), lang, by })
     play('knot')
     setPhase('next')
   }
@@ -92,7 +93,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
     } catch (err) {
       if (mine !== turn.current) return
       // The server's own sentences are plain enough to show; a dropped connection has none.
-      setTrouble(err instanceof TypeError || !(err instanceof Error) ? 'Sarvam could not be reached just now.' : err.message)
+      setTrouble(err instanceof TypeError || !(err instanceof Error) ? say('Sarvam could not be reached just now.') : say(err.message))
       setPhase('alone')
     }
   }
@@ -105,21 +106,21 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   }
 
   const more = nextSection(book, section.id)
-  const onward = more ? 'Keep a line, then read on' : 'Take one line with you'
+  const onward = more ? say('Keep a line, then read on') : say('Take one line with you')
   const lastLine = section.paragraphs.at(-1)?.lines.at(-1)?.text ?? ''
   const steers = section.moment?.steers ?? []
   const views = section.moment?.views ?? []
-  const label = written?.by === 'together' ? `Written by you and Sarvam, not by ${book.author}.` : `Written by you, not by ${book.author}.`
+  const label = written?.by === 'together' ? say('Written by you and Sarvam, not by {author}.', { author: book.author }) : say('Written by you, not by {author}.', { author: book.author })
 
   const heading = {
-    side: chosen ? `You are with ${chosen.name}` : 'Whose side are you on?',
-    next: 'What happens next?',
+    side: chosen ? say('You are with {name}', { name: chosen.name }) : say('Whose side are you on?'),
+    next: say('What happens next?'),
     writing: steer, alone: steer, page: steer,
   }[phase]
   const under = {
-    side: chosen ? 'Say why. One line is enough. Or pull another string.' : 'Pull a string.',
-    next: `${book.author} has stopped here for a moment. You take it.`,
-    writing: 'The lamp is lit. The first lines are coming.',
+    side: chosen ? say('Say why. One line is enough. Or pull another string.') : say('Pull a string.'),
+    next: say('{author} has stopped here for a moment. You take it.', { author: book.author }),
+    writing: say('The lamp is lit. The first lines are coming.'),
     alone: trouble,
     page: '',
   }[phase]
@@ -140,7 +141,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
 
         {phase === 'side' && chosen && (
           <motion.div className="novel-say" initial={{ opacity: 0, y: still ? 0 : 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
-            <VoiceBox key={chosen.id} book={book} section={section} lang={lang} label={`Why ${chosen.name}? One line is enough.`} placeholder="Because" cta="That is my side" onSubmit={saySide} />
+            <VoiceBox key={chosen.id} book={book} section={section} lang={lang} label={say('Why {name}? One line is enough.', { name: chosen.name })} placeholder={say('Because')} cta={say('That is my side')} onSubmit={saySide} />
           </motion.div>
         )}
 
@@ -153,15 +154,15 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
                 </motion.li>
               ))}
             </ul>
-            {steers.length > 0 && <p className="novel-or">Or take it somewhere else.</p>}
-            <VoiceBox book={book} section={section} lang={lang} label="Where does it go now?"  placeholder="Then, that evening" cta="Go there" onSubmit={(text) => takeTurn(text)} />
+            {steers.length > 0 && <p className="novel-or">{say('Or take it somewhere else.')}</p>}
+            <VoiceBox book={book} section={section} lang={lang} label={say('Where does it go now?')}  placeholder={say('Then, that evening')} cta={say('Go there')} onSubmit={(text) => takeTurn(text)} />
             {views.length > 0 && (
               <div className="novel-views">
-                <p>What another reader made of it</p>
+                <p>{say('What another reader made of it')}</p>
                 {views.map((v) => <button type="button" key={v.id} onClick={() => setView(v)}><strong>{v.who}</strong> {v.when}</button>)}
               </div>
             )}
-            {written && <Button tone="ghost" onClick={() => { setPhase('page'); setSettled(true) }}>Go back to the last turn</Button>}
+            {written && <Button tone="ghost" onClick={() => { setPhase('page'); setSettled(true) }}>{say('Go back to the last turn')}</Button>}
           </div>
         )}
 
@@ -169,11 +170,11 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
 
         {phase === 'alone' && (
           <div className="novel-say">
-            <p className="novel-or">This one can be all yours. Write what happens and the puppets will play it.</p>
-            <VoiceBox book={book} section={section} lang={lang} label="What happened then?" placeholder={`${chosen?.name ?? 'Then someone'} looked up and`} cta="Put it on the page" onSubmit={show} />
+            <p className="novel-or">{say('This one can be all yours. Write what happens and the puppets will play it.')}</p>
+            <VoiceBox book={book} section={section} lang={lang} label={say('What happened then?')} placeholder={chosen ? say('{name} looked up and', { name: chosen.name }) : say('Then someone looked up and')} cta={say('Put it on the page')} onSubmit={show} />
             <div className="novel-tools">
-              <Button tone="quiet" onClick={() => takeTurn(steer)}>Try again</Button>
-              <Button tone="quiet" onClick={() => setPhase('next')}><Icon name="undo" /> Another turn</Button>
+              <Button tone="quiet" onClick={() => takeTurn(steer)}>{say('Try again')}</Button>
+              <Button tone="quiet" onClick={() => setPhase('next')}><Icon name="undo" /> {say('Another turn')}</Button>
             </div>
           </div>
         )}
@@ -187,19 +188,19 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
             <div className="novel-acts" data-ready={settled || undefined}>
               {kept ? (
                 <>
-                  <p>Tied to your thread.</p>
+                  <p>{say('Tied to your thread.')}</p>
                   <Button onClick={onDone}>{onward}</Button>
-                  {!more && <p className="novel-end">This is the last section here. What comes after is yours to imagine.</p>}
+                  {!more && <p className="novel-end">{say('This is the last section here. What comes after is yours to imagine.')}</p>}
                 </>
               ) : (
-                <Button onClick={keep} disabled={!written.text.trim()}>Keep this page</Button>
+                <Button onClick={keep} disabled={!written.text.trim()}>{say('Keep this page')}</Button>
               )}
               <div className="novel-tools">
                 <Button tone="quiet" onClick={() => (voice.state === 'off' || voice.state === 'failed' ? voice.play(written.text, lang) : voice.stop())}>
-                  <Icon name={voice.state === 'playing' ? 'stop' : 'play'} /> {{ off: 'Hear it', loading: 'One moment', playing: 'Stop', failed: 'Try the voice again' }[voice.state]}
+                  <Icon name={voice.state === 'playing' ? 'stop' : 'play'} /> {{ off: say('Hear it'), loading: say('One moment'), playing: say('Stop'), failed: say('Try the voice again') }[voice.state]}
                 </Button>
-                {!kept && <Button tone="quiet" onClick={() => setEditing(!editing)}><Icon name={editing ? 'check' : 'pen'} /> {editing ? 'Done' : 'Change the words'}</Button>}
-                <Button tone="quiet" onClick={() => { voice.stop(); setPhase('next') }}><Icon name="undo" /> Another turn</Button>
+                {!kept && <Button tone="quiet" onClick={() => setEditing(!editing)}><Icon name={editing ? 'check' : 'pen'} /> {editing ? say('Done') : say('Change the words')}</Button>}
+                <Button tone="quiet" onClick={() => { voice.stop(); setPhase('next') }}><Icon name="undo" /> {say('Another turn')}</Button>
               </div>
             </div>
           </motion.div>
@@ -211,7 +212,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
       <Sheet open={view !== null} onClose={() => setView(null)} title={view ? `${view.who}, ${view.when}` : ''}>
         {view && (
           <div className="novel-view">
-            {view.form === 'quote' ? <blockquote>{view.text}</blockquote> : <><p>{view.text}</p><p className="novel-view-note">This is our summary, not their words.</p></>}
+            {view.form === 'quote' ? <blockquote>{view.text}</blockquote> : <><p>{view.text}</p><p className="novel-view-note">{say('This is our summary, not their words.')}</p></>}
             <a href={view.source.url} target="_blank" rel="noreferrer">{view.source.name}</a>
           </div>
         )}

@@ -44,6 +44,12 @@ export function setReader(change: (s: ReaderState) => ReaderState) {
   try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* private mode: keep going in memory */ }
   listeners.forEach((l) => l())
 }
+// The same app open in a second tab: take in what was said there, so neither tab writes over the other.
+addEventListener('storage', (e) => {
+  if (e.key !== KEY || !e.newValue) return
+  state = load()
+  listeners.forEach((l) => l())
+})
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l))
 // The selector must return something stable (a field of the state), not a new object each time.
 export const useReader = <R,>(pick: (s: ReaderState) => R): R => useSyncExternalStore(subscribe, () => pick(state))

@@ -10,6 +10,7 @@ import { startRecording, voiceSupport, type Recording } from '../audio/recorder'
 import VoiceWave from '../audio/VoiceWave'
 import { Button, Icon } from './parts'
 import './VoiceBox.css'
+import { say } from '../engine/words'
 
 export type VoiceBoxProps = {
   book?: Book
@@ -28,10 +29,10 @@ type Phase = 'ready' | 'asking' | 'recording' | 'writing' | 'words'
 function micTrouble(err: unknown): string {
   const name = err instanceof Error ? err.name : ''
   if (name === 'NotAllowedError' || name === 'SecurityError')
-    return 'The microphone is turned off for this page. You can allow it in your browser settings, or type here.'
-  if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No microphone was found on this device. You can type here.'
-  if (name === 'NotReadableError') return 'Another app is using the microphone. Close it and try again, or type here.'
-  return 'The microphone did not start. You can type here.'
+    return say('The microphone is turned off for this page. You can allow it in your browser settings, or type here.')
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return say('No microphone was found on this device. You can type here.')
+  if (name === 'NotReadableError') return say('Another app is using the microphone. Close it and try again, or type here.')
+  return say('The microphone did not start. You can type here.')
 }
 
 export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = false, onSubmit }: VoiceBoxProps) {
@@ -87,7 +88,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
       if (!alive.current) return
       const heard = reply.text.trim()
       if (!heard) {
-        setTrouble('I did not catch any words. Try once more, a little closer to the phone.')
+        setTrouble(say('I did not catch any words. Try once more, a little closer to the phone.'))
         setPhase('ready')
         return
       }
@@ -100,7 +101,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
       if (!alive.current) return
       // Saaras heard nothing in it, so sending the same recording again would not help. Anything else can be retried.
       const nothingHeard = err instanceof Error && /hear any words|was empty/.test(err.message)
-      setTrouble(nothingHeard ? 'I did not catch any words. Try once more, a little closer to the phone.' : 'I could not write that down just now. Your recording is still here.')
+      setTrouble(nothingHeard ? say('I did not catch any words. Try once more, a little closer to the phone.') : say('I could not write that down just now. Your recording is still here.'))
       if (!nothingHeard) setUnsent(blob)
       setPhase('ready')
     }
@@ -122,7 +123,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
       recording.current = null
       if (!blob || !alive.current) return
       if (performance.now() - from < 600) {
-        setTrouble('That was very short. Tap, speak, then tap again when you finish.')
+        setTrouble(say('That was very short. Tap, speak, then tap again when you finish.'))
         setPhase('ready')
         return
       }
@@ -154,17 +155,17 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
 
   const left = MAX_SECONDS - seconds
   const said = {
-    ready: 'Tap and speak',
-    asking: 'Your browser is asking for the microphone',
-    recording: left <= 8 ? `${left} seconds left` : 'Tap when you finish',
-    writing: 'Writing down what you said',
+    ready: say('Tap and speak'),
+    asking: say('Your browser is asking for the microphone'),
+    recording: left <= 8 ? say('{n} seconds left', { n: left }) : say('Tap when you finish'),
+    writing: say('Writing down what you said'),
     words: '',
   }[phase]
 
   return (
     <section className="VoiceBox" data-phase={phase} aria-label={label}>
       <p className="sr-only" role="status">
-        {phase === 'recording' ? `Recording. Up to ${MAX_SECONDS} seconds.` : phase === 'writing' ? said : phase === 'words' && by === 'voice' ? `Here is what I heard: ${text}` : ''}
+        {phase === 'recording' ? say('Recording. Up to {n} seconds.', { n: MAX_SECONDS }) : phase === 'writing' ? said : phase === 'words' && by === 'voice' ? say('Here is what I heard: {text}', { text }) : ''}
       </p>
 
       {phase !== 'words' ? (
@@ -176,7 +177,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
               className="VoiceBox-mic"
               disabled={busy || phase === 'asking' || phase === 'writing'}
               onClick={() => (phase === 'recording' ? recording.current?.stop() : void begin())}
-              aria-label={phase === 'recording' ? 'Stop recording' : `${label}: speak`}
+              aria-label={phase === 'recording' ? say('Stop recording') : say('{label}: speak', { label })}
             >
               <Bead size={164} state={phase === 'recording' ? 'listening' : phase === 'writing' ? 'thinking' : 'idle'} level={level} />
               {phase !== 'writing' && <span className="VoiceBox-sign">{phase === 'recording' ? <span className="VoiceBox-stop" /> : <Icon name="mic" size={34} />}</span>}
@@ -188,23 +189,23 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
           </p>
           {trouble && <p className="VoiceBox-trouble" role="alert">{trouble}</p>}
           <div className="VoiceBox-other">
-            {unsent && <Button tone="main" onClick={() => void writeDown(unsent)}>Try again</Button>}
-            {phase !== 'writing' && <Button tone="ghost" onClick={typeInstead}><Icon name="pen" />Type instead</Button>}
+            {unsent && <Button tone="main" onClick={() => void writeDown(unsent)}>{say('Try again')}</Button>}
+            {phase !== 'writing' && <Button tone="ghost" onClick={typeInstead}><Icon name="pen" />{say('Type instead')}</Button>}
           </div>
         </div>
       ) : (
         <form className="VoiceBox-form" onSubmit={submit}>
           {trouble && <p className="VoiceBox-trouble" role="alert">{trouble}</p>}
-          <label htmlFor={fieldId}>{by === 'voice' ? 'Here is what I heard. Change anything you like.' : label}</label>
+          <label htmlFor={fieldId}>{by === 'voice' ? say('Here is what I heard. Change anything you like.') : label}</label>
           <textarea
             id={fieldId} ref={field} rows={2} maxLength={600} value={text} placeholder={placeholder} lang={lang} style={{ fontFamily: font }}
             onChange={(e) => setText(e.target.value)} onKeyDown={onKey} disabled={busy}
           />
           <div className="VoiceBox-send" ref={send}>
             <Button type="submit" tone="main" disabled={!ready}>{cta}</Button>
-            {voice && <Button type="button" tone="ghost" disabled={busy} onClick={() => void begin()}><Icon name="mic" />{by === 'voice' ? 'Say it again' : 'Speak instead'}</Button>}
+            {voice && <Button type="button" tone="ghost" disabled={busy} onClick={() => void begin()}><Icon name="mic" />{by === 'voice' ? say('Say it again') : say('Speak instead')}</Button>}
           </div>
-          {!forChildren && support === 'insecure' && <p className="VoiceBox-note">Voice needs a secure page, so this one takes typing only.</p>}
+          {!forChildren && support === 'insecure' && <p className="VoiceBox-note">{say('Voice needs a secure page, so this one takes typing only.')}</p>}
         </form>
       )}
     </section>

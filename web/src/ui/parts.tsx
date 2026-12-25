@@ -6,6 +6,7 @@ import { setLang, useReader } from '../engine/store'
 import { Knot } from '../thread/Knot'
 import { icons } from './icons'
 import './parts.css'
+import { say } from '../engine/words'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'main' | 'quiet' | 'ghost' }
 export function Button({ tone = 'main', className = '', ...rest }: ButtonProps) {
@@ -75,7 +76,7 @@ function SheetPanel({ onClose, title, children }: Omit<SheetProps, 'open'>) {
       >
         <header className="kit-sheet-head" onPointerDown={(e) => { if (!(e.target as Element).closest('button')) drag.start(e) }}>
           <h2 className="kit-sheet-title">{title}</h2>
-          <button type="button" className="kit-sheet-close" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+          <button type="button" className="kit-sheet-close" onClick={onClose} aria-label={say('Close')}><Icon name="close" /></button>
         </header>
         <div className="kit-sheet-body">{children}</div>
       </motion.div>
@@ -106,11 +107,11 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
   if (!compact) return <LanguageList />
   return (
     <>
-      <button type="button" className="kit-language-button" aria-haspopup="dialog" aria-label={`Reading language: ${now.english}. Change it`} onClick={() => setOpen(true)}>
+      <button type="button" className="kit-language-button" aria-haspopup="dialog" aria-label={say('Reading language: {language}. Change it', { language: say(now.english) })} onClick={() => setOpen(true)}>
         <Icon name="language" size={22} />
         <span lang={now.code} style={{ fontFamily: `'${now.font}', var(--ui)` }}>{now.name}</span>
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Read and speak in">
+      <Sheet open={open} onClose={() => setOpen(false)} title={say('Read and speak in')}>
         <LanguageList onPick={() => setOpen(false)} />
       </Sheet>
     </>
