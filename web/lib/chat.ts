@@ -41,7 +41,8 @@ export async function askJson<T>(ask: Ask<T>): Promise<{ value: T; step: TraceSt
   let ms = 0
   const rejected: string[] = []
   for (let attempt = 0; attempt < TRIES; attempt++) {
-    const reply = await sarvamJson('/v2/chat/completions', body)
+    // A little more freedom on each new try, or the model tends to make the same mistake again.
+    const reply = await sarvamJson('/v2/chat/completions', { ...body, temperature: Math.min(1, body.temperature + attempt * 0.2) })
     ms += reply.ms
     const content = reply.data?.choices?.[0]?.message?.content
     try {

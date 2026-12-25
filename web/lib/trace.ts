@@ -30,7 +30,7 @@ export function traceHeader(steps: TraceStep[]): Record<string, string> {
 
 // ---- memory ----
 // Replies that are the same for every reader are kept while this server stays warm, so we never pay for one twice.
-// The promise is kept, not the value: two readers who ask at the same moment share one call.
+// The promise is kept, not the value, so two readers who ask at the same moment share one call.
 const kept = new Map<string, Promise<{ trace: TraceStep[] }>>()
 const MOST_KEPT = 300
 

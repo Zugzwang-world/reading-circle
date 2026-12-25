@@ -14,17 +14,23 @@ import { Problem, englishName, findSection, readLang, serve } from '../lib/reque
 import { CACHE_FOR_A_DAY, batchesOf, json, translateLines } from '../lib/sarvam.js'
 import { cut, remember } from '../lib/trace.js'
 
-const ROUNDS = 3 // how often we ask for a new question when Prism does not accept the first
+const ROUNDS = 5 // how often we ask for a new question when Prism does not accept the first
 // In testing, clear questions scored 0.9 or more and muddled ones about 0.6. Under WELL_PROVED we ask again;
 // if nothing better comes, the best one over PROVED will do.
 const WELL_PROVED = 0.8
 const PROVED = 0.5
+// A "why" needs lines that give the reason. Real reasons scored 0.82 or more in testing, ones the answer had pieced
+// together itself 0.80 or less, so this errs on the side of asking something else.
+const GIVES_REASON = 0.81
+const ASKS_FOR_REASON = /\b(why|how)\b|क्यों|कैसे/i // our books are in English and Hindi
 
 const SYSTEM = [
   'You write one question about a short section of a book, for someone who has just read it and will answer out loud.',
   'Use only the numbered lines you are given. Never use anything you know about the rest of the book.',
   'Ask about the moment the section turns on, not how it begins: why someone did something, or what they chose when it mattered. Avoid names, numbers and small details.',
   'It must have one clear answer that the lines state, short enough to say in one sentence.',
+  'Ask "why" or "how" only when the lines themselves give the reason or the way. When they only say that something is so, ask "what", "who", "which" or "where" instead.',
+  'The answer must be definite and tell something the question does not already say.',
   'If a careful reader could fairly give another answer from the same lines, ask something else.',
   'Keep the question under 16 words, in short everyday words a friend would use.',
   'Do not give the answer away in the question, and do not mention "the passage", "the text" or line numbers.',
@@ -38,6 +44,9 @@ const SCRIPTURE = [
   'Never ask what a line means or teaches or what anyone should do, and never explain it in the answer.',
 ].join(' ')
 
+// Repeated after the lines: with a long section in between, the model sometimes forgot and sent back an empty object.
+const ASK = 'Now reply with the JSON object: question, answer, line_numbers.'
+
 const EXAMPLE = {
   user: [
     'Write in English.',
@@ -45,6 +54,7 @@ const EXAMPLE = {
     '[1] Meera found a stray kitten under the bench at the station.',
     '[2] It was shivering, and nobody else had stopped.',
     '[3] She let her train go, wrapped the kitten in her scarf and walked home.',
+    ASK,
   ].join('\n'),
   reply: { question: 'Why did Meera let her train go?', answer: 'She stayed to take care of a cold kitten nobody else had stopped for.', line_numbers: [2, 3] },
 }
@@ -55,7 +65,7 @@ async function writeQuestion(book: Book, section: Section): Promise<Question> {
   const lines = numberedLines(section)
   const language = englishName(book.language)
   const trace: TraceStep[] = []
-  const refused: string[] = []
+  const refused: string[] = [] // what we tell the model about its earlier questions
   let best: { score: number; question: Omit<Question, 'trace'> } | undefined
 
   for (let round = 0; round < ROUNDS; round++) {
@@ -63,13 +73,14 @@ async function writeQuestion(book: Book, section: Section): Promise<Question> {
       did: 'Wrote a question about this section',
       system: book.kind === 'scripture' ? `${SYSTEM} ${SCRIPTURE}` : SYSTEM,
       example: EXAMPLE,
-      user: [`Write in ${language}.`, `Book: "${book.title}"`, ...lines.map((l) => `[${l.n}] ${l.text}`), ...refused.map((q) => `Do not ask: ${q}`)].join('\n'),
+      user: [`Write in ${language}.`, `Book: "${book.title}"`, ...lines.map((l) => `[${l.n}] ${l.text}`), ...refused, ASK].join('\n'),
       temperature: 0.5,
       check(raw) {
         const question = realText(raw.question, 'question', 160)
         const expected = realText(raw.answer, 'answer', 200)
         if (!question.includes('?')) throw new Error('it was not a question')
         if (/\b(the|this) (passage|text|section|lines?)\b/i.test(question + expected)) throw new Error('it talked about the text instead of the book')
+        if (/[\u093e-\u094c]{2}/.test(question + expected)) throw new Error('a word was misspelt') // two Hindi vowel signs in a row
         if (!isWrittenIn(book.language, question)) throw new Error(`it was not in ${language}`)
         // Sometimes the numbers come as [3], sometimes as "[3]" or "lines 3 and 4", so we just read the digits.
         const numbers = (JSON.stringify(raw.line_numbers ?? '').match(/\d+/g) ?? []).map(Number)
@@ -86,6 +97,22 @@ async function writeQuestion(book: Book, section: Section): Promise<Question> {
     const { answers, step: check } = await decide(
       { lines: proof.map((l) => l.text), question, answer: expected },
       {
+        // Being told that stomata sit under the leaf does not say why. These two only count for "why" and "how":
+        // a plain "where" is allowed a plain answer.
+        circular: {
+          type: 'noul',
+          instructions:
+            'Is the answer circular: does it only repeat what the question already says, without a reason, a purpose or a way that the lines state?',
+        },
+        'gives the reason': {
+          type: 'noul',
+          instructions: 'Do the lines themselves say that this is the reason, or the way, the question asks for?',
+          criteria: {
+            true: 'The lines connect the two: they say this is why it happens or how it is done, or show someone doing it for that reason.',
+            false:
+              'The lines state facts next to each other and the answer joins them with its own "because", or the reason is not in the lines, or no reason is given.',
+          },
+        },
         proved: {
           type: 'noul',
           instructions: 'Do the lines alone show that this answer to the question is true?',
@@ -96,14 +123,26 @@ async function writeQuestion(book: Book, section: Section): Promise<Question> {
     )
     check.input = cut(expected)
     trace.push(check)
-    const score = answers.proved.noul ?? 0
     const candidate = { question, expected, lineIds: proof.map((l) => l.id) }
-    if (score >= WELL_PROVED) return { ...candidate, trace }
-    if (score >= PROVED && score > (best?.score ?? 0)) best = { score, question: candidate }
-    refused.push(question)
-    check.rejected = `The lines did not prove the answer to "${cut(question, 120)}" clearly enough, so we asked for another question.`
+    const score = answers.proved.noul ?? 0
+    const asksForReason = ASKS_FOR_REASON.test(question)
+    const isCircular = asksForReason && (answers.circular.noul ?? 1) >= 0.5
+    const lacksReason = asksForReason && (answers['gives the reason'].noul ?? 0) < GIVES_REASON
+    if (!isCircular && !lacksReason) {
+      if (score >= WELL_PROVED) return { ...candidate, trace }
+      if (score >= PROVED && score > (best?.score ?? 0)) best = { score, question: candidate }
+    }
+    // Tell the model what went wrong, so the next try is a different one.
+    refused.push(
+      isCircular || lacksReason
+        ? `Do not ask: ${question} The lines do not give that reason. Ask what, who, which or where, and not why or how.`
+        : `You asked: ${question} But the lines you named do not say the answer. Name the lines that say it, or ask something else.`,
+    )
+    const fault = isCircular ? 'only said the question again' : lacksReason ? 'gave a reason the lines do not give' : 'was not clearly proved by the lines'
+    check.rejected = `The answer to "${cut(question, 120)}" ${fault}, so we asked for another question.`
   }
   if (best) return { ...best.question, trace }
+  console.error(`No question for ${book.id}/${section.id}. ${trace.map((t) => t.rejected ?? '').join(' ')}`)
   throw new Problem(502, 'We could not find a good question for this section. Try again in a moment.')
 }
 

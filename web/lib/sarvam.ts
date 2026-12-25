@@ -110,10 +110,20 @@ async function numberedTranslation(lines: { n: number; text: string }[], from: L
   const { data } = await sarvamJson('/translate', {
     model: PAGES, input, source_language_code: from, target_language_code: to, speaker_gender: mostlyAbout(input),
   })
+  // A clean reply is one row for each line, each with its own number. A row without a number means a line was broken
+  // in two, and a second number inside a row means two were run together: the lines around either are not trusted.
   const found = new Map<number, string>()
+  let last = 0
   for (const row of String(data?.translated_text ?? '').split('\n')) {
+    if (!row.trim()) continue
     const [, n, text] = /^\s*\[(\d+)\]\s*(.+)$/.exec(row) ?? []
-    if (text && lines.some((l) => l.n === Number(n))) found.set(Number(n), text.trim())
+    if (!text || /\[\d+\]/.test(text)) {
+      found.delete(last)
+      if (n) last = Number(n)
+      continue
+    }
+    last = Number(n)
+    if (lines.some((l) => l.n === last)) found.set(last, text.trim())
   }
   return found
 }
@@ -141,8 +151,9 @@ export function batchesOf(section: Section): NumberedLine[][] {
   return batches
 }
 
-// A section in another language, line by line. With onlyLine, just the batch that holds that line. The model gives
-// the same batch the same translation every time, so the line a reader hears is the line they see.
+// A section in another language, line by line. With onlyLine, just the batch that holds that line, from the same
+// memory as the page, so the line a reader hears is the line they see. (A server that just woke up has no memory yet
+// and translates the batch again; the wording comes back the same, though a name may be spelt a little differently.)
 export async function translateSection(
   book: Book, section: Section, lang: LangCode, onlyLine?: string,
 ): Promise<{ lines: Record<string, string>; trace: TraceStep[] }> {

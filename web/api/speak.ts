@@ -30,7 +30,7 @@ const VOICES: Record<LangCode, string> = {
 type Spoken = { audio: ArrayBuffer; trace: TraceStep[] }
 
 async function speak(text: string, lang: LangCode, did: string): Promise<Spoken> {
-  if (isSanskritVerse(text)) throw new Problem(400, 'The Sanskrit is there to be read. We do not speak it.')
+  if (isOriginalVerse(text)) throw new Problem(400, 'The original verse is there to be read. We do not speak it.')
   const { data, ms } = await sarvamJson('/text-to-speech', {
     model: MODEL,
     text,
@@ -47,13 +47,14 @@ async function speak(text: string, lang: LangCode, did: string): Promise<Spoken>
   return { audio, trace: [step] }
 }
 
-// A wrongly spoken verse would offend, so the Sanskrit is only ever shown.
-function isSanskritVerse(text: string): boolean {
-  const letters = (s: string) => s.replace(/[^\p{L}\p{M}]/gu, '')
+// A wrongly spoken verse would offend, so an original verse, Sanskrit above all, is only ever shown.
+// Both whole lines and pieces of a line are caught; a word or two is not enough to tell.
+const FEW_LETTERS = 10
+function isOriginalVerse(text: string): boolean {
+  const letters = (s: string) => s.replace(/[^\p{L}\p{M}]/gu, '').toLowerCase()
   const spoken = letters(text)
-  return books.some((b) =>
-    b.sections.some((s) => s.moment?.verse?.original.some((v) => letters(v) !== '' && spoken.includes(letters(v)))),
-  )
+  const verses = books.flatMap((b) => b.sections.flatMap((s) => s.moment?.verse?.original ?? [])).map(letters)
+  return verses.some((v) => v !== '' && (spoken.includes(v) || (spoken.length > FEW_LETTERS && v.includes(spoken))))
 }
 
 const reply = ({ audio, trace }: Spoken, headers: Record<string, string>) =>
