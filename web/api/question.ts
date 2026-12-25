@@ -1,145 +1,116 @@
-// GET /api/question?story=home-coming
-// Asks Sarvam 105B for one question about a story passage, with the answer and the lines that prove it.
+// GET /api/question?book&section&lang
+// One question about a section the reader has just finished, with the answer and the lines that prove it.
+// Sarvam 105B writes it, Prism checks that the lines really bear the answer out, and Sarvam Translate carries it
+// into the reader's language.
 //
-// Visitors cannot spend credits: the story comes from a fixed list (no free text reaches the model),
-// each warm function keeps its answer in memory, and the CDN caches the response for a day.
-import { defaultStoryId, getStory, numberedLines, type NumberedLine } from '../src/data/stories.js'
+// Visitors cannot spend credits: the section comes from our own shelf (no free text reaches the model), each warm
+// server keeps its question in memory, and the CDN keeps the reply for a day.
+import type { QuestionReply, TraceStep } from '../src/engine/api-types.js'
+import { numberedLines } from '../src/engine/lines.js'
+import type { Book, LangCode, Section } from '../src/engine/types.js'
+import { askJson, isWrittenIn, realText } from '../lib/chat.js'
+import { decide } from '../lib/prism.js'
+import { Problem, englishName, findSection, readLang, serve } from '../lib/request.js'
+import { CACHE_FOR_A_DAY, json, translateLines } from '../lib/sarvam.js'
+import { cut, remember } from '../lib/trace.js'
 
-const SARVAM_CHAT_URL = 'https://api.sarvam.ai/v2/chat/completions'
-const MODEL = 'sarvam-105b'
+const ROUNDS = 2 // how often we ask for a new question when Prism does not accept the first
+const PROVED = 0.5
 
-type Question = {
-  story: string
-  question: string
-  answer: string
-  lineIds: string[]
-  model: string
-  generatedAt: string
-}
-
-const memo = new Map<string, Question>()
-
-const CACHE_HEADERS = {
-  // The CDN keeps the answer for a day and serves the old one while it refreshes; browsers keep it five minutes.
-  'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800',
-}
-
-const SYSTEM_PROMPT = [
-  'You write one reading-comprehension question about a short story passage, for a reader who has just read it.',
-  'Use only the numbered lines you are given; never use anything you may know about the rest of the story.',
-  'Ask about a concrete event or choice in the passage, answerable in one short sentence.',
+const SYSTEM = [
+  'You write one question about a short section of a book, for someone who has just read it and will answer out loud.',
+  'Use only the numbered lines you are given. Never use anything you know about the rest of the book.',
+  'Best is a question about why someone did something, or what they chose when it mattered. Avoid names, numbers and small details.',
+  'It must have one clear answer that the lines state, short enough to say in one sentence.',
+  'Keep the question under 16 words, in short everyday words a friend would use.',
+  'Do not give the answer away in the question, and do not mention "the passage", "the text" or line numbers.',
   'Reply with a JSON object: question, answer (one short sentence in your own words),',
   'line_numbers (the one to three lines that prove the answer).',
 ].join(' ')
 
-// One worked example. Without it the model sometimes fills the fields with "..." placeholders.
-const EXAMPLE_PASSAGE = [
-  '[1] Meera found a stray kitten under the bench at the station.',
-  '[2] She had missed her train, but she did not mind.',
-  '[3] She wrapped the kitten in her scarf and walked home.',
-].join('\n')
-const EXAMPLE_REPLY = JSON.stringify({
-  question: 'What did Meera use to keep the kitten warm?',
-  answer: 'She wrapped it in her scarf.',
-  line_numbers: [3],
-})
+const SCRIPTURE = [
+  'This is scripture. Ask only about what is said in the lines: who speaks, what is asked, what is said or compared.',
+  'Never ask what a line means or teaches, and never explain it in the answer.',
+].join(' ')
 
-type ModelReply = { question: string; answer: string; line_numbers: number[] }
-
-// The model's JSON is checked here rather than trusted: real text in both fields, and line numbers as integers.
-function readReply(content: string): ModelReply | null {
-  let raw: Record<string, unknown>
-  try {
-    raw = JSON.parse(content)
-  } catch {
-    return null
-  }
-  const question = typeof raw.question === 'string' ? raw.question.trim() : ''
-  const answer = typeof raw.answer === 'string' ? raw.answer.trim() : ''
-  const real = (s: string) => s.replace(/[.\s]/g, '').length >= 3
-  if (!real(question) || !real(answer)) return null
-  const numbers = String(JSON.stringify(raw.line_numbers ?? raw.lines ?? ''))
-    .match(/\d+/g)
-    ?.map(Number) ?? []
-  return { question, answer, line_numbers: numbers }
+const EXAMPLE = {
+  user: [
+    'Write in English.',
+    'Book: "An example"',
+    '[1] Meera found a stray kitten under the bench at the station.',
+    '[2] It was shivering, and nobody else had stopped.',
+    '[3] She let her train go, wrapped the kitten in her scarf and walked home.',
+  ].join('\n'),
+  reply: { question: 'Why did Meera let her train go?', answer: 'She stayed to take care of a cold kitten nobody else had stopped for.', line_numbers: [2, 3] },
 }
 
-function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
-  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
-}
+type Question = { question: string; expected: string; lineIds: string[]; trace: TraceStep[] }
 
-async function askSarvam(apiKey: string, title: string, lines: NumberedLine[]): Promise<ModelReply> {
-  const passage = lines.map((l) => `[${l.n}] ${l.text}`).join('\n')
-  const body = JSON.stringify({
-    model: MODEL,
-    // Reasoning is on by default on sarvam-105b; switch it off so the whole budget goes to the JSON answer.
-    reasoning_effort: null,
-    max_tokens: 400,
-    temperature: 0.5,
-    // JSON mode. Strict json_schema output came back as "..." placeholders on a passage this long (tested 25 Dec 2026).
-    response_format: { type: 'json_object' },
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
-      { role: 'user', content: `Story: "An example"\n\nPassage:\n${EXAMPLE_PASSAGE}` },
-      { role: 'assistant', content: EXAMPLE_REPLY },
-      { role: 'user', content: `Story: "${title}"\n\nPassage:\n${passage}` },
-    ],
-  })
+async function writeQuestion(book: Book, section: Section): Promise<Question> {
+  const lines = numberedLines(section)
+  const language = englishName(book.language)
+  const trace: TraceStep[] = []
 
-  // Up to three tries: on 429 or 503 (Sarvam's docs say retry with a pause) and on an unusable reply.
-  // 402 means the credits are gone, so it stops at once.
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(SARVAM_CHAT_URL, {
-      method: 'POST',
-      headers: { 'api-subscription-key': apiKey, 'Content-Type': 'application/json' },
-      body,
-      signal: AbortSignal.timeout(25_000),
+  for (let round = 0; round < ROUNDS; round++) {
+    const { value, step } = await askJson({
+      did: 'Wrote a question about this section',
+      system: book.kind === 'scripture' ? `${SYSTEM} ${SCRIPTURE}` : SYSTEM,
+      example: EXAMPLE,
+      user: [`Write in ${language}.`, `Book: "${book.title}"`, ...lines.map((l) => `[${l.n}] ${l.text}`)].join('\n'),
+      temperature: 0.5,
+      check(raw) {
+        const question = realText(raw.question, 'question', 160)
+        const expected = realText(raw.answer, 'answer', 200)
+        if (!question.includes('?')) throw new Error('it was not a question')
+        if (!isWrittenIn(book.language, question)) throw new Error(`it was not in ${language}`)
+        const numbers = (Array.isArray(raw.line_numbers) ? raw.line_numbers : [raw.line_numbers]).map(Number)
+        const proof = lines.filter((l) => numbers.includes(l.n)).slice(0, 3)
+        if (proof.length === 0) throw new Error('it named no line that proves the answer')
+        return { question, expected, proof }
+      },
     })
-    if (res.status === 429 || res.status === 503) {
-      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)))
-      continue
-    }
-    if (!res.ok) throw new Error(`Sarvam answered ${res.status}`)
-    const data = await res.json()
-    const content = data?.choices?.[0]?.message?.content
-    const reply = typeof content === 'string' ? readReply(content) : null
-    if (reply) return reply
+    trace.push(step)
+
+    const { question, expected, proof } = value
+    const { answers, step: check } = await decide(
+      { lines: proof.map((l) => l.text), question, answer: expected },
+      {
+        proved: {
+          type: 'noul',
+          instructions: 'Do the lines alone show that this answer to the question is true?',
+          criteria: { true: 'The lines say it, or it follows directly from them.', false: 'The lines do not say it, or say something else.' },
+        },
+      },
+      `Checked that ${proof.length === 1 ? `line ${proof[0].n} proves` : `lines ${proof.map((l) => l.n).join(', ')} prove`} the answer`,
+    )
+    check.input = cut(expected)
+    trace.push(check)
+    if ((answers.proved.noul ?? 0) >= PROVED) return { question, expected, lineIds: proof.map((l) => l.id), trace }
+    check.rejected = `The lines did not prove the answer to "${cut(question, 120)}", so we asked for another question.`
   }
-  throw new Error('no usable question after three tries')
+  throw new Problem(502, 'We could not find a good question for this section. Try again in a moment.')
 }
 
-export default {
-  async fetch(request: Request): Promise<Response> {
-    if (request.method !== 'GET') return json({ error: 'Use GET' }, 405, { Allow: 'GET' })
+async function inLanguage(q: Question, from: LangCode, to: LangCode): Promise<Question> {
+  if (from === to) return q
+  const { texts, step } = await translateLines([q.question, q.expected], from, to, `Carried the question into ${englishName(to)}`)
+  return { ...q, question: texts[0], expected: texts[1], trace: [...q.trace, step] }
+}
 
-    const storyId = new URL(request.url).searchParams.get('story') ?? defaultStoryId
-    const story = getStory(storyId)
-    if (!story) return json({ error: 'Unknown story' }, 404)
+export default serve({
+  async GET(_request, url) {
+    const { book, section } = findSection(url.searchParams.get('book'), url.searchParams.get('section'))
+    const lang = readLang(url.searchParams.get('lang') ?? book.language)
 
-    const cached = memo.get(story.id)
-    if (cached) return json(cached, 200, CACHE_HEADERS)
-
-    const apiKey = process.env.SARVAM_API_KEY
-    if (!apiKey) return json({ error: 'The server has no Sarvam key yet' }, 503)
-
-    const lines = numberedLines(story)
-    try {
-      const out = await askSarvam(apiKey, story.title, lines)
-      const byNumber = new Map(lines.map((l) => [l.n, l.id]))
-      const lineIds = [...new Set(out.line_numbers)].map((n) => byNumber.get(n)).filter((id): id is string => Boolean(id))
-      const question: Question = {
-        story: story.id,
-        question: out.question,
-        answer: out.answer,
-        lineIds,
-        model: MODEL,
-        generatedAt: new Date().toISOString(),
-      }
-      memo.set(story.id, question)
-      return json(question, 200, CACHE_HEADERS)
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'unknown error'
-      return json({ error: `Could not get a question: ${message}` }, 502)
+    // For testing on our own machine only: ?fresh=1 writes a new question instead of using the remembered one.
+    if (url.searchParams.get('fresh') && !process.env.VERCEL) {
+      return json((await inLanguage(await writeQuestion(book, section), book.language, lang)) satisfies QuestionReply)
     }
+    // The original is remembered on its own, so every language asks the same question.
+    const key = `question/${book.id}/${section.id}`
+    const reply: QuestionReply = await remember(`${key}/${lang}`, async () =>
+      inLanguage(await remember(key, () => writeQuestion(book, section)), book.language, lang),
+    )
+    return json(reply, 200, CACHE_FOR_A_DAY)
   },
-}
+})
