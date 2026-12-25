@@ -16,7 +16,7 @@ function start() {
     soft.frequency.value = 5200
     out.connect(soft).connect(audio.destination)
   }
-  if (audio.state === 'suspended') void audio.resume()
+  if (audio.state === 'suspended') audio.resume().catch(() => {})
   return { a: audio, to: out! }
 }
 
@@ -83,7 +83,7 @@ function brush(from: number, till: number, length: number, wait = 0, loud = 0.4)
 }
 
 const sounds: Record<SoundName, () => void> = {
-  page: () => brush(900, 2600, 0.22, 0, 0.32),
+  page: () => brush(900, 2600, 0.22, 0, 0.6),
   knot: () => { brush(1800, 700, 0.09, 0, 0.3); tap(310, 0.07, 0.5); pluck(293.66, 0.08, 0.5) },
   pluck: () => pluck(220, 0, 0.8),
   tug: () => pluck(146.83, 0, 0.75, 1.12),

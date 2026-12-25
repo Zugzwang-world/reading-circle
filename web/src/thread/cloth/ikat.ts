@@ -10,25 +10,25 @@ const shapes: Shape[] = [
 ]
 
 export function ikat(loom: Loom) {
-  const { ctx, w, h, s, rand, dye } = loom
+  const { ctx, w, h, s, choose, rand, dye } = loom
   const thread = Math.max(1, 1.25 * s)
   const pale = mix(dye.cotton, dye.leaf, 0.08)
-  const heart = pick(rand, [dye.turmeric, dye.madder, dye.turmeric, dye.lac] as const)
-  const order = pick(rand, [
+  const heart = pick(choose, [dye.turmeric, dye.turmeric, dye.lac, dye.indigo700] as const)
+  const order = pick(choose, [
     [heart, dye.leafDeep, pale, dye.leaf, dye.leafDeep], [pale, heart, dye.leafDeep, pale, dye.leaf], [dye.leafDeep, pale, heart, dye.leafDeep, dye.leaf],
   ])
-  const shape = pick(rand, shapes)
-  const lanes = Math.max(1, Math.round(w / (between(rand, 56, 92) * s)))
-  const lane = w / lanes
-  const stripe = lane * between(rand, 0.1, 0.2) // the plain stripe between two lanes of pattern
-  const tall = lane * between(rand, 1.0, 1.45)
-  const steps = pick(rand, [7, 9, 11])
+  const shape = pick(choose, shapes)
+  const columns = Math.max(1, Math.round(w / (between(choose, 56, 92) * s)))
+  const column = w / columns
+  const stripe = column * between(choose, 0.1, 0.2) // the plain stripe between two columns of pattern
+  const tall = column * between(choose, 1.0, 1.45)
+  const steps = pick(choose, [7, 9, 11])
 
   ctx.fillStyle = dye.leaf
   ctx.fillRect(0, 0, w, h)
   let bundle = 0, tied = 0, was = -1
   for (let x = 0; x < w; x += thread) {
-    const n = Math.floor(x / lane), across = x - n * lane
+    const n = Math.floor(x / column), across = x - n * column
     // Threads are tied in small bundles, so a few neighbours shift together.
     const now = Math.floor(x / (thread * 4))
     if (now !== was) { was = now; bundle = (rand() - 0.5) * 7 * s; tied = rand() * 0.12 }
@@ -39,7 +39,7 @@ export function ikat(loom: Loom) {
       ctx.fillRect(x, 0, thread + 0.3, h)
       continue
     }
-    const u = Math.round((((across - stripe) / (lane - stripe)) * 2 - 1) * steps) / steps
+    const u = Math.round((((across - stripe) / (column - stripe)) * 2 - 1) * steps) / steps
     const ringAt = (y: number) => {
       const v = Math.round(((((y + shift + tall * 9) % tall) / tall) * 2 - 1) * steps) / steps
       return Math.min(order.length - 1, Math.floor(shape(u, v) * 3.6))
@@ -61,7 +61,7 @@ export function ikat(loom: Loom) {
     }
   }
   // A plain woven heading at the top and bottom.
-  const head = Math.max(4, between(rand, 9, 15) * s)
+  const head = Math.max(4, between(choose, 9, 15) * s)
   for (const y of [0, h - head]) {
     ctx.fillStyle = dye.leafDeep; ctx.fillRect(0, y, w, head)
     ctx.fillStyle = heart; ctx.fillRect(0, y + head * 0.4, w, head * 0.2)

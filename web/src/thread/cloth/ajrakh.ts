@@ -4,16 +4,18 @@ import { between, mix, pick, thin, type Loom } from './loom'
 import { weave } from './weave'
 
 export function ajrakh(loom: Loom) {
-  const { ctx, w, h, s, rand, dye } = loom
+  const { ctx, w, h, s, choose, rand, dye } = loom
   const night = mix(dye.indigo900, dye.indigo700, 0.35)
-  const red = mix(dye.madder, dye.madderDeep, 0.28)
-  const redGround = rand() < 0.62
+  const red = mix(dye.madder, dye.madderDeep, between(choose, 0.35, 0.6))
+  const ochre = mix(dye.turmericDeep, dye.turmeric, 0.45)
+  const gilded = pick(choose, ['heart', 'corner', 'star'] as const) // where the third dye goes
+  const redGround = choose() < 0.62
   const ground = redGround ? red : night, other = redGround ? night : red
-  const white = mix(dye.cotton, dye.cottonDeep, 0.5)
-  const points = pick(rand, [8, 8, 12, 6])
-  const inner = between(rand, 0.5, 0.68)
-  const beads = pick(rand, [12, 16, 20])
-  const corner = pick(rand, ['flower', 'diamond', 'cross'] as const)
+  const white = mix(dye.cottonDeep, dye.turmeric, 0.07)
+  const points = pick(choose, [8, 8, 12, 6])
+  const inner = between(choose, 0.5, 0.68)
+  const beads = pick(choose, [12, 16, 20])
+  const corner = pick(choose, ['flower', 'diamond', 'cross'] as const)
   const line = Math.max(0.6, 1.25 * s)
 
   const star = (r: number, many: number, waist: number, turn = 0) => {
@@ -37,9 +39,9 @@ export function ajrakh(loom: Loom) {
 
   ctx.fillStyle = ground
   ctx.fillRect(0, 0, w, h)
-  const band = Math.min(h * 0.16, between(rand, 20, 30) * s)
+  const band = Math.min(h * 0.16, between(choose, 20, 30) * s)
   // Whole tiles across, so the print meets both edges the way a printer would plan it.
-  const wide = w / Math.max(1, Math.round(w / (between(rand, 50, 72) * s)))
+  const wide = w / Math.max(1, Math.round(w / (between(choose, 50, 72) * s)))
   const tall = (h - band * 2) / Math.max(1, Math.round((h - band * 2) / wide))
   const r = Math.min(wide, tall) / 2
 
@@ -56,15 +58,15 @@ export function ajrakh(loom: Loom) {
       ctx.fillStyle = mix(other, dye.indigo950, rand() * 0.18); ring(r * 0.9); ctx.fill(); ctx.stroke()
       ctx.fillStyle = white; dots(r * 0.77, beads, r * 0.045)
       ctx.fillStyle = mix(ground, dye.madderDeep, rand() * 0.2); star(r * 0.66, points, inner, Math.PI / points / 2); ctx.fill(); ctx.stroke()
-      ctx.fillStyle = other; star(r * 0.36, points, 0.55); ctx.fill()
+      ctx.fillStyle = gilded === 'star' ? ochre : other; star(r * 0.36, points, 0.55); ctx.fill()
       ctx.lineWidth = line * 0.7; ctx.stroke()
-      ctx.fillStyle = white; ring(r * 0.09); ctx.fill()
+      ctx.fillStyle = gilded === 'heart' ? ochre : gilded === 'star' ? night : white; ring(r * (gilded === 'heart' ? 0.13 : 0.09)); ctx.fill()
       ctx.restore()
 
       // the small motif where four circles meet
       ctx.save()
       ctx.translate(i * wide + off(), band + j * tall + off())
-      ctx.fillStyle = other; ctx.strokeStyle = white; ctx.lineWidth = line * 0.85
+      ctx.fillStyle = gilded === 'corner' ? ochre : other; ctx.strokeStyle = white; ctx.lineWidth = line * 0.85
       if (corner === 'flower') {
         for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.ellipse(0, r * 0.19, r * 0.065, r * 0.14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.rotate(Math.PI / 4) }
       } else if (corner === 'diamond') { star(r * 0.36, 4, 0.5); ctx.fill(); ctx.stroke() }
@@ -85,7 +87,7 @@ export function ajrakh(loom: Loom) {
     const each = w / Math.max(3, Math.round(w / (band * 0.62)))
     ctx.strokeStyle = white; ctx.lineWidth = line * 0.9
     for (let x = each / 2; x < w; x += each) {
-      ctx.fillStyle = red
+      ctx.fillStyle = gilded === 'heart' ? red : ochre
       ctx.beginPath(); ctx.ellipse(x, band * 0.66, each * 0.36, band * 0.36, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke()
       ctx.fillStyle = white
       ctx.beginPath(); ctx.arc(x, band * 0.52, band * 0.05, 0, 7); ctx.arc(x + each / 2, band * 0.32, band * 0.045, 0, 7); ctx.fill()

@@ -1,7 +1,6 @@
 .thread-shade { stroke: var(--indigo-950); opacity: .22; }
 .thread-ply { opacity: .72; }
 .knot-shade { fill: var(--indigo-950); opacity: .25; }
-.knot-fold { opacity: .85; }
 
 .bead { display: inline-block; vertical-align: middle; overflow: visible; flex: none; }
 .bead-thread, .bead-wrap { stroke: var(--turmeric); stroke-width: 2.4; fill: none; stroke-linecap: round; }

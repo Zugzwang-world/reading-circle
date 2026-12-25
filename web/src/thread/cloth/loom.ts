@@ -8,7 +8,8 @@ export type Loom = {
   w: number
   h: number
   s: number // how big motifs are drawn: 1 on a book cover, less on a thumbnail
-  rand: () => number
+  choose: () => number // decides what this book's cloth is: motif, colours, spacing. Use it the same number of times at every size.
+  rand: () => number // small irregularities; use it as often as the size needs
   dye: Dyes
 }
 

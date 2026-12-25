@@ -1,8 +1,12 @@
 // The threads themselves: a light over-and-under grain on every cloth, thick places in the yarn, and a soft fall of light.
-import { between, thin, type Loom } from './loom'
+import { between, seeded, thin, type Loom } from './loom'
 
 const THREADS = 96
-function grain(rand: () => number, size: number, depth: number): HTMLCanvasElement {
+const tiles = new Map<string, HTMLCanvasElement>() // one tile per thickness, shared by every cloth
+function grain(size: number, depth: number): HTMLCanvasElement {
+  const made = tiles.get(`${size}|${depth}`)
+  if (made) return made
+  const rand = seeded('grain')
   const tile = document.createElement('canvas')
   const side = THREADS * size
   tile.width = tile.height = side
@@ -24,6 +28,7 @@ function grain(rand: () => number, size: number, depth: number): HTMLCanvasEleme
     }
   }
   ctx.putImageData(image, 0, 0)
+  tiles.set(`${size}|${depth}`, tile)
   return tile
 }
 
@@ -33,7 +38,7 @@ export function weave(loom: Loom, { thread = 1, depth = 0.14, slubs = 0.4 } = {}
   const ratio = ctx.getTransform().a
   ctx.save()
   const size = Math.max(1, Math.round(thread * ratio))
-  const pattern = ctx.createPattern(grain(rand, size, depth), 'repeat')!
+  const pattern = ctx.createPattern(grain(size, depth), 'repeat')!
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.fillStyle = pattern
   ctx.fillRect(0, 0, w * ratio, h * ratio)

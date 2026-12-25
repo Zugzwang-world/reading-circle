@@ -14,10 +14,11 @@ export function Button({ tone = 'main', className = '', ...rest }: ButtonProps) 
 
 export type IconName = keyof typeof icons
 // A faint line with stitches on top: it reads as a plain icon first, and as sewing up close.
-export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
+// filled: for something switched on, such as a saved bookmark.
+export function Icon({ name, size = 24, filled = false }: { name: IconName; size?: number; filled?: boolean }) {
   return (
     <svg className="kit-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path className="kit-icon-line" d={icons[name]} strokeWidth="1.5" />
+      <path className="kit-icon-line" d={icons[name]} strokeWidth="1.5" fill={filled ? 'currentColor' : 'none'} />
       <path d={icons[name]} strokeWidth="2" strokeDasharray="3.6 2.5" />
     </svg>
   )

@@ -21,8 +21,8 @@ const wants: Record<State, { sag: number; wave: number; pulse: number; wrap: num
 function threadLine(side: -1 | 1, now: typeof wants.idle, loud: number, t: number, bob: number) {
   let d = ''
   const reach = W / 2 - R + 2
-  for (let i = 0; i <= 26; i++) {
-    const u = i / 26 // 0 at the bead, 1 at the end of the thread
+  for (let i = 0; i <= 44; i++) {
+    const u = i / 44 // 0 at the bead, 1 at the end of the thread
     const held = Math.sin(Math.PI * Math.min(1, u * 1.02))
     const wave = now.wave * held * (1.2 + loud * 17) * (Math.sin(u * 9 - t * 9) * 0.65 + Math.sin(u * 17 - t * 14) * 0.35)
     let pulse = 0
@@ -43,7 +43,8 @@ function wraps(t: number, amount: number) {
     const turn = (i / 3 + t * 0.45) % 1
     const x = -R + turn * R * 2
     const half = Math.sqrt(Math.max(0, R * R - x * x)) * amount
-    if (half > 1.5) d += `M${(W / 2 + x - 3).toFixed(2)} ${(MID - half).toFixed(2)}Q${(W / 2 + x + 5).toFixed(2)} ${MID} ${(W / 2 + x + 1).toFixed(2)} ${(MID + half).toFixed(2)}`
+    const lean = (half / R) * 4 // flatter towards the edges, so the turn stays on the bead
+    if (half > 3) d += `M${(W / 2 + x * 0.94 - lean).toFixed(2)} ${(MID - half).toFixed(2)}Q${(W / 2 + x * 0.94 + lean * 1.4).toFixed(2)} ${MID} ${(W / 2 + x * 0.94 + lean * 0.4).toFixed(2)} ${(MID + half).toFixed(2)}`
   }
   return d
 }

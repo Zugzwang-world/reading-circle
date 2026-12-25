@@ -31,6 +31,17 @@ function sheet({ w, h, ratio }: Size) {
   return { canvas, ctx }
 }
 
+// Drawing a cloth takes a few milliseconds. A full shelf takes turns, a few each frame, so scrolling never stalls.
+const waiting: (() => void)[] = []
+function takeTurn() {
+  const until = performance.now() + 9
+  while (waiting.length && performance.now() < until) waiting.shift()!()
+  if (waiting.length) requestAnimationFrame(takeTurn)
+}
+function soon(job: () => void) {
+  if (waiting.push(job) === 1) requestAnimationFrame(takeTurn)
+}
+
 // Finished cloths are kept for a while, so going back to the shelf costs nothing.
 const finished = new Map<string, HTMLCanvasElement>()
 function keep(key: string, make: () => HTMLCanvasElement) {
@@ -43,9 +54,10 @@ function keep(key: string, make: () => HTMLCanvasElement) {
 function pieces(seed: string, kind: Kind, size: Size) {
   const key = `${kind}|${seed}|${size.w}x${size.h}@${size.ratio}`
   const s = Math.min(1.7, Math.max(0.36, Math.sqrt(Math.min(size.w, size.h) / 170)))
-  const loom = (ctx: CanvasRenderingContext2D, salt: string): Loom => ({ ctx, w: size.w, h: size.h, s, rand: seeded(seed + salt), dye: dyes() })
+  const loom = (ctx: CanvasRenderingContext2D, salt: string): Loom => ({ ctx, w: size.w, h: size.h, s, choose: seeded(`${kind}/${seed}`), rand: seeded(seed + salt), dye: dyes() })
   return {
     loom,
+    ready: finished.has(key),
     cloth: () => keep(key, () => { const { canvas, ctx } = sheet(size); weavers[kind](loom(ctx, kind)); return canvas }),
     threads: () => keep(`${key}|warp`, () => { const { canvas, ctx } = sheet(size); warp(loom(ctx, 'warp'), kind); return canvas }),
   }
@@ -79,29 +91,44 @@ export function Cloth({ seed, kind, progress = 1, className = '', animate = fals
   const latest = useRef(paint)
   latest.current = paint
 
+  // A cloth that is already woven shows at once; a new one waits its turn.
+  const queued = useRef(false)
+  const show = () => {
+    if (!size.current) return
+    if (woven.current <= 0 || pieces(seed, kind, size.current).ready) { latest.current(); return }
+    if (queued.current) return
+    queued.current = true
+    soon(() => { queued.current = false; latest.current() })
+  }
+
   useLayoutEffect(() => {
     const measure = () => {
       const w = Math.round(box.current!.clientWidth), h = Math.round(box.current!.clientHeight)
       if (!w || !h) return
-      const ratio = Math.min(window.devicePixelRatio || 1, 2.5, Math.sqrt(3_600_000 / (w * h)))
+      const ratio = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(3_600_000 / (w * h)))
       if (size.current?.w === w && size.current.h === h && size.current.ratio === ratio) return
       size.current = { w, h, ratio }
-      latest.current()
+      show()
     }
     measure()
     const watch = new ResizeObserver(measure)
     watch.observe(box.current!)
+    show()
     return () => watch.disconnect()
-  }, [])
+  }, [seed, kind])
 
-  useLayoutEffect(() => { latest.current() }, [seed, kind])
   useEffect(() => {
     const goal = Math.min(1, Math.max(0, progress))
-    if (!animate || still) { woven.current = goal; latest.current(); return }
-    const from = woven.current
-    if (from === goal) return
-    const weaving = run(from, goal, { duration: 0.5 + Math.abs(goal - from) * 1.5, ease: [0.3, 0, 0.25, 1], onUpdate: (v) => { woven.current = v; latest.current() } })
-    return () => weaving.stop()
+    if (!animate || still) { woven.current = goal; show(); return }
+    if (woven.current === goal) return
+    let weaving: { stop: () => void } | undefined, gone = false
+    soon(() => {
+      if (gone) return
+      if (size.current) pieces(seed, kind, size.current).cloth() // have the whole cloth ready before the first row
+      const from = woven.current
+      weaving = run(from, goal, { duration: 0.5 + Math.abs(goal - from) * 1.5, ease: [0.3, 0, 0.25, 1], onUpdate: (v) => { woven.current = v; latest.current() } })
+    })
+    return () => { gone = true; weaving?.stop() }
   }, [progress, animate, still])
 
   return <div ref={box} className={`cloth ${className}`} aria-hidden="true"><canvas ref={canvas} /></div>

@@ -10,7 +10,7 @@
   content: ''; position: absolute; inset: 4px; border-radius: 9px; pointer-events: none;
   border: 1.5px dashed currentColor; opacity: .38; transition: opacity var(--fast), inset var(--fast) var(--ease-out);
 }
-.kit-main { background: var(--turmeric); color: var(--indigo-900); box-shadow: 0 1px 0 var(--turmeric-light) inset, 0 3px 0 var(--turmeric-deep), 0 10px 22px -12px rgb(0 0 0 / .55); }
+.kit-main { background: var(--turmeric); color: var(--indigo-900); box-shadow: 0 1px 0 var(--turmeric-light) inset, 0 3px 0 var(--turmeric-deep), 0 10px 22px -12px color-mix(in srgb, var(--indigo-950) 60%, transparent); }
 .kit-quiet { background: color-mix(in srgb, currentColor 9%, transparent); }
 .kit-ghost { padding-inline: .9rem; }
 .kit-ghost::after { inset: auto .9rem 9px; border-width: 0 0 1.5px; border-radius: 0; opacity: .45; }
@@ -21,8 +21,8 @@
 }
 /* pressed: the cloth gives under the thumb */
 .kit-button:active { transform: translateY(2px) scale(.985); }
-.kit-main:active { box-shadow: 0 3px 9px rgb(74 47 27 / .5) inset, 0 1px 0 var(--turmeric-deep); }
-.kit-quiet:active { box-shadow: 0 3px 9px rgb(14 17 48 / .28) inset; }
+.kit-main:active { box-shadow: 0 3px 9px color-mix(in srgb, var(--walnut-deep) 50%, transparent) inset, 0 1px 0 var(--turmeric-deep); }
+.kit-quiet:active { box-shadow: 0 3px 9px color-mix(in srgb, var(--indigo-950) 28%, transparent) inset; }
 .kit-button:active::after { inset: 5px; }
 .kit-button:disabled { opacity: .5; cursor: default; transform: none; }
 
@@ -31,13 +31,14 @@
 
 .kit-sheet {
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
-  background: none; color: var(--ink); overflow: hidden;
+  background: none; color: var(--ink);
+  overflow: clip; /* hidden would still let a focused control scroll the panel off its edge */
 }
 .kit-sheet::backdrop { background: none; }
 .kit-sheet-behind { position: absolute; inset: 0; background: var(--indigo-950); }
 .kit-sheet-panel {
   position: absolute; display: flex; flex-direction: column; background: var(--cotton); outline: none;
-  inset: auto 0 0; max-height: min(88dvh, 760px); border-radius: 22px 22px 0 0; box-shadow: 0 -18px 50px -20px rgb(0 0 0 / .6);
+  inset: auto 0 0; max-height: min(88dvh, 760px); border-radius: 22px 22px 0 0; box-shadow: 0 -18px 50px -20px color-mix(in srgb, var(--indigo-950) 65%, transparent);
 }
 /* more cloth below the sheet, so an upward spring never shows a gap */
 .kit-sheet-panel::after { content: ''; position: absolute; inset: 100% 0 auto; height: 80px; background: var(--cotton); }
@@ -48,7 +49,7 @@
 .kit-sheet-close:hover { background: var(--cotton-deep); }
 .kit-sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: .5rem 1.35rem calc(1.5rem + var(--safe-b)); }
 @media (min-width: 760px) {
-  .kit-sheet-panel { inset: 0 0 0 auto; width: min(440px, 44vw); max-height: none; border-radius: 0; box-shadow: -24px 0 60px -24px rgb(0 0 0 / .6); }
+  .kit-sheet-panel { inset: 0 0 0 auto; width: min(440px, 44vw); max-height: none; border-radius: 0; box-shadow: -24px 0 60px -24px color-mix(in srgb, var(--indigo-950) 65%, transparent); }
   .kit-sheet-panel::before { content: ''; position: absolute; inset: 0 auto 0 9px; border-left: 2px dashed var(--turmeric-deep); opacity: .55; }
   .kit-sheet-panel::after { inset: 0 auto 0 100%; width: 80px; height: auto; }
   .kit-sheet-head { padding: 1.6rem 1rem .75rem 2.2rem; touch-action: auto; cursor: default; }

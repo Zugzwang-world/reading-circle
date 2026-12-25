@@ -7,6 +7,8 @@ export function Knot({ x, y, r = 7, tied = true, color = 'var(--turmeric)' }: Pr
   const still = useReducedMotion()
   const pull = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 420, damping: 15, mass: 0.7 }
   const loop = `M${-r * 1.9} ${r * 0.25}C${-r * 0.6} ${r * 0.5} ${r * 1.15} ${r * 0.7} ${r} ${-r * 0.45}C${r * 0.85} ${-r * 1.5} ${-r * 0.85} ${-r * 1.5} ${-r} ${-r * 0.45}C${-r * 1.15} ${r * 0.7} ${r * 0.6} ${r * 0.5} ${r * 1.9} ${r * 0.25}`
+  const lock = `M${-r * 0.62} ${-r * 0.66}Q${r * 0.12} ${-r * 0.14} ${r * 0.5} ${r * 0.72}` // the strand that goes over the rest
+  const fold = `color-mix(in srgb, ${color} 58%, var(--walnut-deep))`, light = `color-mix(in srgb, ${color} 35%, var(--cotton))`
   return (
     <g transform={`translate(${x} ${y})`} fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <motion.path
@@ -18,12 +20,13 @@ export function Knot({ x, y, r = 7, tied = true, color = 'var(--turmeric)' }: Pr
         initial={false} animate={tied ? { scale: 1, opacity: 1, rotate: 0 } : { scale: 0.2, opacity: 0, rotate: -50 }}
         transition={{ ...pull, opacity: { duration: 0.08, delay: tied && !still ? 0.08 : 0 } }}
       >
-        {/* one loose end, then the ball of the knot with its wraps */}
-        <path d={`M${r * 0.55} ${r * 0.5}Q${r * 1.15} ${r * 0.75} ${r * 1.35} ${r * 1.4}`} style={{ stroke: color }} strokeWidth={r * 0.3} />
-        <ellipse cx={r * 0.12} cy={r * 0.2} rx={r * 1.02} ry={r * 0.86} className="knot-shade" />
-        <ellipse rx={r} ry={r * 0.84} style={{ fill: color }} />
-        <path d={`M${-r * 0.78} ${-r * 0.42}Q${-r * 0.05} ${-r * 0.2} ${r * 0.28} ${r * 0.78}M${-r * 0.2} ${-r * 0.8}Q${r * 0.55} ${-r * 0.4} ${r * 0.82} ${r * 0.4}`} className="knot-fold" style={{ stroke: `color-mix(in srgb, ${color} 62%, var(--walnut-deep))` }} strokeWidth={r * 0.2} />
-        <path d={`M${-r * 0.84} ${r * 0.12}Q${-r * 0.4} ${r * 0.22} ${-r * 0.2} ${r * 0.68}M${-r * 0.42} ${-r * 0.6}Q${r * 0.24} ${-r * 0.24} ${r * 0.5} ${r * 0.52}`} className="thread-ply" style={{ stroke: `color-mix(in srgb, ${color} 35%, var(--cotton))` }} strokeWidth={r * 0.16} />
+        {/* a small ball of yarn, its under-wraps, then the strand that locks it */}
+        <ellipse cx={r * 0.1} cy={r * 0.22} rx={r * 1.04} ry={r * 0.94} className="knot-shade" />
+        <ellipse rx={r} ry={r * 0.9} style={{ fill: color }} />
+        <path d={`M${-r * 0.94} ${r * 0.18}Q${-r * 0.5} ${r * 0.3} ${-r * 0.34} ${r * 0.8}M${r * 0.38} ${-r * 0.8}Q${r * 0.52} ${-r * 0.3} ${r * 0.95} ${-r * 0.14}`} style={{ stroke: fold }} strokeWidth={r * 0.17} />
+        <path d={lock} style={{ stroke: fold }} strokeWidth={r * 0.92} strokeLinecap="butt" />
+        <path d={lock} style={{ stroke: color }} strokeWidth={r * 0.62} />
+        <path d={`M${-r * 0.5} ${-r * 0.36}L${-r * 0.3} ${-r * 0.62}M${-r * 0.16} ${-r * 0.02}L${r * 0.08} ${-r * 0.28}M${r * 0.18} ${r * 0.34}L${r * 0.44} ${r * 0.12}`} style={{ stroke: light }} strokeWidth={r * 0.17} />
       </motion.g>
     </g>
   )
