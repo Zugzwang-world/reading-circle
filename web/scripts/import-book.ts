@@ -47,9 +47,9 @@ const textOfPage = (page: string) => page
   .replace(/&(\w+);/g, (whole, name) => ENTITIES[name] ?? whole)
   .replace(/[\u200b\u2060]/g, '') // invisible page markers
 
-// Things a typed-up book carries that are not the author's words: picture notes, footnote letters like [A],
+// Things a typed-up book carries that are not the author's words: picture notes, footnote marks like [A] or [12],
 // and _marks for italics_.
-const withoutMarks = (text: string) => text.replace(/\[(Illustration[^\]]*|[A-Z])\]/g, '').replace(/_/g, '')
+const withoutMarks = (text: string) => text.replace(/\[(Illustration[^\]]*|[A-Z]|\d+)\]/g, '').replace(/_/g, '')
 
 // One line is one sentence. A short speech stays in one piece; a long one is cut between its sentences.
 export function sentences(paragraph: string): string[] {

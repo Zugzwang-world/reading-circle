@@ -2,21 +2,27 @@
 import type { Book, Section } from '../engine/types.js'
 import { homeComing } from './home-coming.js'
 import { asAManThinketh } from './as-a-man-thinketh.js'
+import { gita } from './gita.js'
 import { gitanjali } from './gitanjali.js'
 import { idgah } from './idgah.js'
 import { kabir } from './kabir.js'
 import { leaf } from './leaf.js'
 import { meditations } from './meditations.js'
 import { moneyGetting } from './money-getting.js'
+import { samiraLunch } from './samira-lunch.js'
+import { samiraLunchHindi } from './samira-lunch-hindi.js'
 import { scandalInBohemia } from './scandal-in-bohemia.js'
 import { sultanasDream } from './sultanas-dream.js'
 import { tigerBrahman } from './tiger-brahman.js'
 
 export const books: Book[] = [
+  gita,
   homeComing,
-  tigerBrahman,
   leaf,
+  samiraLunch,
+  samiraLunchHindi,
   asAManThinketh,
+  tigerBrahman,
   scandalInBohemia,
   sultanasDream,
   idgah,
