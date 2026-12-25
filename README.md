@@ -19,7 +19,7 @@ At the end of a book you talk it over: three short turns that start from somethi
 | Kind of book | What opens |
 | --- | --- |
 | Scripture | One verse, many readers. Say what it says to you, and the words you lean on grow. Then see how real people, with names, dates and sources, read the same verse. The app never says what a verse means or who is right |
-| Novel | A shadow theatre. Pick whose side you are on, then steer what happens next. It is labelled as written by you and Sarvam, not by the author |
+| Novel | A shadow theatre. Pick whose side you are on, then steer what happens next. It is labelled as written by you and Sarvam, not by the author. Beside a few pages of the long novels you can read what a real reader wrote about them at the time, or not long after, word for word and with the source |
 | Textbook | A picture of exactly what you did not understand, which you then run by hand: drag the sun and the leaf slows, or lead vapour out of a candle flame and light it at the far end |
 | Children's story | The child draws what they saw while an adult holds the phone. Then the drawing gets up and walks into the story. It is never sent or stored, and is gone when the app closes unless an adult saves it |
 | A story in its own language | A line opened word by word, then what it means to someone who grew up with it. A word the app is not sure of says so |
@@ -46,7 +46,7 @@ In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follow
 | **Sarvam Prism** | Decides, in about a second: is the answer in the lines, does your answer agree with the text, which words of a verse does your view lean on, which part of a picture clears up your mix-up, should a sentence 105B wrote be thrown away, which of three replies stays closest to what you said, is this photo your notes or a book's page | `mark` `lean` `diagram` `handwriting` and a check inside most of the others |
 | **Saaras v4** | Writes down what you say, helped by the names in the book. While you speak, its realtime service sends the words back as you say them; if that line drops, the recording is sent whole instead | `live` `listen` |
 | **Bulbul v4 Flash** | Reads lines, questions and recaps aloud in 11 languages | `speak` |
-| **Sarvam Translate** | Carries the pages into your language, line by line, so every line keeps its id. Prism then compares each line with the original, and 105B writes the ones that say something else again | `translate` |
+| **Sarvam Translate** | Carries the pages into your language, line by line, so every line keeps its id. Prism then compares each line with the original, and 105B writes the ones that say something else again. A line Prism still doubts gets a dotted underline on the page | `translate` |
 | **Mayura** | Carries your own words, the companion's, and a note from someone else into another language in a spoken tone. Understands Hindi and the other languages typed in English letters | `carry` `reflect` `own` `discuss` |
 | **Sarvam Vision** (Document AI) | Reads a photo of your own handwritten notes. So far tried only on pictures made with a handwriting-style font, not on real handwriting | `handwriting` |
 | **EmbeddingGemma** (Google's open model, served by Sarvam) | Finds the books closest to what you said | `next` |

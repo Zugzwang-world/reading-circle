@@ -44,4 +44,17 @@ export const alice = longBook(
     ["Alice’s Evidence", [2, 2, 2, 3]],
   ],
   { s1: "The Rabbit Who Was Late", s2: "Down, Down, Down", s3: "The Tiny Golden Key", s4: "Which Way? Which Way?" },
+  // Both from one unsigned notice, read word for word in The Spectator's own archive on 26 December 2026.
+  {
+    s1: [{
+      id: "alice-spectator", who: "The Spectator", when: "1865", sortYear: 1865, form: "quote",
+      text: "This is the book for little folks, and big folks who take it home to their little folks will find themselves reading more than they intended, and laughing more than they had any right to expect.",
+      source: { name: "The Spectator, 23 December 1865, a few weeks after the book came out", url: "https://archive.spectator.co.uk/article/23rd-december-1865/19/alices-adventures-in-wonderland-by-lewis-carroll-w" },
+    }],
+    s27: [{
+      id: "alice-spectator-hatter", who: "The Spectator", when: "1865", sortYear: 1865, form: "quote",
+      text: "Mr. Carroll's story is very funny, but we wish that he had left out the hatter…",
+      source: { name: "The Spectator, 23 December 1865", url: "https://archive.spectator.co.uk/article/23rd-december-1865/19/alices-adventures-in-wonderland-by-lewis-carroll-w" },
+    }],
+  },
 )

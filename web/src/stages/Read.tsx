@@ -234,7 +234,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
     const words = original ? text : translation.lines[id]
     const indic = code !== 'en-IN'
     const n = numberOf.get(id)!
-    const state = [spoken === id && 'read-line-lit', held === id && 'read-line-held', place.cameBack === id && !held && !speaking && 'read-line-found', (changed.current || turned.includes(id)) && 'read-line-new', indic && 'read-line-indic']
+    const state = [spoken === id && 'read-line-lit', held === id && 'read-line-held', place.cameBack === id && !held && !speaking && 'read-line-found', (changed.current || turned.includes(id)) && 'read-line-new', !original && translation.unsure.includes(id) && 'read-line-unsure', indic && 'read-line-indic']
     return (
       <span
         key={`${id} ${code}`} data-line={id} data-noted={noted ? (n < noted ? 'before' : n > noted ? 'after' : 'here') : undefined} lang={code} tabIndex={here === id ? 0 : -1} className={['read-line', ...state.filter(Boolean)].join(' ')}
@@ -276,7 +276,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
           {translation.offered && (
             <div className="read-translated" data-state={translation.state} lang={wordsLang()} aria-live="polite">
               {translation.state === 'waiting' && <><Bead state="thinking" size={28} /><p>{sayWith('Putting this section into {language}. The original is here meanwhile.', { language: <b lang={lang} style={readerFace}>{readerLang.name}</b> })}</p></>}
-              {translation.state === 'ready' && <><p>{say('Translated by Sarvam. Tap a line to see the original.')}</p><button type="button" onClick={() => translation.show(false)}>{say('Show it all in {language}', { language: say(its.english) })}</button></>}
+              {translation.state === 'ready' && <><p>{say('Translated by Sarvam. Tap a line to see the original.')}{translation.unsure.length > 0 && <> {sayWith('It is not sure of the {lines}.', { lines: <span className="read-line-unsure">{say('lines marked like this')}</span> })}</>}</p><button type="button" onClick={() => translation.show(false)}>{say('Show it all in {language}', { language: say(its.english) })}</button></>}
               {translation.state === 'none' && <button type="button" onClick={() => translation.show(true)}>{say('Show this in {language}', { language: say(readerLang.english) })}</button>}
               {translation.state === 'failed' && <><p>{say('The translation did not come through. Here is the original.')}</p><button type="button" onClick={translation.retry}>{say('Try again')}</button></>}
             </div>

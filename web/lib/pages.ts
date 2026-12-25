@@ -1,7 +1,7 @@
 // A book's page in another language, line by line, so that every line keeps its id.
 // Sarvam Translate does the page. Prism compares every line with its original, and a line that says something else,
 // or has English letters left in it, is written again by Sarvam 105B, which sees the lines around it.
-// Of the two, the reader gets the one Prism is surer of.
+// Of the two, the reader gets the one Prism is surer of. When it still doubts that one, the page says so at the line.
 import type { TraceStep } from '../src/engine/api-types.js'
 import { numberedLines, type NumberedLine } from '../src/engine/lines.js'
 import type { Book, LangCode, Section } from '../src/engine/types.js'
@@ -51,14 +51,14 @@ const EXAMPLE_INTO_ENGLISH = {
   ] },
 }
 
-type Page = { lines: Record<string, string>; trace: TraceStep[] }
+type Page = { lines: Record<string, string>; unsure: string[]; trace: TraceStep[] }
 
 /** With onlyLine, just the batch that holds that line, from the same memory as the page, so the line a reader hears is the line they see. */
 export async function translateSection(book: Book, section: Section, lang: LangCode, onlyLine?: string): Promise<Page> {
-  if (lang === book.language) return { lines: Object.fromEntries(numberedLines(section).map((l) => [l.id, l.text])), trace: [] }
+  if (lang === book.language) return { lines: Object.fromEntries(numberedLines(section).map((l) => [l.id, l.text])), unsure: [], trace: [] }
   const wanted = batchesOf(section).map((batch, i) => ({ batch, i })).filter(({ batch }) => !onlyLine || batch.some((l) => l.id === onlyLine))
   const done = await inParallel(wanted, ({ batch, i }) => remember(`translate/${book.id}/${section.id}/${lang}/${i}`, () => carry(book, batch, lang)))
-  return { lines: Object.assign({}, ...done.map((d) => d.lines)), trace: done.flatMap((d) => d.trace) }
+  return { lines: Object.assign({}, ...done.map((d) => d.lines)), unsure: done.flatMap((d) => d.unsure), trace: done.flatMap((d) => d.trace) }
 }
 
 async function carry(book: Book, batch: NumberedLine[], lang: LangCode): Promise<Page> {
@@ -66,23 +66,25 @@ async function carry(book: Book, batch: NumberedLine[], lang: LangCode): Promise
   const { texts, step } = await translateLines(batch.map((l) => l.text), book.language, lang, `Translated ${which}`, book.teller)
   const page = new Map(batch.map((l, i) => [l.id, curly(texts[i])]))
   const trace = [step]
+  const unsure = new Set<string>()
   // Scripture stays with the model that keeps closest to the words.
   if (book.kind !== 'scripture') {
     try {
-      await repair(book, batch, lang, page, trace)
+      await repair(book, batch, lang, page, unsure, trace)
     } catch (err) {
       // What went wrong, never the page. The reader still gets every line, as it was first translated.
       console.error(err instanceof Error ? err.message : err)
     }
   }
-  return { lines: Object.fromEntries(page), trace }
+  return { lines: Object.fromEntries(page), unsure: [...unsure], trace }
 }
 
-async function repair(book: Book, batch: NumberedLine[], lang: LangCode, page: Map<string, string>, trace: TraceStep[]) {
+async function repair(book: Book, batch: NumberedLine[], lang: LangCode, page: Map<string, string>, unsure: Set<string>, trace: TraceStep[]) {
   const first = await differs(batch, page, 'Compared every line with the original')
   trace.push(first.step)
   const wrong = batch.filter((l) => first.sure(l) >= DIFFERS_AT || strayLetters(page.get(l.id)!, l.text, lang))
   if (wrong.length === 0) return
+  for (const l of wrong) unsure.add(l.id) // until a new line passes, and still if none comes
   first.step.rejected = cut(`Not close enough: ${wrong.map((l) => `“${page.get(l.id)}”`).join(', ')}`)
 
   const names = namesUsed(batch.map((l) => l.text).join('\n'), lang)
@@ -117,7 +119,10 @@ async function repair(book: Book, batch: NumberedLine[], lang: LangCode, page: M
   trace.push(second.step)
   for (const l of wrong) {
     const better = again.get(l.id)
-    if (better && (second.sure(l) < first.sure(l) || strayLetters(page.get(l.id)!, l.text, lang))) page.set(l.id, better)
+    if (better && (second.sure(l) < first.sure(l) || strayLetters(page.get(l.id)!, l.text, lang))) {
+      page.set(l.id, better)
+      if (second.sure(l) < DIFFERS_AT) unsure.delete(l.id)
+    }
   }
 }
 

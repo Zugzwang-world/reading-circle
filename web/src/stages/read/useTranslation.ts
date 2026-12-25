@@ -37,6 +37,7 @@ export type Translation = {
   on: boolean // the page is showing the translation now
   state: 'none' | 'waiting' | 'ready' | 'failed'
   lines: Record<string, string>
+  unsure: string[] // the lines Prism still doubts after a second try
   show: (translated: boolean) => void
   retry: () => void
 }
@@ -45,7 +46,7 @@ export function useTranslation(book: Book, section: Section, lang: LangCode): Tr
   const offered = lang !== book.language
   // Someone reading a story to learn its language came for the original, so it waits until they ask.
   const [wanted, setWanted] = useState(book.kind !== 'language')
-  const [got, setGot] = useState<{ lang: LangCode; lines?: Record<string, string> } | null>(null)
+  const [got, setGot] = useState<{ lang: LangCode; lines?: Record<string, string>; unsure?: string[] } | null>(null)
   const [tries, setTries] = useState(0)
 
   useEffect(() => { setWanted(book.kind !== 'language') }, [book.kind, lang])
@@ -53,7 +54,7 @@ export function useTranslation(book: Book, section: Section, lang: LangCode): Tr
     if (!offered || !wanted) return
     let gone = false
     ask(book.id, section.id, lang).then(
-      (r) => { if (!gone) setGot({ lang, lines: r.lines }) },
+      (r) => { if (!gone) setGot({ lang, lines: r.lines, unsure: r.unsure }) },
       () => { if (!gone) setGot({ lang }) },
     )
     return () => { gone = true }
@@ -70,7 +71,7 @@ export function useTranslation(book: Book, section: Section, lang: LangCode): Tr
 
   const state = !offered || !wanted ? 'none' : !mine ? 'waiting' : mine.lines ? 'ready' : 'failed'
   return {
-    offered, state, on: state === 'ready', lines: mine?.lines ?? {},
+    offered, state, on: state === 'ready', lines: mine?.lines ?? {}, unsure: mine?.unsure ?? [],
     show: setWanted,
     retry: () => { setGot(null); setTries((n) => n + 1) },
   }

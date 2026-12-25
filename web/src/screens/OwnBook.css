@@ -1,4 +1,4 @@
-.own { min-height: 100dvh; padding: calc(var(--safe-t) + 8px) 24px calc(var(--safe-b) + 120px); color: var(--cotton); }
+.own { min-height: 100dvh; padding: calc(var(--safe-t) + 8px) 24px calc(var(--safe-b) + 120px); color: var(--cotton); overflow-x: clip; }
 .own h1 { font-size: var(--step-4); font-weight: 760; font-stretch: 82%; line-height: .98; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: break-word; }
 .own-back { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); min-width: var(--tap); margin-left: -6px; text-decoration: none; font-weight: 520; }
 .own-lead { font-size: var(--step-1); line-height: 1.4; color: var(--indigo-100); max-width: 36ch; text-wrap: pretty; }

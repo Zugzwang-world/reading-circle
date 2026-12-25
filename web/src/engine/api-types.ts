@@ -37,7 +37,7 @@ export type LiveEvent =
 // POST /api/speak { text, lang }         -> the same, text up to 400 characters
 export type SpeakRequest = { text: string; lang: LangCode }
 // GET /api/translate?book&section&lang
-export type TranslateReply = Traced & { lines: Record<string, string> }
+export type TranslateReply = Traced & { lines: Record<string, string>; unsure?: string[] } // unsure: lines that Prism still doubts
 // POST /api/carry: a reader's or a critic's words into another language
 export type CarryRequest = { text: string; from: LangCode; to: LangCode; closely?: boolean } // closely: translated three times and checked
 export type CarryReply = Traced & { text: string; unsure?: boolean } // unsure: no translation passed the check

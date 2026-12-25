@@ -1,6 +1,6 @@
 // The shadow theatre: a cotton cloth with a lamp behind it, the puppets on it, and a thread to pull for each one.
 // The book's own cloth is the curtain. It lifts once, when the moment opens.
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Cloth, Knot } from '../../thread'
 import { play } from '../../ui/sound'
@@ -23,10 +23,18 @@ export const Theatre = memo(function Theatre({ book, place, scene, light, swings
   const { placed, floor, rolled, focus, beat } = scene
   const cloth = useRef<HTMLDivElement>(null)
   useEffect(() => { if (swings && !still && cloth.current) swingTheLamp(cloth.current) }, [swings, still])
+  // A tap on a puppet is as good as a tap on its thread. The keyboard has the threads, which are buttons.
+  const tapped = (e: MouseEvent<HTMLElement>) => {
+    const box = e.currentTarget.querySelector('.novel-stage')!.getBoundingClientRect()
+    const x = 300 + (e.clientX - box.left - box.width / 2) / Math.min(box.width / 600, box.height / 520)
+    const away = placesFor(pulls!.people.length).map((at) => Math.abs(at - x))
+    const nearest = away.indexOf(Math.min(...away))
+    if (away[nearest] < 75) pulls!.onPick(pulls!.people[nearest].id)
+  }
   const size = placed.length > 3 ? 0.86 : placed.length === 3 ? 1.02 : 1.2
   return (
     <div className="novel-theatre">
-      <div className="novel-cloth" ref={cloth}>
+      <div className="novel-cloth" ref={cloth} onClick={pulls && tapped} data-tap={pulls ? '' : undefined}>
         <div className="novel-breath">
         <div className="novel-lamp"><div className="novel-light" /></div>
         <Scenery at={place.at} sheet="back" focus={focus} still={still} />

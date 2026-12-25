@@ -93,4 +93,17 @@ export const prideAndPrejudice = longBook(
     ["", [2, 2, 2]],
   ],
   { s1: "Someone rich moves in", s2: "Mrs. Bennet's poor nerves", s3: "Stop coughing, Kitty", s4: "I knew it all along", s5: "Blue coat, black horse" },
+  // Read word for word in the two sources on 26 December 2026.
+  {
+    s1: [{
+      id: "pp-scott", who: "Walter Scott", when: "1826", sortYear: 1826, form: "quote",
+      text: "That young lady had a talent for describing the involvements and feelings and characters of ordinary life, which is to me the most wonderful I ever met with. The Big Bow-wow strain I can do myself like any now going; but the exquisite touch, which renders ordinary commonplace things and characters interesting, from the truth of the description and the sentiment, is denied to me.",
+      source: { name: "The Journal of Sir Walter Scott, 14 March 1826, after reading this novel for the third time at least. Project Gutenberg eBook #14860", url: "https://www.gutenberg.org/ebooks/14860" },
+    }],
+    s21: [{
+      id: "pp-bronte", who: "Charlotte Brontë", when: "1848", sortYear: 1848, form: "quote",
+      text: "And what did I find? An accurate, daguerreotyped portrait of a commonplace face; a carefully-fenced, highly-cultivated garden, with neat borders and delicate flowers; but no glance of a bright, vivid physiognomy, no open country, no fresh air, no blue hill, no bonny beck. I should hardly like to live with her ladies and gentlemen, in their elegant but confined houses.",
+      source: { name: "Letter to G. H. Lewes, 12 January 1848, in Elizabeth Gaskell, The Life of Charlotte Brontë, volume 2. Project Gutenberg eBook #1700", url: "https://www.gutenberg.org/ebooks/1700" },
+    }],
+  },
 )

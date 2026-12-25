@@ -86,6 +86,8 @@ export const hindi: Record<string, string> = {
   'stop': 'रोकें',
   'hear it read': 'सुनिए',
   'Putting this section into {language}. The original is here meanwhile.': 'यह हिस्सा {language} में आ रहा है। तब तक मूल यहीं है।',
+  'It is not sure of the {lines}.': '{lines} के अनुवाद पर उसे पूरा भरोसा नहीं है।',
+  'lines marked like this': 'इस तरह के निशान वाली पंक्तियों',
   'Translated by Sarvam. Tap a line to see the original.': 'अनुवाद Sarvam का है। मूल देखने के लिए पंक्ति पर दबाएँ।',
   'Show it all in {language}': 'पूरा {language} में दिखाएँ',
   'Show this in {language}': 'इसे {language} में दिखाएँ',

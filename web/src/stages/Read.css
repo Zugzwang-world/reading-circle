@@ -53,6 +53,7 @@
 .read-line-lit { background-color: var(--turmeric-wash); box-shadow: 0 0 0 .16em var(--turmeric-wash); }
 /* a slow start, so a finger that only scrolls does not light every line it lands on */
 .read-line-pressed:not(.read-line-lit) { background-color: var(--cotton-deep); transition: background-color 140ms ease-in; }
+.read-line-unsure { text-decoration: underline dotted 2px color-mix(in srgb, var(--turmeric-deep) 80%, transparent); text-underline-offset: .28em; }
 .read-line-found { animation: read-found 2.6s var(--ease-out) .5s both; }
 .read-line-new { animation: read-arrive 420ms var(--ease-out) var(--wait) both; }
 @keyframes read-arrive { from { opacity: 0; } }

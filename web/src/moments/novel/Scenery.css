@@ -3,6 +3,8 @@
 .novel-lamp { position: absolute; inset: -14% -32%; transform-origin: 50% -30%; will-change: transform; }
 .novel-lamp .novel-light { inset: 0; background: radial-gradient(ellipse 52% 76% at 50% 60%, var(--cotton) 0%, var(--cotton) 34%, var(--cotton-deep) 58%, color-mix(in srgb, var(--walnut) 42%, var(--cotton-line)) 84%, color-mix(in srgb, var(--walnut) 60%, var(--indigo-950)) 112%); }
 .novel-breath { transform-origin: 50% 70%; }
+/* a puppet can be tapped */
+.novel-cloth[data-tap] { cursor: pointer; }
 .novel-sheet, .novel-sway { transform-origin: 50% 100%; pointer-events: none; }
 .novel-slide { transition: transform 1.3s var(--ease-out); will-change: transform; }
 .novel-slide svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

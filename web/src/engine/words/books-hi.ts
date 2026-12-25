@@ -182,6 +182,9 @@ export const booksHindi: Words = {
   "The calm man, having learned how to govern himself, knows how to adapt himself to others; and they, in turn, reverence his spiritual strength, and feel that they can learn of him and rely upon him.": "शांत आदमी, जिसने ख़ुद पर क़ाबू रखना सीख लिया है, जानता है कि दूसरों के साथ कैसे ढलना है…",
   // home-and-world
   "The Home and the World": "घर और बाहर",
+  "Walter Scott": "वॉल्टर स्कॉट",
+  "Charlotte Brontë": "शार्लट ब्रॉण्टे",
+  "The Spectator": "अख़बार द स्पेक्टेटर",
   "Surendranath Tagore": "सुरेंद्रनाथ टैगोर",
   "He wants her to meet the world. She says no.": "पति चाहते हैं कि वह दुनिया देखे। वह मना कर देती है।",
   "Three people take turns telling what happened in one house in Bengal, a little over a hundred years ago. The app holds only the opening: the first six parts, about 2,900 of 67,000 words, all told by Bimala.": "सौ साल से कुछ ज़्यादा पहले बंगाल के एक घर में क्या हुआ, यह तीन लोग बारी-बारी से बताते हैं। यहाँ सिर्फ़ शुरुआत है: पहले छह हिस्से, 67,000 में से क़रीब 2,900 शब्द, सब बिमला की ज़ुबानी।",
