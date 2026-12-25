@@ -39,7 +39,7 @@ export default serve({
     // Books with a real link go first, then the nearest of the rest.
     const top = [...linked, ...nearest.filter((n) => !linked.includes(n))].slice(0, PICKS)
     const hook = (n: Near) => n.book.hook + (/[.?!]$/.test(n.book.hook) ? '' : '.')
-    const inEnglish = top.map((n) => written.get(n) ?? (linked.includes(n) ? hook(n) : `This book is a change from that: ${hook(n)}`))
+    const inEnglish = top.map((n) => written.get(n) ?? (linked.includes(n) ? hook(n) : `Something different after that. ${hook(n)}`))
     const carried = await inLanguage(inEnglish, lang, trace)
     // Without a written reason, the reader's own words stand beside the plain truth, uncarried and unchanged.
     const reasons = top.map((n, i) => (written.has(n) ? carried[i] : `“${cut(n.thought, 90)}” ${carried[i]}`))
