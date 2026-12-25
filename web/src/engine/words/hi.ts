@@ -166,6 +166,7 @@ export const hindi: Record<string, string> = {
   'Partly. There is more in this line.': 'कुछ हद तक। इस पंक्ति में और भी है।',
   'Not quite. Look at this line again.': 'पूरी तरह नहीं। यह पंक्ति एक बार फिर देखिए।',
   "That's fine. This line will help.": 'कोई बात नहीं। यह पंक्ति मदद करेगी।',
+  "What you said is in the book. I'm not sure it is the whole answer, so compare it with this line.": 'आपने जो कहा, वह किताब में है। पूरा जवाब यही है या नहीं, यह पक्का नहीं। इस पंक्ति से मिलाकर देखिए।',
   "I'm not sure about this one. You compare it with the line.": 'इस पर पक्का नहीं कहा जा सकता। आप ख़ुद पंक्ति से मिलाकर देखिए।',
   'Here is the line I was asking about.': 'सवाल इसी पंक्ति के बारे में था।',
   'I could not check that just now. You compare it with the line.': 'अभी जवाब मिलाया नहीं जा सका। आप ख़ुद पंक्ति से मिलाकर देखिए।',

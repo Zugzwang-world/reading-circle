@@ -22,7 +22,8 @@ export type Traced = { trace: TraceStep[] }
 export type QuestionReply = Traced & { question: string; expected: string; lineIds: string[]; lang?: LangCode }
 // POST /api/mark
 export type MarkRequest = { book: string; section: string; question: string; expected: string; lineIds: string[]; answer: string }
-export type MarkReply = Traced & { result: MarkResult; probabilities: Record<string, number> }
+// borneOut: not sure it is the whole answer, but the page does say what the reader said
+export type MarkReply = Traced & { result: MarkResult; probabilities: Record<string, number>; borneOut?: boolean }
 // POST /api/listen?book&section&lang  (audio bytes as the body)
 export type ListenReply = Traced & { text: string; language: string | null }
 // GET /api/live?book&section&lang, as a WebSocket: the reader's words while they are still speaking.

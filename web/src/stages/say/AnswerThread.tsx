@@ -25,7 +25,7 @@ const holds: Record<'yes' | 'some' | 'look' | 'unsure' | 'here', Hold> = {
   unsure: { room: 13, sag: 5, part: 0.84, stiff: 60, calm: 9, sway: true }, // never closes, and sways as if weighing it
   here: { room: 10, sag: 3, part: 1, stiff: 120, calm: 12 },
 }
-const holdOf: Record<Outcome, Hold> = { right: holds.yes, partly: holds.some, not_yet: holds.look, unsure: holds.unsure, unreachable: holds.unsure, no_answer: holds.here, shown: holds.here }
+const holdOf: Record<Outcome, Hold> = { right: holds.yes, partly: holds.some, on_page: holds.some, not_yet: holds.look, unsure: holds.unsure, unreachable: holds.unsure, no_answer: holds.here, shown: holds.here }
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 const loopSize = (t: number) => (t < LIFT ? 26 * (1 - (1 - t / LIFT) ** 3) : t < LIFT + HOLD ? 26 + (5 * (t - LIFT)) / HOLD : 31 * (1 - clamp((t - LIFT - HOLD) / SNAP) ** 2))

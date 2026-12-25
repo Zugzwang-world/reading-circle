@@ -54,9 +54,9 @@ Every section also carries a question written ahead of time, with its answer tie
 
 Tap **What Sarvam did** in the app to see each step of your own reading: what went in, what came back, how long it took, and what a check threw away.
 
-Some things we measured while building, on 25 December 2026:
+Some things we measured while building, on 25 and 26 December 2026:
 
-- **Marking.** On 158 answers made to be hard, in English, Hindi, Hindi typed in Latin letters, Tamil, Bengali and Telugu, Prism never called a wrong answer right (0 of 68) and never told someone who had understood that they were wrong (0 of 70). It said "I'm not sure" on 31, mostly right answers of only a word or two. The labels were set before the test by an AI, not by a teacher or a native speaker.
+- **Marking.** On 218 answers made to be hard, in English, Hindi, Hindi typed in Latin letters, Tamil, Bengali and Telugu, the app never called a wrong answer right (0 of 83) and never told someone who had understood that they were wrong (0 of 98). It recognised 80 of those 98 and said "I'm not sure" on 35 of the 218. When Prism's first verdict is divided it gets two plainer questions, and both must pass. The labels were set before the test by an AI, not by a teacher or a native speaker, and we chose the limit for the second look on these same answers, so expect a little worse on others.
 - **Diagrams.** When 105B drew a diagram freely, 11 of 20 were good enough. So the facts are now a fixed map, each arrow checked against its line of the text, and Prism chooses which part clears up your mix-up. On our ten test answers it picked the right part every time.
 - **Word by word.** On 24 lines of Hindi, our first version showed a wrong meaning somewhere on 14. The present one does on 6, and says it is not sure about 13 of 255 words. We tuned it on those same lines, so expect it to do somewhat worse on others. An AI judged this too, not a native reader.
 - **JSON.** 105B follows JSON mode with one worked example far better than a strict schema on a long passage, so that is how every call is made, and every reply is checked before you see it.

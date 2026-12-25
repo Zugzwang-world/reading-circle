@@ -1,7 +1,7 @@
 // POST /api/mark { book, section, question, expected, lineIds, answer }
 // Asks Sarvam Prism to judge the reader's answer against the expected answer and the section.
 // Visitors cannot spend credits freely: the section comes from our own shelf and every field is capped in length.
-import type { MarkReply } from '../src/engine/api-types.js'
+import type { MarkReply, TraceStep } from '../src/engine/api-types.js'
 import { numberedLines } from '../src/engine/lines.js'
 import type { MarkResult } from '../src/engine/types.js'
 import { decide } from '../lib/prism.js'
@@ -12,6 +12,8 @@ import { cut } from '../lib/trace.js'
 const RESULTS: MarkResult[] = ['right', 'partly', 'not_yet', 'no_answer']
 // Under this the model is too divided to repeat its verdict as fact, so we say 'unsure' instead.
 const CONFIDENT = 0.6
+// A divided verdict is mostly a right answer of a word or two. Then two plainer questions are asked, and both must pass.
+const SECOND_LOOK = 0.7
 
 export default serve({
   async POST(request) {
@@ -25,15 +27,15 @@ export default serve({
     const lines = numberedLines(section)
     const proof = lines.filter((l) => (body.lineIds as unknown[]).includes(l.id)).map((l) => l.n)
 
-    // The wording below was tested on 158 hard answers labelled beforehand: no wrong answer was called right and no right
-    // one wrong, and 31 came back as not sure. Change it only with a new test.
+    const state = {
+      passage: lines.map((l) => `[${l.n}] ${l.text}`),
+      question,
+      expected_answer: expected,
+      readers_answer: answer,
+    }
+    // The wording here and in the second look was tested on hard answers labelled beforehand. Change it only with a new test.
     const { answers, step } = await decide(
-      {
-        passage: lines.map((l) => `[${l.n}] ${l.text}`),
-        question,
-        expected_answer: expected,
-        readers_answer: answer,
-      },
+      state,
       {
         mark: {
           type: 'choice',
@@ -54,12 +56,28 @@ export default serve({
     const probabilities = answers.mark.probabilities
     if (!RESULTS.includes(choice) || !probabilities) throw new Error('Prism sent a marking we cannot read')
     const sure = Math.max(...Object.values(probabilities)) >= CONFIDENT
-    const result: MarkResult = sure ? choice : 'unsure'
+    let result: MarkResult = sure ? choice : 'unsure'
 
     step.input = cut(answer)
     step.output = result
     if (!sure) step.rejected = `Its first choice was "${choice}", but at under 60 percent we do not repeat it as fact.`
-    return json({ result, probabilities, trace: [step] } satisfies MarkReply)
+    const trace: TraceStep[] = [step]
+    let borneOut = false
+    if (!sure) {
+      const again = await decide(
+        state,
+        {
+          'got the main point': { type: 'noul', instructions: 'Does readers_answer show that the reader understood the main point of expected_answer? One or two words are enough if they name it.' },
+          'the page bears it out': { type: 'noul', instructions: 'Is what readers_answer says borne out by the passage, as an answer to this question?' },
+        },
+        'Looked a second time, with two plainer questions',
+      )
+      borneOut = (again.answers['the page bears it out'].noul ?? 0) >= SECOND_LOOK
+      if (borneOut && (again.answers['got the main point'].noul ?? 0) >= SECOND_LOOK) result = 'right'
+      again.step.output = result
+      trace.push(again.step)
+    }
+    return json({ result, probabilities, ...(result === 'unsure' && borneOut && { borneOut }), trace } satisfies MarkReply)
   },
 })
 

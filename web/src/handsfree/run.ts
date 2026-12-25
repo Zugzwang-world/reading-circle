@@ -12,7 +12,7 @@ import type { Book, LangCode, MarkResult, Section, Stage } from '../engine/types
 import { nextSection } from '../books'
 import { mainProof } from '../stages/say/ProofLines'
 import { getQuestion } from '../stages/say/questions'
-import { verdicts } from '../stages/say/verdicts'
+import { outcomeOf, verdicts } from '../stages/say/verdicts'
 import { play } from '../ui/sound'
 import { commandIn } from './commands'
 import { openEar, type EarTurn } from './ear'
@@ -176,21 +176,21 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
     soon(phrase('What will you keep from this?', lang))
 
     const answer = await askAndListen({ text: q.question, lang }, ANSWER)
-    let outcome: MarkResult | 'unreachable' = 'no_answer'
+    let outcome: MarkResult | 'on_page' | 'unreachable' = 'no_answer'
     if (answer) {
       try {
         const reply = await api.mark({ book: book.id, section: section.id, question: q.question, expected: q.expected, lineIds: q.lineIds, answer })
         showTrace('Compared your answer with the text', reply.trace)
-        outcome = reply.result
+        outcome = outcomeOf(reply)
       } catch { outcome = 'unreachable' }
-      addAnswer(book.id, section.id, { question: q.question, expected: q.expected, lineIds: q.lineIds, answer, by: 'voice', result: outcome === 'unreachable' ? 'unsure' : outcome, at: now() })
+      addAnswer(book.id, section.id, { question: q.question, expected: q.expected, lineIds: q.lineIds, answer, by: 'voice', result: outcome === 'unreachable' || outcome === 'on_page' ? 'unsure' : outcome, at: now() })
       check()
       tie()
     }
     await tell(verdictWords(outcome))
     if (proof) do { again = false; await hear(() => lineClip(proof.id), { words: proof.shown, lang: proof.shownLang, look: 'proof', heard: null, saying: null }) } while (again)
   }
-  const verdictWords = (outcome: MarkResult | 'unreachable') =>
+  const verdictWords = (outcome: MarkResult | 'on_page' | 'unreachable') =>
     phrase(outcome === 'not_yet' ? 'Not quite. Listen to this line again.' : verdicts[outcome].words, lang)
 
   // A verse has no right answer. The reader says how they read it, and that is all.

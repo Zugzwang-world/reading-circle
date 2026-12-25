@@ -19,7 +19,7 @@ import ProofLines, { mainProof, readingFont } from './say/ProofLines'
 import Stitches from './say/Stitches'
 import { useKeyboard } from './say/useKeyboard'
 import { useLines } from './say/useLines'
-import { nextLabel, verdicts, type Outcome } from './say/verdicts'
+import { nextLabel, outcomeOf, verdicts, type Outcome } from './say/verdicts'
 import './Say.css'
 import { say } from '../engine/words'
 
@@ -104,7 +104,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
       const reply = await api.mark({ book: book.id, section: section.id, question: question.question, expected: question.expected, lineIds: question.lineIds, answer: given.text })
       showTrace('Compared your answer with the text', reply.trace)
       save(given, reply.result) // saved before the thread moves, so leaving early loses nothing
-      if (alive.current) setReply(reply.result)
+      if (alive.current) setReply(outcomeOf(reply))
     } catch {
       if (alive.current) setReply('unreachable')
     }
