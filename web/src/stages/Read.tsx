@@ -6,10 +6,14 @@ import type { LangCode } from '../engine/types'
 import { languageOf } from '../engine/languages'
 import { placeInChapter } from '../books/long/chapters'
 import { numberedLines } from '../engine/lines'
+import { wordsOf } from '../engine/word-at'
 import { addThought, removeThought, toggleBookmark, updateSection, useReader } from '../engine/store'
 import { Bead } from '../thread'
 import { Icon } from '../ui/parts'
 import { play } from '../ui/sound'
+import { breaths } from './read/breaths'
+import { useAskedMark, wordBox, wordUnder } from './read/askedWord'
+import { KeptWords } from './read/KeptWords'
 import { LineLoop } from './read/LineLoop'
 import { LineTools } from './read/LineTools'
 import { ListenBar } from './read/ListenBar'
@@ -24,6 +28,7 @@ import { usePlaces } from './read/usePlaces'
 import { useReadingPlace } from './read/useReadingPlace'
 import { useTranslation } from './read/useTranslation'
 import { Verse } from './read/Verse'
+import { WordAsk } from './read/WordAsk'
 import { WordMark } from './read/WordMark'
 import './Read.css'
 import { drawnIn, say, sayWith, wordsLang } from '../engine/words'
@@ -76,6 +81,14 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
 
   // ---- one line in hand: the small row of tools ----
   const [held, setHeld] = useState<string | null>(null)
+  const [word, setWord] = useState<number | null>(null) // the word in that line they are asking about
+  const [phrase, setPhrase] = useState<string | null>(null) // the expression it belongs to, once it is known
+  const hold = (id: string | null, at: number | null = null) => { setHeld(id); setWord(at); setPhrase(null) }
+  const wordsAsked = book.kind !== 'scripture' // there the app never says what words mean
+  // The line being asked about stays in the original, even if its translation arrives meanwhile.
+  const isOriginal = (id: string) => !translation.on || turned.includes(id) || !translation.lines[id] || (held === id && word !== null)
+  const asked = held && wordsAsked ? word : null
+  useAskedMark(sheet, held, asked, phrase, places)
   const [pluck, setPluck] = useState<Pluck | null>(null)
   const pluckAt = useCallback((lineId: string) => setPluck((p) => ({ lineId, times: (p?.times ?? 0) + 1 })), [])
 
@@ -83,7 +96,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   const [leaving, setLeaving] = useState<LeaveAt | null>(null) // a note being written for someone
   const theirs = useTheirNotes({
     bookId: book.id, sectionId: section.id, lines, places, here, atEnd: place.atEnd, voice: speaking, busy: !!held || !!leaving, tug: pluckAt,
-    onOpening: () => { if (speaking) listening.pause(); setHeld(null) },
+    onOpening: () => { if (speaking) listening.pause(); hold(null) },
   })
   const glide = useCallback((top: number) => { place.hush(1000); scrollTo({ top, behavior: still ? 'instant' : 'smooth' }) }, [place.hush, still])
   const threadX = (y: number) => (places ? swayX(places.textLeft, y) : 0)
@@ -100,17 +113,32 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
     const line = held && places?.lines[held]
     if (!line || sheet.current?.querySelector('.read-tools textarea')) return
     const y = places.pageTop - scrollY
-    if (line.bottom + y < -40 || line.top + y > innerHeight + 40) setHeld(null)
+    if (line.bottom + y < -40 || line.top + y > innerHeight + 40) hold(null)
   }, [place.lineId])
 
-  const listenFrom = (lineId: string) => { setHeld(null); listening.playFrom(lineId) }
+  const listenFrom = (lineId: string) => { hold(null); listening.playFrom(lineId) }
   const touched = useRef('') // a line turned by hand turns at once; it does not wait its place in the wave
-  const touchLine = (id: string) => {
+  const voiceOn = listening.status === 'playing' || listening.status === 'loading'
+  // at: the word the finger was on, when the line shows the original.
+  const touchLine = (id: string, at: number | null) => {
     touched.current = id
-    if (listening.status === 'playing' || listening.status === 'loading') return listening.playFrom(id)
+    if (voiceOn) return listening.playFrom(id)
+    if (at !== null) return held === id && word === at ? hold(null) : hold(id, at)
     if (translation.on) setTurned((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
-    setHeld(held === id ? null : id)
+    hold(held === id ? null : id)
   }
+  // Closing from inside the strip gives the keyboard's place back to the line.
+  const letGo = () => {
+    const back = document.activeElement?.closest('.read-tools') && held
+    hold(null)
+    if (back) requestAnimationFrame(() => sheet.current?.querySelector<HTMLElement>(`[data-line="${back}"]`)?.focus({ preventScroll: true }))
+  }
+  const turnBack = () => {
+    setTurned((t) => t.filter((x) => x !== held))
+    letGo()
+  }
+  const wordsIn = (id: string) => wordsOf(lines.find((l) => l.id === id)!.text)
+  const stepWord = (by: number) => hold(held, Math.max(0, Math.min(wordsIn(held!).length - 1, asked! + by)))
 
   // A tap opens the tools. So does a long press, which leaves the text free to be selected as usual.
   // The line answers the finger itself, on the element, before anything is drawn again.
@@ -121,23 +149,27 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
     endPress()
     const line = e.button ? null : (e.target as Element).closest<HTMLElement>('[data-line]')
     line?.classList.add('read-line-pressed')
-    press.current = { line, x: e.clientX, y: e.clientY, used: false, timer: !id || e.button ? 0 : window.setTimeout(() => { press.current.used = true; setHeld(id) }, 480) }
+    press.current = { line, x: e.clientX, y: e.clientY, used: false, timer: !id || e.button ? 0 : window.setTimeout(() => { press.current.used = true; hold(id) }, 480) }
   }
   const onPointerMove = (e: PointerEvent) => { if (Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) endPress() }
   const onClick = (e: MouseEvent) => {
     endPress()
     if (press.current.used || selecting()) return
-    const id = lineUnder(e.target)
-    if (id) touchLine(id)
-    else setHeld(null)
+    const line = (e.target as Element).closest<HTMLElement>('[data-line]')
+    if (!line) return hold(null)
+    const id = line.dataset.line!
+    // A click with no pointer behind it, from a screen reader, is not a tap on any one word.
+    touchLine(id, wordsAsked && !voiceOn && e.detail && isOriginal(id) ? wordUnder(line, e.clientX, e.clientY) : null)
   }
   const onKeyDown = (e: KeyboardEvent) => {
     const id = lineUnder(e.target)
     if (!id) return
     if (e.key === 'Enter') {
       e.preventDefault()
-      setHeld(id)
-      setTimeout(() => sheet.current?.querySelector<HTMLElement>('.read-tools button')?.focus(), 60)
+      const first = wordsAsked && !voiceOn && wordsIn(id).length ? 0 : null
+      if (first !== null && !isOriginal(id)) { touched.current = id; setTurned((t) => [...t, id]) }
+      hold(id, first)
+      setTimeout(() => sheet.current?.querySelector<HTMLElement>(`.read-tools[data-of="${id}"] button`)?.focus(), 60)
     }
     const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
     const next = step && lines[lines.findIndex((l) => l.id === id) + step]
@@ -197,7 +229,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   const numbersOut = held !== null || speaking
 
   const line = (id: string, text: string) => {
-    const original = !translation.on || turned.includes(id) || !translation.lines[id]
+    const original = isOriginal(id)
     const code = original ? book.language : lang
     const words = original ? text : translation.lines[id]
     const indic = code !== 'en-IN'
@@ -212,13 +244,16 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   }
 
   const heldPlace = held ? places?.lines[held] : undefined
+  const askedWord = asked !== null ? wordsIn(held!)[asked]?.text : undefined
   const nth = book.sections.findIndex((s) => s.id === section.id) + 1
   const inChapter = placeInChapter(book, section) // a whole book says where it is by chapter
   const where = inChapter ? say('Chapter {c}, part {p} of {all}', { c: inChapter.chapter.number, p: inChapter.part, all: inChapter.chapter.sections.length }) : say('Section {n} of {all}', { n: nth, all: book.sections.length })
   const readerLang = languageOf(lang)
   const readerFace = { fontFamily: `'${readerLang.font}', var(--ui)` }
   const its = languageOf(book.language)
-  const titleIn = languageOf(drawnIn(section.title, book.language))
+  // In a book read for its language, the name over the page is in the language the page is in.
+  const itsOwnTitle = book.kind === 'language' && !translation.on
+  const titleIn = languageOf(itsOwnTitle ? book.language : drawnIn(section.title, book.language))
 
   return (
     <main className="read" data-voice={speaking || listening.notice ? '' : undefined} style={{ '--text-scale': textSize } as React.CSSProperties}>
@@ -227,7 +262,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
         <div className="read-hem" aria-hidden="true" />
         <header className="read-head" lang={book.language}>
           <p className="read-where" lang={book.sections.length > 1 ? wordsLang() : drawnIn(book.title, book.language)}>{book.sections.length > 1 ? where : say(book.title)}</p>
-          <h1 lang={titleIn.code} className={titleIn.code !== 'en-IN' ? 'read-title-indic' : ''} style={titleIn.code !== 'en-IN' ? { fontFamily: `'${titleIn.font}', var(--display)` } : undefined}>{say(section.title)}</h1>
+          <h1 lang={titleIn.code} className={titleIn.code !== 'en-IN' ? 'read-title-indic' : ''} style={titleIn.code !== 'en-IN' ? { fontFamily: `'${titleIn.font}', var(--display)` } : undefined}>{itsOwnTitle ? section.title : say(section.title)}</h1>
           {opensOnVerse && (
             <VerseOpening
               verse={verse} text={verseOurs ? verse.phrases.map((p) => say(p.text)).join(' ') : verseTranslated ? verse.lineIds.map((id) => translation.lines[id]).join(' ') : verse.phrases.map((p) => p.text).join(' ')}
@@ -247,22 +282,25 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
             </div>
           )}
           <TheirWait notes={theirs.waiting} />
-          {hint && !theirs.waiting.length && !translation.on && translation.state !== 'waiting' && <p className="read-hint" lang={wordsLang()}>{say('Tap a line to hear it, mark it or write a note on it.')}</p>}
+          {hint && !theirs.waiting.length && !translation.on && translation.state !== 'waiting' && <p className="read-hint" lang={wordsLang()}>{say('Tap a line to hear it, mark it or write a note on it.')}{wordsAsked && ` ${say('Tap a word to ask what it means.')}`}</p>}
         </header>
 
         <article data-text className="read-text" lang={pageLang} onClick={onClick} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPress} onPointerCancel={endPress} onKeyDown={onKeyDown}>
           {section.paragraphs.map((p) => (
             <Fragment key={p.id}>
               {verse && !opensOnVerse && p.id === verseParagraph && <Verse reference={verse.ref} original={verse.original} />}
-              <p className={p.verse ? 'read-verse' : undefined}>{p.lines.map((l) => <Fragment key={l.id}>{line(l.id, l.text)}{' '}</Fragment>)}</p>
+              {(p.verse || book.kind === 'scripture' ? [p.lines] : breaths(p.lines)).map((part, i) => (
+                <p key={part[0].id} className={p.verse ? 'read-verse' : i ? 'read-breath' : undefined}>{part.map((l) => <Fragment key={l.id}>{line(l.id, l.text)}{' '}</Fragment>)}</p>
+              ))}
             </Fragment>
           ))}
         </article>
+        <KeptWords book={book} section={section} />
         <SectionEnd book={book} section={section} onDone={onDone} />
 
         {places && (
           <>
-            <MarginThread places={places} lineId={speaking ? here : held ?? here} pinned={held !== null} within={listening.within} moving={place.moving} speaking={speaking} humming={listening.status === 'playing'} atEnd={place.atEnd} knots={knots} pluck={pluck} still={still} onKnot={(id) => setHeld(held === id ? null : id)} />
+            <MarginThread places={places} lineId={speaking ? here : held ?? here} pinned={held !== null} within={listening.within} moving={place.moving} speaking={speaking} humming={listening.status === 'playing'} atEnd={place.atEnd} knots={knots} pluck={pluck} still={still} onKnot={(id) => hold(held === id ? null : id)} />
             <div className="read-numbers" aria-hidden="true">
               {lines.map((l, i) => {
                 const at = places.lines[l.id]?.first
@@ -272,9 +310,10 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
                 return at !== undefined && !crowded && <span key={l.id} className={active ? 'read-number-here' : ''} style={{ top: at, width: places.textLeft - 9 }}>{l.n}</span>
               })}
             </div>
-            {spoken && <WordMark sheet={sheet} places={places} lineId={spoken} within={listening.within} />}
+            {/* a paused voice leaves its mark behind, which would sit beside the word they are asking about */}
+            {spoken && (voiceOn || asked === null) && <WordMark sheet={sheet} places={places} lineId={spoken} within={listening.within} />}
             <AnimatePresence>{held && heldPlace && <LineLoop key={held} sheet={sheet} places={places} lineId={held} still={still} />}</AnimatePresence>
-            <MarginNotes notes={mine} places={places} onOpen={setHeld} />
+            <MarginNotes notes={mine} places={places} words={wordsAsked} onOpen={hold} />
             <TheirKnots notes={theirs.knots} places={places} x={threadX} onOpen={theirs.show} sent={theirs.sent} onAgain={(n) => setLeaving({ bookId: n.bookId, sectionId: n.sectionId, lineId: n.lineId, again: n })} />
             {theirs.open && (
               <Arriving><Opening
@@ -287,7 +326,16 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
         <AnimatePresence>
           {held && heldPlace && places && (
             <LineTools
-              key={held} place={heldPlace} pageTop={places.pageTop} left={places.textLeft} number={numberOf.get(held)!}
+              key={held} lineId={held} place={heldPlace} pageTop={places.pageTop} left={places.textLeft} number={numberOf.get(held)!}
+              word={askedWord && (
+                <WordAsk
+                  book={book} sectionId={section.id} lineId={held} at={asked!} word={askedWord} lang={lang} reading={voiceOn}
+                  onPhrase={setPhrase} onStep={stepWord} onHear={listening.pause} onKept={() => pluckAt(held)}
+                />
+              )}
+              wordTop={() => (asked === null ? undefined : wordBox(sheet.current, held, asked)?.top)}
+              turnBack={wordsAsked && translation.on && translation.lines[held] && isOriginal(held) ? { words: say('Show this line in {language}', { language: say(readerLang.english) }), onTurn: turnBack } : undefined}
+              onMove={() => place.hush(900)}
               bookmarked={marked.includes(held)} notes={mine.filter((t) => t.lineId === held)}
               onListen={() => listenFrom(held)}
               onBookmark={() => {
@@ -298,10 +346,10 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
                 addThought({ bookId: book.id, sectionId: section.id, lineId: held, kind: 'note', text, lang, by: 'typing' })
                 play('knot')
                 pluckAt(held)
-                setHeld(null)
+                hold(null)
               }}
-              onLeave={() => { setLeaving({ bookId: book.id, sectionId: section.id, lineId: held }); setHeld(null) }}
-              onRemoveNote={removeThought} onClose={() => setHeld(null)}
+              onLeave={() => { setLeaving({ bookId: book.id, sectionId: section.id, lineId: held }); hold(null) }}
+              onRemoveNote={removeThought} onClose={letGo}
             />
           )}
         </AnimatePresence>

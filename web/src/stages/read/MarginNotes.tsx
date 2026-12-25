@@ -3,7 +3,7 @@ import type { Thought } from '../../engine/types'
 import type { Places } from './usePlaces'
 import { say } from '../../engine/words'
 
-export function MarginNotes({ notes, places, onOpen }: { notes: Thought[]; places: Places; onOpen: (lineId: string) => void }) {
+export function MarginNotes({ notes, places, words, onOpen }: { notes: Thought[]; places: Places; words: boolean; onOpen: (lineId: string) => void }) {
   const inOrder = notes
     .filter((n) => n.lineId && places.lines[n.lineId])
     .sort((a, b) => places.lines[a.lineId!].top - places.lines[b.lineId!].top || a.at - b.at)
@@ -12,7 +12,7 @@ export function MarginNotes({ notes, places, onOpen }: { notes: Thought[]; place
   const firstLine = Math.min(...Object.values(places.lines).map((l) => l.top))
   return (
     <aside className="read-margin" aria-label={say('Your notes on this section')} style={{ left: places.textRight }}>
-      {!inOrder.length && <p className="read-margin-empty" style={{ top: firstLine }}>{say('Tap a line to hear it, mark it, or write a note that stays here beside it.')}</p>}
+      {!inOrder.length && <p className="read-margin-empty" style={{ top: firstLine }}>{say('Tap a line to hear it, mark it, or write a note that stays here beside it.')}{words && ` ${say('Tap a word to ask what it means.')}`}</p>}
       {inOrder.map((n) => {
         const top = Math.max(places.lines[n.lineId!].top, free)
         free = top + Math.ceil(n.text.length / 26) * 23 + 34

@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 import { getReader, useReader } from './store'
 import type { LangCode } from './types'
 import { hindi } from './words/hi'
+import { titlesEnglish } from './words/titles-en'
 
 export type Words = Record<string, string>
 const translated: Partial<Record<LangCode, Words>> = { 'hi-IN': hindi }
@@ -28,7 +29,7 @@ export function useBookWords(): Words | undefined {
   return bookWords[lang]
 }
 
-const listed = (english: string) => translated[getReader().lang]?.[english] || bookWords[getReader().lang]?.[english]
+const listed = (english: string) => translated[getReader().lang]?.[english] || bookWords[getReader().lang]?.[english] || (wordsLang() === 'en-IN' ? titlesEnglish[english] : undefined)
 // A whole book's chapters and parts are named by their numbers, so one translated sentence serves them all.
 const numbered = /^Chapter (\d+)(?:, part (\d+))?$/
 function find(english: string): string {

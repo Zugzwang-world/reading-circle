@@ -1,8 +1,8 @@
 // Everything the reader has said, from every place it is kept, as one list in the order they said it.
 import type { AnswerRecord, Book, Kind, LangCode } from '../../engine/types'
-import type { ReaderState } from '../../engine/store'
+import type { KeptWord, ReaderState } from '../../engine/store'
 import { setReader } from '../../engine/store'
-import { getBook } from '../../books'
+import { getBook, getSection } from '../../books'
 import { lineOf, toLine } from '../../engine/notices'
 import { routes } from '../../engine/router'
 import { OWN_KIND, threadId } from '../own/own-books'
@@ -81,7 +81,7 @@ export const tieBack = (knot: SaidKnot) => setReader((s) => knot.change(s, true)
 export const dayOf = (at: number) => dayInWords(at)
 
 /** The whole thread as plain text, to keep outside the app. */
-export function asText(knots: AnyKnot[]): string {
+export function asText(knots: AnyKnot[], words: KeptWord[] = []): string {
   const parts = knots.map((k) => {
     const day = dayInWords(k.at, { day: 'numeric', month: 'long', year: 'numeric' })
     // Titles from the shelf are said in the reader's language. What they typed about their own book stays as typed.
@@ -90,11 +90,17 @@ export function asText(knots: AnyKnot[]): string {
     if (k.type === 'cloth') return `${day}\n${say(k.book.part ? 'Read all that Reading Circle holds of {title} ({author})' : 'Finished {title} ({author})', { title: words(k.book.title), author: words(k.book.author) })}`
     return [day, `${words(k.title)}${k.where ? `, ${words(k.where)}` : ''}`, `${say(k.label)}: ${k.text}`, k.line && say('The line: {line}', { line: k.line })].filter(Boolean).join('\n')
   })
-  return `${say('My thread, from Reading Circle')}\n\n${parts.join('\n\n')}\n`
+  const kept = words.map((w) => {
+    const place = getSection(w.bookId, w.sectionId)
+    const line = place && lineOf(place.section, w.lineId)?.text
+    const day = dayInWords(w.at, { day: 'numeric', month: 'long', year: 'numeric' })
+    return [day, place && `${say(place.book.title)}, ${say(place.section.title)}`, `${w.phrase}: ${w.means}`, line && say('The line: {line}', { line })].filter(Boolean).join('\n')
+  })
+  return `${say('My thread, from Reading Circle')}\n\n${[...parts, ...(kept.length ? [say('Words you kept'), ...kept] : [])].join('\n\n')}\n`
 }
-export function saveText(knots: AnyKnot[]) {
+export function saveText(knots: AnyKnot[], words: KeptWord[] = []) {
   const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([asText(knots)], { type: 'text/plain;charset=utf-8' }))
+  link.href = URL.createObjectURL(new Blob([asText(knots, words)], { type: 'text/plain;charset=utf-8' }))
   link.download = 'my-thread.txt'
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000)

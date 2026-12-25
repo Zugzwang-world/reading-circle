@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react'
 import type { AnswerRecord, LangCode, Notice, SectionProgress, Stage, Thought } from './types'
 
 export type OwnBook = { id: string; title: string; author: string; chapter: string; said: { chapter: string; text: string; at: number }[]; at: number }
+// A word or an expression they asked about and kept, with what it meant in that line. Not something they said, so not a thought.
+export type KeptWord = { id: string; bookId: string; sectionId: string; lineId: string; phrase: string; means: string; lang: LangCode; at: number }
 export type ReaderState = {
   v: 1
   startedAt: number
@@ -15,6 +17,7 @@ export type ReaderState = {
   lastPlace?: { bookId: string; sectionId: string; at: number }
   thoughts: Thought[]
   bookmarks: { bookId: string; sectionId: string; lineId: string; at: number }[]
+  words: KeptWord[]
   finished: Record<string, number> // book id -> when
   notices: Notice[]
   ownBooks: OwnBook[]
@@ -24,7 +27,7 @@ export type ReaderState = {
 const KEY = 'reading-circle:v1'
 const fresh = (): ReaderState => ({
   v: 1, startedAt: Date.now(), lastSeenAt: Date.now(), lang: 'en-IN', sound: true, textSize: 1,
-  progress: {}, thoughts: [], bookmarks: [], finished: {}, notices: [], ownBooks: [], simulatedDays: 0,
+  progress: {}, thoughts: [], bookmarks: [], words: [], finished: {}, notices: [], ownBooks: [], simulatedDays: 0,
 })
 
 function load(): ReaderState {
@@ -82,6 +85,17 @@ export function toggleBookmark(bookId: string, sectionId: string, lineId: string
     return { ...s, bookmarks: s.bookmarks.some(same) ? s.bookmarks.filter((b) => !same(b)) : [...s.bookmarks, { bookId, sectionId, lineId, at: now() }] }
   })
 }
+type Where = Pick<KeptWord, 'bookId' | 'sectionId' | 'lineId' | 'phrase'>
+export const sameWord = (a: Where, b: Where) => a.bookId === b.bookId && a.sectionId === b.sectionId && a.lineId === b.lineId && a.phrase.toLowerCase() === b.phrase.toLowerCase()
+// Kept once for a line. Keeping it again, in another language say, only brings its meaning up to date.
+export function keepWord(word: Omit<KeptWord, 'id' | 'at'>) {
+  setReader((s) => {
+    const old = s.words.find((w) => sameWord(w, word))
+    return { ...s, words: old ? s.words.map((w) => (w === old ? { ...w, means: word.means, lang: word.lang } : w)) : [...s.words, { ...word, id: id(), at: now() }] }
+  })
+}
+export const removeWord = (wordId: string) => setReader((s) => ({ ...s, words: s.words.filter((w) => w.id !== wordId) }))
+export const restoreWord = (word: KeptWord) => setReader((s) => ({ ...s, words: [...s.words.filter((w) => !sameWord(w, word)), word] }))
 export const finishBook = (bookId: string) => setReader((s) => ({ ...s, finished: { ...s.finished, [bookId]: s.finished[bookId] ?? now() } }))
 export function addNotice(n: Omit<Notice, 'id' | 'at'>) {
   // The same notice is never stacked twice while the first one is unread.

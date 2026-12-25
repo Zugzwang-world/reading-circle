@@ -1,13 +1,18 @@
-// What a reader can do with one line: hear it, mark it, or write a note on it.
+// What a reader can do with one line: ask about the word they tapped, hear the line, mark it, or write a note on it.
 // A strip of cloth that unrolls from the thread, over the page under the line, so no word moves. Above the line if there is no room below.
-import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import type { Thought } from '../../engine/types'
 import { Button, Icon } from '../../ui/parts'
 import { say } from '../../engine/words'
 import type { Place } from './usePlaces'
 
 type Props = {
+  lineId: string
+  word?: ReactNode // the row about the tapped word, first in the strip
+  wordTop?: () => number | undefined // where that word is on the screen
+  turnBack?: { words: string; onTurn: () => void } // a translated page, showing this line in the original
+  onMove: () => void // the page is about to be moved to show the strip
   place: Place // the line, in the sheet's own pixels
   pageTop: number
   left: number
@@ -25,8 +30,32 @@ type Props = {
 export function LineTools(p: Props) {
   const [writing, setWriting] = useState(false)
   const [text, setText] = useState('')
-  const [above] = useState(() => p.place.bottom + p.pageTop - scrollY + 96 > innerHeight && p.place.top + p.pageTop - scrollY > 150)
+  // A word, or the way back to the translation, makes the strip taller, so it asks for more room.
+  const [above] = useState(() => {
+    const need = p.word ? 210 : p.turnBack ? 140 : 96
+    return p.place.bottom + p.pageTop - scrollY + need > innerHeight && p.place.top + p.pageTop - scrollY > need + 54
+  })
   const strip = useRef<HTMLDivElement>(null)
+  const still = useReducedMotion()
+  const latest = useRef(p)
+  latest.current = p
+  const tall = !!(p.word || p.turnBack)
+  // The strip grows when the answer arrives. The page moves just far enough to show it, and never so far that the word leaves the screen.
+  useEffect(() => {
+    if (!tall) return
+    const grown = new ResizeObserver(() => {
+      const box = strip.current!.getBoundingClientRect()
+      const seen = window.visualViewport
+      const floor = (seen?.offsetTop ?? 0) + (seen?.height ?? innerHeight)
+      const word = latest.current.wordTop?.() ?? (above ? box.bottom : box.top)
+      const by = above ? -Math.min(64 - box.top, floor - 48 - word) : Math.min(box.bottom - 10 - floor, word - 72) // 64: under the top bar
+      if (above ? by >= 0 : by <= 0) return
+      latest.current.onMove()
+      scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' })
+    })
+    grown.observe(strip.current!)
+    return () => grown.disconnect()
+  }, [tall, above, still])
   const field = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     if (!writing) return
@@ -55,10 +84,12 @@ export function LineTools(p: Props) {
   }
   return (
     <motion.div
-      ref={strip} className={`read-tools${above ? ' read-tools-above' : ''}`} role="group" aria-label={say('Line {n}', { n: p.number })}
+      ref={strip} data-of={p.lineId} className={`read-tools${above ? ' read-tools-above' : ''}`} role="group" aria-label={say('Line {n}', { n: p.number })}
       style={{ '--top': `${above ? p.place.top - 8 : p.place.bottom + 8}px`, '--left': `${p.left}px` } as React.CSSProperties} exit={{ opacity: 0, transition: { duration: 0.1 } }}
     >
      <div className="read-tools-cloth">
+      {!writing && p.word}
+      {!writing && p.turnBack && <button type="button" className="read-tools-back" onClick={p.turnBack.onTurn}>{p.turnBack.words}</button>}
       {p.notes.length > 0 && !writing && (
         <ul className="read-tools-notes">
           {p.notes.map((n) => (

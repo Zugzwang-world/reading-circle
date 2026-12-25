@@ -62,6 +62,7 @@ export const api = {
   diagram: (r: T.DiagramRequest) => post<T.DiagramReply>('diagram', r),
   continueStory: (r: T.ContinueRequest) => post<T.ContinueReply>('continue', r),
   steers: (book: string, section: string, lang: LangCode) => get<T.SteersReply>('steers', { book, section, lang }),
+  word: (book: string, section: string, line: string, at: number, lang: LangCode) => get<T.WordReply>('word', { book, section, line, at: String(at), lang }),
   gloss: (r: T.GlossRequest) => post<T.GlossReply>('gloss', r),
   next: (r: T.NextRequest) => post<T.NextReply>('next', r),
   own: (r: T.OwnRequest) => post<T.OwnReply>('own', r),

@@ -45,7 +45,10 @@ export type CarryReply = Traced & { text: string; unsure?: boolean } // unsure: 
 export type RecapRequest = { book: string; section: string; lineId?: string; lang: LangCode; thoughts: string[] }
 export type RecapReply = Traced & { recap: string }
 // POST /api/reflect: the companion answers a thought. It never grades one and never says what a scripture means.
-export type ReflectRequest = { book: string; section: string; lang: LangCode; thought: string }
+// kind: what the reader just said. keep, the line they keep: the companion asks one question back. more, their answer to
+// that question (asked), and side, why they stand with someone in the story (who): it answers and asks nothing.
+// reply is empty when nothing passed the check, which only happens for more and side.
+export type ReflectRequest = { book: string; section: string; lang: LangCode; thought: string; kind?: 'keep' | 'more' | 'side'; asked?: string; who?: string }
 export type ReflectReply = Traced & { reply: string; lineId: string | null }
 // POST /api/lean: which phrases of the verse a view rests on, 0 to 1 each
 export type LeanRequest = { book: string; section: string; view: string }
@@ -56,6 +59,9 @@ export type DiagramReply = Traced & { arrowIds: string[]; note: string | null }
 // POST /api/continue: the reader steers what happens next. Out-of-copyright books only.
 export type ContinueRequest = { book: string; section: string; characterId?: string; steer: string; lang: LangCode }
 export type ContinueReply = Traced & { text: string; then?: string } // then: what their idea became, when it needed something from after the story's time
+// GET /api/word?book&section&line&at&lang: what one word means in that line. phrase: the expression it belongs to, as it
+// stands in the line, or the word itself. means is empty when Sarvam is not sure.
+export type WordReply = Traced & { word: string; phrase: string; means: string }
 export type SteersReply = Traced & { steers: string[] }
 // POST /api/gloss: what a line of a foreign-language story really means
 export type GlossRequest = { book: string; section: string; lineId: string; lang: LangCode }

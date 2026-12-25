@@ -6,7 +6,7 @@ import { useReader, type ReaderState } from '../../engine/store'
 import { bookOfPacked, useTogether } from '../../engine/together'
 
 const touchedBy = (s: ReaderState) =>
-  [...new Set([...Object.keys(s.progress), ...s.thoughts.map((t) => t.bookId), ...s.bookmarks.map((b) => b.bookId), s.lastPlace?.bookId ?? ''])].filter(isLong).join(' ')
+  [...new Set([...Object.keys(s.progress), ...s.thoughts.map((t) => t.bookId), ...s.bookmarks.map((b) => b.bookId), ...s.words.map((w) => w.bookId), s.lastPlace?.bookId ?? ''])].filter(isLong).join(' ')
 
 export function useLongBooks([name, id = '']: string[]): 'ready' | 'waiting' | 'failed' {
   const inAddress = name === 'book' || name === 'read' || name === 'handsfree' ? id : name === 'note' ? bookOfPacked(id) : undefined

@@ -15,6 +15,7 @@ import { dayInWords, say } from '../../engine/words'
 
 export default function Care({ knots }: { knots: AnyKnot[] }) {
   const ahead = useReader((s) => s.simulatedDays)
+  const words = useReader((s) => s.words)
   const last = useReader((s) => s.lastPlace)
   const place = last && getSection(last.bookId, last.sectionId)
   const [nothing, setNothing] = useState(false)
@@ -56,13 +57,13 @@ export default function Care({ knots }: { knots: AnyKnot[] }) {
         <h2>{say('This is only on your device')}</h2>
         <p>{say('Your thread is kept in this browser. If you clear it the thread is gone, so save a copy if you want to keep it.')}</p>
         <div className="care-actions">
-          {knots.length > 0 && <Button tone="quiet" onClick={() => saveText(knots)}>{say('Save it as a text file')}</Button>}
+          {(knots.length > 0 || words.length > 0) && <Button tone="quiet" onClick={() => saveText(knots, words)}>{say('Save it as a text file')}</Button>}
           <Button tone="ghost" onClick={() => setAsking(true)}>{say('Start over')}</Button>
         </div>
       </div>
       <Sheet open={asking} onClose={() => setAsking(false)} title={say('Start over?')}>
         <div className="care-ask">
-          <p>{say('This deletes everything you said, your places and your finished cloths from this device. It cannot be undone.')}</p>
+          <p>{say('This deletes everything you said, the words you kept, your places and your finished cloths from this device. It cannot be undone.')}</p>
           <div className="care-actions">
             <Button tone="main" onClick={() => setAsking(false)}>{say('Keep my thread')}</Button>
             <Button tone="quiet" onClick={() => { cancelReminder(); startOver(); forgetOffers(); setAsking(false); go(routes.shelf) }}>{say('Delete everything')}</Button>

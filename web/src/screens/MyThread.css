@@ -28,6 +28,15 @@
 .bareThread h2 { font-size: var(--step-3); font-weight: 720; font-stretch: 88%; line-height: 1.04; }
 .bareThread p { max-width: 46ch; margin: 12px 0 22px; font-size: var(--step-1); line-height: 1.42; color: var(--indigo-100); text-wrap: pretty; }
 
+.wordsKept { margin-top: 56px; padding: 0 22px; }
+.wordsKept h2 { font-size: var(--step-2); font-weight: 680; font-stretch: 92%; line-height: 1.14; }
+.wordsKept ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0 40px; margin: 10px 0 0; padding: 0; list-style: none; }
+.wordsKept li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 0 14px; align-items: start; padding: 16px 0 14px; border-bottom: 1.5px dashed color-mix(in srgb, currentColor 22%, transparent); }
+.wordsKept-go { display: grid; gap: 4px; min-height: var(--tap); padding: 0; border: 0; background: none; text-align: left; align-content: start; }
+.wordsKept-phrase { font-size: 1.3rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.wordsKept-means { line-height: 1.5; overflow-wrap: anywhere; }
+.wordsKept li .longThread-off { margin-top: -8px; }
+
 .care { display: grid; gap: 36px; margin-top: 72px; padding: 0 22px; }
 .care h2 { font-size: var(--step-2); font-weight: 680; font-stretch: 92%; line-height: 1.14; }
 .care-part { display: grid; gap: 10px; align-content: start; }
@@ -41,7 +50,7 @@
 @media (min-width: 900px) {
   /* a wide screen has room for the thread to run across, with everything they said hanging from it */
   .myThread { padding-top: 28px; }
-  .myThread-head, .care, .bareThread { padding-inline: 56px; }
+  .myThread-head, .care, .bareThread, .wordsKept { padding-inline: 56px; }
   .myThread-back { margin-left: -12px; }
   .myThread-title { margin-left: 0; } .myThread-count { margin-left: 0; }
   .longThread { padding: 0; overflow-x: auto; overscroll-behavior-x: contain; cursor: grab; scrollbar-width: thin; scrollbar-color: var(--indigo-500) transparent; }

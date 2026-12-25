@@ -27,10 +27,11 @@ At the end of a book you talk it over: three short turns that start from somethi
 
 Reading something the app does not hold? Bring your own copy. The app says it hasn't read it, and asks only about what you tell it, or about a photo of your own handwritten notes. It asks for no photo of the book's own pages. When it recognises one, which it does not always manage, it throws the words away.
 
-## Reading together, and with your hands full
+## While you read, together or with your hands full
 
 - **A note for someone, at a line.** Leave a note at one line of a book and send the link. It opens only when they get to that line, first in your words and then in their language, and they can answer. Three Sarvam models each translate it, and a fourth compares each one with your words and throws out those that change the meaning, such as one that loses a "not".
 - **Hands-free.** The phone reads a section to you, asks its question, listens until you stop talking, and answers aloud. Scripture is never marked there either, and a children's story never opens the microphone.
+- **A hard word.** Tap a word on the page and Sarvam says, in your language, what it means in that very line, or what the whole expression means when the word belongs to one. Prism compares the meaning with the line, and when two tries do not pass, the app says it is not sure. Keep a word and it meets you again at the end of the section. Not in scripture, where the words are left to you. So far we have tried it on only ten hard words.
 - **English or Hindi.** The app itself speaks both, and the pages and the voice go into 11 languages. The Hindi has not been read through by a native reader yet.
 
 ## The thread
@@ -41,7 +42,7 @@ In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follow
 
 | Model | What it does here | Functions in `web/api` |
 | --- | --- | --- |
-| **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story and, for the three novels, what could happen next, what a line means to someone who grew up with it, the reason for the next book, a short talk about the whole book | `question` `recap` `reflect` `continue` `steers` `gloss` `discuss` `next` `own` |
+| **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story and, for the three novels, what could happen next, what a line means to someone who grew up with it, what a word means where it stands, the reason for the next book, a short talk about the whole book | `question` `recap` `reflect` `continue` `steers` `gloss` `word` `discuss` `next` `own` |
 | **Sarvam Prism** | Decides, in about a second: is the answer in the lines, does your answer agree with the text, which words of a verse does your view lean on, which part of a picture clears up your mix-up, should a sentence 105B wrote be thrown away, which of three replies stays closest to what you said, is this photo your notes or a book's page | `mark` `lean` `diagram` `handwriting` and a check inside most of the others |
 | **Saaras v4** | Writes down what you say, helped by the names in the book. While you speak, its realtime service sends the words back as you say them; if that line drops, the recording is sent whole instead | `live` `listen` |
 | **Bulbul v4 Flash** | Reads lines, questions and recaps aloud in 11 languages | `speak` |
