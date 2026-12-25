@@ -16,6 +16,7 @@ export const stations: Record<Product, { name: string; verb: string; endpoint: s
   Mayura: { name: 'Mayura', verb: 'carried it', endpoint: '/translate', motif: 'carry' },
   'Sarvam Translate': { name: 'Translate', verb: 'carried it', endpoint: '/translate', motif: 'carry' },
   EmbeddingGemma: { name: 'EmbeddingGemma', verb: 'placed it', endpoint: '/v2/embeddings', motif: 'near' },
+  'This app': { name: 'This app', verb: 'had it ready', endpoint: 'No call was made', motif: 'write' },
 }
 
 export type Amount = { key: string; label: string; value: number }
@@ -86,7 +87,7 @@ export const emptyTally: Tally = { calls: 0, ms: 0, kept: 0, lastId: 0 }
 export function addToTally(tally: Tally, events: TraceEvent[]): Tally {
   const fresh = events.filter((e) => e.id > tally.lastId)
   if (!fresh.length) return tally
-  const steps = fresh.flatMap((e) => e.steps)
+  const steps = fresh.flatMap((e) => e.steps).filter((s) => s.product !== 'This app') // the tally is of calls to Sarvam
   const made = steps.filter((s) => !s.cached)
   return {
     calls: tally.calls + made.length,

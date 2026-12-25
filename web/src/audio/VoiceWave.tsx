@@ -66,7 +66,7 @@ export default function VoiceWave({ level, live }: { level: () => number; live: 
   }, [live, still])
 
   return (
-    <svg ref={svg} className="VoiceBox-wave" aria-hidden>
+    <svg ref={svg} className="VoiceBox-wave" data-thread="" aria-hidden>
       <path className="VoiceBox-thread" />
       <path className="VoiceBox-twist" />
     </svg>

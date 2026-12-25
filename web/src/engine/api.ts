@@ -39,4 +39,6 @@ export const api = {
   next: (r: T.NextRequest) => post<T.NextReply>('next', r),
   own: (r: T.OwnRequest) => post<T.OwnReply>('own', r),
   discuss: (r: T.DiscussRequest) => post<T.DiscussReply>('discuss', r),
+  readHandwriting: (photo: Blob, lang: LangCode) =>
+    fetch(`/api/handwriting?${query({ lang })}`, { method: 'POST', headers: { 'Content-Type': photo.type }, body: photo }).then(read<T.HandwritingReply>),
 }

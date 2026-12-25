@@ -1,4 +1,4 @@
-// The way in: a loose thread end at the left edge of the cloth. When Sarvam does something, it flickers once.
+// The way in: a loose thread end at the left edge of the cloth. It says what it opens, on a phone too. When Sarvam does something, it lights up once.
 import { useEffect, useRef, useState } from 'react'
 import { motion, useAnimationControls, useReducedMotion } from 'motion/react'
 import type { TraceEvent } from '../../engine/trace'
@@ -14,7 +14,7 @@ export default function Tab({ newest, onOpen }: { newest?: TraceEvent; onOpen: (
   const [told, setTold] = useState(latest) // the event whose short account has been shown
   useEffect(() => {
     if (latest === told) return
-    const timer = setTimeout(() => setTold(latest), 3200)
+    const timer = setTimeout(() => setTold(latest), 5000)
     return () => clearTimeout(timer)
   }, [latest, told])
   useEffect(() => {

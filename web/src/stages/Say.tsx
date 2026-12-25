@@ -9,7 +9,7 @@ import { addAnswer, now, updateSection } from '../engine/store'
 import { showTrace } from '../engine/trace'
 import type { MarkResult } from '../engine/types'
 import { Bead } from '../thread'
-import { Button, Icon } from '../ui/parts'
+import { AIVoice, Button, Icon } from '../ui/parts'
 import { play } from '../ui/sound'
 import { VoiceBox } from '../ui/VoiceBox'
 import { useSpeech } from '../audio/useSpeech'
@@ -140,7 +140,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
                 <Bead state={lost ? 'idle' : 'thinking'} size={44} />
                 <div>
                   <p role="status" className="Say-now">
-                    {lost ? say('I could not reach my question just now.') : slow ? say('Still going through the lines. The first question for a section takes longest.') : say('Going back over these {n} lines to ask you one good question', { n: lines.length })}
+                    {lost ? say('I could not reach my question just now.') : slow ? say('Still going through the lines') : say('Going back over these {n} lines to ask you one good question', { n: lines.length })}
                   </p>
                   {(lost || slow) && (
                     <div className="Say-row">
@@ -156,12 +156,12 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
               <motion.div key="asking" className="Say-asking" {...arriveUp}>
                 <div className="Say-question">
                   <Bead state={speaking ? 'speaking' : 'idle'} size={34} />
-                  <h1 lang={lang} style={font} data-long={question.question.length > 95}>{question.question}</h1>
+                  <h1 lang={question.lang ?? lang} style={font} data-long={question.question.length > 95}>{question.question}</h1>
                 </div>
                 {hint && <p className="Say-hint" lang={hint.shownLang} style={readingFont(hint.shownLang)}>{hint.shown}</p>}
                 <div className="Say-row">
-                  <Button tone="ghost" onClick={() => (speaking ? speech.stop() : void speech.say(question.question, lang))} disabled={speech.state === 'loading'}>
-                    <Icon name={speaking ? 'stop' : 'sound'} />{speaking ? say('Stop') : speech.state === 'loading' ? say('Getting the voice') : speech.state === 'failed' ? say('Try the voice again') : say('Hear it')}
+                  <Button tone="ghost" onClick={() => (speaking ? speech.stop() : void speech.say(question.question, question.lang ?? lang))} disabled={speech.state === 'loading'}>
+                    <Icon name={speaking ? 'stop' : 'sound'} />{speaking ? say('Stop') : speech.state === 'loading' ? say('Getting the voice') : speech.state === 'failed' ? say('Try the voice again') : say('Hear it')}<AIVoice on={speaking} />
                   </Button>
                   {!hint && <Button tone="ghost" onClick={() => { setAnswer(null); reveal('shown') }}>{say('Show me the line')}</Button>}
                 </div>
@@ -174,10 +174,10 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
 
             {(step === 'checking' || step === 'verdict') && question && (
               <motion.div key="answered" className="Say-answered" {...arriveUp}>
-                <p className="Say-asked" lang={lang} style={font}>{question.question}</p>
+                <p className="Say-asked" lang={question.lang ?? lang} style={font}>{question.question}</p>
                 {answer
                   ? <p className="Say-said" data-long={answer.text.length > 160 || undefined} ref={said} lang={lang} style={font}><span className="sr-only">{say('You said: ')}</span>{answer.text}</p>
-                  : <p className="Say-said" ref={said} lang={lang} style={font}>{question.expected}</p>}
+                  : <p className="Say-said" ref={said} lang={question.lang ?? lang} style={font}>{question.expected}</p>}
               </motion.div>
             )}
           </AnimatePresence>
@@ -191,7 +191,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
 
         <div className="Say-result" ref={result} role="status">
           {step === 'checking' && (
-            <p className="Say-checking"><Bead state="thinking" size={30} />{slow ? say('Still comparing. The network is slow today.') : say('Comparing your answer with the lines')}</p>
+            <p className="Say-checking"><Bead state="thinking" size={30} />{slow ? say('Still comparing') : say('Comparing your answer with the lines')}</p>
           )}
           {step === 'verdict' && arrived && verdict && outcome && (
             <motion.div className="Say-verdict" {...arriveUp}>

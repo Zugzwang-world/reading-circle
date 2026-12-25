@@ -12,6 +12,7 @@ export const meditations: Book = {
   translator: "George Long",
   year: "1862",
   kind: "selfhelp",
+  part: true,
   language: "en-IN",
   hook: "Notes an emperor wrote to himself",
   blurb: "A Roman emperor talks himself through difficult people, bad luck and getting out of bed. Four passages from the twelve books of his private notes.",
@@ -20,6 +21,7 @@ export const meditations: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "Before you meet anyone", minutes: 1,
+      ask: { question: "Why do difficult people behave as they do, according to Marcus Aurelius?", expected: "They do not know what is good and what is evil.", proofLineId: "p1.l2" },
       moment: {
         tries: [
           { id: "t1", text: "Before tomorrow's first message, name the person who may test your patience.", lineId: "p1.l1" },
@@ -39,6 +41,7 @@ export const meditations: Book = {
     },
     {
       id: "s2", number: 2, title: "A place to go back to", minutes: 1,
+      ask: { question: "Where does Marcus Aurelius say a person finds the most quiet?", expected: "In their own soul.", proofLineId: "p1.l3" },
       moment: {
         tries: [
           { id: "t1", text: "Sit for three minutes where you are, eyes closed, and go nowhere.", lineId: "p1.l2" },
@@ -57,6 +60,7 @@ export const meditations: Book = {
     },
     {
       id: "s3", number: 3, title: "The rock and the waves", minutes: 2,
+      ask: { question: "What does Marcus Aurelius tell himself to be like when trouble keeps coming?", expected: "A headland that stands firm while the waves break against it.", proofLineId: "p1.l1" },
       moment: {
         tries: [
           { id: "t1", text: "Write down one thing that went wrong this week, and one thing it did not touch.", lineId: "p2.l8" },
@@ -83,6 +87,7 @@ export const meditations: Book = {
     },
     {
       id: "s4", number: 4, title: "Getting out of bed", minutes: 2,
+      ask: { question: "What should you tell yourself when you do not want to get up?", expected: "That you are rising to do the work of a human being.", proofLineId: "p1.l1" },
       moment: {
         tries: [
           { id: "t1", text: "Tonight, decide the first thing you will do when you get up.", lineId: "p1.l1" },

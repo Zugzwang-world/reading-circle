@@ -1,0 +1,90 @@
+/* A dark room and one flame. The flame is the only light, so everything else is lit by how near it is. */
+.textbook-map { --light: .3; }
+.textbook-map:has([data-state='lit']) { --light: .5; }
+.textbook-map:has([data-state='lit'] ~ [data-state='lit'] ~ [data-state='lit']) { --light: .66; }
+.textbook-map:has([data-state='lit'] ~ [data-state='lit'] ~ [data-state='lit'] ~ [data-state='lit'] ~ [data-state='lit']) { --light: .8; }
+.textbook-map:has(.textbook-map-part):not(:has([data-state='rest'])) { --light: 1; }
+.textbook-map[data-repair] { --light: .42; }
+
+.candle-room { fill: var(--indigo-950); }
+.candle-pool-near { stop-color: color-mix(in oklab, var(--turmeric) 46%, var(--madder)); stop-opacity: .85; }
+.candle-pool-mid { stop-color: var(--walnut); stop-opacity: .5; }
+.candle-pool-far { stop-color: var(--walnut-deep); stop-opacity: 0; }
+.candle-light { transition: opacity .9s var(--ease-out); }
+.candle-light[data-off] { opacity: 0; }
+.candle-light:not([data-off]) { transition-delay: 1.1s; }
+.candle-light-pool { opacity: calc(.25 + var(--light) * .7); transform: scale(calc(.55 + var(--light) * .5)); transition: opacity 1.4s var(--ease-out), transform 1.4s var(--ease-out); }
+.candle-light-ring { fill: none; stroke: color-mix(in oklab, var(--turmeric-light) 60%, var(--walnut)); stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 9 8; opacity: clamp(.05, calc(var(--light) * 1.05 - var(--ring) * .125), .62); transition: opacity 1.2s var(--ease-out) calc(var(--ring) * 120ms); }
+
+/* the flame */
+.textbook-patch--flame-edge { --patch: color-mix(in oklab, var(--turmeric) 58%, var(--madder)); }
+.textbook-patch--flame-dark { --patch: color-mix(in oklab, var(--walnut-deep) 78%, var(--indigo-900)); }
+.candle-flame-bright { fill: var(--turmeric-light); }
+.candle-flame-brightest { fill: var(--cotton); }
+.candle-flame-stitch { fill: none; stroke: color-mix(in oklab, var(--turmeric) 70%, var(--madder)); stroke-width: 1.1; stroke-dasharray: 4 3.6; stroke-linecap: round; opacity: .7; }
+.textbook-map-art:not([data-still]) .candle-flame { animation: candle-catch 1s var(--ease-pull) .15s both; }
+@keyframes candle-catch { from { transform: scale(.2, 0); opacity: 0; } 30% { opacity: 1; } }
+
+/* the wax */
+.textbook-patch--wax { --patch: var(--cotton-deep); }
+.candle-wax-row { fill: none; stroke: var(--walnut); stroke-width: 1; stroke-dasharray: 5 6; stroke-linecap: round; opacity: .35; }
+.candle-shade-top { stop-color: var(--turmeric-light); stop-opacity: .4; }
+.candle-shade-foot { stop-color: var(--indigo-950); stop-opacity: .72; }
+.candle-pool { fill: color-mix(in oklab, var(--turmeric-light) 78%, var(--walnut)); }
+.candle-pool-shine { fill: none; stroke: var(--cotton); stroke-width: 1.4; stroke-dasharray: 10 5; stroke-linecap: round; }
+.candle-wick { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.candle-wick-stitch { fill: none; stroke: var(--cotton-line); stroke-width: 1.6; stroke-dasharray: 3 4; stroke-linecap: round; }
+.candle-climber { fill: var(--turmeric-light); stroke: var(--ink); stroke-width: 1; }
+.candle-air { fill: none; stroke: var(--indigo-300); stroke-width: 2; stroke-dasharray: 9 7; stroke-linecap: round; opacity: .6; }
+
+/* glass, vapour and soot */
+.candle-tube path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.candle-tube .candle-tube-edge { stroke: var(--indigo-100); stroke-width: 13; opacity: .9; }
+.candle-tube .candle-tube-hollow { stroke: color-mix(in oklab, var(--indigo-700) 80%, var(--walnut)); stroke-width: 9; }
+.candle-tube .candle-tube-shine { stroke: var(--cotton); stroke-width: 1.3; stroke-dasharray: 26 9; opacity: .75; }
+.candle-vapour { fill: none; stroke: var(--cotton); stroke-width: 5; stroke-linecap: round; }
+.candle-target { fill: none; stroke: var(--turmeric-light); stroke-width: 1.8; stroke-dasharray: 4 3; stroke-linecap: round; transition: opacity var(--mid); }
+.candle-target[data-found] { opacity: 0; }
+.candle-soot { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; paint-order: stroke; filter: drop-shadow(0 0 1px var(--indigo-300)); }
+.candle-speck circle { fill: var(--madder); }
+.candle-speck .candle-speck-heart { fill: var(--cotton); }
+.candle-jar { fill: var(--indigo-300); fill-opacity: .13; }
+.candle-jar-stitch { fill: none; stroke: var(--indigo-100); stroke-width: 2; stroke-dasharray: 8 4.5; stroke-linecap: round; opacity: .8; }
+.candle-vapour-heap { fill: var(--cotton-line); opacity: .85; }
+.candle-mist { fill: none; stroke: var(--indigo-100); stroke-width: 2; stroke-linecap: round; opacity: .8; }
+.textbook-patch--table { --patch: color-mix(in oklab, var(--walnut-deep) 82%, var(--indigo-950)); }
+.candle-table-stitch { fill: none; stroke: var(--walnut); stroke-width: 1.4; stroke-dasharray: 9 8; stroke-linecap: round; }
+.textbook-patch--spoon { --patch: var(--indigo-300); }
+.candle-spoon-handle { fill: none; stroke: var(--indigo-300); stroke-width: 7; stroke-linecap: round; }
+.candle-lamp { opacity: .55; }
+.candle-lamp-ray { stroke: var(--turmeric-light); stroke-width: 2.6; stroke-dasharray: 4 3; stroke-linecap: round; }
+
+/* Each scene wakes once and is then still. */
+.textbook-map-art:not([data-still]) .candle-air { animation: candle-rise 2.6s var(--ease-out) both; }
+.textbook-map-art:not([data-still]) .candle-climber { animation: candle-climb 1.4s var(--ease-out) both; }
+.textbook-map-art:not([data-still]) .candle-speck { animation: candle-climb 1.3s var(--ease-out) both; }
+.textbook-map-art:not([data-still]) .candle-mist { animation: candle-cloud 3.2s var(--ease-in-out) 1s both; }
+.textbook-map-art:not([data-still]) .candle-lamp { animation: candle-dim 3.2s var(--ease-in-out) 1s both; }
+@keyframes candle-rise { from { stroke-dashoffset: 128; opacity: 0; } }
+@keyframes candle-climb { from { transform: translateY(46px); opacity: 0; } }
+@keyframes candle-cloud { from { opacity: 0; } }
+@keyframes candle-dim { from { opacity: 1; } }
+
+/* what moves along the threads here is melted wax, or soot */
+.textbook-map:has(.candle--wax) .textbook-flow-piece--water { fill: var(--turmeric-light); }
+.textbook-map:has(.candle--carbon) .textbook-flow-piece--carbon { fill: var(--ink); stroke: var(--indigo-100); }
+
+/* the hand on the tube */
+.candle-grip { position: absolute; z-index: 2; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; cursor: grab; }
+.candle-grip::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: 3px solid var(--turmeric); background: var(--indigo-900); box-shadow: 0 2px 8px var(--indigo-950); transition: scale var(--fast) var(--ease-out); }
+.candle-grip::after { content: ''; position: absolute; inset: 21px; border-radius: 50%; background: var(--turmeric); }
+.candle-grip:active { cursor: grabbing; }
+.candle-grip:active::before { scale: 1.14; }
+.candle-grip:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 0; }
+.candle-says { position: absolute; left: 3.5%; top: 2.8%; width: 31%; margin: 0; font: 560 clamp(12.5px, 3.5cqw, 17px)/1.25 var(--ui); color: var(--turmeric-light); text-wrap: pretty; pointer-events: none; }
+.candle-says q { font-family: var(--read); font-weight: 460; color: var(--cotton); quotes: '\201C' '\201D'; }
+[data-repair] :is(.candle-grip, .candle-says) { display: none; }
+/* while the tube is in the hand, and until its far end has lit, there is only the candle in the dark */
+.textbook-map:has(.candle) :is(.textbook-map-threads, .textbook-map-part, .textbook-map-verb span) { transition: opacity .6s var(--ease-out), background-color var(--mid), color var(--mid); }
+.textbook-map:has(.candle-grip[data-alone]) :is(.textbook-map-threads, .textbook-map-part, .textbook-map-verb span) { opacity: .07; }
+@media (prefers-reduced-motion: reduce) { .candle-light, .candle-light:not([data-off]), .candle-light-pool, .candle-light-ring { transition: none; } }

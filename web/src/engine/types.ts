@@ -8,6 +8,9 @@ export type LangCode =
 export type Line = { id: string; text: string }
 export type Paragraph = { id: string; lines: Line[] }
 
+// One answer, found in one line of the section. Written in the book's own language.
+export type Ask = { question: string; expected: string; proofLineId: string }
+
 export type Section = {
   id: string // "s1"
   number: number
@@ -15,6 +18,7 @@ export type Section = {
   minutes: number // honest reading time at about 200 words a minute
   paragraphs: Paragraph[]
   moment?: SectionMoment // what the special moment needs for this section
+  ask?: Ask // a question written ahead of time, for when Sarvam cannot give us one
 }
 
 export type Credit = {
@@ -38,6 +42,7 @@ export type Book = {
   names: string[] // proper names, so speech recognition spells them right
   characters?: Character[]
   sections: Section[]
+  part?: true // the app holds only some of this book, so nothing may say that the reader finished it
 }
 
 export type Character = { id: string; name: string; who: string } // who: one line, no spoilers past section 1

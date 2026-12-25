@@ -67,8 +67,8 @@ async function findLinks(nearest: Near[], trace: TraceStep[]): Promise<Near[]> {
 }
 
 const SYSTEM = [
-  'A reader has finished a book. For each next book, write one sentence that tells them why it follows from what they said.',
-  'First point at the one part of their words that matters here, beginning "You said", "You noticed", "You felt", "You remembered" or similar. They were talking about the book they finished or about themselves, never about the next book.',
+  'A reader has read all this app holds of a book. For each next book, write one sentence that tells them why it follows from what they said.',
+  'First point at the one part of their words that matters here, beginning "You said", "You noticed", "You felt", "You remembered" or similar. They were talking about the book they just read or about themselves, never about the next book.',
   'Then name the one thing in the next book, from its description, that it leads to. Leave out numbers and times.',
   'Say nothing about a book that is not in its description. Never say other readers liked it. Never praise the reader or the book.',
   'Under 28 words each, plain and warm. Reply in JSON: {"reasons": ["...", "..."]}, one for each book in order.',

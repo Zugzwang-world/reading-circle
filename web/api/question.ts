@@ -1,7 +1,8 @@
 // GET /api/question?book&section&lang
 // One question about a section the reader has just finished, with the answer and the lines that prove it.
 // Sarvam 105B writes it, Prism checks that the lines really bear the answer out, and Sarvam Translate carries it
-// into the reader's language.
+// into the reader's language. When Sarvam cannot be asked, or nothing it writes passes our checks, the section's own
+// ready question is used, and the trace says so.
 //
 // Visitors cannot spend credits: the section comes from our own shelf (no free text reaches the model), each warm
 // server keeps its question in memory, and the CDN keeps the reply for a day.
@@ -11,7 +12,7 @@ import type { Book, LangCode, Section } from '../src/engine/types.js'
 import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { decide } from '../lib/prism.js'
 import { Problem, englishName, findSection, readLang, serve } from '../lib/request.js'
-import { CACHE_FOR_A_DAY, batchesOf, json, translateLines } from '../lib/sarvam.js'
+import { CACHE_FOR_A_DAY, MissingKeyError, SarvamError, batchesOf, json, translateLines } from '../lib/sarvam.js'
 import { cut, remember } from '../lib/trace.js'
 
 const ROUNDS = 5 // how often we ask for a new question when Prism does not accept the first
@@ -58,6 +59,9 @@ const EXAMPLE = {
   ].join('\n'),
   reply: { question: 'Why did Meera let her train go?', answer: 'She stayed to take care of a cold kitten nobody else had stopped for.', line_numbers: [2, 3] },
 }
+
+// A reply that had to do without Sarvam is kept for minutes only, so the next reader may get the real thing.
+const CACHE_FOR_MINUTES = { 'Cache-Control': 'public, max-age=0, s-maxage=300' }
 
 type Question = { question: string; expected: string; lineIds: string[]; trace: TraceStep[] }
 
@@ -146,6 +150,25 @@ async function writeQuestion(book: Book, section: Section): Promise<Question> {
   throw new Problem(502, 'We could not find a good question for this section. Try again in a moment.')
 }
 
+// Why Sarvam's part is missing, in words that can follow "because".
+function reason(err: unknown): string {
+  if (err instanceof MissingKeyError) return 'the server has no Sarvam key yet'
+  if (err instanceof SarvamError) return err.status === 429 || err.status === 503 ? 'Sarvam was busy' : 'Sarvam could not do it this time'
+  if (err instanceof Error && err.name === 'TimeoutError') return 'Sarvam took too long'
+  if (err instanceof TypeError) return 'Sarvam could not be reached' // what fetch throws when there is no connection
+  if (err instanceof Problem || (err instanceof Error && err.message.startsWith('No usable reply'))) return 'nothing Sarvam wrote passed our checks'
+  return 'something went wrong on our side'
+}
+const withoutSarvam = (did: string, section: Section, question: string): TraceStep => ({ product: 'This app', model: 'none', did, ms: 0, input: section.title, output: cut(question) })
+
+// Scripture has no ready question, so there the error goes on to the reader.
+function readyQuestion(section: Section, err: unknown): Question {
+  if (!section.ask) throw err
+  const { question, expected, proofLineId } = section.ask
+  console.error(`Used the ready question for "${section.title}": ${err instanceof Error ? err.message : err}`)
+  return { question, expected, lineIds: [proofLineId], trace: [withoutSarvam(`Used a question written ahead of time, because ${reason(err)}`, section, question)] }
+}
+
 // The piece of the page around the proof goes along to the translator and is then dropped. With it in view, names are
 // spelt and things are called as they are on the page. On its own, the same boy came back under two spellings.
 async function inLanguage(q: Question, book: Book, section: Section, to: LangCode): Promise<Question> {
@@ -171,9 +194,17 @@ export default serve({
     }
     // The original is remembered on its own, so every language asks the same question.
     const key = `question/${book.id}/${section.id}`
-    const reply: QuestionReply = await remember(`${key}/${lang}`, async () =>
-      inLanguage(await remember(key, () => writeQuestion(book, section)), book, section, lang),
-    )
-    return json(reply, 200, CACHE_FOR_A_DAY)
+    let cache = CACHE_FOR_A_DAY
+    const question = await remember(key, () => writeQuestion(book, section)).catch((err) => {
+      cache = CACHE_FOR_MINUTES
+      return readyQuestion(section, err)
+    })
+    const translate = () => inLanguage(question, book, section, lang)
+    const reply: QuestionReply = await (cache === CACHE_FOR_A_DAY ? remember(`${key}/${lang}`, translate) : translate()).catch((err) => {
+      cache = CACHE_FOR_MINUTES
+      const left = withoutSarvam(`Left the question in ${englishName(book.language)}, because ${reason(err)}`, section, question.question)
+      return { ...question, lang: book.language, trace: [...question.trace, left] }
+    })
+    return json(reply, 200, cache)
   },
 })

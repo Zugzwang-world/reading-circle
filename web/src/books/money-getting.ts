@@ -9,6 +9,7 @@ export const moneyGetting: Book = {
   author: "P. T. Barnum",
   year: "1880",
   kind: "selfhelp",
+  part: true,
   language: "en-IN",
   hook: "Easy to make, hard to keep",
   blurb: "A showman's plain talk from 1880 on spending, saving and debt. Five short pieces from a longer book. The prices are old and American, and it is his opinion, not financial advice.",
@@ -17,6 +18,7 @@ export const moneyGetting: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "As plain as the road to the mill", minutes: 2,
+      ask: { question: "What does Barnum say is the most difficult thing in the world?", expected: "Keeping the money you have made.", proofLineId: "p2.l2" },
       moment: {
         tries: [
           { id: "t1", text: "Write down what came in and what went out this week. Two numbers, nothing more.", lineId: "p2.l5" },
@@ -43,6 +45,7 @@ export const moneyGetting: Book = {
     },
     {
       id: "s2", number: 2, title: "Two columns", minutes: 2,
+      ask: { question: "What does Barnum advise if you earn well but have nothing left at the end of the year?", expected: "Write down everything you spend.", proofLineId: "p1.l5" },
       moment: {
         tries: [
           { id: "t1", text: "List today's spending in two columns: needed, and nice to have.", lineId: "p1.l6" },
@@ -67,6 +70,7 @@ export const moneyGetting: Book = {
     },
     {
       id: "s3", number: 3, title: "A dead horse", minutes: 2,
+      ask: { question: "What does debt rob a person of, according to Barnum?", expected: "Their self-respect.", proofLineId: "p1.l6" },
       moment: {
         tries: [
           { id: "t1", text: "Write down everyone you owe, and how much. Only the list, tonight.", lineId: "p1.l2" },
@@ -96,6 +100,7 @@ export const moneyGetting: Book = {
     },
     {
       id: "s4", number: 4, title: "Servant or master", minutes: 2,
+      ask: { question: "Why is the lender better off every morning when he wakes up?", expected: "The interest has grown during the night.", proofLineId: "p2.l7" },
       moment: {
         tries: [
           { id: "t1", text: "Find the interest rate on one loan or card you have.", lineId: "p2.l7" },
@@ -132,6 +137,7 @@ export const moneyGetting: Book = {
     },
     {
       id: "s5", number: 5, title: "With all your might", minutes: 2,
+      ask: { question: "Why does one man get rich while his neighbour stays poor?", expected: "He does his business thoroughly, and the neighbour only half does it.", proofLineId: "p1.l3" },
       moment: {
         tries: [
           { id: "t1", text: "Do one put-off thing now, before you close this page.", lineId: "p1.l1" },

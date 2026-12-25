@@ -24,6 +24,7 @@ export const cabuliwallah: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "What's in the bag?", minutes: 3,
+      ask: { question: "Why does Mini's father have her brought out to meet the Cabuliwallah?", expected: "He wants her to lose her false fear of him.", proofLineId: "p10.l1" },
       moment: {
         steers: ["Mini looks inside the bag", "He leaves one almond behind", "The hero of the novel walks in"],
       },
@@ -90,6 +91,7 @@ export const cabuliwallah: Book = {
     },
     {
       id: "s2", number: 2, title: "The eight-anna problem", minutes: 3,
+      ask: { question: "What did the Cabuliwallah do with the coin he was paid for the almonds?", expected: "He gave it to Mini.", proofLineId: "p14.l2" },
       moment: {
         steers: ["The elephant gets out", "Mini's mother hides the almonds", "Mini asks the way to Kabul"],
       },
@@ -146,6 +148,7 @@ export const cabuliwallah: Book = {
     },
     {
       id: "s3", number: 3, title: "Thieves, tigers, caterpillars", minutes: 2,
+      ask: { question: "Why does Mini's father let the visits go on?", expected: "Her mother's fear was not about anything definite, so stopping them did not seem right.", proofLineId: "p30.l3" },
       moment: {
         steers: ["Mini's mother follows him home", "He talks about his mountains", "A camel stops in the lane"],
       },
@@ -185,6 +188,7 @@ export const cabuliwallah: Book = {
     },
     {
       id: "s4", number: 4, title: "A noise in the street", minutes: 3,
+      ask: { question: "What started the quarrel between Rahmun and the neighbour?", expected: "The neighbour owed him for a shawl and lied about buying it.", proofLineId: "p33.l8" },
       moment: {
         steers: ["Mini waits at the window", "Her father goes to visit him", "The neighbour tells his side"],
       },
@@ -232,6 +236,7 @@ export const cabuliwallah: Book = {
     },
     {
       id: "s5", number: 5, title: "Come another day", minutes: 3,
+      ask: { question: "Where has Rahmun just come from when he walks into the study?", expected: "From jail. He was let out the evening before.", proofLineId: "p40.l1" },
       moment: {
         steers: ["Mini hears a voice she knows", "Her father opens the parcel", "He asks Rahmun to sit down"],
       },
@@ -297,6 +302,7 @@ export const cabuliwallah: Book = {
     },
     {
       id: "s6", number: 6, title: "A small piece of paper", minutes: 3,
+      ask: { question: "What is on the piece of paper Rahmun has carried for years?", expected: "The print of his little daughter's hand.", proofLineId: "p48.l4" },
       moment: {
         steers: ["Rahmun reaches his own door", "Mini keeps the raisins", "The father finishes his novel"],
       },

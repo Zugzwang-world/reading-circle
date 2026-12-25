@@ -14,6 +14,7 @@ export const homeAndTheWorld: Book = {
   blurb: "Three people take turns telling what happened in one house in Bengal, a little over a hundred years ago. The app holds only the opening: the first six parts, about 2,900 of 67,000 words, all told by Bimala.",
   credit: { text: "From The Home and the World, translated by Surendranath Tagore (Macmillan, 1919)", source: "Project Gutenberg eBook #7166", url: "https://www.gutenberg.org/ebooks/7166", licence: "Public domain" },
   kind: "novel",
+  part: true,
   language: "en-IN",
   hook: "He wants her to meet the world. She says no.",
   names: ["Bimala", "Nikhil", "Sandip", "Miss Gilby", "Bara Rani", "Rani", "Rajah", "Calcutta", "Bengal", "Badshahs", "Moguls", "Pathans", "Manu", "Parashar", "Tagore"],
@@ -25,6 +26,7 @@ export const homeAndTheWorld: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "Bimala: angry with her mirror", minutes: 3,
+      ask: { question: "Why was Bimala angry with her mirror as a child?", expected: "She thought it was unfair of God to give her dark features.", proofLineId: "p3.l4" },
       moment: {
         views: [
           { id: "hw-desai", who: "Anita Desai", when: "1985", sortYear: 1985, text: "She knows how badly critics have treated the novel, and she stands up for it. What she treasures are its sudden bursts of light and colour, and its small moments of tenderness.", form: "summary", source: { name: "Introduction to the Penguin edition of The Home and the World", url: "https://journals.lib.unb.ca/index.php/IFR/article/download/14184/15266/" } },
@@ -78,6 +80,7 @@ export const homeAndTheWorld: Book = {
     },
     {
       id: "s2", number: 2, title: "Bimala: the sandalwood box", minutes: 3,
+      ask: { question: "Why does Bimala say she was touching her husband's feet?", expected: "Her heart had to worship in order to love.", proofLineId: "p10.l5" },
       moment: {
         steers: ["One day no letter comes", "Miss Gilby asks a hard question", "The grandmother finds the box"],
       },
@@ -135,6 +138,7 @@ export const homeAndTheWorld: Book = {
     },
     {
       id: "s3", number: 3, title: "Bimala: one hour each day", minutes: 3,
+      ask: { question: "What does Bimala's husband say makes a man and wife equal in love?", expected: "They have the same claim on each other.", proofLineId: "p20.l1" },
       moment: {
         steers: ["She tells him what she needs", "One evening he does not come", "He asks for something at last"],
       },
@@ -181,6 +185,7 @@ export const homeAndTheWorld: Book = {
     },
     {
       id: "s4", number: 4, title: "Bimala: a little less good", minutes: 3,
+      ask: { question: "Bimala calls women's minds petty and crooked. What does her husband blame for it?", expected: "The pressure of society.", proofLineId: "p28.l3" },
       moment: {
         steers: ["The Bara Rani says thank you", "Bimala breaks her promise", "For once he says no"],
       },
@@ -241,6 +246,7 @@ export const homeAndTheWorld: Book = {
     },
     {
       id: "s5", number: 5, title: "Bimala: the fish stew argument", minutes: 3,
+      ask: { question: "Why does Nikhil want Bimala to come out into the world?", expected: "Only if they meet and know each other there will their love be true.", proofLineId: "p45.l3" },
       moment: {
         views: [
           { id: "hw-sarkar", who: "Tanika Sarkar", when: "2003", sortYear: 2003, text: "The boldest thing in the book, for her, is what Nikhil tries to do with his marriage. He wants love to rest on two minds meeting, not on rules about what a wife owes her husband.", form: "summary", source: { name: "\"Many Faces of Love\", in P. K. Datta (ed.), Rabindranath Tagore's The Home and the World: A Critical Companion", url: "https://gitanjaliandbeyond.co.uk/wp-content/uploads/2018/05/Complete-MS-formatted-June-2020_compressed-1-2.pdf" } },
@@ -320,6 +326,7 @@ export const homeAndTheWorld: Book = {
     },
     {
       id: "s6", number: 6, title: "Bimala: a very full cage", minutes: 2,
+      ask: { question: "Why did Bimala not leave the zenana?", expected: "It did not seem important enough to hurt the grandmother for.", proofLineId: "p49.l6" },
       moment: {
         views: [
           { id: "hw-tagore-1915", who: "Rabindranath Tagore", when: "1915", sortYear: 1915, text: "The true answer is this: the purpose of writing a novel is to write a novel. In plain words, I write a story because it pleases me.", form: "quote", source: { name: "\"Tika-tippani\" (Notes and Comments), Sabuj Patra, Nov-Dec 1915: his reply to a woman reader who had written to ask what the novel was for (our English translation)", url: "https://bn.wikisource.org/wiki/%E0%A6%AA%E0%A6%BE%E0%A6%A4%E0%A6%BE:%E0%A6%B0%E0%A6%AC%E0%A7%80%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A7%8D%E0%A6%B0-%E0%A6%B0%E0%A6%9A%E0%A6%A8%E0%A6%BE%E0%A6%AC%E0%A6%B2%E0%A7%80_(%E0%A6%85%E0%A6%B7%E0%A7%8D%E0%A6%9F%E0%A6%AE_%E0%A6%96%E0%A6%A3%E0%A7%8D%E0%A6%A1)_-_%E0%A6%AC%E0%A6%BF%E0%A6%B6%E0%A7%8D%E0%A6%AC%E0%A6%AD%E0%A6%BE%E0%A6%B0%E0%A6%A4%E0%A7%80.pdf/%E0%A7%AB%E0%A7%A9%E0%A7%AD" } },

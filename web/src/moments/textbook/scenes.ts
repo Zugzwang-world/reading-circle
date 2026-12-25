@@ -3,6 +3,7 @@ import type { ComponentType } from 'react'
 import LeafSlice from './LeafSlice'
 import Chloroplast from './Chloroplast'
 import LeafAndWorld from './LeafAndWorld'
+import { candleScenes } from './candle/scenes'
 
 // What moves along a thread. A thread with no flow says where something is, so nothing moves on it.
 // 'split' is water on the way in and oxygen on the way out.
@@ -15,6 +16,7 @@ export type Scene = {
 }
 
 const scenes: Record<string, Scene> = {
+  ...candleScenes,
   'leaf/s1': {
     Art: LeafSlice,
     alt: 'A leaf cut open. The sun is above it, a stem runs down to roots in the soil, and one small opening faces the air below.',

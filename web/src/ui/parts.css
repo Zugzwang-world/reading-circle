@@ -26,6 +26,14 @@
 .kit-button:active::after { inset: 5px; }
 .kit-button:disabled { opacity: .5; cursor: default; transform: none; }
 
+.kit-ai-voice {
+  flex: none; display: inline-block; padding: .2em .5em .14em; border-radius: 6px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 55%, transparent);
+  font-family: var(--ui); font-size: .86rem; font-weight: 640; line-height: 1.15; white-space: nowrap; transition: background var(--fast), color var(--fast);
+}
+.kit-button:disabled:has(.kit-ai-voice[data-on]) { opacity: 1; }
+.kit-ai-voice[data-on] { background: var(--turmeric); color: var(--indigo-900); box-shadow: none; }
+.kit-ai-named { display: inline-grid; justify-items: start; gap: 3px; font-family: var(--ui); font-size: .86rem; line-height: 1.2; }
+
 .kit-icon { flex: none; display: block; overflow: visible; }
 .kit-icon-line { opacity: .42; }
 

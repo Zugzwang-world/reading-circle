@@ -8,21 +8,14 @@ import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { decide } from '../lib/prism.js'
 import { englishName, readJson, readLang, readText, serve } from '../lib/request.js'
 import { json, translateSpeech } from '../lib/sarvam.js'
+import { readyStep, safeQuestion } from '../src/screens/own/safe-questions.js'
 
 const MOST_SAID = 6
 const TRIES = 3
 // Measured on 32 questions sorted beforehand: the 18 that gave something away scored 0.69 or more, the 14 clean ones 0.57 or less.
 const LEAKS_AT = 0.6
 
-// For when nothing has been said yet, or no question passes. Each one works for any book.
-const SAFE_QUESTIONS = [
-  'What is still in your mind from this chapter?',
-  'Which moment would you tell a friend about first?',
-  'Who did you find yourself siding with, and when did that start?',
-  'Where did you slow down, or want to read a line again?',
-  'What do you want to find out next?',
-  'If you could ask someone in this chapter one thing, what would it be?',
-]
+const MOST_WAIT_MS = 15_000 // after this the reader gets a question we had ready, not a longer wait
 
 const SYSTEM = [
   'A reader is telling you about a book. You have not read it. All you know is what the reader said.',
@@ -43,14 +36,21 @@ export default serve({
     readText(body.title, 'title', 200)
     const lang = readLang(body.lang)
     const said = (Array.isArray(body.said) ? body.said : [])
-      .map((s) => String(s ?? '').trim().slice(0, 500))
+      .map((s) => String(s ?? '').trim().slice(0, 900))
       .filter((s) => s.length > 1)
       .slice(-MOST_SAID)
 
     const trace: TraceStep[] = []
-    const written = said.length > 0 ? await writeQuestion(said, lang, trace) : null
-    const question = written ?? (await safeQuestion(said.length, lang, trace))
-    return json({ question, trace } satisfies OwnReply)
+    // What the reader said always gets a question back, also when Sarvam is down or sends nothing we can use.
+    let sarvamIsUp = true
+    try {
+      const question = said.length > 0 ? await Promise.race([writeQuestion(said, lang, trace), tooLong(MOST_WAIT_MS)]) : null
+      if (question) return json({ question, lang, trace } satisfies OwnReply)
+    } catch (err) {
+      sarvamIsUp = false
+      console.error(err instanceof Error ? err.message : err)
+    }
+    return json(await readyQuestion(lang, sarvamIsUp, [...trace]))
   },
 })
 
@@ -90,15 +90,18 @@ async function writeQuestion(said: string[], lang: LangCode, trace: TraceStep[])
   return null
 }
 
-// Written by us, so it is safe by hand. The count of things said moves it along, so a reader does not see the same one twice.
-async function safeQuestion(count: number, lang: LangCode, trace: TraceStep[]): Promise<string> {
-  const question = SAFE_QUESTIONS[(count + new Date().getMinutes()) % SAFE_QUESTIONS.length]
-  if (lang === 'en-IN') return question
+// Written by us, so it is safe by hand. Sarvam carries it into the reader's language when it can.
+async function readyQuestion(lang: LangCode, sarvamIsUp: boolean, trace: TraceStep[]): Promise<OwnReply> {
+  const ready = safeQuestion(lang)
+  trace.push(readyStep(ready.question))
+  if (ready.lang === lang || !sarvamIsUp) return { ...ready, ready: true, trace }
   try {
-    const { text, step } = await translateSpeech(question, 'en-IN', lang)
+    const { text, step } = await translateSpeech(ready.question, ready.lang, lang)
     trace.push(step)
-    return text
+    return { question: text, lang, ready: true, trace }
   } catch {
-    return question // better a safe question in English than none
+    return { ...ready, ready: true, trace } // better a question in English than none
   }
 }
+
+const tooLong = (ms: number) => new Promise<never>((_, fail) => setTimeout(() => fail(new Error('Writing a question took too long')), ms))

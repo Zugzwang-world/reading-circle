@@ -12,6 +12,7 @@ export const kabir: Book = {
   translator: "Rabindranath Tagore, with Evelyn Underhill",
   year: "1915",
   kind: "scripture",
+  part: true,
   language: "en-IN",
   hook: "A weaver sings about what is already near",
   blurb: "Short songs by Kabir, the weaver of Benares, in Rabindranath Tagore's English. The book has a hundred; the app holds four.",

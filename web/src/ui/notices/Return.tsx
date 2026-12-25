@@ -10,7 +10,7 @@ import type { Place } from '../../engine/notices'
 import { getReader, useReader } from '../../engine/store'
 import { showTrace } from '../../engine/trace'
 import { Bead, Knot, ThreadPath } from '../../thread'
-import { Button, Icon } from '../parts'
+import { AIVoice, Button, Icon } from '../parts'
 import { play } from '../sound'
 import { pulled } from './tangle'
 import { useSpokenText } from './useSpokenText'
@@ -117,7 +117,7 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
         {!taut ? (
           <motion.div key="slack" className="return-slack" exit={{ opacity: 0, transition: { duration: still ? 0 : 0.14 } }}>
             <h1 id="return-title" className="return-title">{when}</h1>
-            <p className="return-hint">{say('Your thread went slack in {book}. Pull it straight.', { book: book.title })}</p>
+            <p className="return-hint">{say('Your thread went slack in {book}. Pull it straight.', { book: say(book.title) })}</p>
             <motion.button
               type="button"
               className="return-handle"
@@ -152,13 +152,14 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
             <motion.div className="return-recap" variants={rise} aria-live="polite">
               {recap.state === 'loading' && <p className="return-wait"><Bead state="thinking" size={18} /> {say('Going back over what you read')}</p>}
               {recap.state === 'ready' && <p lang={lang} style={lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(lang).font}', var(--ui)` }}>{recap.text}</p>}
-              {recap.state === 'failed' && <p lang={book.language}>{lead || say('You had just opened {section}.', { section: section.title })}</p>}
+              {recap.state === 'failed' && <p lang={book.language}>{lead || say('You had just opened {section}.', { section: say(section.title) })}</p>}
             </motion.div>
             {recap.state === 'ready' && (
               <motion.div variants={rise}>
                 <button type="button" className="return-listen" onClick={() => (speaking ? voice.stop() : voice.speak(recap.text, lang))}>
                   <Icon name={speaking ? 'stop' : 'sound'} />
                   {voice.state === 'loading' ? say('Getting the voice') : speaking ? say('Stop') : voice.state === 'failed' ? say('The voice did not come. Try again') : say('Hear it')}
+                  <AIVoice on={voice.state === 'speaking'} />
                 </button>
               </motion.div>
             )}

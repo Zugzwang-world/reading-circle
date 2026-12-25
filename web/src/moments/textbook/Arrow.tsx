@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { TALL, WIDE, type Route } from './route'
 import type { Flow } from './scenes'
 
-const looks: Record<Exclude<Flow, 'split'>, string> = {
+export const looks: Record<Exclude<Flow, 'split'>, string> = {
   light: 'M-6 0H6', water: 'M-6 0C-2 -5 5 -5 5 0S-2 5 -6 0Z', carbon: 'M-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z',
   oxygen: 'M-6 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0ZM0 0a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0Z',
   energy: 'M-5 0L0 -4L5 0L0 4Z', sugar: 'M-4 -2.4L0 -4.6L4 -2.4V2.4L0 4.6L-4 2.4Z',

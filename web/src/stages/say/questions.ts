@@ -13,7 +13,7 @@ export function getQuestion(book: string, section: string, lang: LangCode): Prom
   if (waiting) return waiting
   const reply = api.question(book, section, lang).then((q) => {
     if (!q.question?.trim()) throw new Error('The question came back empty')
-    showTrace('Wrote a question about this section', q.trace)
+    showTrace(q.trace.some((s) => s.product === 'This app') ? 'Asked a question written ahead of time' : 'Wrote a question about this section', q.trace)
     return q
   })
   asked.set(key, reply)

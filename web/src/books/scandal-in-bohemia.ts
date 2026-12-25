@@ -10,6 +10,7 @@ export const scandalInBohemia: Book = {
   author: "Arthur Conan Doyle",
   year: "1891",
   kind: "novel",
+  part: true,
   language: "en-IN",
   hook: "A masked man is on the stairs",
   blurb: "An unsigned note says a masked visitor will call at a quarter to eight. The app holds the opening of the story, up to the moment he walks in.",
@@ -23,6 +24,7 @@ export const scandalInBohemia: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "The woman", minutes: 3,
+      ask: { question: "Why had Watson and Holmes not seen much of each other lately?", expected: "Watson had got married, and they had drifted apart.", proofLineId: "p2.l2" },
       moment: {
         steers: ["Irene Adler tells her side", "A letter comes from Odessa", "Watson walks past the old door"],
       },
@@ -52,6 +54,7 @@ export const scandalInBohemia: Book = {
     },
     {
       id: "s2", number: 2, title: "A light in Baker Street", minutes: 3,
+      ask: { question: "Standing in the street, how can Watson tell that Holmes is working on a case again?", expected: "He sees him pacing fast, with his head down and his hands clasped behind him.", proofLineId: "p1.l4" },
       moment: {
         steers: ["Holmes gets one thing wrong", "Mary Jane speaks up for herself", "Watson tries deducing Holmes"],
       },
@@ -98,6 +101,7 @@ export const scandalInBohemia: Book = {
     },
     {
       id: "s3", number: 3, title: "You see, but you do not observe", minutes: 2,
+      ask: { question: "How does Holmes know that Watson has been out in bad weather?", expected: "From cuts on his shoe, made by someone scraping off dried mud.", proofLineId: "p2.l2" },
       moment: {
         steers: ["Watson counts the stairs himself", "Holmes fails a test Watson sets", "The landlady has noticed more than both"],
       },
@@ -146,6 +150,7 @@ export const scandalInBohemia: Book = {
     },
     {
       id: "s4", number: 4, title: "The pink-tinted note", minutes: 3,
+      ask: { question: "How does Holmes work out that the writer of the note is German?", expected: "From the odd order of the words in one sentence.", proofLineId: "p13.l1" },
       moment: {
         steers: ["The visitor is early", "The note is a trap", "A second note arrives, signed"],
       },
@@ -208,6 +213,7 @@ export const scandalInBohemia: Book = {
     },
     {
       id: "s5", number: 5, title: "The masked visitor (the opening ends here)", minutes: 3,
+      ask: { question: "What does Holmes decide about the case when he sees the carriage?", expected: "That there is money in it.", proofLineId: "p2.l3" },
       moment: {
         steers: ["He takes off the mask at once", "Watson knows him from somewhere", "He asks Watson to leave the room"],
       },

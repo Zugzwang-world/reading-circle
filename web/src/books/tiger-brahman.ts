@@ -22,6 +22,7 @@ export const tigerBrahman: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "The tiger in the trap", minutes: 2,
+      ask: { question: "Why does the Brahman refuse to open the cage at first?", expected: "He thinks the tiger will eat him.", proofLineId: "p3.l1" },
       moment: {
         draw: { ask: "Draw the tiger the moment the cage door opens." },
       },
@@ -63,6 +64,7 @@ export const tigerBrahman: Book = {
     },
     {
       id: "s2", number: 2, title: "The muddled jackal", minutes: 2,
+      ask: { question: "Where does the jackal want to go before he gives a judgment?", expected: "To the place where it all happened.", proofLineId: "p4.l1" },
       moment: {
         draw: { ask: "Draw the jackal listening, with the story going in at one ear and out at the other." },
       },
@@ -99,6 +101,7 @@ export const tigerBrahman: Book = {
     },
     {
       id: "s3", number: 3, title: "Back in the cage", minutes: 2,
+      ask: { question: "What does the tiger do when he loses patience with the jackal?", expected: "He jumps into the cage to show him.", proofLineId: "p16.l1" },
       moment: {
         draw: { ask: "Draw who is in the cage now, and who is outside." },
       },

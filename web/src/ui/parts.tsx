@@ -13,6 +13,13 @@ export function Button({ tone = 'main', className = '', ...rest }: ButtonProps) 
   return <button {...rest} className={`kit-button kit-${tone} ${className}`} />
 }
 
+// Goes inside every button that plays a voice, so nobody takes it for a person. It fills in while the voice speaks.
+// named: also says whose voice it is, for a player that stays on the screen.
+export function AIVoice({ on = false, named = false }: { on?: boolean; named?: boolean }) {
+  const tag = <span className="kit-ai-voice" data-on={on || undefined}>{say('AI voice')}</span>
+  return named ? <span className="kit-ai-named">{tag} <span>{say('Bulbul, by Sarvam')}</span></span> : <> {tag}</>
+}
+
 export type IconName = keyof typeof icons
 // A faint line with stitches on top: it reads as a plain icon first, and as sewing up close.
 // filled: for something switched on, such as a saved bookmark.

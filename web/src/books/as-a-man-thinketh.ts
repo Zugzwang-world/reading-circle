@@ -9,6 +9,7 @@ export const asAManThinketh: Book = {
   author: "James Allen",
   year: "1903",
   kind: "selfhelp",
+  part: true,
   language: "en-IN",
   hook: "Your mind is a garden. What grows there?",
   blurb: "Four short pieces from a small book of 1903 about minding your own thoughts, with something to try after each. It says \"man\" throughout, as books did then. The full book has seven chapters.",
@@ -17,6 +18,7 @@ export const asAManThinketh: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "The garden", minutes: 2,
+      ask: { question: "What does Allen say happens to a mind that nobody looks after?", expected: "It still grows something, but what grows is weeds.", proofLineId: "p1.l2" },
       moment: {
         tries: [
           { id: "t1", text: "Write down one thought that kept coming back today.", lineId: "p1.l2" },
@@ -42,6 +44,7 @@ export const asAManThinketh: Book = {
     },
     {
       id: "s2", number: 2, title: "One purpose", minutes: 2,
+      ask: { question: "If you fail at your purpose again and again, what do you still gain?", expected: "Strength of character.", proofLineId: "p1.l6" },
       moment: {
         tries: [
           { id: "t1", text: "Say your one purpose for this month out loud, in one sentence.", lineId: "p1.l1" },
@@ -72,6 +75,7 @@ export const asAManThinketh: Book = {
     },
     {
       id: "s3", number: 3, title: "The dreamers", minutes: 2,
+      ask: { question: "What does Allen say every great achievement was at first?", expected: "A dream.", proofLineId: "p7.l1" },
       moment: {
         tries: [
           { id: "t1", text: "Tell one person about something you hope to do.", lineId: "p4.l1" },
@@ -114,6 +118,7 @@ export const asAManThinketh: Book = {
     },
     {
       id: "s4", number: 4, title: "Calm", minutes: 3,
+      ask: { question: "Why does a trader who stays calm do better business?", expected: "People prefer to deal with someone steady.", proofLineId: "p1.l3" },
       moment: {
         tries: [
           { id: "t1", text: "Wait three slow breaths before one reply tomorrow.", lineId: "p1.l1" },

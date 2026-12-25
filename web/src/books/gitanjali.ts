@@ -12,6 +12,7 @@ export const gitanjali: Book = {
   translator: "Rabindranath Tagore",
   year: "1912",
   kind: "scripture",
+  part: true,
   language: "en-IN",
   hook: "Where the mind is without fear",
   blurb: "Song offerings that Tagore put into English himself, with a few lines of his Bengali beside them. The book has a hundred and three; the app holds four.",

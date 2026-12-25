@@ -23,6 +23,7 @@ export const homeComing: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "The log", minutes: 2,
+      ask: { question: "What does Phatik tell the boys to do when his brother will not get off the log?", expected: "Roll the log with Makhan still on it.", proofLineId: "p4.l4" },
       moment: {
         steers: ["Phatik says sorry", "Makhan tells their mother", "A stranger steps off a boat"],
       },
@@ -69,6 +70,7 @@ export const homeComing: Book = {
     },
     {
       id: "s2", number: 2, title: "The stranger", minutes: 3,
+      ask: { question: "Who does the grey-haired stranger turn out to be?", expected: "The brother of Phatik's mother.", proofLineId: "p10.l2" },
       moment: {
         steers: ["Makhan owns up to the lie", "The uncle takes Phatik's side", "Phatik runs off to the barge"],
       },
@@ -129,6 +131,7 @@ export const homeComing: Book = {
     },
     {
       id: "s3", number: 3, title: "An uncle's offer", minutes: 2,
+      ask: { question: "What upsets Phatik's mother, even though she is relieved to see him go?", expected: "How eager he is to get away from home.", proofLineId: "p2.l4" },
       moment: {
         steers: ["Phatik writes to his mother", "One of the cousins wants a friend", "The aunt softens for a day"],
       },
@@ -166,6 +169,7 @@ export const homeComing: Book = {
     },
     {
       id: "s4", number: 4, title: "Fourteen", minutes: 2,
+      ask: { question: "Deep down, what does a boy of fourteen want most, according to the story?", expected: "To be noticed and loved.", proofLineId: "p2.l1" },
       moment: {
         steers: ["His aunt remembers being fourteen", "Phatik breaks something by helping", "Makhan sends the marbles back"],
       },
@@ -199,6 +203,7 @@ export const homeComing: Book = {
     },
     {
       id: "s5", number: 5, title: "No open country", minutes: 2,
+      ask: { question: "Who is on Phatik's mind most of all, day and night?", expected: "His mother.", proofLineId: "p1.l6" },
       moment: {
         steers: ["Phatik sets out for home tonight", "A kite lands on the terrace", "The teacher asks what is wrong"],
       },
@@ -230,6 +235,7 @@ export const homeComing: Book = {
     },
     {
       id: "s6", number: 6, title: "The lost lesson-book", minutes: 2,
+      ask: { question: "Where was Phatik going when he was picked up and brought back?", expected: "Home.", proofLineId: "p6.l1" },
       moment: {
         steers: ["The uncle promises to take him home", "A cousin finds the lost book", "The constable tells where he found him"],
       },
@@ -272,6 +278,7 @@ export const homeComing: Book = {
     },
     {
       id: "s7", number: 7, title: "The holidays", minutes: 2,
+      ask: { question: "What does Phatik tell his mother at the very end?", expected: "That the holidays have come.", proofLineId: "p10.l1" },
       moment: {
         steers: ["Makhan comes with the kite", "The fever breaks before dawn", "His mother tells it, years later"],
       },

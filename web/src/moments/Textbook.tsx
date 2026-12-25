@@ -1,6 +1,7 @@
 // "The page comes alive": the reader answered, and the section's own picture shows exactly what they missed.
-// Every thread in it is a line of the text; tapping one shows that line. Then one thread comes loose and they put it back.
-import { useMemo, useState } from 'react'
+// Every thread in it is a line of the text; tapping one shows that line. One thread can come loose for them to put back,
+// and where the picture has moving parts, the threads fall away and the reader runs it.
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { StageProps } from '../engine/stage-types'
 import type { AnswerRecord } from '../engine/types'
@@ -10,6 +11,8 @@ import { useReader } from '../engine/store'
 import { Bead } from '../thread'
 import { Button } from '../ui/parts'
 import { play } from '../ui/sound'
+import { Run } from './textbook/run/Run'
+import { toyFor } from './textbook/run/toys'
 import { StitchedMap } from './textbook/StitchedMap'
 import { sceneFor } from './textbook/scenes'
 import { useClearUp } from './textbook/useClearUp'
@@ -17,19 +20,26 @@ import './Textbook.css'
 import { say } from '../engine/words'
 
 const none: AnswerRecord[] = []
-type Step = 'look' | 'whole' | 'repair' | 'tied'
+type Step = 'look' | 'whole' | 'repair' | 'tied' | 'falling' | 'run'
 
 export default function Textbook({ book, section, lang, onDone }: StageProps) {
   const answers = useReader((s) => s.progress[book.id]?.[section.id]?.answers) ?? none
   const answer = answers[answers.length - 1]
   const map = section.moment?.map
   const scene = sceneFor(book.id, section.id)
+  const toy = toyFor(book.id, section.id)
   const still = !!useReducedMotion()
   const lines = useMemo(() => numberedLines(section), [section])
   const clearUp = useClearUp(book, section, answer, lang)
   const [step, setStep] = useState<Step>('look')
   const [open, setOpen] = useState<string | null>(null)
   const [said, setSaid] = useState<{ text: string; tries: number } | null>(null)
+  // The threads fall off the cloth first, and then the picture underneath begins to move.
+  useEffect(() => {
+    if (step !== 'falling') return
+    const wait = setTimeout(() => setStep('run'), still ? 0 : 650)
+    return () => clearTimeout(wait)
+  }, [step, still])
 
   if (!map) return (
     <div className="textbook textbook--bare"><p>{say('There is no picture for this section yet.')}</p><Button tone="main" onClick={onDone}>{say('Go on')}</Button></div>
@@ -44,7 +54,7 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
   const asking = clearUp.state === 'asking'
   // A thread that carries something is the clearer one to put back.
   const loose = map.arrows.find((a) => lit.includes(a.id) && scene.flows[a.id]) ?? map.arrows.find((a) => lit.includes(a.id)) ?? map.arrows[0]
-  const shown = asking ? [] : few ? theirs : step === 'repair' ? [...lit, ...all.filter((id) => !lit.includes(id))].filter((id) => id !== loose.id) : [...lit, ...all.filter((id) => !lit.includes(id))]
+  const shown = asking || step === 'falling' ? [] : few ? theirs : step === 'repair' ? [...lit, ...all.filter((id) => !lit.includes(id))].filter((id) => id !== loose.id) : [...lit, ...all.filter((id) => !lit.includes(id))]
   const label = (id: string) => map.boxes.find((b) => b.id === id)?.label ?? ''
   const lineOf = (lineId: string) => lines.find((l) => l.id === lineId)
   const opened = map.arrows.find((a) => a.id === open)
@@ -71,6 +81,12 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
       : say('{from} {verb} {to}? The text does not say that.', { from: label(from), verb: loose.verb, to: label(to) })
     setSaid({ text, tries })
   }
+
+  if (step === 'run' && toy) return (
+    <div className="textbook">
+      <Run book={book} section={section} lang={lang} toy={toy} still={still} theirs={theirs} note={note} onDone={onDone} onThreads={() => show('whole')} />
+    </div>
+  )
 
   return (
     <div className="textbook">
@@ -101,9 +117,10 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
           ) : !asking && <p className="textbook-help">{say('Every thread comes from one line of the text. Tap a thread to read it.')}</p>}
         </div>
         <div className="textbook-go">
-          {few && <Button tone="main" onClick={() => { play('weave'); show('whole') }}>{say('See the whole picture')}</Button>}
-          {!asking && !few && (step === 'look' || step === 'whole') && <Button tone="main" onClick={() => { play('tug'); show('repair') }}>{say('Try it by hand')}</Button>}
-          {step === 'tied' && <Button tone="main" onClick={onDone}>{say('Go on')}</Button>}
+          {toy && !asking && step !== 'repair' && <Button tone="main" onClick={() => { play('open'); show('falling') }}>{say('Now run it yourself')}</Button>}
+          {few && <Button tone={toy ? 'quiet' : 'main'} onClick={() => { play('weave'); show('whole') }}>{say('See the whole picture')}</Button>}
+          {!asking && !few && (step === 'look' || step === 'whole') && <Button tone={toy ? 'quiet' : 'main'} onClick={() => { play('tug'); show('repair') }}>{say('Try it by hand')}</Button>}
+          {step === 'tied' && <Button tone={toy ? 'quiet' : 'main'} onClick={onDone}>{say('Go on')}</Button>}
           {step !== 'tied' && <Button tone="quiet" onClick={onDone}>{step === 'repair' ? say('Leave it and go on') : say('Go on')}</Button>}
         </div>
       </div>

@@ -10,6 +10,7 @@ export const sultanasDream: Book = {
   author: "Rokeya Sakhawat Hossain",
   year: "1905",
   kind: "novel",
+  part: true,
   language: "en-IN",
   hook: "A country where the men stay indoors",
   blurb: "A woman dozes off in India and finds herself in Ladyland, where women run everything and the kitchen has no smoke. The app holds the opening, nearly half of the story.",
@@ -22,6 +23,7 @@ export const sultanasDream: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "A walk in the morning", minutes: 3,
+      ask: { question: "Why do the women in the street call the visitor mannish?", expected: "She is shy and timid, as men are there.", proofLineId: "p11.l1" },
       moment: {
         steers: ["Sultana takes off her veil", "She meets the one man out of doors", "Sister Sara asks about Calcutta"],
       },
@@ -95,6 +97,7 @@ export const sultanasDream: Book = {
     },
     {
       id: "s2", number: 2, title: "Where are the men?", minutes: 2,
+      ask: { question: "Where are all the men in this town?", expected: "Shut indoors.", proofLineId: "p14.l2" },
       moment: {
         steers: ["A man speaks up from indoors", "Sultana argues the other side", "The women hold a vote"],
       },
@@ -189,6 +192,7 @@ export const sultanasDream: Book = {
     },
     {
       id: "s3", number: 3, title: "A lion is stronger than a man", minutes: 2,
+      ask: { question: "Why, says Sultana, can the women of India not help being shut up?", expected: "Men are stronger than they are.", proofLineId: "p4.l1" },
       moment: {
         steers: ["Sultana wins the argument", "The frog climbs out of the well", "A letter home, never sent"],
       },
@@ -231,6 +235,7 @@ export const sultanasDream: Book = {
     },
     {
       id: "s4", number: 4, title: "Two hours of work", minutes: 2,
+      ask: { question: "How does Sister Sara say the officers waste their working day?", expected: "Smoking.", proofLineId: "p13.l2" },
       moment: {
         steers: ["Sultana spends a day in the laboratory", "A clerk from Calcutta visits", "The embroidery holds a message"],
       },
@@ -299,6 +304,7 @@ export const sultanasDream: Book = {
     },
     {
       id: "s5", number: 5, title: "A kitchen without smoke (the app stops halfway)", minutes: 3,
+      ask: { question: "What do the women of Ladyland cook with?", expected: "The heat of the sun.", proofLineId: "p4.l1" },
       moment: {
         steers: ["The men's army marches out", "The two universities join hands", "Sultana carries the sun-heat home"],
       },

@@ -3,7 +3,8 @@ import type { LangCode, MarkResult } from './types.js'
 
 // One step Sarvam did. Every reply carries its steps, so the app can show a reader exactly what happened.
 export type TraceStep = {
-  product: 'Sarvam 105B' | 'Sarvam Prism' | 'Saaras' | 'Bulbul' | 'Mayura' | 'Sarvam Translate' | 'EmbeddingGemma'
+  // 'This app' is a step no model did, such as using a question that was written ahead of time.
+  product: 'Sarvam 105B' | 'Sarvam Prism' | 'Saaras' | 'Bulbul' | 'Mayura' | 'Sarvam Translate' | 'EmbeddingGemma' | 'This app'
   model: string
   did: string // plain words: "Compared your answer with line 17"
   ms: number // measured, or 0 when the reply came from our cache
@@ -16,7 +17,8 @@ export type TraceStep = {
 export type Traced = { trace: TraceStep[] }
 
 // GET /api/question?book&section&lang
-export type QuestionReply = Traced & { question: string; expected: string; lineIds: string[] }
+// lang is there only when the question could not be put into the reader's language, and says which one it is in.
+export type QuestionReply = Traced & { question: string; expected: string; lineIds: string[]; lang?: LangCode }
 // POST /api/mark
 export type MarkRequest = { book: string; section: string; question: string; expected: string; lineIds: string[]; answer: string }
 export type MarkReply = Traced & { result: MarkResult; probabilities: Record<string, number> }
@@ -53,9 +55,14 @@ export type NextRequest = { finished: string; done: string[]; thoughts: string[]
 export type NextReply = Traced & { picks: { book: string; reason: string; score: number }[] }
 // POST /api/own: a question about a book the app does not hold, from the reader's own words only
 export type OwnRequest = { title: string; author: string; chapter: string; said: string[]; lang: LangCode }
-export type OwnReply = Traced & { question: string }
+// ready: written by us ahead of time, because Sarvam could not write one. lang: the language it is in.
+export type OwnReply = Traced & { question: string; lang: LangCode; ready?: boolean }
 // POST /api/discuss: talking a finished book over. Each reply sets the reader's words beside one exact line.
 export type DiscussRound = { words: string; say: string | null; ask: string | null; section: string; line: string }
 export type DiscussRequest = { book: string; lang: LangCode; said: { section: string; line?: string; text: string }[]; rounds: DiscussRound[]; words?: string }
 // said: which of the things they said it starts from. ask is null in the last reply. line is in the reader's language.
 export type DiscussReply = Traced & { said: number | null; say: string | null; ask: string | null; sectionId: string; lineId: string; line: string }
+// POST /api/handwriting?lang  (a photo as the body): the reader's own handwritten notes about their book
+// found: 'book' means it read like the book's own words, so nothing of it is sent back.
+export type VisionStep = Omit<TraceStep, 'product'> & { product: 'Sarvam Vision' }
+export type HandwritingReply = Traced & { found: 'notes' | 'nothing' | 'book'; lines: string[]; lang: LangCode; step: VisionStep }

@@ -22,7 +22,7 @@ type Round = { words: string; say: string; ask: string; line?: BookLine }
 type Candidate = { line: BookLine; say: string; ask: string | null; said: number | null }
 
 const SYSTEM = [
-  'You are a quiet reading companion. A reader has just finished a whole book, and the two of you are talking it over like two old friends.',
+  'You are a quiet reading companion. A reader has just read everything this app holds of a book, and the two of you are talking it over like two old friends.',
   'Write three different replies, each with a different line of the book. For each one:',
   'line_number: the numbered line that sits closest to what they said, from anywhere in the book.',
   'Keep what they said exact: what they used to think stays in the past, and a feeling they did not name is never guessed at.',

@@ -24,6 +24,7 @@ export const samiraLunchHindi: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "टिफ़िन का डिब्बा", minutes: 1,
+      ask: { question: "समीरा ने नूडल को किसके जैसा बताया था?", expected: "केंचुए जैसा।", proofLineId: "p1.l4" },
       paragraphs: [
         { id: "p1", lines: [
           { id: "p1.l1", text: "समीरा ने अपना टिफ़िन का डिब्बा खोलते ही मुँह बनाया, “उँह! भला पराँठे और बैंगन की सब्ज़ी भी कोई खाता है? मैं तो न खाऊँ।”" },
@@ -45,6 +46,7 @@ export const samiraLunchHindi: Book = {
     },
     {
       id: "s2", number: 2, title: "चींटियाँ, तितली और फूल", minutes: 2,
+      ask: { question: "तितलियाँ समीरा से क्या पीने को कहती हैं?", expected: "फूलों का रस।", proofLineId: "p7.l4" },
       paragraphs: [
         { id: "p4", lines: [
           { id: "p4.l1", text: "दीवार के साथ-साथ चींटियों की फ़ौज चली जा रही थी।" },
@@ -77,6 +79,7 @@ export const samiraLunchHindi: Book = {
     },
     {
       id: "s3", number: 3, title: "चिड़ियों की सलाह", minutes: 2,
+      ask: { question: "कौवे ने समीरा के लिए नीचे क्या फेंका?", expected: "आधा खाया हुआ चूहा।", proofLineId: "p10.l2" },
       paragraphs: [
         { id: "p9", lines: [
           { id: "p9.l1", text: "उस पर एक कौवा बैठा था।" },
@@ -111,6 +114,7 @@ export const samiraLunchHindi: Book = {
     },
     {
       id: "s4", number: 4, title: "फाटक पर गाय", minutes: 1,
+      ask: { question: "गाय के हिसाब से घास कब बहुत मीठी होती है?", expected: "बारिश के बाद।", proofLineId: "p15.l1" },
       paragraphs: [
         { id: "p14", lines: [
           { id: "p14.l1", text: "फाटक के बाहर एक गाय आराम से चारा चर रही थी।" },

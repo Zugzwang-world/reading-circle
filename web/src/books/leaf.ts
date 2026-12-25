@@ -17,6 +17,7 @@ export const leaf: Book = {
   sections: [
     {
       id: 's1', number: 1, title: 'What a leaf needs', minutes: 1,
+      ask: { question: "How does carbon dioxide get into a leaf?", expected: "Through tiny openings called stomata.", proofLineId: "p2.l2" },
       paragraphs: [
         { id: 'p1', lines: [
           { id: 'p1.l1', text: 'Plants, algae and some bacteria make their own food by photosynthesis.' },
@@ -70,6 +71,7 @@ export const leaf: Book = {
     },
     {
       id: 's2', number: 2, title: 'Two stages that need each other', minutes: 1,
+      ask: { question: "Where does the oxygen a plant gives off come from?", expected: "From water.", proofLineId: "p2.l3" },
       paragraphs: [
         { id: 'p1', lines: [
           { id: 'p1.l1', text: 'Photosynthesis happens inside the chloroplasts, in two stages.' },
@@ -120,6 +122,7 @@ export const leaf: Book = {
     },
     {
       id: 's3', number: 3, title: 'Where the sugar and the oxygen go', minutes: 1,
+      ask: { question: "What does a plant store some of its sugar as?", expected: "Starch.", proofLineId: "p2.l1" },
       paragraphs: [
         { id: 'p1', lines: [
           { id: 'p1.l1', text: 'Photosynthesis leaves the plant with two things: sugar, which it keeps, and oxygen, most of which it lets go.' },

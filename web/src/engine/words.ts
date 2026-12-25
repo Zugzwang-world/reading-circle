@@ -2,16 +2,33 @@
 // so anything nobody has translated yet stays in English and nothing can show a blank.
 // In a component: say('Listen'), or say('Line {n}', { n: 4 }) where {n} is a place to fill.
 // To add a language: copy words/hi.ts, translate the right-hand side, and add it to the table below.
-import { Fragment, createElement } from 'react'
+import { Fragment, createElement, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { getReader } from './store'
+import { getReader, useReader } from './store'
 import type { LangCode } from './types'
 import { hindi } from './words/hi'
 
 export type Words = Record<string, string>
 const translated: Partial<Record<LangCode, Words>> = { 'hi-IN': hindi }
 
-const find = (english: string) => translated[getReader().lang]?.[english] || english
+// The books' titles, first lines and verses are a large table of their own, fetched only when its language is chosen.
+const fetchBookWords: Partial<Record<LangCode, () => Promise<Words>>> = {
+  'hi-IN': () => import('./words/books-hi').then((file) => file.booksHindi),
+}
+const bookWords: Partial<Record<LangCode, Words>> = {}
+
+/** App.tsx calls this, so every screen is drawn again when the table arrives. Until then the books' words are in English. */
+export function useBookWords(): Words | undefined {
+  const lang = useReader((s) => s.lang)
+  const [, arrived] = useState(0)
+  useEffect(() => {
+    if (bookWords[lang]) return
+    fetchBookWords[lang]?.().then((words) => { bookWords[lang] = words; arrived((n) => n + 1) }, () => {})
+  }, [lang])
+  return bookWords[lang]
+}
+
+const find = (english: string) => translated[getReader().lang]?.[english] || bookWords[getReader().lang]?.[english] || english
 
 export const say = (english: string, fill: Record<string, string | number> = {}): string =>
   find(english).replace(/\{(\w+)\}/g, (place, name: string) => String(fill[name] ?? place))
@@ -25,3 +42,6 @@ export const wordsLang = (): LangCode => (translated[getReader().lang] ? getRead
 
 export const dayInWords = (at: number, how: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }) =>
   new Date(at).toLocaleDateString(wordsLang(), how)
+
+/** The language a book's title or first line is drawn in: the reader's when we have it in theirs, otherwise the book's own. */
+export const drawnIn = (words: string, own: LangCode): LangCode => (find(words) === words ? own : wordsLang())

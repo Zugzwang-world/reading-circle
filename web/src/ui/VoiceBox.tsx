@@ -31,7 +31,7 @@ function micTrouble(err: unknown): string {
   if (name === 'NotAllowedError' || name === 'SecurityError')
     return say('The microphone is turned off for this page. You can allow it in your browser settings, or type here.')
   if (name === 'NotFoundError' || name === 'OverconstrainedError') return say('No microphone was found on this device. You can type here.')
-  if (name === 'NotReadableError') return say('Another app is using the microphone. Close it and try again, or type here.')
+  if (name === 'NotReadableError') return say('The microphone would not open. If another app is using it, close that and try again, or type here.')
   return say('The microphone did not start. You can type here.')
 }
 

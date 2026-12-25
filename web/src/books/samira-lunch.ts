@@ -22,6 +22,7 @@ export const samiraLunch: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "The tiffin box", minutes: 1,
+      ask: { question: "What did Samira say the noodles looked like?", expected: "Worms.", proofLineId: "p1.l3" },
       moment: {
         draw: { ask: "Draw a lunch box Samira would be happy to open. What is inside?" },
       },
@@ -46,6 +47,7 @@ export const samiraLunch: Book = {
     },
     {
       id: "s2", number: 2, title: "Ants, a butterfly and a flower", minutes: 2,
+      ask: { question: "What did the ants offer Samira to eat?", expected: "The wing of a cockroach.", proofLineId: "p5.l2" },
       moment: {
         draw: { ask: "Draw one more animal in the garden, holding the lunch it would offer Samira." },
       },
@@ -78,6 +80,7 @@ export const samiraLunch: Book = {
     },
     {
       id: "s3", number: 3, title: "Birds with big ideas", minutes: 2,
+      ask: { question: "What did Samira say chewing the barley was like?", expected: "Eating pebbles.", proofLineId: "p12.l4" },
       moment: {
         draw: { ask: "Pick the crow or a sparrow, and draw the best lunch in the world for that bird." },
       },
@@ -108,6 +111,7 @@ export const samiraLunch: Book = {
     },
     {
       id: "s4", number: 4, title: "The cow at the gate", minutes: 1,
+      ask: { question: "What did Samira do when she got back to her classroom?", expected: "She ate up her parathas and brinjal curry.", proofLineId: "p17.l2" },
       moment: {
         draw: { ask: "The cow is coming to your home for lunch. Draw what you put on its plate." },
       },

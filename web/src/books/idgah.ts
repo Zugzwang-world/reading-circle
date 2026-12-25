@@ -10,6 +10,7 @@ export const idgah: Book = {
   author: "Premchand",
   year: "1933",
   kind: "language",
+  part: true,
   language: "hi-IN",
   hook: "Three paise in his pocket, and a whole fair",
   blurb: "ईदगाह, in Premchand's own Hindi. It is Eid morning, and little Hamid sets out for the fair with the other boys. The app holds the opening, up to the edge of the city.",
@@ -22,6 +23,7 @@ export const idgah: Book = {
   sections: [
     {
       id: "s1", number: 1, title: "ईद की सुबह", minutes: 2,
+      ask: { question: "गाँव में सब लोग कहाँ जाने की तैयारी कर रहे हैं?", expected: "ईदगाह।", proofLineId: "p1.l6" },
       paragraphs: [
         { id: "p1", lines: [
           { id: "p1.l1", text: "रमजान के पूरे तीस रोजों के बाद आज ईद आयी है।" },
@@ -59,6 +61,7 @@ export const idgah: Book = {
     },
     {
       id: "s2", number: 2, title: "हामिद", minutes: 2,
+      ask: { question: "हामिद के हिसाब से उसके अब्बाजान क्या करने गये हैं?", expected: "रुपये कमाने।", proofLineId: "p1.l7" },
       paragraphs: [
         { id: "p1", lines: [
           { id: "p1.l1", text: "और सबसे ज्यादा प्रसन्न है हामिद।" },
@@ -92,6 +95,7 @@ export const idgah: Book = {
     },
     {
       id: "s3", number: 3, title: "तीन पैसे", minutes: 2,
+      ask: { question: "अमीना हामिद के साथ मेले क्यों नहीं जा सकती?", expected: "उसे घर पर सेवैयाँ पकानी हैं।", proofLineId: "p1.l11" },
       paragraphs: [
         { id: "p1", lines: [
           { id: "p1.l1", text: "अमीना का दिल कचोट रहा है।" },
@@ -146,6 +150,7 @@ export const idgah: Book = {
     },
     {
       id: "s4", number: 4, title: "जिन्नात के रुपये (कहानी की शुरुआत यहीं तक)", minutes: 2,
+      ask: { question: "सुना है कि रात को बची हुई मिठाइयाँ कौन खरीद ले जाता है?", expected: "जिन्नात।", proofLineId: "p6.l6" },
       paragraphs: [
         { id: "p1", lines: [
           { id: "p1.l1", text: "बड़ी-बड़ी इमारतें आने लगीं।" },

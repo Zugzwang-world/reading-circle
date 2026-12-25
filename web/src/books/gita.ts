@@ -14,9 +14,10 @@ export const gita: Book = {
   translator: "Kashinath Trimbak Telang",
   year: "1882",
   kind: "scripture",
+  part: true,
   language: "en-IN",
-  hook: "An archer lowers his bow and asks why",
-  blurb: "Before a battle, Arjuna asks Krishna what he should do. The app holds five short passages, with what readers from Shankara to Gandhi said about them. In the first three his name is spelled Arguna, as in 1882.",
+  hook: "The bow slips from an archer's hand",
+  blurb: "Before a battle, Arjuna asks Krishna what he should do. The app holds five short passages, with what readers from Shankara to Gandhi said about them. In some of them his name is spelled Arguna, as in 1882.",
   credit: { text: "From The Bhagavadgîtâ, translated by K. T. Telang (Sacred Books of the East, volume 8, 1882). Sections 4 and 5 from the Internet Archive scan.", source: "Wikisource", url: "https://en.wikisource.org/wiki/Sacred_Books_of_the_East/Volume_8/1882/Bhagavadgîtâ_Translation", licence: "Public domain" },
   names: ["Krishna", "Arjuna", "Arguna", "Kunti", "Bharata", "Pritha", "Vedas", "Bhagavad Gita", "Shankara", "Gandhi", "Gandiva", "Keshava", "Govinda", "Madhu", "Brahman"],
   characters: [
@@ -25,7 +26,34 @@ export const gita: Book = {
   ],
   sections: [
     {
-      id: "s1", number: 1, title: "The work and its fruit", minutes: 2,
+      id: "s1", number: 1, title: "The bow slips", minutes: 2,
+      moment: {
+        verse: { ref: "1.28 to 1.30", original: ["दृष्ट्वेमं स्वजनं कृष्ण युयुत्सुं समुपस्थितम् ॥", "सीदन्ति मम गात्राणि मुखं च परिशुष्यति ।", "वेपथुश्च शरीरे मे रोमहर्षश्च जायते ॥", "गाण्डीवं स्रंसते हस्तात्त्वक्चैव परिदह्यते ।", "न च शक्नोम्यवस्थातुं भ्रमतीव च मे मनः ॥"], phrases: [{ id: "f1", text: "Arjuna said: Seeing these kinsmen, O Krishna!" }, { id: "f2", text: "standing (here) desirous to engage in battle," }, { id: "f3", text: "my limbs droop down; my mouth is quite dried up;" }, { id: "f4", text: "a tremor comes on my body; and my hairs stand on end;" }, { id: "f5", text: "the Gandiva (bow) slips from my hand;" }, { id: "f6", text: "my skin burns intensely." }, { id: "f7", text: "I am unable, too, to stand up;" }, { id: "f8", text: "my mind whirls round, as it were; O Keshava!" }], lineIds: ["p2.l1", "p2.l2"], ask: "When did you last freeze at something you had prepared for all along?" },
+        views: [
+          { id: "1.28-judge", who: "William Q. Judge", when: "1887", sortYear: 1887, text: "Who is the sufferer from this despondency? It is our false personality [...] as distinguished from Krishna, the higher self, which is oppressed by the immediate resistance offered by all the lower part of our nature", form: "quote", leansOn: ["f3", "f8"], source: { name: "Notes on the Bhagavad-Gita, chapter 1 (first printed in his magazine The Path)", url: "https://archive.org/details/notesonbhagavad00judggoog" } },
+          { id: "1.28-vivekananda", who: "Swami Vivekananda", when: "1900", sortYear: 1900, text: "He has become like an animal, like a baby, just letting his heart carry away his brain, making a fool of himself and trying to cover his weakness with the flowery names of \"love\" and so on.", form: "quote", leansOn: ["f1"], source: { name: "The Gita II, lecture in San Francisco, 28 May 1900 (Complete Works, volume 1)", url: "https://en.wikisource.org/wiki/The_Complete_Works_of_Swami_Vivekananda/Volume_1/Lectures_And_Discourses/The_Gita_II" } },
+          { id: "1.28-besant", who: "Annie Besant", when: "1906", sortYear: 1906, text: "Nay, with true prevision, he saw the heavy burden of misery awaiting conqueror as well as conquered, the shadow of the coming day, when in the empty court, he would seek in vain for the faces of his beloved kinsmen, the playfellows of the dear childish days", form: "quote", leansOn: ["f1"], source: { name: "Hints on the Study of the Bhagavad-Gita (lectures of December 1905)", url: "https://archive.org/details/dli.ministry.13963" } },
+          { id: "1.28-aurobindo", who: "Sri Aurobindo", when: "1922", sortYear: 1922, text: "It is the sensational, emotional and moral revolt of the man hitherto satisfied with action and its current standards who finds himself cast by them into a hideous chaos where they are in violent conflict with each other and with themselves and there is no moral standing-ground left", form: "quote", leansOn: ["f7", "f8"], source: { name: "Essays on the Gita, First Series, 'The Human Disciple' (first printed in Arya, 1916-1918)", url: "https://archive.org/details/in.ernet.dli.2015.505708" } },
+          { id: "1.28-vinoba", who: "Vinoba Bhave", when: "1932", sortYear: 1932, text: "Vinoba says Arjuna had not turned against violence. These were his own people, and attachment clouded his sense of duty. He compares him to a judge who doubts the death sentence only when his own son stands in the dock.", form: "summary", leansOn: ["f1"], source: { name: "Talks on the Gita, talk 1", url: "https://www.mkgandhi.org/talksongita/chap01.php" } },
+        ],
+      },
+      paragraphs: [
+        { id: "p1", lines: [
+          { id: "p1.l1", text: "There the son of Pritha saw in both armies, fathers and grandfathers, preceptors, maternal uncles, brothers, sons, grandsons, companions, fathers-in-law, as well as friends." },
+          { id: "p1.l2", text: "And seeing all those kinsmen standing (there), the son of Kunti was overcome by excessive pity, and spake thus despondingly." },
+        ] },
+        { id: "p2", lines: [
+          { id: "p2.l1", text: "Arjuna said: Seeing these kinsmen, O Krishna! standing (here) desirous to engage in battle, my limbs droop down; my mouth is quite dried up; a tremor comes on my body; and my hairs stand on end; the Gandiva (bow) slips from my hand; my skin burns intensely." },
+          { id: "p2.l2", text: "I am unable, too, to stand up; my mind whirls round, as it were; O Keshava!" },
+          { id: "p2.l3", text: "I see adverse omens; and I do not perceive any good (to accrue) after killing (my) kinsmen in the battle." },
+          { id: "p2.l4", text: "I do not wish for victory, O Krishna! nor sovereignty, nor pleasures: what is sovereignty to us, O Govinda! what enjoyments, and even life?" },
+          { id: "p2.l5", text: "Even those, for whose sake we desire sovereignty, enjoyments, and pleasures, are standing here for battle, abandoning life and wealth—preceptors, fathers, sons as well as grandfathers, maternal uncles, fathers-in-law, grandsons, brothers-in-law, as also (other) relatives." },
+          { id: "p2.l6", text: "These I do not wish to kill, though they kill (me), O destroyer of Madhu! even for the sake of sovereignty over the three worlds, how much less then for this earth (alone)?" },
+        ] },
+      ],
+    },
+    {
+      id: "s2", number: 2, title: "The work and its fruit", minutes: 2,
       moment: {
         verse: { ref: "2.47", original: ["कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।", "मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥"], phrases: [{ id: "f1", text: "Your business is" }, { id: "f2", text: "with action alone;" }, { id: "f3", text: "not by any means with fruit." }, { id: "f4", text: "Let not the fruit of action" }, { id: "f5", text: "be your motive (to action)." }, { id: "f6", text: "Let not your attachment" }, { id: "f7", text: "be (fixed) on inaction." }], lineIds: ["p1.l6", "p1.l7", "p1.l8"], ask: "What are you working at now whose result is not in your hands?" },
         views: [
@@ -52,7 +80,7 @@ export const gita: Book = {
       ],
     },
     {
-      id: "s2", number: 2, title: "How a mind comes undone", minutes: 2,
+      id: "s3", number: 3, title: "How a mind comes undone", minutes: 2,
       moment: {
         verse: { ref: "2.62 and 2.63", original: ["ध्यायतो विषयान्पुंसः सङ्गस्तेषूपजायते ।", "सङ्गात्संजायते कामः कामात्क्रोधोऽभिजायते ॥", "क्रोधाद्भवति संमोहः संमोहात्स्मृतिविभ्रमः ।", "स्मृतिभ्रंशाद्बुद्धिनाशो बुद्धिनाशात्प्रणश्यति ॥"], phrases: [{ id: "f1", text: "The man who ponders over objects of sense" }, { id: "f2", text: "forms an attachment to them;" }, { id: "f3", text: "from (that) attachment is produced desire;" }, { id: "f4", text: "and from desire anger is produced;" }, { id: "f5", text: "from anger results want of discrimination;" }, { id: "f6", text: "from want of discrimination, confusion of the memory;" }, { id: "f7", text: "from confusion of the memory, loss of reason;" }, { id: "f8", text: "and in consequence of loss of reason" }, { id: "f9", text: "he is utterly ruined." }], lineIds: ["p1.l8"], ask: "Where in this chain have you once caught yourself?" },
         views: [
@@ -81,63 +109,7 @@ export const gita: Book = {
       ],
     },
     {
-      id: "s3", number: 3, title: "Then act as you like", minutes: 1,
-      moment: {
-        verse: { ref: "18.63", original: ["इति ते ज्ञानमाख्यातं गुह्याद्‌गुह्यतरं मया ।", "विमृश्यैतदशेषेण यथेच्छसि तथा कुरु ॥"], phrases: [{ id: "f1", text: "Thus have I declared to you" }, { id: "f2", text: "the knowledge" }, { id: "f3", text: "more mysterious than any mystery." }, { id: "f4", text: "Ponder over it thoroughly," }, { id: "f5", text: "and then act as you like." }], lineIds: ["p1.l10", "p1.l11"], ask: "When did someone tell you all they knew, and then leave the choice to you?" },
-        views: [
-          { id: "18.63-shankara", who: "Shankara", when: "8th century", sortYear: 800, text: "Shankara says what must be thought over is the whole teaching, everything taught so far. Three verses later he argues that it leads to one place: letting go of all works, because only knowledge of the Self brings the highest good.", form: "summary", leansOn: ["f2", "f4"], source: { name: "Commentary on the Gita, translated by A. Mahadeva Sastri (Mysore, 1901)", url: "https://archive.org/details/bhagavadgitawith00maharich" } },
-          { id: "18.63-ramanuja", who: "Ramanuja", when: "11th to 12th century", sortYear: 1100, text: "Examine them all well and then act as may harmonize with thy wish; i.e., use thy choice and elect any of them, Karma-Yoga, Jnana-Yoga or Bhakti-Yoga.", form: "quote", leansOn: ["f4", "f5"], source: { name: "Commentary on the Gita, translated by A. Govindacharya (Madras, 1898)", url: "https://archive.org/details/gita-bhasya" } },
-          { id: "18.63-tilak", who: "Bal Gangadhar Tilak", when: "1915", sortYear: 1915, text: "Tilak says the meaning of these words is very deep. They fit someone who has already understood. Once the mind is even and free of wrong desire, whatever that person freely chooses will be right. After understanding, he stresses, and not before.", form: "summary", leansOn: ["f4", "f5"], source: { name: "Gita Rahasya (Marathi, 1915), read in B. S. Sukthankar's English translation (Poona, 1936)", url: "https://jainqq.org/pagetext/Bhagvad_Gita_Rahasya_or_Karmayoga_Shastra_VOL_02/011090/635" } },
-          { id: "18.63-aurobindo", who: "Sri Aurobindo", when: "1928", sortYear: 1928, text: "...our freedom only a shadow, suggestion or glimpse while we are ignorant, but when we know him and ourselves a prolongation and effective channel of his immortal freedom.", form: "quote", leansOn: ["f5"], source: { name: "Essays on the Gita, Second Series, \"The Supreme Secret\"", url: "https://search.motherandsriaurobindo.in/_StaticContent/SriAurobindoAshram/-09%20E-Library/-01%20Works%20of%20Sri%20Aurobindo/-01%20English/-03_CWSA/-19_Essays%20On%20The%20Gita/-46_The%20Supreme%20Secret.htm" } },
-          { id: "18.63-vinoba", who: "Vinoba Bhave", when: "1932", sortYear: 1932, text: "Vinoba says Arjuna is given complete freedom here, and calls this unique to the Gita. Then, out of compassion, the Lord takes it back and asks Arjuna to give up his own will. For Vinoba, the fullest freedom is feeling you need none.", form: "summary", leansOn: ["f5"], source: { name: "Talks on the Gita, chapter 18, section 108", url: "https://mkgandhi.org/talksongita/chap18.php" } },
-          { id: "18.63-purohit", who: "Shri Purohit Swami", when: "1935", sortYear: 1935, text: "Having thought over it, thou art free to act as thou wilt.", form: "quote", leansOn: ["f4", "f5"], source: { name: "The Geeta: The Gospel of the Lord Shri Krishna (London, 1935)", url: "https://archive.org/details/dli.ministry.13364" } },
-        ],
-      },
-      paragraphs: [
-        { id: "p1", lines: [
-          { id: "p1.l1", text: "Even performing all actions, always depending on me, he, through my favour, obtains the imperishable and eternal seat." },
-          { id: "p1.l2", text: "Dedicating in thought all actions to me, be constantly given up to me, (placing) your thoughts on me, through recourse to mental abstraction." },
-          { id: "p1.l3", text: "(Placing) your thoughts on me, you will cross over all difficulties by my favour." },
-          { id: "p1.l4", text: "But if you will not listen through egotism, you will be ruined." },
-          { id: "p1.l5", text: "If entertaining egotism, you think that you may not fight, vain, indeed, is that resolution of yours." },
-          { id: "p1.l6", text: "Nature will constrain you." },
-          { id: "p1.l7", text: "That, O son of Kuntî! which through delusion you do not wish to do, you will do involuntarily, tied down by your own duty, flowing from your nature." },
-          { id: "p1.l8", text: "The lord, O Arguna! is seated in the region of the heart of all beings, turning round all beings (as though) mounted on a machine, by his delusion." },
-          { id: "p1.l9", text: "With him, O descendant of Bharata! seek shelter in every way; by his favour you will obtain the highest tranquillity, the eternal seat." },
-          { id: "p1.l10", text: "Thus have I declared to you the knowledge more mysterious than any mystery." },
-          { id: "p1.l11", text: "Ponder over it thoroughly, and then act as you like." },
-        ] },
-      ],
-    },
-    {
-      id: "s4", number: 4, title: "Back at the start: the bow slips", minutes: 2,
-      moment: {
-        verse: { ref: "1.28 to 1.30", original: ["दृष्ट्वेमं स्वजनं कृष्ण युयुत्सुं समुपस्थितम् ॥", "सीदन्ति मम गात्राणि मुखं च परिशुष्यति ।", "वेपथुश्च शरीरे मे रोमहर्षश्च जायते ॥", "गाण्डीवं स्रंसते हस्तात्त्वक्चैव परिदह्यते ।", "न च शक्नोम्यवस्थातुं भ्रमतीव च मे मनः ॥"], phrases: [{ id: "f1", text: "Arjuna said: Seeing these kinsmen, O Krishna!" }, { id: "f2", text: "standing (here) desirous to engage in battle," }, { id: "f3", text: "my limbs droop down; my mouth is quite dried up;" }, { id: "f4", text: "a tremor comes on my body; and my hairs stand on end;" }, { id: "f5", text: "the Gandiva (bow) slips from my hand;" }, { id: "f6", text: "my skin burns intensely." }, { id: "f7", text: "I am unable, too, to stand up;" }, { id: "f8", text: "my mind whirls round, as it were; O Keshava!" }], lineIds: ["p2.l1", "p2.l2"], ask: "When did you last freeze at something you had prepared for all along?" },
-        views: [
-          { id: "1.28-judge", who: "William Q. Judge", when: "1887", sortYear: 1887, text: "Who is the sufferer from this despondency? It is our false personality [...] as distinguished from Krishna, the higher self, which is oppressed by the immediate resistance offered by all the lower part of our nature", form: "quote", leansOn: ["f3", "f8"], source: { name: "Notes on the Bhagavad-Gita, chapter 1 (first printed in his magazine The Path)", url: "https://archive.org/details/notesonbhagavad00judggoog" } },
-          { id: "1.28-vivekananda", who: "Swami Vivekananda", when: "1900", sortYear: 1900, text: "He has become like an animal, like a baby, just letting his heart carry away his brain, making a fool of himself and trying to cover his weakness with the flowery names of \"love\" and so on.", form: "quote", leansOn: ["f1"], source: { name: "The Gita II, lecture in San Francisco, 28 May 1900 (Complete Works, volume 1)", url: "https://en.wikisource.org/wiki/The_Complete_Works_of_Swami_Vivekananda/Volume_1/Lectures_And_Discourses/The_Gita_II" } },
-          { id: "1.28-besant", who: "Annie Besant", when: "1906", sortYear: 1906, text: "Nay, with true prevision, he saw the heavy burden of misery awaiting conqueror as well as conquered, the shadow of the coming day, when in the empty court, he would seek in vain for the faces of his beloved kinsmen, the playfellows of the dear childish days", form: "quote", leansOn: ["f1"], source: { name: "Hints on the Study of the Bhagavad-Gita (lectures of December 1905)", url: "https://archive.org/details/dli.ministry.13963" } },
-          { id: "1.28-aurobindo", who: "Sri Aurobindo", when: "1922", sortYear: 1922, text: "It is the sensational, emotional and moral revolt of the man hitherto satisfied with action and its current standards who finds himself cast by them into a hideous chaos where they are in violent conflict with each other and with themselves and there is no moral standing-ground left", form: "quote", leansOn: ["f7", "f8"], source: { name: "Essays on the Gita, First Series, 'The Human Disciple' (first printed in Arya, 1916-1918)", url: "https://archive.org/details/in.ernet.dli.2015.505708" } },
-          { id: "1.28-vinoba", who: "Vinoba Bhave", when: "1932", sortYear: 1932, text: "Vinoba says Arjuna had not turned against violence. These were his own people, and attachment clouded his sense of duty. He compares him to a judge who doubts the death sentence only when his own son stands in the dock.", form: "summary", leansOn: ["f1"], source: { name: "Talks on the Gita, talk 1", url: "https://www.mkgandhi.org/talksongita/chap01.php" } },
-        ],
-      },
-      paragraphs: [
-        { id: "p1", lines: [
-          { id: "p1.l1", text: "There the son of Pritha saw in both armies, fathers and grandfathers, preceptors, maternal uncles, brothers, sons, grandsons, companions, fathers-in-law, as well as friends." },
-          { id: "p1.l2", text: "And seeing all those kinsmen standing (there), the son of Kunti was overcome by excessive pity, and spake thus despondingly." },
-        ] },
-        { id: "p2", lines: [
-          { id: "p2.l1", text: "Arjuna said: Seeing these kinsmen, O Krishna! standing (here) desirous to engage in battle, my limbs droop down; my mouth is quite dried up; a tremor comes on my body; and my hairs stand on end; the Gandiva (bow) slips from my hand; my skin burns intensely." },
-          { id: "p2.l2", text: "I am unable, too, to stand up; my mind whirls round, as it were; O Keshava!" },
-          { id: "p2.l3", text: "I see adverse omens; and I do not perceive any good (to accrue) after killing (my) kinsmen in the battle." },
-          { id: "p2.l4", text: "I do not wish for victory, O Krishna! nor sovereignty, nor pleasures: what is sovereignty to us, O Govinda! what enjoyments, and even life?" },
-          { id: "p2.l5", text: "Even those, for whose sake we desire sovereignty, enjoyments, and pleasures, are standing here for battle, abandoning life and wealth—preceptors, fathers, sons as well as grandfathers, maternal uncles, fathers-in-law, grandsons, brothers-in-law, as also (other) relatives." },
-          { id: "p2.l6", text: "These I do not wish to kill, though they kill (me), O destroyer of Madhu! even for the sake of sovereignty over the three worlds, how much less then for this earth (alone)?" },
-        ] },
-      ],
-    },
-    {
-      id: "s5", number: 5, title: "A mind like the wind", minutes: 2,
+      id: "s4", number: 4, title: "A mind like the wind", minutes: 2,
       moment: {
         verse: { ref: "6.34 and 6.35", original: ["चञ्चलं हि मनः कृष्ण प्रमाथि बलवद्‌दृढम् ।", "तस्याहं निग्रहं मन्ये वायोरिव सुदुष्करम् ॥", "असंशयं महाबाहो मनो दुर्निग्रहं चलम् ।", "अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते ॥"], phrases: [{ id: "f1", text: "For, O Krishna! the mind is fickle," }, { id: "f2", text: "boisterous, strong, and obstinate;" }, { id: "f3", text: "and I think that to restrain it" }, { id: "f4", text: "is as difficult as (to restrain) the wind." }, { id: "f5", text: "The Deity said: Doubtless, O you of mighty arms!" }, { id: "f6", text: "the mind is difficult to restrain, and fickle." }, { id: "f7", text: "Still, O son of Kunti! it may be restrained" }, { id: "f8", text: "by constant practice" }, { id: "f9", text: "and by indifference (to worldly objects)." }], lineIds: ["p1.l3", "p2.l1", "p2.l2"], ask: "What pulls your mind away fastest, and what brings it back?" },
         views: [
@@ -168,6 +140,35 @@ export const gita: Book = {
         ] },
         { id: "p4", lines: [
           { id: "p4.l1", text: "The Deity said: O son of Pritha! neither in this world nor the next, is ruin for him; for, O dear friend! none who performs good (deeds) comes to an evil end." },
+        ] },
+      ],
+    },
+    {
+      id: "s5", number: 5, title: "Then act as you like", minutes: 1,
+      moment: {
+        verse: { ref: "18.63", original: ["इति ते ज्ञानमाख्यातं गुह्याद्‌गुह्यतरं मया ।", "विमृश्यैतदशेषेण यथेच्छसि तथा कुरु ॥"], phrases: [{ id: "f1", text: "Thus have I declared to you" }, { id: "f2", text: "the knowledge" }, { id: "f3", text: "more mysterious than any mystery." }, { id: "f4", text: "Ponder over it thoroughly," }, { id: "f5", text: "and then act as you like." }], lineIds: ["p1.l10", "p1.l11"], ask: "When did someone tell you all they knew, and then leave the choice to you?" },
+        views: [
+          { id: "18.63-shankara", who: "Shankara", when: "8th century", sortYear: 800, text: "Shankara says what must be thought over is the whole teaching, everything taught so far. Three verses later he argues that it leads to one place: letting go of all works, because only knowledge of the Self brings the highest good.", form: "summary", leansOn: ["f2", "f4"], source: { name: "Commentary on the Gita, translated by A. Mahadeva Sastri (Mysore, 1901)", url: "https://archive.org/details/bhagavadgitawith00maharich" } },
+          { id: "18.63-ramanuja", who: "Ramanuja", when: "11th to 12th century", sortYear: 1100, text: "Examine them all well and then act as may harmonize with thy wish; i.e., use thy choice and elect any of them, Karma-Yoga, Jnana-Yoga or Bhakti-Yoga.", form: "quote", leansOn: ["f4", "f5"], source: { name: "Commentary on the Gita, translated by A. Govindacharya (Madras, 1898)", url: "https://archive.org/details/gita-bhasya" } },
+          { id: "18.63-tilak", who: "Bal Gangadhar Tilak", when: "1915", sortYear: 1915, text: "Tilak says the meaning of these words is very deep. They fit someone who has already understood. Once the mind is even and free of wrong desire, whatever that person freely chooses will be right. After understanding, he stresses, and not before.", form: "summary", leansOn: ["f4", "f5"], source: { name: "Gita Rahasya (Marathi, 1915), read in B. S. Sukthankar's English translation (Poona, 1936)", url: "https://jainqq.org/pagetext/Bhagvad_Gita_Rahasya_or_Karmayoga_Shastra_VOL_02/011090/635" } },
+          { id: "18.63-aurobindo", who: "Sri Aurobindo", when: "1928", sortYear: 1928, text: "...our freedom only a shadow, suggestion or glimpse while we are ignorant, but when we know him and ourselves a prolongation and effective channel of his immortal freedom.", form: "quote", leansOn: ["f5"], source: { name: "Essays on the Gita, Second Series, \"The Supreme Secret\"", url: "https://search.motherandsriaurobindo.in/_StaticContent/SriAurobindoAshram/-09%20E-Library/-01%20Works%20of%20Sri%20Aurobindo/-01%20English/-03_CWSA/-19_Essays%20On%20The%20Gita/-46_The%20Supreme%20Secret.htm" } },
+          { id: "18.63-vinoba", who: "Vinoba Bhave", when: "1932", sortYear: 1932, text: "Vinoba says Arjuna is given complete freedom here, and calls this unique to the Gita. Then, out of compassion, the Lord takes it back and asks Arjuna to give up his own will. For Vinoba, the fullest freedom is feeling you need none.", form: "summary", leansOn: ["f5"], source: { name: "Talks on the Gita, chapter 18, section 108", url: "https://mkgandhi.org/talksongita/chap18.php" } },
+          { id: "18.63-purohit", who: "Shri Purohit Swami", when: "1935", sortYear: 1935, text: "Having thought over it, thou art free to act as thou wilt.", form: "quote", leansOn: ["f4", "f5"], source: { name: "The Geeta: The Gospel of the Lord Shri Krishna (London, 1935)", url: "https://archive.org/details/dli.ministry.13364" } },
+        ],
+      },
+      paragraphs: [
+        { id: "p1", lines: [
+          { id: "p1.l1", text: "Even performing all actions, always depending on me, he, through my favour, obtains the imperishable and eternal seat." },
+          { id: "p1.l2", text: "Dedicating in thought all actions to me, be constantly given up to me, (placing) your thoughts on me, through recourse to mental abstraction." },
+          { id: "p1.l3", text: "(Placing) your thoughts on me, you will cross over all difficulties by my favour." },
+          { id: "p1.l4", text: "But if you will not listen through egotism, you will be ruined." },
+          { id: "p1.l5", text: "If entertaining egotism, you think that you may not fight, vain, indeed, is that resolution of yours." },
+          { id: "p1.l6", text: "Nature will constrain you." },
+          { id: "p1.l7", text: "That, O son of Kuntî! which through delusion you do not wish to do, you will do involuntarily, tied down by your own duty, flowing from your nature." },
+          { id: "p1.l8", text: "The lord, O Arguna! is seated in the region of the heart of all beings, turning round all beings (as though) mounted on a machine, by his delusion." },
+          { id: "p1.l9", text: "With him, O descendant of Bharata! seek shelter in every way; by his favour you will obtain the highest tranquillity, the eternal seat." },
+          { id: "p1.l10", text: "Thus have I declared to you the knowledge more mysterious than any mystery." },
+          { id: "p1.l11", text: "Ponder over it thoroughly, and then act as you like." },
         ] },
       ],
     },
