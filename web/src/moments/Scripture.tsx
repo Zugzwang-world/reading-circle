@@ -74,12 +74,14 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
     return () => { here = false }
   }, [verse, lang, book.language, words])
 
-  // The original stands alone for a moment before the English and the question arrive.
+  // The original stands alone for a moment before the English and the question arrive. It rises out of the way first,
+  // so the two are never read across each other.
+  const [risen, setRisen] = useState(step !== 'arriving')
   useEffect(() => {
-    if (step !== 'arriving') return
-    const wait = setTimeout(() => setStep('ask'), 2600)
+    if (risen) return
+    const wait = step === 'arriving' ? setTimeout(() => setStep('ask'), 2300) : setTimeout(() => setRisen(true), 650)
     return () => clearTimeout(wait)
-  }, [step])
+  }, [step, risen])
 
   async function weigh(text: string) {
     setSaid(text)
@@ -180,7 +182,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
         </div>
         <VerseType
           phrases={phrases} readings={shownReadings} at={everyone ? steady : at} held={held}
-          waiting={step === 'weighing' && !still} hidden={step === 'arriving'} woven={everyone ? readings : undefined}
+          waiting={step === 'weighing' && !still} hidden={!risen} woven={everyone ? readings : undefined}
         />
         <p className="scripture-ref">{say(book.title)}, {say(verse.ref)}{book.translator ? say(texts[0] === verse.phrases[0].text ? '. English by {name}, {year}' : '. Our own words, made with Sarvam from the English by {name}, {year}', { name: say(book.translator), year: book.year }) : ''}</p>
       </div>
