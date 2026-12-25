@@ -30,8 +30,8 @@ export type SpeakRequest = { text: string; lang: LangCode }
 // GET /api/translate?book&section&lang
 export type TranslateReply = Traced & { lines: Record<string, string> }
 // POST /api/carry: a reader's or a critic's words into another language
-export type CarryRequest = { text: string; from: LangCode; to: LangCode }
-export type CarryReply = Traced & { text: string }
+export type CarryRequest = { text: string; from: LangCode; to: LangCode; closely?: boolean } // closely: translated three times and checked
+export type CarryReply = Traced & { text: string; unsure?: boolean } // unsure: no translation passed the check
 // POST /api/recap: only up to the reader's own place
 export type RecapRequest = { book: string; section: string; lineId?: string; lang: LangCode; thoughts: string[] }
 export type RecapReply = Traced & { recap: string }

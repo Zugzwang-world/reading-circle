@@ -14,7 +14,7 @@ Every book is cut into short sections, and the whole loop closes at the end of e
 4. **Keep** one line that stayed with you.
 5. **Go on** to the next section, or the next book, for a reason that comes from what you said.
 
-At the end of a book you talk it over: three short turns that start from something you said while reading, each set beside another line of the book.
+At the end of a book you talk it over: three short turns that start from something you said while reading, each set beside another line of the book. It ends on your own words, the first and the last, with one line of the book beside them.
 
 | Kind of book | What opens |
 | --- | --- |
@@ -29,7 +29,7 @@ Reading something the app does not hold? Bring your own copy. The app says it ha
 
 ## Reading together, and with your hands full
 
-- **A note for someone, at a line.** Leave a note at one line of a book and send the link. It opens only when they get to that line, first in your words and then in their language, and they can answer.
+- **A note for someone, at a line.** Leave a note at one line of a book and send the link. It opens only when they get to that line, first in your words and then in their language, and they can answer. Three Sarvam models each translate it, and a fourth compares each one with your words and throws out those that change the meaning, such as one that loses a "not".
 - **Hands-free.** The phone reads a section to you, asks its question, listens until you stop talking, and answers aloud. Scripture is never marked there either, and a children's story never opens the microphone.
 - **English or Hindi.** The app itself speaks both, and the pages and the voice go into 11 languages. The Hindi has not been read through by a native reader yet.
 
@@ -46,7 +46,7 @@ In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follow
 | **Saaras v4** | Writes down what you say, helped by the names in the book | `listen` |
 | **Bulbul v4 Flash** | Reads lines, questions and recaps aloud in 11 languages | `speak` |
 | **Sarvam Translate** | Carries the pages into your language, line by line, so every line keeps its id | `translate` |
-| **Mayura** | Carries your own words, the companion's, and a note from someone else into another language in a spoken tone | `carry` `reflect` `own` |
+| **Mayura** | Carries your own words, the companion's, and a note from someone else into another language in a spoken tone. Understands Hindi and the other languages typed in English letters | `carry` `reflect` `own` `discuss` |
 | **Sarvam Vision** (Document AI) | Reads a photo of your own handwritten notes | `handwriting` |
 | **EmbeddingGemma** (Google's open model, served by Sarvam) | Finds the books closest to what you said | `next` |
 

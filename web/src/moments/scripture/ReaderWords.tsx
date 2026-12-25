@@ -28,7 +28,7 @@ export default function ReaderWords({ view, from, lang, onTouch }: Props) {
     if (carried) return setStep('carried')
     setStep('busy')
     try {
-      const reply = await api.carry({ text: view.text, from, to: lang })
+      const reply = await api.carry({ text: view.text, from, to: lang, closely: view.form === 'quote' })
       showTrace(say('Put this view into {language}', { language: say(theirs.english) }), reply.trace)
       setCarried(reply.text)
       setStep('carried')

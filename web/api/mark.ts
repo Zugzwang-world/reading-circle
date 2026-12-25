@@ -25,7 +25,8 @@ export default serve({
     const lines = numberedLines(section)
     const proof = lines.filter((l) => (body.lineIds as unknown[]).includes(l.id)).map((l) => l.n)
 
-    // The wording below was tested against 24 answers labelled beforehand, and 23 agreed. Change it only with a new test.
+    // The wording below was tested on 158 hard answers labelled beforehand: no wrong answer was called right and no right
+    // one wrong, and 31 came back as not sure. Change it only with a new test.
     const { answers, step } = await decide(
       {
         passage: lines.map((l) => `[${l.n}] ${l.text}`),

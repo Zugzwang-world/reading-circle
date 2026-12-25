@@ -15,17 +15,19 @@ export type Shown = { text: string; lang: LangCode }
 type Props = { note: Arrived; lang: LangCode; ready: boolean; onShown: (words: Shown) => void }
 
 // One question for one note, even when the page asks again while the first answer is on its way.
-const asked = new Map<string, Promise<string>>()
-function carry(note: Arrived, to: LangCode): Promise<string> {
+type Carried = { text: string; unsure: boolean }
+const asked = new Map<string, Promise<Carried>>()
+function carry(note: Arrived, to: LangCode): Promise<Carried> {
   const key = `${note.id} ${to}`
   const old = asked.get(key)
   if (old) return old
-  const reply = api.carry({ text: note.words, from: note.lang, to }).then((r) => {
+  const reply = api.carry({ text: note.words, from: note.lang, to, closely: true }).then((r) => {
     const text = r.text.trim()
     if (!text) throw new Error('Nothing came back')
-    keepCarried(note.id, to, text)
+    const unsure = r.unsure === true
+    if (!unsure) keepCarried(note.id, to, text) // one that nobody could stand behind is asked for again next time
     showTrace('Carried a note into your language', r.trace)
-    return text
+    return { text, unsure }
   })
   asked.set(key, reply)
   reply.catch(() => asked.delete(key))
@@ -40,6 +42,7 @@ export function TwoTongues({ note, lang, ready, onShown }: Props) {
   const before = note.carried?.[lang]
   const known = useRef(!!before && !!note.openedAt) // opened again later: both versions are here already, so nothing waits
   const [carried, setCarried] = useState(before)
+  const [unsure, setUnsure] = useState(false)
   const [failed, setFailed] = useState(false)
   const [tries, setTries] = useState(0)
   const [read, setRead] = useState(known.current) // the first version has had its time on the screen
@@ -49,7 +52,7 @@ export function TwoTongues({ note, lang, ready, onShown }: Props) {
     if (same || carried) return
     let gone = false
     setFailed(false)
-    carry(note, lang).then((text) => { if (!gone) setCarried(text) }, () => { if (!gone) setFailed(true) })
+    carry(note, lang).then((c) => { if (!gone) { setCarried(c.text); setUnsure(c.unsure) } }, () => { if (!gone) setFailed(true) })
     return () => { gone = true }
   }, [same, note.id, lang, tries])
 
@@ -97,7 +100,7 @@ export function TwoTongues({ note, lang, ready, onShown }: Props) {
           </svg>
           <button type="button" lang={lang} style={faceOf(lang)} disabled={!carried} aria-pressed={side === 'mine'} onClick={() => setSide('mine')}>{languageOf(lang).name}</button>
           <p role="status">
-            {failed ? say('It could not be carried over just now.') : over ? say('Translated by Sarvam') : say('On its way into your language')}
+            {failed ? say('It could not be carried over just now.') : over ? (unsure ? say('An AI translation, and it may have the meaning wrong. Their own words are the ones to trust.') : say('Translated by AI, by Sarvam. Tap {language} for their own words.', { language: languageOf(note.lang).name })) : say('On its way into your language')}
             {failed && <button type="button" className="TwoTongues-again" onClick={() => setTries((n) => n + 1)}>{say('Try again')}</button>}
           </p>
         </motion.div>

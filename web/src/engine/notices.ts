@@ -32,10 +32,10 @@ export const toLine = (bookId: string, sectionId: string, lineId?: string) =>
 export function goToLine(bookId: string, sectionId: string, lineId?: string) {
   if (lineId) updateSection(bookId, sectionId, { stage: 'read', lineId })
   go(toLine(bookId, sectionId, lineId))
-  // Already on that page: it will not open again, so bring the line back into view.
-  const line = lineId && document.querySelector(`[data-line="${lineId}"]`)
-  if (line && location.hash.startsWith(`#${routes.read(bookId, sectionId)}`)) line.scrollIntoView({ block: 'center' })
+  // Already on that page: it will not open again, so ask it to go there. It knows where the reader's eye is taken to be.
+  if (lineId && location.hash.startsWith(`#${routes.read(bookId, sectionId)}`)) dispatchEvent(new CustomEvent(GO_TO_LINE, { detail: lineId }))
 }
+export const GO_TO_LINE = 'reading-circle:go-to-line'
 
 /** Follow a notice or a knot to where it points. */
 export function follow(to: string) {

@@ -75,14 +75,23 @@ const BATCH_CHARACTERS = 800 // the model takes 2,000; shorter batches come back
 const AT_ONCE = 4
 
 // One person's words, up to 1,000 characters.
-export async function translateSpeech(text: string, from: LangCode, to: LangCode): Promise<{ text: string; step: TraceStep }> {
+// From 'auto', Mayura works out the language itself and says which one it was, also when Hindi is typed in English letters.
+export async function translateSpeech(text: string, from: LangCode | 'auto', to: LangCode): Promise<{ text: string; step: TraceStep; from: string }> {
   const { data, ms } = await sarvamJson('/translate', {
     model: SPEECH, input: text, source_language_code: from, target_language_code: to,
   })
   const translated = typeof data?.translated_text === 'string' ? data.translated_text.trim() : ''
   if (!translated) throw new Error('Mayura sent back nothing')
   const step: TraceStep = { product: 'Mayura', model: SPEECH, did: 'Carried the words into another language', ms, input: cut(text), output: cut(translated) }
-  return { text: translated, step }
+  return { text: translated, step, from: String(data.source_language_code ?? from) }
+}
+
+// The same words through the model that carries pages.
+export async function translateOne(text: string, from: LangCode, to: LangCode): Promise<{ text: string; step: TraceStep }> {
+  const { data, ms } = await sarvamJson('/translate', { model: PAGES, input: text, source_language_code: from, target_language_code: to })
+  const translated = typeof data?.translated_text === 'string' ? data.translated_text.trim() : ''
+  if (!translated) throw new Error('Sarvam Translate sent back nothing')
+  return { text: translated, step: { product: 'Sarvam Translate', model: PAGES, did: 'Carried the words into another language', ms, input: cut(text), output: cut(translated) } }
 }
 
 // Several short texts at once, each coming back in its own place. Every line goes in with a number and must come

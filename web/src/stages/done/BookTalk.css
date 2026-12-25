@@ -33,7 +33,7 @@
 .talk-line figcaption span { font-family: var(--read); }
 
 .talk-theirs { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding-top: 26px; }
-.talk-say { font-size: var(--step-1); line-height: 1.42; color: var(--indigo-100); text-wrap: pretty; }
+.talk-say { white-space: pre-line; font-size: var(--step-1); line-height: 1.42; color: var(--indigo-100); text-wrap: pretty; }
 .talk-ask { margin-top: 12px; font-size: var(--step-3); font-weight: 740; font-stretch: 86%; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
 .talk-hear { margin: 8px 0 0 30px; }
 /* the last thing the companion says is the one they leave with, so it is the large one */

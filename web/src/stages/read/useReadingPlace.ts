@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMotionValue } from 'motion/react'
 import type { NumberedLine } from '../../engine/lines'
+import { GO_TO_LINE } from '../../engine/notices'
 import { eyeAt, eyeStart, eyeTravel } from './eye'
 import type { Places } from './usePlaces'
 
@@ -63,6 +64,20 @@ export function useReadingPlace(o: { lines: NumberedLine[]; places: Places | nul
     })
     return () => cancelAnimationFrame(frame)
   }, [o.places, savedLine, scrollToLine])
+
+  // Someone picked the thread up again while this page was already open.
+  useEffect(() => {
+    const onGo = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail
+      if (!latest.current.places?.lines[id]) return
+      scrollToLine(id, 'glide')
+      live.current = id
+      setLineId(id)
+      keep(id)
+    }
+    addEventListener(GO_TO_LINE, onGo)
+    return () => removeEventListener(GO_TO_LINE, onGo)
+  }, [scrollToLine, keep])
 
   // A short section can fit on one screen and never scroll, so the page is also looked at whenever it is measured.
   const lookAgain = useRef(() => {})
