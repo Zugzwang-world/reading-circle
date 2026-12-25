@@ -1,6 +1,6 @@
 // Speak the note instead of typing it. Saaras writes it down, and the writer still sees and can change every word.
 import { useEffect, useRef, useState } from 'react'
-import { api } from '../../engine/api'
+import { wordsIn } from '../../audio/words'
 import { showTrace } from '../../engine/trace'
 import type { LangCode } from '../../engine/types'
 import { say } from '../../engine/words'
@@ -28,10 +28,10 @@ export function SayIt({ lang, onHeard }: { lang: LangCode; onHeard: (text: strin
       recording.current = null
       if (!sound || !alive.current) return
       setState('writing')
-      const heard = await api.listen(sound, { lang })
-      showTrace('Wrote down what you said', heard.trace)
+      const heard = await wordsIn(sound, { voice: started.voice().spoken, lang })
       if (!alive.current) return
-      if (heard.text.trim()) onHeard(heard.text.trim())
+      if (heard.trace.length) showTrace('Wrote down what you said', heard.trace)
+      if (heard.text) onHeard(heard.text)
       else setTrouble(say('I did not catch any words. Try once more, a little closer to the phone.'))
     } catch {
       if (alive.current) setTrouble(say('The voice did not come through. You can type here.'))

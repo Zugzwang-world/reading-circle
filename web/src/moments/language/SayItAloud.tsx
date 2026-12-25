@@ -2,7 +2,7 @@
 // the others stay loose with what it heard instead. There is no score, because the ear can be wrong as easily as the voice.
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
-import { api } from '../../engine/api'
+import { wordsIn } from '../../audio/words'
 import { languageOf } from '../../engine/languages'
 import { showTrace } from '../../engine/trace'
 import type { Book, Line, Section } from '../../engine/types'
@@ -64,9 +64,13 @@ export function SayItAloud({ book, section, line, onKeep }: { book: Book; sectio
       recording.current = null
       if (!sound || !alive.current) return
       setPhase('listening')
-      const reply = await api.listen(sound, { book: book.id, section: section.id, lang: book.language })
-      showTrace('Listened to you say the line', reply.trace)
+      const reply = await wordsIn(sound, { voice: started.voice().spoken, book: book.id, section: section.id, lang: book.language })
       if (!alive.current) return
+      if (!reply.text) {
+        setTrouble(say('I did not catch any words. Try once more, a little closer to the phone.'))
+        return setPhase('ready')
+      }
+      showTrace('Listened to you say the line', reply.trace)
       setHeard({ text: reply.text, words: compareWords(line.text, reply.text) })
       setPhase('heard')
       play('knot')

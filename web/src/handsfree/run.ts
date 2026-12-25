@@ -1,6 +1,7 @@
 // One section from the first line to the next section, by ear and mouth only. Written as one plain sequence:
 // read, ask, listen, tell, keep, offer. Everything slow is asked for one step early, while something else is playing.
 import { canHearLive, openLive, type Live, type Said } from '../audio/live'
+import { wordsIn } from '../audio/words'
 import { api, type Spoken } from '../engine/api'
 import type { TraceStep } from '../engine/api-types'
 import { numberedLines } from '../engine/lines'
@@ -128,25 +129,15 @@ export function readHandsFree({ book, section, lang, from, show, leave }: Setup)
     finishedSpeakingAt = heard.voice ? heard.lastVoiceAt : 0
     show({ turn: 'thinking' })
     try {
-      // The words that came while they spoke, if they all came. If not, the recording is sent as a whole.
-      const quick = await early?.finish(heard.stoppedAt)
+      const { text, trace } = await wordsIn(heard.sound, { voice: heard.voice, early, stoppedAt: heard.stoppedAt, book: book.id, section: section.id, lang })
       check()
-      let text = quick?.text ?? ''
-      if (quick) showTrace('Wrote down what you said', [quick.step])
-      else {
-        // In a silent recording, the book's names sent as hints can come back as words nobody said.
-        const names = early?.heardNothing() ? undefined : book.id
-        const reply = await api.listen(heard.sound, { book: names, section: section.id, lang })
-        showTrace('Wrote down what you said', reply.trace)
-        check()
-        text = reply.text
-      }
+      if (trace.length) showTrace('Wrote down what you said', trace)
+      if (!text) { show({ saying: null }); return null }
       show({ heard: { text, lang }, saying: cameLive ? { settled: text, open: '' } : null })
-      return text.trim().slice(0, 600) || null
-    } catch (err) {
+      return text.slice(0, 600)
+    } catch {
       check()
       show({ saying: null })
-      if (err instanceof Error && /hear any words|was empty/.test(err.message)) return null
       throw new NoVoice()
     }
   }

@@ -2,13 +2,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { api } from '../engine/api'
 import { languageOf } from '../engine/languages'
 import { showTrace } from '../engine/trace'
 import type { Book, LangCode, Section } from '../engine/types'
 import { Bead } from '../thread'
 import { startRecording, voiceSupport, type Recording } from '../audio/recorder'
 import { canHearLive, nothingSaid, openLive, type Live, type Said } from '../audio/live'
+import { wordsIn } from '../audio/words'
 import { LiveWords } from './LiveWords'
 import { Button, Icon } from './parts'
 import VoiceString, { type StringHandle } from './VoiceString'
@@ -27,6 +27,7 @@ export type VoiceBoxProps = {
 }
 
 const MAX_SECONDS = 28 // Saaras takes 30 seconds at a time, so recording stops a little before that
+type Unsent = { sound: Blob; voice: boolean }
 type Phase = 'ready' | 'asking' | 'recording' | 'writing' | 'words'
 
 function micTrouble(err: unknown): string {
@@ -47,7 +48,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
   const [by, setBy] = useState<'voice' | 'typing'>('typing')
   const [seconds, setSeconds] = useState(0)
   const [trouble, setTrouble] = useState('')
-  const [unsent, setUnsent] = useState<Blob | null>(null) // a recording the server could not take yet
+  const [unsent, setUnsent] = useState<Unsent | null>(null) // a recording the server could not take yet
   const [coming, setComing] = useState<Said>(nothingSaid) // the words so far, while the reader is speaking
   const recording = useRef<Recording | null>(null)
   const live = useRef<Live | null>(null)
@@ -101,24 +102,14 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     return () => { cancelAnimationFrame(frame); seen.removeEventListener('resize', look) }
   }, [phase])
 
-  async function writeDown(blob: Blob, early?: Live, stoppedAt = 0) {
+  async function writeDown({ sound: blob, voice }: Unsent, early?: Live, stoppedAt = 0) {
     setPhase('writing')
     setTrouble('')
     setUnsent(null)
     try {
-      // The words that came while the reader spoke, if they all came. If not, the recording is sent as a whole.
-      const quick = await early?.finish(stoppedAt)
+      const { text: heard, trace } = await wordsIn(blob, { voice, early, stoppedAt, book: book?.id, section: section?.id, lang })
       if (!alive.current) return
-      let heard = quick?.text ?? ''
-      if (quick) showTrace('Wrote down what you said', [quick.step])
-      else {
-        // In a silent recording, the book's names sent as hints can come back as words nobody said.
-        const names = early?.heardNothing() ? undefined : book?.id
-        const reply = await api.listen(blob, { book: names, section: section?.id, lang })
-        showTrace('Wrote down what you said', reply.trace)
-        if (!alive.current) return
-        heard = reply.text.trim()
-      }
+      if (trace.length) showTrace('Wrote down what you said', trace)
       if (!heard) {
         setTrouble(say('I did not catch any words. Try once more, a little closer to the phone.'))
         setPhase('ready')
@@ -129,12 +120,10 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
       setBy('voice')
       setPhase('words')
       requestAnimationFrame(() => send.current?.querySelector('button')?.focus({ preventScroll: true }))
-    } catch (err) {
+    } catch {
       if (!alive.current) return
-      // Saaras heard nothing in it, so sending the same recording again would not help. Anything else can be retried.
-      const nothingHeard = err instanceof Error && /hear any words|was empty/.test(err.message)
-      setTrouble(nothingHeard ? say('I did not catch any words. Try once more, a little closer to the phone.') : say('I could not write that down just now. Your recording is still here.'))
-      if (!nothingHeard) setUnsent(blob)
+      setTrouble(say('I could not write that down just now. Your recording is still here.'))
+      setUnsent({ sound: blob, voice })
       setPhase('ready')
     }
   }
@@ -167,7 +156,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
         setPhase('ready')
         return
       }
-      await writeDown(blob, early, stoppedAt)
+      await writeDown({ sound: blob, voice: started.voice().spoken }, early, stoppedAt)
     } catch (err) {
       if (!alive.current || turn.current !== mine) return
       setTrouble(micTrouble(err))

@@ -42,8 +42,16 @@ export default serve({
     const names = getBook(url.searchParams.get('book') ?? '')?.names ?? []
     if (names.length > 0) form.set('keyterms', JSON.stringify(names.slice(0, 50)))
 
-    const { data, ms } = await sarvamJson('/speech-to-text', form)
-    const text = typeof data?.transcript === 'string' ? data.transcript.trim() : ''
+    let { data, ms } = await sarvamJson('/speech-to-text', form)
+    let text = textOf(data)
+    // Sounds that are not speech can come back as the names we sent. If names are all there is, it listens again without them.
+    if (text && names.length > 0 && only(text, [...names, ...YES])) {
+      form.delete('keyterms')
+      const again = await sarvamJson('/speech-to-text', form)
+      ms += again.ms
+      const without = textOf(again.data)
+      if (!without || (only(without, YES) && !only(text, YES))) text = ''
+    }
     if (!text) throw new Problem(400, 'We could not hear any words. Try again, a little closer to the microphone.')
     const language = typeof data.language_code === 'string' && data.language_code ? data.language_code : null
 
@@ -62,3 +70,12 @@ export default serve({
     return json(reply)
   },
 })
+
+const textOf = (data: any): string => (typeof data?.transcript === 'string' ? data.transcript.trim() : '')
+
+const wordsOf = (text: string) => text.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean)
+const YES = ['yes', 'yeah', 'हाँ', 'हां', 'जी'] // what it writes most often when nobody spoke
+const only = (text: string, these: string[]) => {
+  const known = new Set(these.flatMap(wordsOf))
+  return wordsOf(text).every((word) => known.has(word))
+}

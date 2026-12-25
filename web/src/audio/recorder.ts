@@ -3,7 +3,32 @@ export type Recording = {
   stop: () => void
   cancel: () => void
   level: () => number // how loud the voice is right now, 0 to 1
+  voice: () => Voice
   done: Promise<Blob | null> // null when cancelled
+}
+
+// Whether anybody has spoken yet, and when they last did. Where loudness cannot be measured we have to assume they have.
+export type Voice = { spoken: boolean; lastAt: number }
+
+const EVERY_MS = 50
+const QUIETEST = 0.16 // the quietest level that counts as speaking
+const ABOVE_ROOM = 0.13 // and how far it must stand out from the noise of the room
+const LOUDEST_ROOM = 0.45
+const SURE_AFTER_MS = 150 // a dropped spoon is shorter than this, a word is not
+
+function watchForVoice(level: (() => number) | null) {
+  const now: Voice = { spoken: !level, lastAt: performance.now() }
+  let room = LOUDEST_ROOM // the noise of the room: drops at once to any quiet moment, creeps up slowly
+  let voicedMs = 0
+  const watch = level && window.setInterval(() => {
+    const loud = level()
+    room = Math.min(LOUDEST_ROOM, loud < room ? loud : room + 0.001)
+    const speaking = loud > Math.max(QUIETEST, Math.min(room, LOUDEST_ROOM - ABOVE_ROOM) + ABOVE_ROOM)
+    voicedMs = speaking ? voicedMs + EVERY_MS : Math.max(0, voicedMs - EVERY_MS / 2)
+    if (voicedMs >= SURE_AFTER_MS) now.spoken = true
+    if (speaking) now.lastAt = performance.now()
+  }, EVERY_MS)
+  return { voice: () => now, close: () => { if (watch) clearInterval(watch) } }
 }
 
 // Voice needs a secure page, a microphone prompt, and a browser that can record.
@@ -67,7 +92,8 @@ export async function startRecording(maxMs: number, also?: Listener): Promise<Re
     throw err
   }
   // From here on the microphone is open, so any failure has to close it again.
-  const release = () => { stream.getTracks().forEach((t) => t.stop()); meter.close() }
+  let watch: ReturnType<typeof watchForVoice> | undefined
+  const release = () => { watch?.close(); stream.getTracks().forEach((t) => t.stop()); meter.close() }
   try {
     const source = meter.listen(stream)
     if (source) await also?.hear(source)
@@ -92,7 +118,8 @@ export async function startRecording(maxMs: number, also?: Listener): Promise<Re
     // A phone call or an unplugged headset ends the track; keep what was said so far.
     stream.getTracks().forEach((t) => t.addEventListener('ended', stop))
     recorder.start()
-    return { stop, cancel: () => { cancelled = true; also?.drop(); halt() }, level: meter.level, done }
+    watch = watchForVoice(meter.context && meter.level)
+    return { stop, cancel: () => { cancelled = true; also?.drop(); halt() }, level: meter.level, voice: watch.voice, done }
   } catch (err) {
     also?.drop()
     release()
