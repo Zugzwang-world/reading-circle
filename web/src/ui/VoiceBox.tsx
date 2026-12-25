@@ -1,14 +1,15 @@
 // A place to say something, by voice or by typing. The reader always sees their words before they are sent.
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { api } from '../engine/api'
 import { languageOf } from '../engine/languages'
 import { showTrace } from '../engine/trace'
 import type { Book, LangCode, Section } from '../engine/types'
 import { Bead } from '../thread'
 import { startRecording, voiceSupport, type Recording } from '../audio/recorder'
-import VoiceWave from '../audio/VoiceWave'
 import { Button, Icon } from './parts'
+import VoiceString, { type StringHandle } from './VoiceString'
 import './VoiceBox.css'
 import { say } from '../engine/words'
 
@@ -43,7 +44,6 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
   const [text, setText] = useState('')
   const [by, setBy] = useState<'voice' | 'typing'>('typing')
   const [seconds, setSeconds] = useState(0)
-  const [level, setLevel] = useState(0)
   const [trouble, setTrouble] = useState('')
   const [unsent, setUnsent] = useState<Blob | null>(null) // a recording the server could not take yet
   const recording = useRef<Recording | null>(null)
@@ -51,6 +51,8 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
   const turn = useRef(0) // goes up when the reader starts or gives up, so a late microphone is closed at once
   const field = useRef<HTMLTextAreaElement>(null)
   const send = useRef<HTMLDivElement>(null)
+  const string = useRef<StringHandle>(null)
+  const bead = useRef<HTMLSpanElement>(null)
   const fieldId = useId()
   const font = `'${languageOf(lang).font}', var(--ui)`
 
@@ -65,8 +67,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     const began = performance.now()
     const clock = window.setInterval(() => {
       setSeconds(Math.floor((performance.now() - began) / 1000))
-      setLevel(recording.current?.level() ?? 0)
-    }, 100)
+    }, 200)
     return () => clearInterval(clock)
   }, [phase])
 
@@ -77,6 +78,23 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     el.style.height = 'auto'
     el.style.height = `${el.scrollHeight + 2}px`
   }, [text, phase])
+
+  // On a phone the keyboard covers the lower part of the page. Keep the field and its button above it.
+  useEffect(() => {
+    const seen = window.visualViewport
+    if (phase !== 'words' || !seen) return
+    let frame = 0
+    const look = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        if (document.activeElement !== field.current || seen.scale > 1.05) return
+        const under = (send.current?.firstElementChild?.getBoundingClientRect().bottom ?? 0) + 12 - (seen.offsetTop + seen.height)
+        if (under > 0) scrollBy({ top: under })
+      })
+    }
+    seen.addEventListener('resize', look)
+    return () => { cancelAnimationFrame(frame); seen.removeEventListener('resize', look) }
+  }, [phase])
 
   async function writeDown(blob: Blob) {
     setPhase('writing')
@@ -139,14 +157,17 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     turn.current++
     recording.current?.cancel()
     setTrouble('')
-    setPhase('words')
-    requestAnimationFrame(() => field.current?.focus())
+    // The focus has to come in the same turn as the tap, or an iPhone will not open the keyboard.
+    flushSync(() => setPhase('words'))
+    field.current?.focus()
   }
 
   const ready = text.trim().length > 0 && !busy
   function submit(e?: FormEvent) {
     e?.preventDefault()
-    if (ready) onSubmit(text.trim(), by)
+    if (!ready) return
+    onSubmit(text.trim(), by)
+    field.current?.blur() // the keyboard makes room for what happens next
   }
   function onKey(e: KeyboardEvent) {
     // With a real keyboard Enter sends. On a phone it stays a new line. Never while a script is still being composed.
@@ -171,16 +192,19 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
       {phase !== 'words' ? (
         <div className="VoiceBox-voice">
           <div className="VoiceBox-stage">
-            <VoiceWave live={phase === 'recording'} level={() => recording.current?.level() ?? 0} />
+            <VoiceString ref={string} hang={12} rider={bead} live={phase === 'recording'} busy={phase === 'writing' || phase === 'asking'} level={() => recording.current?.level() ?? 0} />
             <button
               type="button"
               className="VoiceBox-mic"
               disabled={busy || phase === 'asking' || phase === 'writing'}
+              onPointerDown={() => string.current?.pluck(0.5, phase === 'recording' ? -16 : 20)}
               onClick={() => (phase === 'recording' ? recording.current?.stop() : void begin())}
               aria-label={phase === 'recording' ? say('Stop recording') : say('{label}: speak', { label })}
             >
-              <Bead size={164} state={phase === 'recording' ? 'listening' : phase === 'writing' ? 'thinking' : 'idle'} level={level} />
-              {phase !== 'writing' && <span className="VoiceBox-sign">{phase === 'recording' ? <span className="VoiceBox-stop" /> : <Icon name="mic" size={34} />}</span>}
+              <span className="VoiceBox-rider" ref={bead}>
+                <Bead size={164} state={phase === 'recording' ? 'listening' : phase === 'writing' ? 'thinking' : 'idle'} />
+                {phase !== 'writing' && <span className="VoiceBox-sign">{phase === 'recording' ? <span className="VoiceBox-stop" /> : <Icon name="mic" size={34} />}</span>}
+              </span>
             </button>
           </div>
           <p className="VoiceBox-said" aria-hidden>
@@ -197,11 +221,16 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
         <form className="VoiceBox-form" onSubmit={submit}>
           {trouble && <p className="VoiceBox-trouble" role="alert">{trouble}</p>}
           <label htmlFor={fieldId}>{by === 'voice' ? say('Here is what I heard. Change anything you like.') : label}</label>
-          <textarea
-            id={fieldId} ref={field} rows={2} maxLength={600} value={text} placeholder={placeholder} lang={lang} style={{ fontFamily: font }}
-            onChange={(e) => setText(e.target.value)} onKeyDown={onKey} disabled={busy}
-          />
-          <div className="VoiceBox-send" ref={send}>
+          <div className="VoiceBox-field">
+            <textarea
+              id={fieldId} ref={field} rows={2} maxLength={600} value={text} placeholder={placeholder} lang={lang} style={{ fontFamily: font }}
+              onChange={(e) => { setText(e.target.value); string.current?.pluck(0.08 + (0.84 * (e.target.value.length % 38)) / 38, 7) }}
+              onFocus={() => string.current?.pluck(0.5, 12)} onKeyDown={onKey} disabled={busy}
+            />
+            <VoiceString ref={string} />
+          </div>
+          {/* Pressing a button must not close the keyboard first: the page would move from under the finger. */}
+          <div className="VoiceBox-send" ref={send} onMouseDown={(e) => e.preventDefault()}>
             <Button type="submit" tone="main" disabled={!ready}>{cta}</Button>
             {voice && <Button type="button" tone="ghost" disabled={busy} onClick={() => void begin()}><Icon name="mic" />{by === 'voice' ? say('Say it again') : say('Speak instead')}</Button>}
           </div>

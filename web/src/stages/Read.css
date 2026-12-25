@@ -35,6 +35,8 @@
 .read-translated { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; color: var(--ink-soft); }
 .read-translated button { padding-left: 0; }
 .read-translated[data-state='waiting'] { flex-wrap: nowrap; min-height: 52px; margin-bottom: 4px; }
+/* the wait takes as much room as the words that follow it, so the page does not move when the translation arrives */
+@media (max-width: 759px) { .read-translated:not([data-state='none']) { min-height: 99px; margin-bottom: 0; align-content: flex-start; } }
 .read-translated > p { flex: 0 1 auto; max-width: 25em; }
 .read-translated b { color: var(--ink); font-weight: 600; }
 
@@ -42,15 +44,17 @@
 .read-text { position: relative; z-index: 1; font-family: var(--read); font-size: calc(1.19rem * var(--text-scale)); line-height: 1.66; font-optical-sizing: auto; hanging-punctuation: first last; overflow-wrap: break-word; }
 .read-text > p { text-wrap: pretty; }
 .read-text > * + p { margin-top: .82em; }
-.read-line { padding: .1em 0; border-radius: 4px; scroll-margin: 40vh 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color var(--mid) var(--ease-out), box-shadow var(--mid) var(--ease-out); }
+.read-line { -webkit-tap-highlight-color: transparent; touch-action: manipulation; padding: .1em 0; border-radius: 4px; scroll-margin: 40vh 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color var(--mid) var(--ease-out), box-shadow var(--mid) var(--ease-out); }
 .read-line:focus-visible { outline-offset: 2px; }
 .read-line-indic { font-size: 1.04em; line-height: 1.9; font-weight: 420; }
 .read-line-lit { background-color: var(--turmeric-wash); box-shadow: 0 0 0 .16em var(--turmeric-wash); }
-.read-line-held { text-decoration: underline dashed var(--turmeric-deep) 1.5px; text-underline-offset: .3em; }
+/* a slow start, so a finger that only scrolls does not light every line it lands on */
+.read-line-pressed:not(.read-line-lit) { background-color: var(--cotton-deep); transition: background-color 140ms ease-in; }
 .read-line-found { animation: read-found 2.6s var(--ease-out) .5s both; }
 .read-line-new { animation: read-arrive 420ms var(--ease-out) var(--wait) both; }
 @keyframes read-arrive { from { opacity: 0; } }
 @keyframes read-found { 0%, 100% { background-color: transparent; } 22%, 55% { background-color: var(--turmeric-wash); } }
+::highlight(read-word) { background-color: color-mix(in srgb, var(--turmeric) 52%, transparent); }
 @media (hover: hover) { .read-line:hover:not(.read-line-lit) { background-color: color-mix(in srgb, var(--cotton-deep) 70%, transparent); } }
 .read ::selection { background: var(--turmeric); color: var(--indigo-900); }
 
@@ -81,9 +85,15 @@
 
 /* ---- the margin ---- */
 .read-thread { position: absolute; inset: 0; pointer-events: none; }
-.read-thread svg { position: absolute; inset: 0; overflow: visible; }
+.read-thread svg { position: absolute; top: 0; left: 0; overflow: visible; }
+.read-thread-window { position: absolute; left: 0; overflow: hidden; }
+.read-thread-window, .read-thread-window > div, .read-bead { will-change: transform; }
+.read-loop { position: absolute; z-index: 2; left: 0; overflow: visible; pointer-events: none; fill: none; stroke: var(--turmeric); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.read-word { position: absolute; z-index: 2; top: 0; left: 0; width: 100px; height: 3px; border-radius: 2px; background: var(--turmeric-deep); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: transform 130ms var(--ease-out); }
 .read-thread-been { fill: none; stroke: var(--turmeric); stroke-width: 2; opacity: .34; }
 .read-thread-yarn { stroke: var(--turmeric); }
+.read-thread-guide { fill: none; stroke: none; }
+.read-thread:has(.read-thread-guide[data-thread-held]) :is(.read-thread-window, .read-thread-tail) { visibility: hidden; }
 .read-bead { position: absolute; top: 0; left: 0; width: 0; height: 0; }
 /* the companion lies along the margin's thread; only its loose end shows, below the bead */
 .read-bead .bead { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) rotate(90deg); }
@@ -107,9 +117,17 @@
 .read-end p + p { margin-top: 2px; }
 
 /* ---- one line in hand ---- */
-.read-tools { position: fixed; z-index: 30; inset: auto 10px calc(10px + var(--safe-b)); padding: 6px; border-radius: 16px; background: var(--indigo-800); color: var(--cotton); box-shadow: 0 14px 34px -12px rgb(14 17 48 / .7); }
+.read-tools { position: absolute; z-index: 30; top: var(--top); left: 28px; right: 10px; padding-bottom: 22px; overflow: hidden; animation: read-unroll 360ms var(--ease-out) 60ms both; }
+.read-tools-above { translate: 0 calc(-100% + 22px); }
+.read-tools-cloth { padding: 6px; border-radius: 14px; background: var(--indigo-800); color: var(--cotton); box-shadow: 0 10px 18px -10px rgb(14 17 48 / .7); animation: read-unroll-back 360ms var(--ease-out) 60ms both; }
+/* the part still rolled up, at the edge of the strip */
+.read-tools-roll { position: absolute; top: 0; right: 0; bottom: 22px; width: 13px; border-radius: 6px; background: linear-gradient(90deg, var(--indigo-900), var(--indigo-500) 45%, var(--indigo-800)); transform-origin: 100% 50%; animation: read-roll 420ms ease-in 60ms both; pointer-events: none; }
+@keyframes read-unroll { from { transform: translateX(-100%); } }
+@keyframes read-unroll-back { from { transform: translateX(100%); } }
+@keyframes read-roll { to { transform: scaleX(0); } }
 .read-tools-row { display: flex; }
 .read-tools-row > button:not(.kit-button) { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 7px; min-height: 52px; padding: 0 8px; border: 0; border-radius: 11px; background: none; font-size: .96rem; font-weight: 560; white-space: nowrap; }
+.read-tools-row > button:not(.kit-button):active, .read-bar-button:active, .read-listen button:not(.read-listen-play):active { background: var(--indigo-700); }
 .read-tools-row > button[aria-pressed='true'] { color: var(--turmeric); }
 @media (hover: hover) { .read-tools-row > button:not(.kit-button):hover, .read-bar-button:hover { background: var(--indigo-700); } }
 .read-tools-notes { max-height: 34vh; margin: 0; padding: 6px 8px 8px; overflow: auto; list-style: none; }
@@ -127,6 +145,7 @@
 .read-listen button { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 12px; background: none; }
 .read-listen .read-listen-play { width: 54px; height: 54px; background: var(--turmeric); color: var(--indigo-900); }
 .read-listen-words { flex: 1; min-width: 0; padding: 4px 8px; font-size: .97rem; line-height: 1.3; }
+.read-listen .read-listen-back { display: block; width: auto; height: auto; min-height: 48px; font-weight: 620; text-align: left; }
 .read-listen-words span { display: block; color: var(--indigo-100); font-size: .86rem; font-variant-numeric: tabular-nums; }
 .read-listen-voice { position: absolute; left: 14px; bottom: calc(100% + 8px); margin: 0; padding: 6px 12px 5px 7px; border-radius: 12px; background: var(--indigo-800); box-shadow: 0 14px 34px -12px rgb(14 17 48 / .7); }
 .read-listen .read-listen-rate { width: auto; min-width: 54px; font-weight: 620; font-variant-numeric: tabular-nums; }
@@ -146,7 +165,7 @@
   .read-bar-title { padding-left: 10px; }
   .read-bar-listen { padding: 0 16px 0 12px; font-weight: 580; }
   .read-bar-listen span { display: inline; }
-  .read-tools { position: absolute; inset: var(--top) auto auto var(--left); width: max-content; max-width: 440px; }
+  .read-tools { left: var(--left); right: auto; width: max-content; max-width: 440px; }
   .read-tools:has(textarea), .read-tools:has(ul) { width: 420px; }
   .read-tools-row > button:not(.kit-button) { padding: 0 14px; min-height: 48px; }
 }

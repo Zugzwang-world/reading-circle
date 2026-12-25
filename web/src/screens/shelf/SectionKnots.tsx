@@ -1,13 +1,12 @@
 // The sections of a book as knots along its thread: tied where you have been, loose where you have not.
 import type { CSSProperties } from 'react'
-import type { Book, SectionProgress } from '../../engine/types'
+import type { Book, Section, SectionProgress } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
-import { openSection } from './place'
 import { drawnIn, say } from '../../engine/words'
 
-type Props = { book: Book; progress?: Record<string, SectionProgress>; hereId?: string }
+type Props = { book: Book; progress?: Record<string, SectionProgress>; hereId?: string; onPick: (section: Section, done: boolean) => void }
 
-export default function SectionKnots({ book, progress, hereId }: Props) {
+export default function SectionKnots({ book, progress, hereId, onPick }: Props) {
   const font = book.language === 'en-IN' ? undefined : `'${languageOf(book.language).font}', var(--ui)`
   return (
     <ol className="sectionknots" lang={book.language} style={{ '--count': book.sections.length, fontFamily: font } as CSSProperties}>
@@ -17,7 +16,7 @@ export default function SectionKnots({ book, progress, hereId }: Props) {
         const here = s.id === hereId && !done
         return (
           <li key={s.id} data-done={done || undefined} data-here={here || undefined}>
-            <button type="button" onClick={() => openSection(book, s, done)} aria-current={here ? 'step' : undefined}>
+            <button type="button" onClick={() => onPick(s, done)} aria-current={here ? 'step' : undefined}>
               <i aria-hidden="true" />
               <span className="sectionknots-title" lang={drawnIn(s.title, book.language)}>{say(s.title)}</span>
               <span className="sectionknots-minutes">{done ? say('Read') : say('{n} min', { n: s.minutes })}</span>

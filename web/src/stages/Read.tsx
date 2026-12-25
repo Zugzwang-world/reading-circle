@@ -1,6 +1,6 @@
 // The reading page. One section of the book, by eye or by ear, in the reader's language, with their thread down the margin.
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
-import { AnimatePresence, useIsPresent, useReducedMotion } from 'motion/react'
+import { AnimatePresence, useMotionValueEvent, useReducedMotion } from 'motion/react'
 import type { StageProps } from '../engine/stage-types'
 import type { LangCode } from '../engine/types'
 import { languageOf } from '../engine/languages'
@@ -9,6 +9,7 @@ import { addThought, removeThought, toggleBookmark, updateSection, useReader } f
 import { Bead } from '../thread'
 import { Icon } from '../ui/parts'
 import { play } from '../ui/sound'
+import { LineLoop } from './read/LineLoop'
 import { LineTools } from './read/LineTools'
 import { ListenBar } from './read/ListenBar'
 import { MarginNotes } from './read/MarginNotes'
@@ -22,6 +23,7 @@ import { usePlaces } from './read/usePlaces'
 import { useReadingPlace } from './read/useReadingPlace'
 import { useTranslation } from './read/useTranslation'
 import { Verse } from './read/Verse'
+import { WordMark } from './read/WordMark'
 import './Read.css'
 import { drawnIn, say, sayWith, wordsLang } from '../engine/words'
 import { Leave, type LeaveAt } from '../screens/together/Leave'
@@ -29,7 +31,7 @@ import { BELOW_BEAD, Missed, TheirKnots, TheirWait } from '../screens/together/A
 import { Arriving } from '../screens/together/Arriving'
 import { Opening } from '../screens/together/Opening'
 import { useTheirNotes } from '../screens/together/useTheirNotes'
-import { lengthAtY, pointAt, threadShape } from './read/threadShape'
+import { swayX } from './read/threadShape'
 
 const lineUnder = (target: EventTarget) => (target as Element).closest<HTMLElement>('[data-line]')?.dataset.line
 const selecting = () => !!getSelection() && !getSelection()!.isCollapsed
@@ -52,7 +54,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   const places = usePlaces(sheet, `${pageLang} ${textSize} ${turned.join()} ${translation.state}`)
   const save = useCallback((lineId: string) => updateSection(book.id, section.id, { lineId }), [book.id, section.id])
   const [reading, setReading] = useState(false) // the voice is on
-  const place = useReadingPlace({ lines, places, saved, save, still, voice: reading, leaving: !useIsPresent() })
+  const place = useReadingPlace({ lines, places, saved, save, still, voice: reading })
   const listening = useListening({
     bookId: book.id, sectionId: section.id, lines, lang: pageLang,
     onEnd: () => sheet.current?.querySelector('[data-loop]')?.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' }),
@@ -83,8 +85,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
     onOpening: () => { if (speaking) listening.pause(); setHeld(null) },
   })
   const glide = useCallback((top: number) => { place.hush(1000); scrollTo({ top, behavior: still ? 'instant' : 'smooth' }) }, [place.hush, still])
-  const shape = useMemo(() => places && threadShape(places), [places])
-  const threadX = (y: number) => (shape ? pointAt(shape, lengthAtY(shape, y)).x : 0)
+  const threadX = (y: number) => (places ? swayX(places.textLeft, y) : 0)
 
   // Coming back: the thread is plucked once at the line they left.
   useEffect(() => {
@@ -93,11 +94,13 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
     return () => clearTimeout(wait)
   }, [place.cameBack, pluckAt])
 
-  // On a phone the tools sit at the bottom, so a line down there is brought up into view first.
+  // A line that has been scrolled out of sight is let go, unless a note is being written on it.
   useEffect(() => {
     const line = held && places?.lines[held]
-    if (line && innerWidth < 760 && line.first + places.pageTop - scrollY > innerHeight - 150) place.scrollToLine(held, 'glide')
-  }, [held])
+    if (!line || sheet.current?.querySelector('.read-tools textarea')) return
+    const y = places.pageTop - scrollY
+    if (line.bottom + y < -40 || line.top + y > innerHeight + 40) setHeld(null)
+  }, [place.lineId])
 
   const listenFrom = (lineId: string) => { setHeld(null); listening.playFrom(lineId) }
   const touched = useRef('') // a line turned by hand turns at once; it does not wait its place in the wave
@@ -109,12 +112,15 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   }
 
   // A tap opens the tools. So does a long press, which leaves the text free to be selected as usual.
-  const press = useRef({ timer: 0, x: 0, y: 0, used: false })
-  const endPress = () => clearTimeout(press.current.timer)
+  // The line answers the finger itself, on the element, before anything is drawn again.
+  const press = useRef<{ timer: number; x: number; y: number; used: boolean; line?: HTMLElement | null }>({ timer: 0, x: 0, y: 0, used: false })
+  const endPress = () => { clearTimeout(press.current.timer); press.current.line?.classList.remove('read-line-pressed') }
   const onPointerDown = (e: PointerEvent) => {
     const id = lineUnder(e.target)
     endPress()
-    press.current = { x: e.clientX, y: e.clientY, used: false, timer: !id || e.button ? 0 : window.setTimeout(() => { press.current.used = true; setHeld(id) }, 480) }
+    const line = e.button ? null : (e.target as Element).closest<HTMLElement>('[data-line]')
+    line?.classList.add('read-line-pressed')
+    press.current = { line, x: e.clientX, y: e.clientY, used: false, timer: !id || e.button ? 0 : window.setTimeout(() => { press.current.used = true; setHeld(id) }, 480) }
   }
   const onPointerMove = (e: PointerEvent) => { if (Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) endPress() }
   const onClick = (e: MouseEvent) => {
@@ -140,36 +146,39 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
     }
   }
 
-  // ---- the page follows the voice, unless the reader has just moved it by hand ----
-  const handUntil = useRef(0)
+  // ---- the page follows the voice until the reader moves it by hand; then it is theirs, until they come back to the voice ----
+  const spoken = listening.lineId
+  const [away, setAway] = useState(false)
   useEffect(() => {
-    const byHand = () => { handUntil.current = performance.now() + 5000 }
+    if (!speaking) return setAway(false)
+    const byHand = () => setAway(true)
     addEventListener('wheel', byHand, { passive: true })
     addEventListener('touchmove', byHand, { passive: true })
     return () => { removeEventListener('wheel', byHand); removeEventListener('touchmove', byHand) }
-  }, [])
-  const spoken = listening.lineId
+  }, [speaking])
+  const heightOf = (id: string) => (places?.lines[id] ? places.lines[id].first + places.pageTop - scrollY : 0)
+  const inView = (id: string) => heightOf(id) > places!.view * 0.1 && heightOf(id) < places!.view * 0.72
+  useMotionValueEvent(place.moving, 'change', (moving) => { if (!moving && away && spoken && places && inView(spoken)) setAway(false) })
   useEffect(() => {
     if (!spoken || !places) return
     place.keep(spoken)
-    const y = places.lines[spoken] ? places.lines[spoken].first + places.pageTop - scrollY : 0
-    if (performance.now() > handUntil.current && (y < innerHeight * 0.16 || y > innerHeight * 0.6)) place.scrollToLine(spoken, 'glide')
-  }, [spoken])
+    if (away) return
+    const y = heightOf(spoken)
+    if (y < places.view * 0.16 || y > places.view * 0.6) place.scrollToLine(spoken, 'glide')
+  }, [spoken, away])
 
-  // When every line changes language or size, the line being read stays where it was on the screen.
+  // Whatever moves the words (a language, a size, a font that arrives late), the line in hand stays where it was on the screen.
   const before = useRef(places)
-  const look = `${pageLang} ${textSize} ${translation.state}`
-  const lastLook = useRef(look)
   useLayoutEffect(() => {
-    if (lastLook.current !== look) {
-      lastLook.current = look
-      const was = before.current?.lines[here]
-      const el = sheet.current?.querySelector(`[data-line="${here}"]`)
-      place.hush(300)
-      if (was && el && scrollY > 80) scrollBy({ top: el.getClientRects()[0].top - (was.top + before.current!.pageTop - scrollY), behavior: 'instant' })
-    }
+    const was = before.current
     before.current = places
-  })
+    const id = held ?? listening.lineId ?? place.live.current
+    if (!was?.lines[id] || !places?.lines[id] || scrollY < 80) return
+    const moved = places.lines[id].first + places.pageTop - was.lines[id].first - was.pageTop
+    if (Math.abs(moved) < 0.5) return
+    place.hush(300)
+    scrollBy({ top: moved, behavior: 'instant' })
+  }, [places])
 
   // ---- the words ----
   const changed = useRef(false) // the first showing is still; later changes of language arrive line by line
@@ -209,7 +218,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
 
   return (
     <main className="read" data-voice={speaking || listening.notice ? '' : undefined} style={{ '--text-scale': textSize } as React.CSSProperties}>
-      <TopBar book={book} section={section} hidden={place.barHidden} listening={speaking} onListen={() => (speaking ? listening.stop() : listenFrom(place.atEnd ? lines[0].id : here))} />
+      <TopBar book={book} section={section} hidden={place.barHidden} listening={speaking} onListen={() => (speaking ? listening.stop() : listenFrom(place.atEnd ? lines[0].id : place.live.current))} />
       <div className="read-sheet" ref={sheet} data-numbers={numbersOut ? 'out' : undefined} data-note-open={theirs.open ? '' : undefined}>
         <div className="read-hem" aria-hidden="true" />
         <header className="read-head" lang={book.language}>
@@ -234,7 +243,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
             </div>
           )}
           <TheirWait notes={theirs.waiting} />
-          {hint && !theirs.waiting.length && !translation.on && <p className="read-hint" lang={wordsLang()}>{say('Tap a line to hear it, mark it or write a note on it.')}</p>}
+          {hint && !theirs.waiting.length && !translation.on && translation.state !== 'waiting' && <p className="read-hint" lang={wordsLang()}>{say('Tap a line to hear it, mark it or write a note on it.')}</p>}
         </header>
 
         <article data-text className="read-text" lang={pageLang} onClick={onClick} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPress} onPointerCancel={endPress} onKeyDown={onKeyDown}>
@@ -249,7 +258,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
 
         {places && (
           <>
-            <MarginThread places={places} lineId={here} within={listening.within} speaking={speaking} atEnd={place.atEnd} knots={knots} pluck={pluck} still={still} onKnot={(id) => setHeld(held === id ? null : id)} />
+            <MarginThread places={places} lineId={speaking ? here : held ?? here} pinned={held !== null} within={listening.within} moving={place.moving} speaking={speaking} humming={listening.status === 'playing'} atEnd={place.atEnd} knots={knots} pluck={pluck} still={still} onKnot={(id) => setHeld(held === id ? null : id)} />
             <div className="read-numbers" aria-hidden="true">
               {lines.map((l, i) => {
                 const at = places.lines[l.id]?.first
@@ -259,6 +268,8 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
                 return at !== undefined && !crowded && <span key={l.id} className={active ? 'read-number-here' : ''} style={{ top: at, width: places.textLeft - 9 }}>{l.n}</span>
               })}
             </div>
+            {spoken && <WordMark sheet={sheet} places={places} lineId={spoken} within={listening.within} />}
+            <AnimatePresence>{held && heldPlace && <LineLoop key={held} sheet={sheet} places={places} lineId={held} still={still} />}</AnimatePresence>
             <MarginNotes notes={mine} places={places} onOpen={setHeld} />
             <TheirKnots notes={theirs.knots} places={places} x={threadX} onOpen={theirs.show} sent={theirs.sent} onAgain={(n) => setLeaving({ bookId: n.bookId, sectionId: n.sectionId, lineId: n.lineId, again: n })} />
             {theirs.open && (
@@ -272,7 +283,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
         <AnimatePresence>
           {held && heldPlace && places && (
             <LineTools
-              key={held} top={heldPlace.bottom + 10} left={places.textLeft} number={numberOf.get(held)!} still={still}
+              key={held} place={heldPlace} pageTop={places.pageTop} left={places.textLeft} number={numberOf.get(held)!}
               bookmarked={marked.includes(held)} notes={mine.filter((t) => t.lineId === held)}
               onListen={() => listenFrom(held)}
               onBookmark={() => {
@@ -293,7 +304,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
       </div>
       {theirs.missed && !theirs.open && !held && !speaking && <Missed note={theirs.missed} onBack={() => theirs.show(theirs.missed!)} />}
       {leaving && <Arriving><Leave at={leaving} lang={lang} onClose={() => setLeaving(null)} /></Arriving>}
-      <ListenBar listening={listening} at={numberOf.get(here) ?? 1} of={lines.length} still={still} />
+      <ListenBar listening={listening} at={numberOf.get(here) ?? 1} of={lines.length} still={still} away={away} onBack={() => { setAway(false); if (spoken) place.scrollToLine(spoken, 'glide') }} />
     </main>
   )
 }

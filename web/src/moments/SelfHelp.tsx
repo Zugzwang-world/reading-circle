@@ -1,12 +1,14 @@
 // Try it, then tell. The reader picks one small thing, and it hangs from today as a loose thread.
 // When they come back they say what happened, and that ties the loose end.
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import type { StageProps } from '../engine/stage-types'
+import type { Thought } from '../engine/types'
 import { getReader } from '../engine/store'
 import { Button, Icon } from '../ui/parts'
 import { play } from '../ui/sound'
 import VoiceBox from '../ui/VoiceBox'
+import { HoldButton } from './selfhelp/HoldButton'
 import Line, { type Scrap } from './selfhelp/Line'
 import { hangTry, letGo, openTry, tieTry, whens } from './selfhelp/tries'
 import './SelfHelp.css'
@@ -20,6 +22,8 @@ export default function SelfHelp({ book, section, lang, onDone }: StageProps) {
   const [step, setStep] = useState<Step>(open ? 'asking' : 'choose')
   const [mine, setMine] = useState<{ id: string; text: string; by: 'voice' | 'typing' }>()
   const [when, setWhen] = useState('')
+  const [hung, setHung] = useState<Thought>()
+  const wind = useMotionValue(0) // 0 to 1 while a time is held down: the scrap is hauled up and its thread goes round the line
   const tries = section.moment?.tries ?? []
   const words = useBookWords()
 
@@ -41,9 +45,15 @@ export default function SelfHelp({ book, section, lang, onDone }: StageProps) {
   function hang(time: string) {
     if (!mine) return
     setWhen(time)
-    hangTry({ bookId: book.id, sectionId: section.id, lang }, mine.text, time, mine.by)
+    setHung(hangTry({ bookId: book.id, sectionId: section.id, lang }, mine.text, time, mine.by))
     play('tug')
+    navigator.vibrate?.([12, 40, 20])
     setStep('hung')
+  }
+  function takeDown() {
+    if (hung) letGo(hung)
+    setHung(undefined)
+    startAgain(false)
   }
   function tell(text: string, by: 'voice' | 'typing') {
     if (!open) return
@@ -68,7 +78,7 @@ export default function SelfHelp({ book, section, lang, onDone }: StageProps) {
   return (
     <main className="selfhelp" data-step={step}>
       <h1 className="selfhelp-title" aria-live="polite">{title}</h1>
-      <Line key={open?.id ?? 'choose'} scraps={scraps} picked={picked} short={step === 'asking' || step === 'own'} tied={step === 'tied'} onPick={step === 'choose' ? pick : undefined} />
+      <Line key={open?.id ?? 'choose'} scraps={scraps} picked={picked} short={step === 'asking' || step === 'own'} tied={step === 'tied'} wind={wind} onPick={step === 'choose' ? pick : undefined} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.section
           key={step} className="selfhelp-below"
@@ -105,14 +115,18 @@ export default function SelfHelp({ book, section, lang, onDone }: StageProps) {
           )}
           {step === 'when' && (
             <>
-              <div className="selfhelp-whens">{whens.map((w) => <Button key={w} tone="quiet" onClick={() => hang(say(w))}>{say(w)}</Button>)}</div>
+              <div className="selfhelp-whens">{whens.map((w) => <HoldButton key={w} wind={wind} still={still} onHeld={() => hang(say(w))}>{say(w)}</HoldButton>)}</div>
+              <p className="selfhelp-hold">{say('Tap a time to hang it up, or hold it and pull it up yourself.')}</p>
               <div className="selfhelp-actions"><Button tone="ghost" onClick={() => startAgain(false)}>{say('Pick a different one')}</Button></div>
             </>
           )}
           {step === 'hung' && (
             <>
               <p>{say('It stays loose until you tell us what happened. Good or bad, that is what ties it.')}</p>
-              <div className="selfhelp-actions"><Button onClick={onDone}>{say('Keep going')}</Button></div>
+              <div className="selfhelp-actions">
+                <Button onClick={onDone}>{say('Keep going')}</Button>
+                <Button tone="ghost" onClick={takeDown}>{say('Take it down again')}</Button>
+              </div>
             </>
           )}
         </motion.section>

@@ -1,18 +1,19 @@
 // What a reader can do with one line: hear it, mark it, or write a note on it.
-// On a phone it sits at the bottom, under the thumb and clear of the words. On a wide screen it sits under the line.
+// A strip of cloth that unrolls from the thread, over the page under the line, so no word moves. Above the line if there is no room below.
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import type { Thought } from '../../engine/types'
 import { Button, Icon } from '../../ui/parts'
 import { say } from '../../engine/words'
+import type { Place } from './usePlaces'
 
 type Props = {
-  top: number // under the line, in the sheet's own pixels; used on wide screens
+  place: Place // the line, in the sheet's own pixels
+  pageTop: number
   left: number
   number: number
   bookmarked: boolean
   notes: Thought[]
-  still: boolean
   onListen: () => void
   onBookmark: () => void
   onNote: (text: string) => void
@@ -24,8 +25,23 @@ type Props = {
 export function LineTools(p: Props) {
   const [writing, setWriting] = useState(false)
   const [text, setText] = useState('')
+  const [above] = useState(() => p.place.bottom + p.pageTop - scrollY + 96 > innerHeight && p.place.top + p.pageTop - scrollY > 150)
+  const strip = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
-  useEffect(() => { if (writing) field.current?.focus() }, [writing])
+  useEffect(() => {
+    if (!writing) return
+    field.current?.focus({ preventScroll: true })
+    // The keyboard takes half the screen, now or in a moment. The field and its buttons stay above it.
+    const show = () => {
+      const box = strip.current!.getBoundingClientRect()
+      const seen = window.visualViewport
+      const under = box.bottom + 12 - ((seen?.offsetTop ?? 0) + (seen?.height ?? innerHeight))
+      if (under > 0) scrollBy({ top: under, behavior: 'smooth' })
+    }
+    show()
+    window.visualViewport?.addEventListener('resize', show)
+    return () => window.visualViewport?.removeEventListener('resize', show)
+  }, [writing])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose() }
     addEventListener('keydown', onKey)
@@ -39,10 +55,10 @@ export function LineTools(p: Props) {
   }
   return (
     <motion.div
-      className="read-tools" role="group" aria-label={say('Line {n}', { n: p.number })} style={{ '--top': `${p.top}px`, '--left': `${p.left}px` } as React.CSSProperties}
-      initial={p.still ? { opacity: 0 } : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }}
-      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+      ref={strip} className={`read-tools${above ? ' read-tools-above' : ''}`} role="group" aria-label={say('Line {n}', { n: p.number })}
+      style={{ '--top': `${above ? p.place.top - 8 : p.place.bottom + 8}px`, '--left': `${p.left}px` } as React.CSSProperties} exit={{ opacity: 0, transition: { duration: 0.1 } }}
     >
+     <div className="read-tools-cloth">
       {p.notes.length > 0 && !writing && (
         <ul className="read-tools-notes">
           {p.notes.map((n) => (
@@ -74,6 +90,8 @@ export function LineTools(p: Props) {
           <button type="button" onClick={p.onLeave}><Icon name="share" size={22} />{say('For someone')}</button>
         </div>
       )}
+     </div>
+     <i className="read-tools-roll" aria-hidden="true" />
     </motion.div>
   )
 }

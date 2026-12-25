@@ -1,16 +1,17 @@
 // The line of books. They hang from one thread; drag it, flick it, use the arrow keys, or tap a book.
 // React draws the books once. While they move, one loop writes their positions straight to the page.
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
-import type { CSSProperties, MouseEvent, PointerEvent, Ref } from 'react'
+import type { MouseEvent, PointerEvent, Ref } from 'react'
 import { useReducedMotion } from 'motion/react'
 import type { Book } from '../../engine/types'
 import { routes } from '../../engine/router'
 import { play } from '../../ui/sound'
 import HangingBook from './HangingBook'
+import { dyeBetween, dyeRoom } from './room'
 import { dropped, hangAt, threadPath } from './strandShape'
 import type { Room } from './strandShape'
 import './Strand.css'
-import { say } from '../../engine/words'
+import { say, wordsLang } from '../../engine/words'
 
 export type StrandHandle = { glideTo: (index: number) => void; coverOf: (index: number) => HTMLElement | null }
 type Props = {
@@ -25,18 +26,22 @@ type Props = {
 }
 
 const wrap = (i: number, n: number) => ((i % n) + n) % n
+// How much of the front book's weight is on the line: all of it at the middle, none halfway between two books.
+const weightAt = (at: number) => { const off = 2 * Math.abs(at - Math.round(at)); return 1 - off * off }
 const LOOPS_FROM = 7 // with fewer books than this the line has two ends; with more it closes into a circle
 
 export default function Strand({ books, focus, opening, finished, knots, onFocus, onOpen, ref }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const items = useRef<(HTMLLIElement | null)[]>([])
+  const turners = useRef<(HTMLElement | null | undefined)[]>([]) // the part of each book that turns, and the shade over its cover
+  const dims = useRef<(HTMLElement | null | undefined)[]>([])
   const line = useRef<SVGPathElement>(null)
   const still = useReducedMotion()
   const n = books.length
   const loops = n >= LOOPS_FROM
 
   // Everything that changes on every frame lives here, outside React.
-  const m = useRef({ at: focus, speed: 0, target: focus, swing: 0, swingSpeed: 0, holding: false, frame: 0, last: 0, openedAt: 0, focus, room: null as Room | null })
+  const m = useRef({ at: focus, speed: 0, target: focus, pull: 95, swing: 0, swingSpeed: 0, weight: 1, weightSpeed: 0, holding: false, frame: 0, last: 0, openedAt: 0, focus, told: focus, room: null as Room | null })
   const calls = useRef({ onFocus, onOpen })
   calls.current = { onFocus, onOpen }
 
@@ -63,7 +68,12 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
     const room = s.room
     if (!room) return
     const seconds = s.openedAt ? (time - s.openedAt) / 1000 : Infinity
+    // The room takes the dye of the book coming to the front. On a long glide it goes straight to the last one.
+    const a = Math.floor(s.at), near = (i: number) => books[loops ? wrap(i, n) : Math.max(0, Math.min(n - 1, i))].kind
+    if (!s.holding && Math.abs(s.target - s.at) > 1.2) dyeRoom(near(Math.round(s.target)))
+    else dyeBetween(near(a), near(a + 1), s.at - a)
     const points: { x: number; y: number }[] = []
+    const heavy = (s.weight - weightAt(s.at)) * room.book * 0.13
     items.current.forEach((el, i) => {
       if (!el) return
       const offset = offsetOf(i)
@@ -76,13 +86,15 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
       el.style.visibility = shown < 0.01 || offPage ? 'hidden' : 'visible'
       if (shown < 0.01) return
       const down = seconds === Infinity ? 1 : dropped(seconds, Math.max(0, offset + 2))
-      const y = h.y + (down < 1 ? (down - 1) * room.height * 0.9 : (down - 1) * 60)
+      const y = h.y + heavy * Math.max(0, 1 - away * away) + (down < 1 ? (down - 1) * room.height * 0.9 : (down - 1) * 60)
       const swing = s.swing * (1 - 0.35 * Math.min(away, 1))
       el.style.transform = `translate3d(${(h.x - room.book / 2).toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${swing.toFixed(3)}deg) scale(${h.scale.toFixed(4)})`
       el.style.opacity = String(shown)
       el.style.zIndex = String(100 - Math.round(away * 10))
-      el.style.setProperty('--turn', `${h.turn.toFixed(2)}deg`)
-      el.style.setProperty('--dim', String(Math.min(away, 1.6) * 0.3))
+      // Written on the two elements that use them: a variable up here would restyle everything inside the book, every frame.
+      const turning = turners.current[i], dim = dims.current[i]
+      if (turning) turning.style.transform = `perspective(1150px) rotateY(${h.turn.toFixed(2)}deg)`
+      if (dim) dim.style.opacity = (Math.min(away, 1.6) * 0.3).toFixed(3)
       if (!offPage && shown > 0.5) points.push({ x: h.x, y: down > 0.92 ? y : h.y - 24 })
     })
     points.sort((a, b) => a.x - b.x)
@@ -101,20 +113,24 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
     s.last = time
     if (!s.holding) {
       // A spring pulls the nearest book to the middle.
-      s.speed += (-95 * (s.at - s.target) - 17 * s.speed) * dt
+      s.speed += (-s.pull * (s.at - s.target) - 1.76 * Math.sqrt(s.pull) * s.speed) * dt
       s.at += s.speed * dt
     }
+    // The front book is the heavy one: the line gives when it arrives, bounces once or twice, and goes slack between two books.
+    s.weightSpeed += (230 * (weightAt(s.at) - s.weight) - 11 * s.weightSpeed) * dt
+    s.weight += s.weightSpeed * dt
     // The books hang, so they lag behind the thread and swing until they settle.
     const lean = Math.max(-9, Math.min(9, s.speed * 1.5))
     s.swingSpeed += (-90 * (s.swing - lean) - 6 * s.swingSpeed) * dt
     s.swing += s.swingSpeed * dt
 
     const middle = loops ? wrap(Math.round(s.at), n) : Math.max(0, Math.min(n - 1, Math.round(s.at)))
-    if (middle !== s.focus) { s.focus = middle; calls.current.onFocus(middle) }
+    if (middle !== s.focus) { s.focus = middle; if (s.holding) navigator.vibrate?.(6) } // a tick under the finger as each book comes to the front
+    if (s.holding && Math.abs(s.speed) < 2.5) tell(s.focus) // a fast drag does not flash every book's words on the way past
     if (s.openedAt && time - s.openedAt > 3000) s.openedAt = 0
 
-    const atRest = !s.holding && !s.openedAt && Math.abs(s.at - s.target) < 0.0008 && Math.abs(s.speed) < 0.004 && Math.abs(s.swing) < 0.02 && Math.abs(s.swingSpeed) < 0.05
-    if (atRest) { s.at = s.target; s.speed = 0; s.swing = 0; s.swingSpeed = 0 }
+    const atRest = !s.holding && !s.openedAt && Math.abs(s.at - s.target) < 0.0008 && Math.abs(s.speed) < 0.004 && Math.abs(s.swing) < 0.02 && Math.abs(s.swingSpeed) < 0.05 && Math.abs(s.weight - 1) < 0.004 && Math.abs(s.weightSpeed) < 0.02
+    if (atRest) { s.at = s.target; s.speed = 0; s.swing = 0; s.swingSpeed = 0; s.weight = 1; s.weightSpeed = 0 }
     draw(time)
     s.frame = atRest ? 0 : requestAnimationFrame(step)
   }
@@ -122,9 +138,15 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
     if (!m.current.frame) { m.current.last = performance.now(); m.current.frame = requestAnimationFrame(step) }
   }
 
-  function moveTo(target: number) {
+  // The words and buttons below change once, as soon as it is known which book will stop at the front.
+  function tell(index: number) {
+    if (index !== m.current.told) { m.current.told = index; calls.current.onFocus(index) }
+  }
+  function moveTo(target: number, pull = 95) {
     const s = m.current
+    s.pull = pull
     s.target = loops ? target : Math.max(0, Math.min(n - 1, target))
+    tell(loops ? wrap(s.target, n) : s.target)
     if (still) { s.at = s.target; s.speed = 0 }
     wake()
   }
@@ -168,40 +190,50 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
   }, [focus])
 
   // Dragging. `grip` remembers the press so a drag is never mistaken for a tap.
-  const grip = useRef({ id: -1, x: 0, at: 0, moved: false, lastX: 0, lastT: 0 })
+  const grip = useRef({ id: -1, x: 0, at: 0, moved: false, caught: false, trail: [] as { x: number; t: number }[] })
   const perBook = () => (m.current.room?.book ?? 240) * 0.8
 
+  const speedOf = (trail: { x: number; t: number }[]) => { const a = trail[0], b = trail.at(-1)!; return -(b.x - a.x) / perBook() / Math.max((b.t - a.t) / 1000, 0.008) }
+
   function onPointerDown(e: PointerEvent) {
-    if (e.button !== 0) return
-    grip.current = { id: e.pointerId, x: e.clientX, at: m.current.at, moved: false, lastX: e.clientX, lastT: e.timeStamp }
+    if (e.button !== 0 || !e.isPrimary) return
+    grip.current.moved = false
+    // The outer edge belongs to the phone's own back swipe.
+    if (e.pointerType === 'touch' && (e.clientX < 14 || e.clientX > innerWidth - 14)) return
+    const s = m.current
+    grip.current = { id: e.pointerId, x: e.clientX, at: s.at, moved: false, caught: Math.abs(s.speed) > 0.6 || Math.abs(s.at - s.target) > 0.06, trail: [{ x: e.clientX, t: e.timeStamp }] }
+    if (grip.current.caught) { s.holding = true; s.speed = 0 } // a line in flight stops dead under the finger
+    if (!still) s.weightSpeed += 2.2 // and it gives a little at every touch
+    wake()
   }
   function onPointerMove(e: PointerEvent) {
     const g = grip.current
     if (g.id !== e.pointerId) return
     const s = m.current
-    if (!g.moved && Math.abs(e.clientX - g.x) < 7) return
-    if (!g.moved) { g.moved = true; s.holding = true; box.current?.setPointerCapture(e.pointerId); box.current?.setAttribute('data-held', '') }
+    if (!g.moved && Math.abs(e.clientX - g.x) < (g.caught ? 2 : 6)) return
+    if (!g.moved) { g.moved = true; g.x = e.clientX; g.at = s.at; s.holding = true; box.current?.setPointerCapture(e.pointerId); box.current?.setAttribute('data-held', '') }
     let at = g.at - (e.clientX - g.x) / perBook()
     if (!loops) at = at < 0 ? at * 0.3 : at > n - 1 ? n - 1 + (at - n + 1) * 0.3 : at
-    const dt = Math.max((e.timeStamp - g.lastT) / 1000, 0.004)
-    s.speed = s.speed * 0.6 + (-(e.clientX - g.lastX) / perBook() / dt) * 0.4
+    g.trail.push({ x: e.clientX, t: e.timeStamp })
+    while (g.trail.length > 2 && e.timeStamp - g.trail[0].t > 80) g.trail.shift()
+    s.speed = speedOf(g.trail)
     s.at = at
-    g.lastX = e.clientX
-    g.lastT = e.timeStamp
     wake()
   }
   function onPointerEnd(e: PointerEvent) {
     const g = grip.current
     if (g.id !== e.pointerId) return
     g.id = -1
-    if (!g.moved) return
     const s = m.current
     s.holding = false
+    if (!g.moved) { if (g.caught) { g.moved = true; moveTo(Math.round(s.at)) } return } // caught and let go: it settles here, and nothing opens
     box.current?.removeAttribute('data-held')
-    if (e.timeStamp - g.lastT > 90) s.speed = 0 // held still before letting go
-    // A flick carries on for a few books; a slow drag settles on the nearest one.
-    const carry = Math.max(-4, Math.min(4, s.speed * 0.24))
-    moveTo(Math.round(s.at + carry))
+    if (e.timeStamp - g.trail.at(-1)!.t > 90) s.speed = 0 // held still before letting go
+    // A flick keeps the finger's speed and runs down over a few books, always at least one. A slow drag settles on the nearest.
+    const thrown = Math.abs(s.speed) > 0.9
+    let to = Math.round(s.at + Math.max(-4, Math.min(4, s.speed * 0.26)))
+    if (thrown && Math.sign(to - s.at) !== Math.sign(s.speed)) to += Math.sign(s.speed)
+    moveTo(to, thrown ? 52 : 95)
     play('pluck')
   }
 
@@ -226,7 +258,7 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
   function onTap(e: MouseEvent, index: number) {
     if (e.metaKey || e.ctrlKey) return
     e.preventDefault()
-    if (grip.current.moved) { grip.current.moved = false; return }
+    if (grip.current.moved && e.detail) { grip.current.moved = false; return }
     if (index === m.current.focus) onOpen(index)
     else { glideTo(index); play('pluck') }
   }
@@ -236,9 +268,9 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
       <svg className="strand-thread" aria-hidden="true"><path ref={line} data-thread="" pathLength={1} /></svg>
       <ul className="strand-books" aria-label={say('Books. Use the left and right arrow keys to move, Enter to open.')}>
         {books.map((book, i) => (
-          <li key={book.id} ref={(el) => { items.current[i] = el }} className="strand-item" data-kind={book.kind} data-focus={i === focus || undefined} style={{ '--turn': '0deg' } as CSSProperties}>
+          <li key={book.id} ref={(el) => { items.current[i] = el; turners.current[i] = el?.querySelector<HTMLElement>('.hangbook'); dims.current[i] = el?.querySelector<HTMLElement>('.hangbook-dim') }} className="strand-item" data-kind={book.kind} data-focus={i === focus || undefined}>
             <a href={`#${routes.book(book.id)}`} draggable={false} tabIndex={i === focus ? 0 : -1} onClick={(e) => onTap(e, i)} aria-label={say('{title}, by {author}', { title: say(book.title), author: say(book.author) })}>
-              <HangingBook book={book} finished={!!finished[book.id]} knots={knots(book)} />
+              <HangingBook book={book} finished={!!finished[book.id]} knots={knots(book)} title={say(book.title)} lang={wordsLang()} />
             </a>
           </li>
         ))}

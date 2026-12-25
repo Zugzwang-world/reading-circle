@@ -4,6 +4,7 @@
 /* the thread runs the full width of the screen, whatever column the box sits in */
 .VoiceBox-stage { position: relative; width: 100%; height: 148px; display: grid; place-items: center; }
 .VoiceBox-wave { position: absolute; inset: 0 -24px; width: calc(100% + 48px); height: 100%; overflow: visible; pointer-events: none; }
+.VoiceBox-stage, .VoiceBox-field { isolation: isolate; }
 .VoiceBox-wave path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .VoiceBox-thread { stroke: var(--turmeric); stroke-width: calc(3.5px + var(--voice, 0) * 6px); }
 .VoiceBox-twist { stroke: var(--turmeric-wash); stroke-width: 1px; stroke-dasharray: 1.5 4.5; opacity: .6; }
@@ -16,6 +17,7 @@
 .VoiceBox-mic:active:not(:disabled) { transform: scale(.94); }
 .VoiceBox-mic:disabled { cursor: default; }
 .VoiceBox-mic:focus-visible { border-radius: 50%; outline-offset: 0; }
+.VoiceBox-rider { position: absolute; inset: 0; pointer-events: none; }
 /* the long wave behind is the bead's thread here, so its own short one is hidden */
 .VoiceBox-mic .bead-thread { display: none; }
 .VoiceBox-mic .bead { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; pointer-events: none; }
@@ -28,17 +30,21 @@
 .VoiceBox-other { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: var(--tap); }
 .VoiceBox-trouble { max-width: 34ch; text-align: center; color: var(--indigo-100); font-size: var(--step-0); text-wrap: balance; }
 
-.VoiceBox-form { display: grid; gap: 12px; }
+.VoiceBox-form { display: grid; gap: 12px; animation: VoiceBox-come 320ms var(--ease-out); }
+@keyframes VoiceBox-come { from { opacity: 0; transform: translateY(10px); } }
+/* the same thread, now under the field: every letter plucks it */
+.VoiceBox-field { position: relative; }
+.VoiceBox-field .VoiceBox-wave { inset: auto -24px -23px; height: 44px; }
+.VoiceBox-field textarea { display: block; }
 .VoiceBox-form .VoiceBox-trouble { text-align: left; max-width: 46ch; }
 .VoiceBox-form label { color: var(--indigo-100); font-size: var(--step-0); font-weight: 500; }
 .VoiceBox-form textarea {
-  width: 100%; min-height: 96px; max-height: 40dvh; padding: 16px 18px; resize: none; border: 0; border-radius: 6px;
+  width: 100%; min-height: 96px; max-height: 40dvh; padding: 16px 18px 20px; resize: none; border: 0; border-radius: 6px;
   background: var(--cotton); color: var(--ink); font-size: var(--step-1); line-height: 1.5; caret-color: var(--turmeric-deep);
-  box-shadow: inset 0 -3px 0 var(--turmeric);
 }
 .VoiceBox-form textarea::placeholder { color: var(--ink-soft); opacity: 1; }
 .VoiceBox-form textarea:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 2px; }
-.VoiceBox-send { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.VoiceBox-send { padding-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .VoiceBox-note { color: var(--indigo-300); font-size: var(--step--1); }
 @media (max-width: 560px) { .VoiceBox-send > :first-child { flex: 1 1 100%; } .VoiceBox-send { justify-content: center; } }
 @media (min-width: 900px) { .VoiceBox-wave { -webkit-mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent); } }

@@ -1,0 +1,19 @@
+/* Every kind of book is a room dyed one colour. The ground is one sheet behind all the screens, so the dye never blinks between them. */
+[data-kind='scripture'] { --room: #14183a; --room-cloth: #232a63; }
+[data-kind='novel'] { --room: #6e1b26; --room-cloth: #b8323a; }
+[data-kind='textbook'] { --room: #1f4a2f; --room-cloth: #3f7a4e; }
+[data-kind='children'] { --room: #a52a5b; --room-cloth: #d2447a; }
+[data-kind='language'] { --room: #232a63; --room-cloth: #3b45a0; }
+[data-kind='selfhelp'] { --room: #1a1c2c; --room-cloth: #3a3d55; }
+
+body { background: none; } /* the html element keeps the indigo; the ground lies between the two */
+.ground { position: fixed; inset: 0; z-index: -10; background: #14183a; will-change: transform; pointer-events: none; transition: opacity 400ms var(--ease-out); }
+/* after the reading page the screens bring their own colours */
+body:has(.room:not([data-stage='read'])) .ground { opacity: 0; }
+
+/* the page of the book, on its way from the door to the reading page, and the hem the dye runs along */
+.ground-page, .ground-hem { position: fixed; z-index: -9; left: 0; right: 0; top: calc(64px + var(--safe-t)); pointer-events: none; }
+.ground-page { bottom: 0; background: var(--cotton); transform-origin: 0 0; }
+.ground-hem { height: 7px; background: var(--room-cloth); transform-origin: 0 50%; }
+.read-hem { --dye: var(--room-cloth); }
+.room .read-bar { background: var(--room); }

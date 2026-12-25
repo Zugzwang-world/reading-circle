@@ -1,27 +1,29 @@
 // The line of readers: one knot for each, oldest on the left, the person holding the phone last.
 // Drag along it, tap a knot, or use the arrow keys. The thread gives under the finger like a real one.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { useMotionValueEvent, type MotionValue } from 'motion/react'
+import { animate, useMotionValueEvent, type AnimationPlaybackControls, type MotionValue } from 'motion/react'
 import { Knot } from '../../thread'
 import { lineThrough, twist, type Point } from '../../thread/yarn'
 import { say } from '../../engine/words'
 
 export type Stop = { id: string; who: string; when: string; year: number }
-type Props = { stops: Stop[]; at: MotionValue<number>; active: number; onGo: (index: number) => void; onHold: () => void; quiet?: boolean }
+type Props = { stops: Stop[]; at: MotionValue<number>; held: MotionValue<number>; active: number; onGo: (index: number) => void; onHold: () => void; quiet?: boolean }
 
 const TOP = 26 // where the thread rests
 const END = 24
+const EDGE = 34 // on a phone the last knot stays clear of the edge, where a swipe means go back
 
 // Longer gaps in time get longer gaps on the line, but never so long that the newer readers crowd together.
 function places(stops: Stop[], width: number): number[] {
   const start = width < 560 ? 64 : END // on a phone, the tab for what Sarvam did sits at the left edge
+  const end = width < 560 ? EDGE : END
   const steps = stops.map((s, i) => (i ? 1 + Math.min(1.2, Math.max(0, s.year - stops[i - 1].year) / 500) : 0))
   const total = steps.reduce((a, b) => a + b, 0) || 1
   let sum = 0
-  return steps.map((s) => { sum += s; return start + (sum / total) * (width - start - END) })
+  return steps.map((s) => { sum += s; return start + (sum / total) * (width - start - end) })
 }
 
-export default function TimeLine({ stops, at, active, onGo, onHold, quiet }: Props) {
+export default function TimeLine({ stops, at, held, active, onGo, onHold, quiet }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const thread = useRef<SVGPathElement>(null)
   const ply = useRef<SVGPathElement>(null)
@@ -62,10 +64,49 @@ export default function TimeLine({ stops, at, active, onGo, onHold, quiet }: Pro
     bead.current?.setAttribute('transform', `translate(${x.toFixed(2)} ${yAt(x).toFixed(2)})`)
   }
   useMotionValueEvent(at, 'change', draw)
+  useLayoutEffect(() => { if (holding) navigator.vibrate?.(6) }, [active]) // a small click as the ring passes a knot
   useLayoutEffect(draw)
 
-  const move = (e: PointerEvent) => at.set(indexAt(e.clientX - box.current!.getBoundingClientRect().left))
-  const release = () => { if (holding) { setHolding(false); onGo(Math.round(at.get())) } }
+  // The ring is picked up where it is. If the finger landed further along, it catches up instead of jumping there.
+  const grip = useRef<{ x: number; y: number; finger: number; behind: number; moved: boolean; catching?: AnimationPlaybackControls } | null>(null)
+  // Each knot holds the ring for a moment, so a reader's verse can be read while the finger passes.
+  const slide = () => {
+    const p = indexAt(grip.current!.finger + grip.current!.behind), part = p - Math.floor(p)
+    at.set(p - Math.sin(part * Math.PI * 2) * 0.075)
+  }
+  const take = (e: PointerEvent) => {
+    if (!e.isPrimary || e.button) return
+    onHold()
+    const finger = e.clientX - box.current!.getBoundingClientRect().left
+    grip.current = { x: e.clientX, y: e.clientY, finger, behind: xAt(at.get()) - finger, moved: false }
+    setHolding(true)
+  }
+  const move = (e: PointerEvent<HTMLElement>) => {
+    const g = grip.current
+    if (!g) return
+    const dx = e.clientX - g.x
+    if (!g.moved) {
+      if (Math.abs(dx) < 4 || Math.abs(dx) < Math.abs(e.clientY - g.y)) return // up or down is the page scrolling
+      g.moved = true
+      held.set(1)
+      e.currentTarget.setPointerCapture(e.pointerId)
+      g.catching = animate(g.behind, 0, { duration: 0.32, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => { g.behind = v; if (grip.current === g) slide() } })
+    }
+    g.finger = e.clientX - box.current!.getBoundingClientRect().left
+    slide()
+  }
+  const release = (kept: boolean) => {
+    const g = grip.current
+    if (!g) return
+    grip.current = null
+    g.catching?.stop()
+    held.set(0)
+    setHolding(false)
+    // A tap goes to the knot under the finger. A slide goes on the way it was thrown, one reader further at most.
+    const on = Math.max(-0.7, Math.min(0.7, at.getVelocity() * 0.12))
+    const to = !kept ? at.get() : g.moved ? at.get() + on : indexAt(g.finger)
+    onGo(Math.max(0, Math.min(stops.length - 1, Math.round(to))))
+  }
   const keys = (e: KeyboardEvent) => {
     const to = { ArrowLeft: active - 1, ArrowDown: active - 1, ArrowRight: active + 1, ArrowUp: active + 1, Home: 0, End: stops.length - 1 }[e.key]
     if (to === undefined) return
@@ -80,8 +121,7 @@ export default function TimeLine({ stops, at, active, onGo, onHold, quiet }: Pro
       ref={box} className="time-line" data-quiet={quiet || undefined} data-holding={holding || undefined}
       role="slider" tabIndex={0} aria-label={say('Readers, oldest to newest')} aria-valuemin={1} aria-valuemax={stops.length}
       aria-valuenow={active + 1} aria-valuetext={`${now.who}, ${now.when}`} onKeyDown={keys}
-      onPointerDown={(e) => { onHold(); e.currentTarget.setPointerCapture(e.pointerId); setHolding(true); move(e) }}
-      onPointerMove={(e) => holding && move(e)} onPointerUp={release} onPointerCancel={release}
+      onPointerDown={take} onPointerMove={move} onPointerUp={() => release(true)} onPointerCancel={() => release(false)}
     >
       <svg width={width} height={62} aria-hidden="true">
         <path ref={thread} className="time-line-thread" />

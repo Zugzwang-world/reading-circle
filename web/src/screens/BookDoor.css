@@ -1,6 +1,5 @@
 /* Phone first: the cover swings off to the left and the page behind it fills the screen. */
 .door { --page: min(calc(100vw - 36px), 430px); position: relative; min-height: 100dvh; overflow: hidden; isolation: isolate; color: var(--ink); padding: calc(var(--safe-t) + 4px) 0 calc(var(--safe-b) + 128px); }
-.door::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(90vw 70vh at 50% 34%, color-mix(in oklab, var(--dye) 30%, var(--indigo-700)), var(--indigo-900) 78%); }
 .door-thread { position: absolute; left: 0; top: 0; width: 100%; height: 100dvh; z-index: -1; overflow: visible; }
 .door-thread path { fill: none; stroke: var(--turmeric); stroke-width: 3; }
 .door-back { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 18px; color: var(--cotton); text-decoration: none; font-weight: 520; position: relative; z-index: 5; }
@@ -43,7 +42,9 @@
 .sectionknots li[data-here]::before { background: linear-gradient(var(--turmeric) 50%, var(--cotton-line) 50%); width: 3px; }
 .sectionknots li:only-child::before { display: none; }
 .sectionknots button { position: relative; display: grid; grid-template-columns: 22px 1fr auto; gap: 14px; align-items: center; width: 100%; min-height: var(--tap); padding: 4px 0; background: none; border: 0; text-align: left; }
-.sectionknots i { justify-self: center; width: 13px; height: 13px; border-radius: 50%; background: var(--cotton); border: 2px solid var(--ink-soft); }
+.sectionknots button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sectionknots button:active i { transform: scale(1.35); }
+.sectionknots i { transition: transform var(--fast) var(--ease-pull); justify-self: center; width: 13px; height: 13px; border-radius: 50%; background: var(--cotton); border: 2px solid var(--ink-soft); }
 [data-done] > button > i { width: 17px; height: 15px; border: 0; border-radius: 52% 48% 55% 45%; background: var(--turmeric); box-shadow: inset -2px -2px 0 var(--turmeric-deep); }
 [data-here] > button > i { background: var(--turmeric); border-color: var(--turmeric-deep); box-shadow: 0 0 0 4px var(--turmeric-wash); }
 .sectionknots-title { font-weight: 560; line-height: 1.2; }
@@ -61,7 +62,7 @@
 .door-kept li { font-family: var(--read); line-height: 1.4; padding: 8px 0 8px 14px; border-left: 3px solid var(--turmeric); margin-top: 8px; }
 
 /* The one thing to do, under the thumb. */
-.door-go { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; justify-items: center; gap: 8px; padding: 34px 18px calc(var(--safe-b) + 16px); background: linear-gradient(transparent, var(--indigo-900) 42%); color: var(--cotton); transition: opacity var(--mid) var(--ease-out), transform var(--slow) var(--ease-out); }
+.door-go { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; justify-items: center; gap: 8px; padding: 34px 18px calc(var(--safe-b) + 16px); background: linear-gradient(transparent, var(--room) 42%); color: var(--cotton); transition: opacity var(--mid) var(--ease-out), transform var(--slow) var(--ease-out); }
 .door-go > button { width: min(100%, 430px); min-height: 58px; font-size: var(--step-1); }
 .door-line { font-family: var(--read); line-height: 1.35; max-width: 46ch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .door:not([data-open]) .door-go { opacity: 0; transform: translateY(16px); }

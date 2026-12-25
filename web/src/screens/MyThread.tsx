@@ -1,5 +1,5 @@
 // Their whole reading life as one thread. Every knot is something they said, and it leads back to the exact line.
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { go, routes } from '../engine/router'
 import { useReader } from '../engine/store'
 import { Button, Icon } from '../ui/parts'
@@ -26,6 +26,7 @@ export default function MyThread() {
     return () => clearTimeout(later)
   }, [gone])
 
+  const off = useCallback((k: SaidKnot) => { takeOff(k); setGone(k) }, [])
   const said = knots.filter((k) => k.type === 'said')
   const from = new Set(said.map((k) => k.title)).size
   return (
@@ -35,7 +36,7 @@ export default function MyThread() {
         <h1 className="myThread-title">{say('Your thread')}</h1>
         {said.length > 0 && <p className="myThread-count">{say(said.length === 1 ? '1 thing you said' : from === 1 ? '{n} things you said, from 1 book' : '{n} things you said, from {books} books', { n: said.length, books: from })}</p>}
       </header>
-      {knots.length ? <LongThread knots={knots} onTakeOff={(k) => { takeOff(k); setGone(k) }} /> : <BareThread />}
+      {knots.length ? <LongThread knots={knots} onTakeOff={off} /> : <BareThread />}
       <Care knots={knots} />
       {gone && (
         <div className="myThread-undo" role="status">

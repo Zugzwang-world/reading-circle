@@ -13,6 +13,7 @@ import type { StrandHandle } from './shelf/Strand'
 import PickUp from './shelf/PickUp'
 import { lift } from './shelf/handoff'
 import { inShelfOrder, kindOf, kinds } from './shelf/kinds'
+import { growPage } from './shelf/room'
 import { placeIn } from './shelf/place'
 import './Shelf.css'
 import { say, sayWith } from '../engine/words'
@@ -31,7 +32,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
   const lastPlace = useReader((s) => s.lastPlace)
   const [opening] = useState(() => !seenOpening())
   useEffect(markSeen, [])
-  useEffect(() => { void import('./BookDoor') }, []) // ready before the first tap, so the book never waits
+  useEffect(() => { void import('./BookDoor'); void import('./ReadingRoom') }, []) // ready before the first tap, so the book never waits
 
   const last = lastPlace && !finished[lastPlace.bookId] ? books.find((b) => b.id === lastPlace.bookId) : undefined
   const currentPlace = last && placeIn(last, progress[last.id])
@@ -51,14 +52,19 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
     play('open')
     go(routes.book(books[index].id))
   }
-  const pickUp = () => { if (current && currentPlace) go(routes.read(current.id, currentPlace.section.id)) }
+  const pickUp = () => {
+    if (!current || !currentPlace) return
+    const cover = strand.current?.coverOf(focus)
+    if (cover) growPage(cover, current.kind, progress[current.id]?.[currentPlace.section.id]?.stage)
+    go(routes.read(current.id, currentPlace.section.id))
+  }
 
   const knots = (b: Book) => progress[b.id] && Object.values(progress[b.id]).filter((s) => s.doneAt || s.stage === 'done').length
   const isCurrent = current?.id === book.id
   const kindsHere = kinds.filter((k) => books.some((b) => b.kind === k.kind))
 
   return (
-    <main className="shelf" data-kind={book.kind} data-opening={opening || undefined}>
+    <main className="shelf" data-opening={opening || undefined}>
       <Strand ref={strand} books={books} focus={focus} opening={opening} finished={finished} knots={knots} onFocus={setFocus} onOpen={open} />
 
       <header className="shelf-top">

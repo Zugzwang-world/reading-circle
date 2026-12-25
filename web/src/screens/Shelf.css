@@ -1,10 +1,8 @@
 /* Phone first: one column, the books in the middle, the one big button under the thumb. */
-.shelf { --strand-book: min(50vw, 26.5dvh, 250px); --strand-column: 0; --strand-margin: 0;
+.shelf { --soft: color-mix(in srgb, var(--cotton) 86%, transparent); --strand-book: min(50vw, 26.5svh, 250px); --strand-column: 0; --strand-margin: 0;
   position: relative; min-height: 100dvh; overflow: hidden; display: grid; isolation: isolate;
   grid-template-rows: auto auto minmax(calc(var(--strand-book) * 1.4 + 116px), 1fr) auto auto auto;
   padding: calc(var(--safe-t) + 6px) 0 calc(var(--safe-b) + 8px); }
-/* A lamp behind the middle book, in that book's own dye. */
-.shelf::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 44%; width: 150vw; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, color-mix(in oklab, var(--dye) 26%, var(--indigo-700)), var(--indigo-800) 52%, transparent); opacity: .75; pointer-events: none; }
 
 .shelf-top { grid-row: 1; display: flex; align-items: center; gap: 4px; padding: 0 44px 0 20px; min-height: 52px; z-index: 3; }
 .shelf-name { margin-right: auto; font-weight: 620; font-stretch: 88%; font-size: var(--step-1); }
@@ -15,39 +13,39 @@
 .shelf-words { grid-row: 2; padding: 4px 20px 0; z-index: 2; }
 .shelf-words h1:not(.sr-only) { font-size: var(--step-4); font-weight: 780; font-stretch: 78%; line-height: .95; letter-spacing: -.02em; }
 .shelf-lost { margin-bottom: 10px; padding-left: 12px; box-shadow: inset 3px 0 0 var(--turmeric); line-height: 1.35; }
-.shelf-promise { display: flex; gap: 10px; margin-top: 10px; line-height: 1.35; color: var(--indigo-100); max-width: 46ch; text-wrap: pretty; }
+.shelf-promise { display: flex; gap: 10px; margin-top: 10px; line-height: 1.35; color: var(--soft); max-width: 46ch; text-wrap: pretty; }
 .shelf-promise > :first-child { flex: none; margin-top: 3px; }
 
 .shelf > .strand { grid-row: 3; position: relative; inset: auto; min-width: 0; z-index: 1; }
 
 .shelf-chosen { grid-row: 4; display: grid; justify-items: center; gap: 12px; padding: 0 20px; z-index: 2; text-align: center; }
-.shelf-hook { font-size: var(--step-2); font-weight: 640; font-stretch: 88%; line-height: 1.12; min-height: 1.12em; text-wrap: balance; }
+.shelf-hook { font-size: var(--step-2); font-weight: 640; font-stretch: 88%; line-height: 1.12; min-height: 2.24em; display: grid; align-content: center; text-wrap: balance; }
 .shelf-chosen > button { min-width: min(100%, 300px); }
 
 .shelf-kinds { grid-row: 5; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 8px 20px 0 26px; z-index: 2; }
-.shelf-kinds button { min-height: var(--tap); display: flex; align-items: center; gap: 13px; padding: 0 6px; background: none; border: 0; text-align: left; color: var(--indigo-100); }
-.shelf-kinds i { flex: none; width: 13px; height: 12px; border-radius: 52% 48% 55% 45%; background: var(--dye); box-shadow: inset -2px -2px 0 rgb(8 10 32 / .3); transition: transform var(--mid) var(--ease-pull), box-shadow var(--mid); }
+.shelf-kinds button { min-height: var(--tap); display: flex; align-items: center; gap: 13px; padding: 0 6px; background: none; border: 0; text-align: left; color: var(--soft); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.shelf-kinds button:active i { transform: scale(.8); transition-duration: 60ms; }
+.shelf-kinds i { flex: none; width: 13px; height: 12px; border-radius: 52% 48% 55% 45%; background: var(--dye); box-shadow: inset -2px -2px 0 rgb(8 10 32 / .3), 0 0 0 1.5px rgb(245 243 236 / .28); transition: transform var(--mid) var(--ease-pull), box-shadow var(--mid); }
 .shelf-kinds b { font-weight: 520; }
 .shelf-kinds button span { display: none; }
 .shelf-kinds [aria-pressed='true'] { color: var(--cotton); }
 .shelf-kinds [aria-pressed='true'] b { font-weight: 700; }
-.shelf-kinds [aria-pressed='true'] i { transform: scale(1.25); box-shadow: 0 0 0 3px var(--indigo-900), 0 0 0 5px var(--turmeric); }
-.shelf-moment { grid-column: 1 / -1; grid-row: 1; text-align: center; color: var(--indigo-100); padding-bottom: 2px; }
+.shelf-kinds [aria-pressed='true'] i { transform: scale(1.25); box-shadow: 0 0 0 3px var(--room), 0 0 0 5px var(--turmeric); }
+.shelf-moment { grid-column: 1 / -1; grid-row: 1; text-align: center; color: var(--soft); padding-bottom: 2px; }
 
-.shelf-own { grid-row: 6; min-height: var(--tap); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; padding: 0 20px; text-decoration: none; color: var(--indigo-100); z-index: 2; }
+.shelf-own { grid-row: 6; min-height: var(--tap); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; padding: 0 20px; text-decoration: none; color: var(--soft); z-index: 2; }
 .shelf-own b { color: var(--cotton); font-weight: 600; text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 .pickup { display: grid; gap: 6px; width: 100%; padding: 4px 0 0; background: none; border: 0; text-align: left; }
-.pickup-where { color: var(--indigo-100); line-height: 1.3; }
+.pickup-where { color: var(--soft); line-height: 1.3; padding-right: 40px; } /* clear of what hangs from the thread */
 .pickup-where b { color: var(--cotton); font-weight: 640; }
 .pickup-line { font-family: var(--read); font-size: var(--step-2); line-height: 1.28; text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: 2px; text-underline-offset: 5px; padding-bottom: 6px; }
 .pickup-line[data-long] { font-size: var(--step-1); }
 
 /* Desktop: the words and the six kinds on the left, on the same thread that strings the books on the right. */
 @media (min-width: 900px) {
-  .shelf { --strand-book: min(25.5vw, 37.5dvh, 440px); --strand-column: .36; --strand-margin: 40;
+  .shelf { --soft: color-mix(in srgb, var(--cotton) 86%, transparent); --strand-book: min(25.5vw, 37.5dvh, 440px); --strand-column: .36; --strand-margin: 40;
     grid-template: 72px minmax(190px, 1fr) auto 118px / 36% 1fr; min-height: max(100dvh, 700px); padding: 0; }
-  .shelf::before { left: 66%; width: 86vw; top: 48%; }
   .shelf > .strand { position: absolute; inset: 0; grid-area: 1 / 1 / -1 / -1; }
   .shelf-top { grid-area: 1 / 1 / 2 / 3; padding: 0 56px 0 28px; pointer-events: none; }
   .shelf-top > * { pointer-events: auto; }
@@ -58,7 +56,7 @@
   .shelf-kinds button { display: grid; grid-template-columns: 16px 104px 1fr; gap: 0 28px; padding: 0; border-radius: 8px; min-height: 48px; }
   .shelf-kinds i { justify-self: center; }
   .shelf-kinds b { font-size: var(--step-1); font-stretch: 92%; }
-  .shelf-kinds button span { display: block; color: var(--indigo-300); }
+  .shelf-kinds button span { display: block; color: var(--soft); }
   .shelf-kinds button:hover span, .shelf-kinds [aria-pressed='true'] span { color: var(--cotton); }
   .shelf-moment { display: none; }
   .shelf-own { grid-area: 4 / 1; align-self: start; justify-content: flex-start; padding: 8px 0 0 76px; }
@@ -66,7 +64,7 @@
   .shelf-chosen > button { pointer-events: auto; min-width: 240px; }
   .shelf-hook { font-size: clamp(1.7rem, 2.7vw, 2.6rem); max-width: 40ch; }
   .pickup { gap: 14px; padding: 0; }
-  .pickup-where { font-size: var(--step-1); }
+  .pickup-where { font-size: var(--step-1); padding-right: 0; }
   .pickup-line { -webkit-line-clamp: 6; font-size: clamp(1.5rem, 2.35vw, 2.3rem); }
   .pickup-line[data-long] { font-size: clamp(1.25rem, 1.75vw, 1.7rem); }
 }
@@ -78,6 +76,7 @@
   .shelf-kinds button span, .shelf-own { font-size: var(--step--1); }
   .shelf-promise { font-size: var(--step-0); }
 }
+@media (max-height: 699px) and (max-width: 899px) { .shelf-hook { min-height: 1.12em; } }
 @media (max-width: 379px) {
   .shelf-top { padding: 0 38px 0 16px; gap: 0; }
   .shelf-name { font-size: var(--step-0); }

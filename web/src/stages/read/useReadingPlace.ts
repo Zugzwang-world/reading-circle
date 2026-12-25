@@ -1,16 +1,17 @@
 // Follows the reader's eye down the page: which line they are on, whether they reached the end,
 // and whether the top bar should be out of the way. It also keeps their place for next time.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMotionValue } from 'motion/react'
 import type { NumberedLine } from '../../engine/lines'
+import { eyeAt, eyeStart, eyeTravel } from './eye'
 import type { Places } from './usePlaces'
 
-// The eye starts near the top of the screen and ends lower down, so the first and last lines both get their turn.
-const eyeStart = 0.3
-const eyeTravel = 0.36
 const route = () => location.hash.split('?')[0]
 
-export function useReadingPlace(o: { lines: NumberedLine[]; places: Places | null; saved?: string; save: (lineId: string) => void; still: boolean; voice: boolean; leaving: boolean }) {
+export function useReadingPlace(o: { lines: NumberedLine[]; places: Places | null; saved?: string; save: (lineId: string) => void; still: boolean; voice: boolean }) {
   const [lineId, setLineId] = useState(o.lines[0]?.id ?? '')
+  const live = useRef(lineId) // the line under the eye this moment; the state above follows when the page comes to rest
+  const moving = useMotionValue(false)
   const [atEnd, setAtEnd] = useState(false)
   const [barHidden, setBarHidden] = useState(false)
   const [cameBack, setCameBack] = useState<string | null>(null) // the saved line, once we have scrolled to it
@@ -45,8 +46,7 @@ export function useReadingPlace(o: { lines: NumberedLine[]; places: Places | nul
     if (!places || !place) return
     hush(how === 'jump' ? 300 : 900)
     // Put the line exactly where the eye is taken to be, so the next small scroll does not count as a new line.
-    const room = document.documentElement.scrollHeight - innerHeight
-    const top = (places.pageTop + place.first + 4 - innerHeight * eyeStart) / (1 + (innerHeight * eyeTravel) / Math.max(1, room))
+    const top = (places.pageTop + place.first + 4 - places.view * eyeStart) / (1 + (places.view * eyeTravel) / Math.max(1, places.room))
     scrollTo({ top: Math.max(0, top), behavior: how === 'jump' || still ? 'instant' : 'smooth' })
   }, [hush])
 
@@ -57,6 +57,7 @@ export function useReadingPlace(o: { lines: NumberedLine[]; places: Places | nul
     if (!savedLine || savedLine === latest.current.lines[0]?.id || !o.places.lines[savedLine]) return
     const frame = requestAnimationFrame(() => {
       scrollToLine(savedLine, 'jump')
+      live.current = savedLine
       setLineId(savedLine)
       setCameBack(savedLine)
     })
@@ -69,23 +70,23 @@ export function useReadingPlace(o: { lines: NumberedLine[]; places: Places | nul
 
   useEffect(() => {
     let frame = 0
+    let rest = 0
     let before = scrollY
     let seen = ''
     const look = () => {
       frame = 0
       const { places, lines } = latest.current
       // While the page fades out it is already scrolled back to the top; that is not the reader moving.
-      if (!places || !restored.current || latest.current.leaving || route() !== address.current) return
+      if (!places || !restored.current || route() !== address.current) return
       const y = scrollY
-      const room = document.documentElement.scrollHeight - innerHeight
-      const eye = y + innerHeight * (eyeStart + eyeTravel * (room > 0 ? Math.min(1, y / room) : 1)) - places.pageTop
+      const eye = eyeAt(places, y)
       let here = lines[0]?.id ?? ''
       for (const l of lines) if ((places.lines[l.id]?.first ?? Infinity) <= eye) here = l.id
       const ours = performance.now() < quietUntil.current // the page moved itself, so the reader is still on the same line
-      if (!ours) setLineId(here)
+      if (!ours) live.current = here
       if (!ours && here !== seen && !latest.current.voice) keep(here) // while the voice reads, the voice keeps the place
       if (!ours) seen = here
-      setAtEnd(!!places.loop && places.loop.y < y + innerHeight * 0.84 - places.pageTop)
+      setAtEnd(!!places.loop && places.loop.y < y + places.view * 0.84 - places.pageTop)
 
       const moved = y - before
       if (Math.abs(moved) < 8) return
@@ -93,11 +94,18 @@ export function useReadingPlace(o: { lines: NumberedLine[]; places: Places | nul
       if (y < 72) setBarHidden(false)
       else if (!ours) setBarHidden(moved > 0)
     }
-    const onScroll = () => { frame ||= requestAnimationFrame(look) }
+    // Drawing the whole page again for every line that goes by would make a slow phone stutter, so that waits for the page to rest.
+    const settle = () => { moving.set(false); setLineId(live.current) }
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(look)
+      moving.set(true)
+      clearTimeout(rest)
+      rest = window.setTimeout(settle, 130)
+    }
     lookAgain.current = onScroll
     addEventListener('scroll', onScroll, { passive: true })
-    return () => { removeEventListener('scroll', onScroll); cancelAnimationFrame(frame) }
-  }, [keep])
+    return () => { removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); clearTimeout(rest) }
+  }, [keep, moving])
 
-  return { lineId, atEnd, barHidden, cameBack, keep, hush, scrollToLine }
+  return { lineId, live, moving, atEnd, barHidden, cameBack, keep, hush, scrollToLine }
 }

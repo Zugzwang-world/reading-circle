@@ -6,6 +6,14 @@
 .selfhelp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .selfhelp-whens { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+/* Held down, the button's hem is drawn round it in thread. Let go and it runs back. */
+.selfhelp-when { position: relative; min-height: 56px; padding: 0 10px; border: 0; border-radius: 13px; background: color-mix(in srgb, currentColor 9%, transparent); font-size: 1.06rem; font-weight: 640; line-height: 1.2; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform var(--fast) var(--ease-out); }
+.selfhelp-when[data-held] { transform: scale(.96); }
+.selfhelp-when svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.selfhelp-when rect { x: 4px; y: 4px; width: calc(100% - 8px); height: calc(100% - 8px); rx: 9px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 4 4; opacity: .38; }
+.selfhelp-when rect + rect { stroke: var(--turmeric); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 0 1; opacity: 0; }
+.selfhelp-below > .selfhelp-hold { min-height: 2.9em; font-size: 1rem; color: var(--indigo-100); }
+
 .hang-line { position: relative; height: 480px; margin: 0 -24px; touch-action: pan-y; transition: height .6s var(--ease-in-out); }
 .hang-line[data-picked] { height: 292px; }
 .hang-line[data-short] { height: 226px; }

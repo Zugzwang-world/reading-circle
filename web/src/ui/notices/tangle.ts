@@ -39,14 +39,16 @@ function tangled(u: number, w: number, h: number, end: Place): Place {
   }
 }
 
-/** taut: 0 slack, 1 straight. pluck: how far the straight thread is still ringing, in pixels. */
+/** taut: 0 slack, 1 straight. pluck: how far the straight thread is still ringing, in pixels.
+ *  loose: where the weight of the tangle has got to; it comes along behind the end that is held. */
 export function pulled(o: { w: number; h: number; top: Place; end: Place; loose: Place; taut: number; pluck: number; width: number }): Strand {
   const places = Array.from({ length: 261 }, (_, i) => {
     const u = i / 260
     const slack = tangled(u, o.w, o.h, o.loose)
+    const led = u ** 5
     return {
-      x: mix(slack.x, mix(o.top.x, o.end.x, u), o.taut) + o.pluck * Math.sin(Math.PI * u * 2),
-      y: mix(slack.y, mix(o.top.y, o.end.y, u), o.taut),
+      x: mix(slack.x + (o.end.x - o.loose.x) * led, mix(o.top.x, o.end.x, u), o.taut) + o.pluck * Math.sin(Math.PI * u * 2),
+      y: mix(slack.y + (o.end.y - o.loose.y) * led, mix(o.top.y, o.end.y, u), o.taut),
     }
   })
   return strand(places, o.width)

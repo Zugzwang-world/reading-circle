@@ -1,5 +1,7 @@
 // The verse as moving type. Each phrase has a "lean": the words a reader leans on grow heavier, wider and warm,
 // and the rest step back. A thread down the margin bends in to touch the words that are leaned on.
+// Each row is set five times, from stepped back to leaned on, and while it moves two neighbours are only scaled and faded
+// over one another, so no letter is laid out again. At rest one of them takes the exact weight and the rest are hidden.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useReducedMotion, type MotionValue } from 'motion/react'
 import { LEANED, between, type Reading } from './lean'
@@ -10,6 +12,7 @@ type Props = {
   phrases: { id: string; text: string }[]
   readings: Reading[] // the readings the verse can move between
   at: MotionValue<number> // where we are among them; 1.5 is halfway from the second to the third
+  held?: MotionValue<number> // 1 while a finger is on the line of readers: the verse then keeps up with it
   waiting?: boolean // a slow wave runs through the words while Sarvam reads
   hidden?: boolean // before the verse has arrived
   woven?: Reading[] // when given, every reader's thread is drawn, the last one being the reader's own
@@ -18,16 +21,19 @@ type Props = {
 const DRAWN = 100 // rows are set at 100px and scaled, so one measurement serves every size
 const LATIN_LEADING = 1.06
 const INDIC_LEADING = 1.24 // vowel signs stand above and below the letters, so these rows need more air
+const STEPS = 4 // the settings of a row are at 0, 1/4, 1/2, 3/4 and 1
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
+const over = (t: number) => t * t * (3 - 2 * t)
 const hold = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v))
 
 type Fit = { width: number; height: number; even: number; big: number[] }
 
-export default function VerseType({ phrases, readings, at, waiting = false, hidden = false, woven }: Props) {
+export default function VerseType({ phrases, readings, at, held, waiting = false, hidden = false, woven }: Props) {
   const still = useReducedMotion() ?? false
   const LEADING = /[\u0900-\u0dff]/.test(phrases[0].text) ? INDIC_LEADING : LATIN_LEADING
   const box = useRef<HTMLDivElement>(null)
   const rowEls = useRef<(HTMLSpanElement | null)[]>([])
+  const widths = useRef<number[][]>([]) // each row at each of its settings
   const threadEls = useRef<(SVGPathElement | null)[]>([])
   const ply = useRef<SVGPathElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0, tallest: 0 })
@@ -56,12 +62,13 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
   // Measure every row once at its even and at its heaviest setting, so no setting can run off the screen.
   useLayoutEffect(() => {
     if (!size.width) return
-    const widthAt = (lean: number) => rowEls.current.slice(0, rows.length).map((el) => {
-      el!.style.setProperty('--lean', String(lean))
-      return el!.offsetWidth || 1
+    widths.current = rowEls.current.slice(0, rows.length).map((el) => {
+      const settings = [...el!.children] as HTMLElement[]
+      settings.forEach((s, k) => s.style.setProperty('--lean', String(k / STEPS)))
+      return settings.map((s) => s.offsetWidth || 1)
     })
-    const evenWidths = widthAt(0.5)
-    const heavyWidths = widthAt(1)
+    const evenWidths = widths.current.map((w) => w[STEPS / 2])
+    const heavyWidths = widths.current.map((w) => w[STEPS])
     const room = size.width - gutter(wantOpen)
     const even = Math.min(
       size.width < 560 ? 40 : 84,
@@ -75,7 +82,7 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
     const s = spring.current
     if (s.lean.length !== rows.length) { s.lean = rows.map(() => (still ? 0.5 : 0)); s.speed = rows.map(() => 0) }
     if (still || s.fit?.big.length !== rows.length) s.fit = { ...fit.current, big: [...big] }
-    draw()
+    draw(true)
   }, [rows, size, fontsReady, wantOpen, lanes])
 
   function gutter(open: number) {
@@ -93,7 +100,7 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
     return now.height !== want.height || now.even !== want.even || now.big.some((b, r) => b !== want.big[r])
   }
 
-  function draw() {
+  function draw(atRest: boolean) {
     const { fit: f, lean, open } = spring.current
     if (!f || lean.length !== rows.length) return
     const sizes = rows.map((_, r) => {
@@ -116,14 +123,30 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
     }
     const used = sizes.reduce((sum, s) => sum + s * LEADING, 0)
     const left = gutter(open)
+    box.current!.toggleAttribute('data-moving', !atRest)
     let y = Math.max(0, (f.height - used) / 2)
     const middles: number[] = []
     rows.forEach((_, r) => {
       const el = rowEls.current[r]
       const drawn = sizes[r]
       if (el) {
-        el.style.transform = `translate(${left.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(drawn / DRAWN).toFixed(4)})`
-        el.style.setProperty('--lean', hold(lean[r], 0, 1).toFixed(3))
+        const l = hold(lean[r], 0, 1), scale = drawn / DRAWN, own = widths.current[r]
+        el.style.transform = `translate(${left.toFixed(2)}px, ${y.toFixed(2)}px)`
+        el.style.opacity = hold(0.68 + l * 0.9, 0.68, 1).toFixed(3)
+        const settings = el.children as HTMLCollectionOf<HTMLElement>
+        const side = Math.min(STEPS - 1, Math.floor(l * STEPS)), part = l * STEPS - side // between which two settings, and how far
+        const wide = mix(own[side], own[side + 1], part), nearest = Math.round(l * STEPS)
+        for (let k = 0; k <= STEPS; k++) {
+          const s = settings[k].style
+          // The heavier setting comes in over the lighter one, which leaves only once it is covered.
+          const seen = atRest ? Number(k === nearest) : k === side + 1 ? over(part) : k === side ? hold(2 - part * 2, 0, 1) : 0
+          const shown = seen > 0.004 ? 'visible' : 'hidden', set = String(atRest && k === nearest ? Number(l.toFixed(3)) : k / STEPS)
+          if (s.visibility !== shown) s.visibility = shown
+          if (s.getPropertyValue('--lean') !== set) s.setProperty('--lean', set)
+          if (shown === 'hidden') continue
+          s.opacity = seen.toFixed(3)
+          s.transform = `scale(${(atRest ? scale : (scale * wide) / own[k]).toFixed(4)}, ${scale.toFixed(4)})`
+        }
       }
       middles.push(y + (drawn * LEADING) / 2)
       y += drawn * LEADING
@@ -152,6 +175,7 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
     if (hidden) return
     let frame = 0
     let last = performance.now()
+    let settle = 0
     const goalFor = (t: number): Reading => waiting
       ? phrases.map((_, i) => 0.42 + 0.3 * Math.max(0, Math.sin(t / 330 - i * 0.9)))
       : between(readings, at.get())
@@ -167,6 +191,13 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
         if (still) { s.lean[r] = target; return }
         // When the verse first arrives, it fills in row by row from the top.
         if (t - s.shownAt < r * 80) { moving = true; return }
+        if (held?.get()) {
+          const was = s.lean[r]
+          s.lean[r] = mix(was, target, 1 - Math.exp(-dt * 26))
+          s.speed[r] = (s.lean[r] - was) / dt // so it goes on at the same speed when the finger lets go
+          if (Math.abs(target - s.lean[r]) > 0.001) moving = true
+          return
+        }
         s.speed[r] += ((target - s.lean[r]) * (120 - r * 4) - s.speed[r] * 15) * dt
         s.lean[r] += s.speed[r] * dt
         if (Math.abs(s.speed[r]) > 0.002 || Math.abs(target - s.lean[r]) > 0.001) moving = true
@@ -178,14 +209,15 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
         s.open += s.openSpeed * dt
         if (Math.abs(s.openSpeed) > 0.002 || Math.abs(wantOpen - s.open) > 0.001) moving = true
       }
-      draw()
+      draw(still)
       frame = moving && !(still && !waiting) ? requestAnimationFrame(step) : 0
+      if (!frame) settle = window.setTimeout(() => draw(true), 120)
     }
-    const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(step) } }
+    const wake = () => { clearTimeout(settle); if (!frame) { last = performance.now(); frame = requestAnimationFrame(step) } }
     wake()
     const stop = at.on('change', wake)
-    return () => { stop(); cancelAnimationFrame(frame) }
-  }, [rows, readings, at, waiting, hidden, woven, still, size, fontsReady])
+    return () => { stop(); clearTimeout(settle); cancelAnimationFrame(frame) }
+  }, [rows, readings, at, held, waiting, hidden, woven, still, size, fontsReady])
 
   return (
     <div className="verse-type" ref={box} data-hidden={hidden || undefined} style={{ '--letters': letters } as CSSProperties}>
@@ -197,8 +229,8 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
         <path ref={ply} className="thread-ply" data-ply />
       </svg>
       {rows.map((row, r) => (
-        <span key={`${row.phrase}-${row.text}`} ref={(el) => { rowEls.current[r] = el }} className="verse-type-row" style={{ lineHeight: LEADING }} aria-hidden="true">
-          {row.text}
+        <span key={`${row.phrase}-${row.text}`} ref={(el) => { rowEls.current[r] = el }} className="verse-type-row" aria-hidden="true">
+          {Array.from({ length: STEPS + 1 }, (_, k) => <span key={k} style={{ lineHeight: LEADING }}>{row.text}</span>)}
         </span>
       ))}
     </div>

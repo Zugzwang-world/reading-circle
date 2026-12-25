@@ -134,7 +134,6 @@ export function useListening(o: { bookId: string; sectionId: string; lines: Numb
         const s = (session.current ??= { clips: new Map(), steps: [], spoken: 0, misses: 0, turn: 0, loaded: null, paused: false, over: false })
         s.paused = false
         s.misses = 0
-        audio.ontimeupdate = () => { if (s.loaded && audio.duration) within.set(Math.min(1, audio.currentTime / audio.duration)) }
         audio.onended = () => { if (s.loaded && !s.over) step(s, s.loaded) }
         setNotice(null)
         void say(s, id)
@@ -163,6 +162,17 @@ export function useListening(o: { bookId: string; sectionId: string; lines: Numb
       },
     }
   }, [within])
+
+  // Asked every frame while it plays: the player's own time event comes only four times a second, too coarse to follow a word.
+  useEffect(() => {
+    if (status !== 'playing') return
+    let frame = requestAnimationFrame(function step() {
+      const audio = player.current
+      if (session.current?.loaded && audio?.duration) within.set(Math.min(1, audio.currentTime / audio.duration))
+      frame = requestAnimationFrame(step)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [status, within])
 
   // Leaving the page or changing the language ends the reading.
   useEffect(() => controls.stop, [controls, o.bookId, o.sectionId, o.lang])

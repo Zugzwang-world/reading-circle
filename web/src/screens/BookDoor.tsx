@@ -11,6 +11,7 @@ import { Button, Icon } from '../ui/parts'
 import BookCover from './shelf/BookCover'
 import SectionKnots from './shelf/SectionKnots'
 import { carrying, land, letGo } from './shelf/handoff'
+import { growPage } from './shelf/room'
 import { kindOf } from './shelf/kinds'
 import { openSection, placeIn, startLabel } from './shelf/place'
 import './BookDoor.css'
@@ -26,9 +27,12 @@ export default function BookDoor({ book }: { book: Book }) {
   const still = useReducedMotion()
 
   const cover = useRef<HTMLDivElement>(null)
+  const page = useRef<HTMLDivElement>(null)
   const startRow = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [waiting, setWaiting] = useState(() => carrying(book.id)) // hidden until the carried book lands here
+
+  useEffect(() => { void import('./ReadingRoom') }, []) // ready before the first tap, so the page never waits
 
   // Wait for the book carried over from the shelf to land on this one, then open the cover.
   useLayoutEffect(() => {
@@ -57,7 +61,10 @@ export default function BookDoor({ book }: { book: Book }) {
   }, [])
 
   const shownLine = place.line && !place.afterReading && !place.allDone ? place.line.text : undefined
-  const start = () => openSection(book, place.section, place.allDone)
+  const start = (section = place.section, done = place.allDone) => {
+    growPage(page.current!, book.kind, done ? 'read' : progress?.[section.id]?.stage)
+    openSection(book, section, done)
+  }
   const saysLicence = book.credit.text.toLowerCase().includes(book.credit.licence.toLowerCase())
   const font = book.language === 'en-IN' ? undefined : `'${languageOf(book.language).font}', var(--ui)`
 
@@ -68,7 +75,7 @@ export default function BookDoor({ book }: { book: Book }) {
 
       <div className="door-stage">
         <article className="door-book" aria-label={say(book.title)}>
-          <div className="door-block" aria-hidden="true" />
+          <div className="door-block" ref={page} aria-hidden="true" />
 
           <div className="door-about">
             {finishedAt && (
@@ -91,7 +98,7 @@ export default function BookDoor({ book }: { book: Book }) {
             )}
             <section className="door-sections">
               <h2>{say(book.sections.length === 1 ? 'One short section, {minutes} minutes in all' : '{n} short sections, {minutes} minutes in all', { n: book.sections.length, minutes })}</h2>
-              <SectionKnots book={book} progress={progress} hereId={place.started ? place.section.id : undefined} />
+              <SectionKnots book={book} progress={progress} hereId={place.started ? place.section.id : undefined} onPick={start} />
             </section>
             <p className="door-moment"><i aria-hidden="true" />{say('After each section: {moment}.', { moment: say(kindOf(book.kind).moment).toLowerCase() })}</p>
           </div>
@@ -115,7 +122,7 @@ export default function BookDoor({ book }: { book: Book }) {
 
       <div className="door-go" ref={startRow}>
         {shownLine && <p className="door-line" lang={book.language}>{shownLine}</p>}
-        <Button tone="main" onClick={start}>{startLabel(place)}</Button>
+        <Button tone="main" onClick={() => start()}>{startLabel(place)}</Button>
       </div>
     </main>
   )

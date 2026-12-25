@@ -1,5 +1,5 @@
 // The companion asks one question about the section, listens, and shows the line of the book that answers it.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { api } from '../engine/api'
 import type { QuestionReply } from '../engine/api-types'
@@ -13,10 +13,11 @@ import { AIVoice, Button, Icon } from '../ui/parts'
 import { play } from '../ui/sound'
 import { VoiceBox } from '../ui/VoiceBox'
 import { useSpeech } from '../audio/useSpeech'
+import AnswerThread from './say/AnswerThread'
 import { getQuestion } from './say/questions'
 import ProofLines, { mainProof, readingFont } from './say/ProofLines'
-import ProofThread from './say/ProofThread'
 import Stitches from './say/Stitches'
+import { useKeyboard } from './say/useKeyboard'
 import { useLines } from './say/useLines'
 import { nextLabel, verdicts, type Outcome } from './say/verdicts'
 import './Say.css'
@@ -24,8 +25,11 @@ import { say } from '../engine/words'
 
 type Answer = { text: string; by: 'voice' | 'typing' }
 type Step = 'thinking' | 'asking' | 'checking' | 'verdict'
-const holdOf = (o: Outcome) => (o === 'right' ? 'tight' : o === 'not_yet' ? 'loose' : 'held')
 const arriveUp = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, transition: { duration: 0.15 } }, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const } }
+
+const glide = (el: Element, from: string, ms: number) => {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ transform: from }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.2, .9, .25, 1)' })
+}
 
 export default function Say({ book, section, lang, onDone }: StageProps) {
   const [step, setStep] = useState<Step>('thinking')
@@ -34,14 +38,21 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
   const [slow, setSlow] = useState(false)
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [reply, setReply] = useState<Outcome | null>(null) // here, but the thread is still on its way to the line
   const [arrived, setArrived] = useState(false) // the thread has reached the line
   const lines = useLines(book, section, lang)
   const speech = useSpeech()
+  const root = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
+  const page = useRef<HTMLDivElement>(null)
   const said = useRef<HTMLParagraphElement>(null)
   const line = useRef<HTMLElement>(null)
   const result = useRef<HTMLDivElement>(null)
+  const left = useRef<DOMRect | null>(null) // where the reader's words were when they gave them
+  const before = useRef(0) // how high the answer stood before the line came forward
+  const foundAt = useRef(0) // how high the folded line was when the thread found it
   const alive = useRef(true)
+  useKeyboard(root)
   const font = { fontFamily: `'${languageOf(lang).font}', var(--display)` }
 
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
@@ -69,33 +80,43 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
     if (question) addAnswer(book.id, section.id, { question: question.question, expected: question.expected, lineIds: question.lineIds, answer: given.text, by: given.by, result: mark, at: now() })
   }
 
-  function reveal(o: Outcome) {
+  // The answer leaves the reader's hands: from here the thread leads, and the reply only tells it where to go.
+  function send(given: Answer | null) {
     speech.stop()
+    play('pluck')
+    left.current = stage.current?.querySelector('.VoiceBox-field')?.getBoundingClientRect() ?? null
+    setAnswer(given)
+    setReply(null)
     setArrived(false)
-    setOutcome(o)
-    setStep('verdict')
+    setStep('checking')
     scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  function showLine() {
+    send(null)
+    setReply('shown')
   }
 
   // After "partly" the new words are added to the old ones, so the whole answer is compared again.
   async function check(given: Answer) {
     if (!question) return
-    speech.stop()
-    setAnswer(given)
-    setStep('checking')
-    play('pluck')
-    scrollTo({ top: 0, behavior: 'smooth' })
+    send(given)
     try {
       const reply = await api.mark({ book: book.id, section: section.id, question: question.question, expected: question.expected, lineIds: question.lineIds, answer: given.text })
       showTrace('Compared your answer with the text', reply.trace)
       save(given, reply.result) // saved before the thread moves, so leaving early loses nothing
-      if (alive.current) reveal(reply.result)
+      if (alive.current) setReply(reply.result)
     } catch {
-      if (alive.current) reveal('unreachable')
+      if (alive.current) setReply('unreachable')
     }
   }
 
   const proof = question ? mainProof(lines, question.lineIds, question.expected) : undefined
+  const onFound = useCallback((from: number) => {
+    before.current = said.current?.offsetParent ? said.current.getBoundingClientRect().top : 0
+    foundAt.current = from
+    setOutcome(reply)
+    setStep('verdict')
+  }, [reply])
   const hasLine = !!proof
   const onArrive = useCallback(() => {
     setArrived(true)
@@ -107,12 +128,33 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
     })
   }, [outcome])
   useEffect(() => { if (step === 'verdict' && !hasLine) onArrive() }, [step, hasLine, onArrive])
-  // The way on must never depend on a drawing: if the thread has not arrived by now, go on without it.
+  // The way on must never depend on a drawing: if the thread has not arrived this long after the reply, go on without it.
+  const repliedAt = useRef(0)
+  useEffect(() => { repliedAt.current = performance.now() }, [reply])
   useEffect(() => {
-    if (step !== 'verdict' || arrived) return
-    const late = setTimeout(onArrive, 3500)
+    if (!reply || arrived) return
+    const late = setTimeout(step === 'checking' ? () => onFound(0) : onArrive, repliedAt.current + 3500 - performance.now())
     return () => clearTimeout(late)
-  }, [step, arrived, onArrive])
+  }, [reply, step, arrived, onFound, onArrive])
+
+  // The words the reader gave are the same words that now hang on the thread, so they travel there.
+  useLayoutEffect(() => {
+    const el = said.current, was = left.current
+    if (step !== 'checking' || !el || !was) return
+    const is = el.getBoundingClientRect()
+    glide(el, `translate(${was.left + 18 - is.left}px, ${was.top + 16 - is.top}px) scale(.88)`, 460)
+  }, [step])
+  // The opened line is taller or shorter than the folded page was. The answer glides to its new place instead of jumping.
+  useLayoutEffect(() => {
+    const el = said.current
+    if (step !== 'verdict') return
+    // The line opens out of the very stitches the thread stopped at.
+    const opened = line.current, sheet = page.current
+    if (opened && sheet && foundAt.current) opened.style.setProperty('--rise', `${foundAt.current - sheet.offsetTop - opened.offsetTop - opened.offsetHeight / 2}px`)
+    if (!el || !before.current) return
+    const moved = before.current - el.getBoundingClientRect().top
+    for (const part of [el.parentElement, result.current]) if (part && Math.abs(moved) > 1) glide(part, `translateY(${moved}px)`, 520)
+  }, [step])
 
   function goOn() {
     // An answer the checker never saw is still the reader's answer, so it is kept as "unsure".
@@ -127,14 +169,14 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
   const verdict = outcome ? verdicts[outcome] : null
   const speaking = speech.state === 'speaking'
   return (
-    <main className="Say" data-step={step}>
+    <main className="Say" data-step={step} data-outcome={step === 'verdict' ? outcome : undefined} ref={root}>
       <header className="Say-top">
         <Button tone="ghost" onClick={() => updateSection(book.id, section.id, { stage: 'read' })}><Icon name="back" />{say('Back to the page')}</Button>
       </header>
 
       <div className="Say-stage" ref={stage}>
         <div className="Say-talk">
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             {step === 'thinking' && (
               <motion.div key="thinking" className="Say-thinking" {...arriveUp}>
                 <Bead state={lost ? 'idle' : 'thinking'} size={44} />
@@ -163,7 +205,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
                   <Button tone="ghost" onClick={() => (speaking ? speech.stop() : void speech.say(question.question, question.lang ?? lang))} disabled={speech.state === 'loading'}>
                     <Icon name={speaking ? 'stop' : 'sound'} />{speaking ? say('Stop') : speech.state === 'loading' ? say('Getting the voice') : speech.state === 'failed' ? say('Try the voice again') : say('Hear it')}<AIVoice on={speaking} />
                   </Button>
-                  {!hint && <Button tone="ghost" onClick={() => { setAnswer(null); reveal('shown') }}>{say('Show me the line')}</Button>}
+                  {!hint && <Button tone="ghost" onClick={showLine}>{say('Show me the line')}</Button>}
                 </div>
                 {/* The companion stops talking as soon as the reader starts to answer, so the microphone never hears it. */}
                 <div className="Say-answerbox" onClickCapture={() => speech.stop()}>
@@ -173,7 +215,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
             )}
 
             {(step === 'checking' || step === 'verdict') && question && (
-              <motion.div key="answered" className="Say-answered" {...arriveUp}>
+              <motion.div key="answered" className="Say-answered" exit={arriveUp.exit}>
                 <p className="Say-asked" lang={question.lang ?? lang} style={font}>{question.question}</p>
                 {answer
                   ? <p className="Say-said" data-long={answer.text.length > 160 || undefined} ref={said} lang={lang} style={font}><span className="sr-only">{say('You said: ')}</span>{answer.text}</p>
@@ -183,15 +225,14 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
           </AnimatePresence>
         </div>
 
-        <div className="Say-page">
-          {step === 'verdict' && proof
-            ? <ProofLines lines={lines} main={proof} lineIds={question?.lineIds} lineRef={line} loose={outcome === 'not_yet'} />
-            : <Stitches section={section} sewing={waiting} />}
+        <div className="Say-page" ref={page} data-open={step === 'verdict' && hasLine}>
+          <Stitches section={section} sewing={step === 'thinking' && !lost} />
+          {step === 'verdict' && proof && <ProofLines lines={lines} main={proof} lineIds={question?.lineIds} lineRef={line} loose={outcome === 'not_yet' || outcome === 'unsure' || outcome === 'unreachable'} />}
         </div>
 
         <div className="Say-result" ref={result} role="status">
-          {step === 'checking' && (
-            <p className="Say-checking"><Bead state="thinking" size={30} />{slow ? say('Still comparing') : say('Comparing your answer with the lines')}</p>
+          {step === 'checking' && !reply && (
+            <p className="Say-checking">{slow ? say('Still comparing') : say('Comparing your answer with the lines')}</p>
           )}
           {step === 'verdict' && arrived && verdict && outcome && (
             <motion.div className="Say-verdict" {...arriveUp}>
@@ -206,7 +247,14 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
           )}
         </div>
 
-        {step === 'verdict' && outcome && hasLine && <ProofThread key={outcome} stage={stage} from={said} line={line} hold={holdOf(outcome)} onArrive={onArrive} />}
+        <AnimatePresence>
+          {(step === 'checking' || step === 'verdict') && (
+            <AnswerThread
+              key="thread" stage={stage} said={said} page={page} line={line} ties={!!answer} target={proof && proof.n - 1} outcome={reply} found={step === 'verdict'}
+              startY={left.current && stage.current ? left.current.bottom - stage.current.getBoundingClientRect().top : undefined} onFound={onFound} onArrive={onArrive}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </main>
   )

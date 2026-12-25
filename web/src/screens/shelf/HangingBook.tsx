@@ -1,10 +1,14 @@
 // One cloth-bound book hanging from the thread: boards, spine, page edges, and a loop of thread through the top.
+import { memo } from 'react'
 import type { CSSProperties } from 'react'
-import type { Book } from '../../engine/types'
-import { say } from '../../engine/words'
+import type { Book, LangCode } from '../../engine/types'
 import BookCover from './BookCover'
 
-export default function HangingBook({ book, finished, knots }: { book: Book; finished: boolean; knots?: number }) {
+// Kept as it is while the line moves: only its place changes, and that is not React's work.
+// It is drawn again when its words change, which is why the title and their language are handed in.
+type Props = { book: Book; finished: boolean; knots?: number; title: string; lang: LangCode }
+
+export default memo(function HangingBook({ book, finished, knots, title }: Props) {
   // A longer read is a thicker book.
   const minutes = book.sections.reduce((sum, s) => sum + s.minutes, 0)
   const thick = Math.round(Math.min(46, 24 + minutes * 0.8))
@@ -16,7 +20,7 @@ export default function HangingBook({ book, finished, knots }: { book: Book; fin
       <span className="hangbook-knot" />
       <span className="hangbook-body">
         <span className="hangbook-back" />
-        <span className="hangbook-spine"><span>{say(book.title)}</span></span>
+        <span className="hangbook-spine"><span>{title}</span></span>
         <span className="hangbook-edge" />
         <span className="hangbook-page" />
         <span className="hangbook-front">
@@ -30,4 +34,4 @@ export default function HangingBook({ book, finished, knots }: { book: Book; fin
       </span>
     </span>
   )
-}
+})

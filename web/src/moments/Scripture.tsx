@@ -1,8 +1,8 @@
 // One verse, many readers. You say what the verse says to you, and it re-sets itself around the words you leaned on.
 // Only then do other people's readings open, on a line of time that ends with yours.
 // The app never says what the verse means, and never says who is right.
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, type AnimationPlaybackControls } from 'motion/react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls } from 'motion/react'
 import { api } from '../engine/api'
 import { languageOf } from '../engine/languages'
 import type { StageProps } from '../engine/stage-types'
@@ -47,6 +47,10 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
   const readings = useMemo(() => [...others.map((v) => readingFromView(v, ids)), mine ?? evenReading(ids.length)], [others, ids, mine])
   const last = readings.length - 1
   const at = useMotionValue(last)
+  const held = useMotionValue(0) // 1 while a finger is on the line of readers
+  // A reader's words slide with the finger too: away as you leave them, in from the other side as you reach the next.
+  const beside = useTransform(at, (p) => (Math.round(p) - p) * 72)
+  const clear = useTransform(at, (p) => 1 - Math.max(0, Math.min(1, (Math.abs(p - Math.round(p)) - 0.08) / 0.36)))
   const [active, setActive] = useState(last)
   useMotionValueEvent(at, 'change', (p) => setActive(Math.max(0, Math.min(last, Math.round(p)))))
 
@@ -136,6 +140,16 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
     if (scrollY > 0) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })
   }, [active, step])
 
+  // On a phone the original steps aside for the other readers. The verse glides up into its place.
+  const room = useRef<HTMLElement>(null)
+  const top = useRef<number>(undefined)
+  useLayoutEffect(() => {
+    const el = room.current!.querySelector<HTMLElement>('.verse-type')!
+    const was = top.current ?? el.offsetTop
+    top.current = el.offsetTop
+    if (!still && was !== el.offsetTop) el.animate([{ transform: `translateY(${was - el.offsetTop}px)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.16, 1, .3, 1)' })
+  }, [step])
+
   const sum = useMemo(() => compareReadings(readings), [readings])
   const everyone = step === 'everyone'
   const shownReadings = useMemo(() => (everyone ? [sum.together] : readings), [everyone, sum, readings])
@@ -150,7 +164,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
   const saidFont = { fontFamily: `var(--read), ${theirFont}` }
 
   return (
-    <main className="scripture" data-step={step}>
+    <main ref={room} className="scripture" data-step={step}>
       <div className="scripture-verse">
         <div className="scripture-original" lang={script?.lang} style={script && { fontFamily: `'${script.font}', var(--ui)` }}>
           {verse.original.map((line, i) => (
@@ -165,7 +179,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
           ))}
         </div>
         <VerseType
-          phrases={phrases} readings={shownReadings} at={everyone ? steady : at}
+          phrases={phrases} readings={shownReadings} at={everyone ? steady : at} held={held}
           waiting={step === 'weighing' && !still} hidden={step === 'arriving'} woven={everyone ? readings : undefined}
         />
         <p className="scripture-ref">{say(book.title)}, {say(verse.ref)}{book.translator ? say(texts[0] === verse.phrases[0].text ? '. English by {name}, {year}' : '. Our own words, made with Sarvam from the English by {name}, {year}', { name: say(book.translator), year: book.year }) : ''}</p>
@@ -174,7 +188,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
       <div className="scripture-side">
         <AnimatePresence mode="wait" initial={false}>
           <motion.section
-            key={step === 'others' ? `reader-${stops[active].id}` : step}
+            key={step}
             initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, transition: { duration: 0.12 } }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           >
@@ -212,14 +226,14 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
               </>
             )}
 
-            {step === 'others' && (reader
-              ? <ReaderWords view={reader} from={book.language} lang={lang} onTouch={hold} />
+            {step === 'others' && <motion.div style={{ x: beside, opacity: clear }}>{reader
+              ? <ReaderWords key={reader.id} view={reader} from={book.language} lang={lang} onTouch={hold} />
               : (
                 <article className="reader-words">
                   <header><h2>{say('You')}</h2><p>{say('Today')}</p></header>
                   <blockquote data-form="quote" data-long={said.length > 260 || undefined} style={saidFont}>{said}</blockquote>
                 </article>
-              ))}
+              )}</motion.div>}
 
             {everyone && <Everyone readings={readings} texts={texts} />}
           </motion.section>
@@ -229,7 +243,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
 
       {lineShown && (
         <motion.footer className="scripture-line" initial={still ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
-          <TimeLine stops={stops} at={at} active={active} quiet={everyone} onHold={hold} onGo={(i) => { if (everyone) setStep('others'); void goTo(i) }} />
+          <TimeLine stops={stops} at={at} held={held} active={active} quiet={everyone} onHold={hold} onGo={(i) => { if (everyone) setStep('others'); void goTo(i) }} />
           <div className="scripture-actions">
             {everyone ? (
               <Button onClick={onDone}>{say('Keep going')}</Button>
