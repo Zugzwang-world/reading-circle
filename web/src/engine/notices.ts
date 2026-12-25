@@ -2,9 +2,9 @@
 // a sourced reading they have not opened, a note they wrote, a thing they said they would try, a book after this one.
 import type { Book, Line, Notice, Section, Thought } from './types'
 import { books, getSection } from '../books'
-import { addNotice, getReader, now, readNotice, setReader, setSetting } from './store'
+import { addNotice, getReader, now, readNotice, setReader, setSetting, updateSection } from './store'
 import type { ReaderState } from './store'
-import { routes } from './router'
+import { go, routes } from './router'
 
 export const HOUR = 3_600_000
 export const DAY = 24 * HOUR
@@ -26,6 +26,24 @@ export const lineOf = (section: Section, lineId?: string): Line | undefined =>
 
 export const toLine = (bookId: string, sectionId: string, lineId?: string) =>
   `${routes.read(bookId, sectionId)}?stage=read${lineId ? `&line=${lineId}` : ''}`
+
+/** Open the page at one exact line. The page looks for the saved line when it opens, so that is set first. */
+export function goToLine(bookId: string, sectionId: string, lineId?: string) {
+  if (lineId) updateSection(bookId, sectionId, { stage: 'read', lineId })
+  go(toLine(bookId, sectionId, lineId))
+  // Already on that page: it will not open again, so bring the line back into view.
+  const line = lineId && document.querySelector(`[data-line="${lineId}"]`)
+  if (line && location.hash.startsWith(`#${routes.read(bookId, sectionId)}`)) line.scrollIntoView({ block: 'center' })
+}
+
+/** Follow a notice or a knot to where it points. */
+export function follow(to: string) {
+  const [path, query] = to.split('?')
+  const [, screen, bookId, sectionId] = path.split('/')
+  const line = new URLSearchParams(query).get('line')
+  if (screen === 'read' && line) goToLine(bookId, sectionId, line)
+  else go(to)
+}
 
 /** The half-read section they were in last, with the exact line. Nothing when they stopped between sections. */
 export function placeIn(state: ReaderState, bookId?: string, sectionId?: string): Place | undefined {
@@ -87,7 +105,7 @@ function notesWaiting(state: ReaderState): Waiting[] {
     .map((t) => ({ kind: 'note-waiting', title: 'See what you wrote', body: `You left a note here ${howLongAgo(t.at)}: “${excerpt(t.text, 56)}”`, to: toLine(t.bookId, t.sectionId, t.lineId) }))
 }
 
-// A try is open until they say something more about it in the same section.
+// A try comes off the thread once they say what happened, so any that is still there is open. The newest one in a section is asked about.
 export const openTries = (state: ReaderState): Thought[] =>
   state.thoughts.filter((t) => t.kind === 'try' && placeOf(t) && !state.thoughts.some((o) => o.kind === 'try' && o.sectionId === t.sectionId && o.bookId === t.bookId && o.at > t.at))
 

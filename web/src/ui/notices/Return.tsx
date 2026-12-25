@@ -5,12 +5,11 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, use
 import { api } from '../../engine/api'
 import { languageOf } from '../../engine/languages'
 import { numberedLines } from '../../engine/lines'
-import { DAY, toLine } from '../../engine/notices'
+import { DAY, goToLine } from '../../engine/notices'
 import type { Place } from '../../engine/notices'
-import { go } from '../../engine/router'
-import { getReader, updateSection, useReader } from '../../engine/store'
+import { getReader, useReader } from '../../engine/store'
 import { showTrace } from '../../engine/trace'
-import { Bead, Knot } from '../../thread'
+import { Bead, Knot, ThreadPath } from '../../thread'
 import { Button, Icon } from '../parts'
 import { play } from '../sound'
 import { pulled } from './tangle'
@@ -51,7 +50,7 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
   }, [book.id, section.id, line.id, lang])
 
   // ---- the thread ----
-  const margin = size.w >= 900 ? Math.max(96, size.w / 2 - 360) : 30
+  const margin = size.w >= 900 ? Math.max(96, size.w / 2 - 360) : 20
   const loose = { x: size.w * 0.5, y: size.h * (size.h < 700 ? 0.6 : 0.66) }
   const pull = useMotionValue(0)
   const side = useMotionValue(0)
@@ -89,11 +88,9 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
   const pickUp = () => {
     voice.stop()
     play('knot')
-    // The page behind may have moved the saved place while this was open. Put their own line back.
-    updateSection(book.id, section.id, { stage: 'read', lineId: line.id })
     dialog.current?.close()
     onBack()
-    go(toLine(book.id, section.id, line.id))
+    goToLine(book.id, section.id, line.id)
   }
 
   const before = numberedLines(section)
@@ -146,7 +143,7 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
             animate="shown"
             transition={{ staggerChildren: 0.09, delayChildren: 0.34 }}
           >
-            <motion.h1 id="return-title" className="return-title" variants={rise}>So far</motion.h1>
+            <motion.h1 id="return-title" className="return-title" variants={rise}>{recap.state === 'failed' ? 'Just before' : 'So far'}</motion.h1>
             <motion.div className="return-recap" variants={rise} aria-live="polite">
               {recap.state === 'loading' && <p className="return-wait"><Bead state="thinking" size={18} /> Going back over what you read</p>}
               {recap.state === 'ready' && <p lang={lang} style={lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(lang).font}', var(--ui)` }}>{recap.text}</p>}
@@ -161,7 +158,10 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
               </motion.div>
             )}
             <motion.div className="return-line" variants={rise}>
-              <span className="return-tie" aria-hidden />
+              <svg className="return-tie" width="30" height="20" aria-hidden>
+                <ThreadPath d="M0 10 C10 13 18 7 31 10" width={4.5} />
+                <Knot x={0} y={10} r={9} />
+              </svg>
               <p className="return-here">You stopped at this line</p>
               <p className="return-words" lang={lineText.lang} style={lineText.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(lineText.lang).font}', var(--ui)` }}>{lineText.text}</p>
             </motion.div>

@@ -30,7 +30,13 @@ export default function NoticeLayer() {
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', beat) }
   }, [])
 
-  useEffect(gatherNotices, [sectionsDone])
+  // Looked for when the app opens, and again when a section is done, once its own ending has had the screen.
+  const opened = useRef(false)
+  useEffect(() => {
+    if (!opened.current) { opened.current = true; gatherNotices(); return }
+    const later = setTimeout(gatherNotices, 5000)
+    return () => clearTimeout(later)
+  }, [sectionsDone])
 
   // Back on a page they had left half read: the thread is picked up before the page is read.
   const arrival = getArrival()
@@ -43,6 +49,9 @@ export default function NoticeLayer() {
     if (place && !shown.current.places.has(key)) {
       shown.current.places.add(key)
       setReturning(place)
+    } else {
+      // They went somewhere else with the back button, so the return goes too.
+      setReturning((r) => (r && (screen !== 'read' || r.book.id !== bookId || r.section.id !== sectionId) ? undefined : r))
     }
     arriveAt(path)
   }, [screen, bookId, sectionId, stage, arrival])

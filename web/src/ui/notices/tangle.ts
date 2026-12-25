@@ -13,7 +13,10 @@ function strand(places: Place[], width: number): Strand {
     const run = Math.hypot(b.x - a.x, b.y - a.y) || 1
     return { ...p, nx: -(b.y - a.y) / run, ny: (b.x - a.x) / run }
   })
-  return { line: points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(''), ply: twist(points, width, 1) }
+  // One mark of the twist every few pixels, however tightly the thread is pulled.
+  const length = places.reduce((sum, p, i) => sum + (i ? Math.hypot(p.x - places[i - 1].x, p.y - places[i - 1].y) : 0), 0)
+  const every = Math.max(1, Math.round((width * 1.6) / (length / last)))
+  return { line: points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(''), ply: twist(points.filter((_, i) => i % every === 0), width, 1) }
 }
 
 /** A place along a thread tied at 0,0 whose middle trails behind its free end. */

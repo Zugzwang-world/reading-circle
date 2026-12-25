@@ -10,8 +10,13 @@ import type { Said } from './words'
 
 export const EACH = 0.38 // seconds from one knot to the next
 
-// into: the cloth the thread runs to, when it sits beside the words and not below them.
-export default function SaidThread({ said, into }: { said: Said[]; into?: RefObject<HTMLElement | null> }) {
+type Props = {
+  said: Said[]
+  into?: RefObject<HTMLElement | null> // the cloth the thread runs to, when it sits beside the words and not below them
+  woven?: number // how much of that cloth is woven, so the thread joins it at the working edge
+}
+
+export default function SaidThread({ said, into, woven = 0.5 }: Props) {
   const still = useReducedMotion()
   const box = useRef<HTMLDivElement>(null)
   const { w, h, at } = useKnots(box, said)
@@ -25,19 +30,24 @@ export default function SaidThread({ said, into }: { said: Said[]; into?: RefObj
     return () => { pull.stop(); ties.forEach(clearTimeout) }
   }, [])
 
-  const [cloth, setCloth] = useState<{ x: number; y: number }>()
+  const [ends, setEnds] = useState<{ top: number; cloth?: { x: number; y: number } }>({ top: 200 })
   useLayoutEffect(() => {
-    const [from, to] = [box.current?.getBoundingClientRect(), into?.current?.getBoundingClientRect()]
-    setCloth(from && to && to.left > from.right ? { x: to.left - from.left, y: to.top + to.height / 2 - from.top } : undefined)
-  }, [w, h, into])
+    const from = box.current?.getBoundingClientRect()
+    const to = into?.current?.firstElementChild?.getBoundingClientRect()
+    if (!from) return
+    setEnds({
+      top: from.top + scrollY + 10,
+      cloth: to && to.left > from.right ? { x: to.left - from.left, y: to.top + to.height * woven - from.top } : undefined,
+    })
+  }, [w, h, into, woven])
 
-  // It comes in from above the first knot and leaves below the last one, on its way to the cloth.
+  // It comes in from the top of the screen and leaves below the last knot, on its way to the cloth.
+  const { cloth } = ends
   const x = at[0]?.x ?? 14
-  const last = at.at(-1)
-  let d = h ? threadThrough([{ x, y: -900 }, { x, y: -30 }, ...at, ...(cloth ? [] : [{ x, y: h + 60 }])]) : ''
-  if (d && cloth && last) {
+  let d = h ? threadThrough([{ x, y: -ends.top }, ...(at.length || !cloth ? at : [{ x, y: 0 }]), ...(cloth ? [] : [{ x, y: h + 60 }])]) : ''
+  if (d && cloth) {
     const gutter = cloth.x - 34
-    d += `C${x} ${h + 90} ${gutter} ${h + 110} ${gutter} ${h * 0.55}C${gutter} ${cloth.y + 50} ${gutter - 4} ${cloth.y} ${cloth.x + 8} ${cloth.y}`
+    d += `C${at.length ? x - 8 : x - 3} ${(at.at(-1)?.y ?? 0) + 12} ${x} ${h - 14} ${x} ${h}C${x} ${h + 92} ${gutter} ${h + 96} ${gutter} ${h * 0.55}C${gutter} ${cloth.y + 60} ${gutter - 4} ${cloth.y} ${cloth.x + 6} ${cloth.y}`
   }
   return (
     <div className="saidThread" ref={box}>

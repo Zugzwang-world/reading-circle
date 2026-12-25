@@ -45,7 +45,7 @@ export default function NextUp({ book, next }: { book: Book; next: Section }) {
 function Loose() {
   return (
     <svg className="nextUp-loose" width="28" height="28" aria-hidden>
-      <ThreadPath d="M14 -96 C20 -60 8 -26 14 11" width={3.4} />
+      <ThreadPath d="M14 -120 C20 -70 8 -26 14 20" width={3.4} />
       <Knot x={14} y={18} r={8.5} tied={false} />
     </svg>
   )

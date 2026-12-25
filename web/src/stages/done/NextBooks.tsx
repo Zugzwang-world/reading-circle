@@ -26,25 +26,25 @@ export default function NextBooks({ finished, from, show }: { finished: Book; fr
     const { finished: done, thoughts, lang } = getReader()
     const left = books.filter((b) => b.id !== finished.id && !done[b.id])
     const said = thoughts.filter((t) => t.bookId === finished.id && t.by !== 'together').map((t) => t.text)
-    // Without a reason from their words, the shelf's own line is shown, and nothing pretends otherwise.
-    const plain = () => left.slice(0, 3).map((book) => ({ book, reason: book.hook }))
+    // Without a reason from their words, the book's own description is shown, and nothing pretends otherwise.
+    const plain = () => left.slice(0, 3).map((book) => ({ book, reason: book.blurb }))
     api.next({ finished: finished.id, done: Object.keys(done), thoughts: said, lang })
       .then((r) => {
         if (gone) return
         showTrace('Found your next book', r.trace)
         const found = r.picks.map((p) => ({ book: getBook(p.book), reason: p.reason })).filter((p): p is Pick => Boolean(p.book && p.book.id !== finished.id))
-        setPicks(found.length ? found.map((p) => ({ ...p, reason: p.reason || p.book.hook })) : plain())
+        setPicks(found.length ? found.map((p) => ({ ...p, reason: (said.length && p.reason) || p.book.blurb })) : plain())
         setFromWords(said.length > 0 && found.some((p) => p.reason))
       })
       .catch(() => { if (!gone) setPicks(plain()) })
     return () => { gone = true }
   }, [finished.id, from.id])
 
-  const start = { x: at[0]?.x ?? 20, y: -40 }
+  const start = { x: at[0]?.x ?? 20, y: -240 }
   return (
     <section className="nextBooks" ref={box} data-show={show || undefined}>
       <svg className="nextBooks-thread" width={w} height={h} aria-hidden>
-        {at.length > 0 && <ThreadPath d={threadThrough([start, ...at], 16)} progress={show && (seen || still) ? 1 : 0} slack={seen ? 0 : 0.6} width={3.4} />}
+        {at.length > 0 && <ThreadPath d={threadThrough([start, ...at], 8)} progress={show && (seen || still) ? 1 : 0} slack={seen ? 0 : 0.6} width={3.4} />}
         {at.map((p, i) => <Knot key={i} x={p.x} y={p.y} r={i ? 7 : 10} tied={show && seen} />)}
       </svg>
       <h2 className="nextBooks-title">{picks && !picks.length ? 'You have read the whole shelf' : fromWords ? 'Your thread goes on, from what you said' : 'Your thread goes on'}</h2>
@@ -59,7 +59,7 @@ export default function NextBooks({ finished, from, show }: { finished: Book; fr
               <h3>{book.title}</h3>
               <p className="nextBooks-by">{book.author}</p>
               <p className="nextBooks-reason">{reason}</p>
-              <Button tone={i === 0 ? 'main' : 'quiet'} onClick={() => go(routes.book(book.id))}>Open {book.title}</Button>
+              <Button tone={i === 0 ? 'main' : 'quiet'} aria-label={`Open ${book.title}`} onClick={() => go(routes.book(book.id))}>{i === 0 ? 'Read this next' : 'Open this one'}</Button>
             </div>
           </li>
         ))}

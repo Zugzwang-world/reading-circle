@@ -11,7 +11,7 @@
 .hangingThread-pull:active { cursor: grabbing; }
 .hangingThread[data-quiet] .hangingThread-pull { left: -39px; width: 48px; }
 
-.clothNote { position: absolute; top: 74px; right: -12px; width: min(340px, calc(100vw - 28px)); transform-origin: calc(100% - 12px) -74px; outline: none; }
+.clothNote { position: absolute; top: 74px; right: -12px; width: min(340px, calc(100vw - 28px)); transform-origin: calc(100% - 12px) -74px; outline: none; filter: drop-shadow(0 12px 16px color-mix(in srgb, var(--indigo-950) 40%, transparent)); }
 .hangingThread[data-quiet] .clothNote { right: 5px; }
 .clothNote-cloth {
   padding: 24px 20px 18px; background: var(--cotton); color: var(--ink);
@@ -19,6 +19,8 @@
   border-top: 7px solid var(--turmeric);
   mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, repeating-linear-gradient(90deg, #000 0 1.5px, #0000 1.5px 5px) bottom / 100% 7px no-repeat;
 }
+/* over the cotton page the note is dyed, so it reads as its own piece of cloth */
+.hangingThread[data-quiet] .clothNote-cloth { background: var(--turmeric-wash); }
 .clothNote-body { font-size: var(--step-1); font-weight: 480; line-height: 1.36; text-wrap: pretty; }
 .clothNote-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
 .clothNote-more { margin-top: 10px; font-size: var(--step--1); color: var(--ink-soft); }
@@ -42,13 +44,13 @@
 .return-handle:active { cursor: grabbing; }
 .return-handle:focus-visible { outline-offset: -14px; border-radius: 50%; }
 
-.return-story { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 22px; min-height: 100dvh; padding: calc(40px + var(--safe-t)) 24px calc(28px + var(--safe-b)) calc(var(--margin) + 30px); max-width: calc(var(--margin) + 720px); }
+.return-story { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 22px; min-height: 100dvh; padding: calc(40px + var(--safe-t)) 24px calc(28px + var(--safe-b)) calc(var(--margin) + 31px); max-width: calc(var(--margin) + 720px); }
 .return-recap { font-family: var(--read); font-size: var(--step-1); line-height: 1.58; color: var(--indigo-100); text-wrap: pretty; }
 .return-wait { display: flex; align-items: center; gap: 12px; font-family: var(--ui); }
 .return-listen { display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap); margin-left: -4px; padding: 0 14px 0 4px; border: 0; background: none; color: var(--cotton); font-weight: 560; }
 .return-line { position: relative; padding: 18px 20px 20px; background: var(--cotton); color: var(--ink); }
 /* the thread comes across from the margin and holds the line */
-.return-tie { position: absolute; right: 100%; top: 50%; width: 30px; height: 4px; margin-top: -2px; background: var(--turmeric); transform-origin: left; }
+.return-tie { position: absolute; right: 100%; top: 50%; margin-top: -10px; overflow: visible; }
 .return-here { font-size: var(--step--1); color: var(--ink-soft); }
 .return-words { margin-top: 4px; font-family: var(--read); font-size: var(--step-2); line-height: 1.38; text-wrap: pretty; }
 @media (min-width: 900px) { .return-slack .return-title { bottom: 92px; } .return-story { gap: 28px; } }

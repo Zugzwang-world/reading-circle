@@ -5,7 +5,7 @@ import type { ReaderState } from '../../engine/store'
 export type Said = { id: string; text: string; label: string; lang: LangCode; keep: boolean; at: number }
 
 export const labelOf = (t: Pick<Thought, 'kind' | 'by'>): string =>
-  t.kind === 'continuation' ? (t.by === 'together' ? 'Where you took the story, with Sarvam' : 'Where you took the story')
+  t.kind === 'continuation' ? (t.by === 'together' ? 'Where you took it, with Sarvam' : 'Where you took it')
     : { answer: 'Your answer', view: 'How you see it', keep: 'What stayed with you', note: 'Your note', try: 'What you chose to try' }[t.kind]
 
 export function saidIn(thoughts: Thought[], answers: AnswerRecord[], lang: LangCode, bookId: string, sectionId: string): Said[] {

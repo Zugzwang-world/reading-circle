@@ -8,7 +8,7 @@ import { routes } from '../../engine/router'
 import { labelOf } from '../../stages/done/words'
 
 export type SaidKnot = {
-  type: 'said'; id: string; at: number; label: string; text: string; lang: LangCode
+  type: 'said'; id: string; bookId: string; at: number; label: string; text: string; lang: LangCode
   title: string; kind?: Kind; line?: string; where: string; to: string
   change: (s: ReaderState, keep: boolean) => ReaderState // takes the knot off, or ties it back on
 }
@@ -22,7 +22,7 @@ export function knotsOf(state: Pick<ReaderState, 'thoughts' | 'progress' | 'fini
     const section = book?.sections.find((s) => s.id === t.sectionId)
     const own = state.ownBooks.find((b) => b.id === t.bookId)
     knots.push({
-      type: 'said', id: t.id, at: t.at, label: labelOf(t), text: t.text, lang: t.lang, title: book?.title ?? own?.title ?? 'A book', kind: book?.kind,
+      type: 'said', id: t.id, bookId: t.bookId, at: t.at, label: labelOf(t), text: t.text, lang: t.lang, title: book?.title ?? own?.title ?? 'A book', kind: book?.kind,
       where: section?.title ?? '', line: section && lineOf(section, t.lineId)?.text,
       to: book && section ? toLine(book.id, section.id, t.lineId) : routes.own(t.bookId),
       change: (s, keep) => ({ ...s, thoughts: keep ? [...s.thoughts, t] : s.thoughts.filter((o) => o.id !== t.id) }),
@@ -37,7 +37,7 @@ export function knotsOf(state: Pick<ReaderState, 'thoughts' | 'progress' | 'fini
       for (const a of answers) {
         if (!a.answer.trim() || state.thoughts.some((t) => t.kind === 'answer' && t.bookId === bookId && t.text.trim() === a.answer.trim())) continue
         knots.push({
-          type: 'said', id: `${bookId}-${sectionId}-${a.at}`, at: a.at, label: 'Your answer', text: a.answer, lang: state.lang, title: book.title, kind: book.kind,
+          type: 'said', id: `${bookId}-${sectionId}-${a.at}`, bookId, at: a.at, label: 'Your answer', text: a.answer, lang: state.lang, title: book.title, kind: book.kind,
           where: section.title, line: lineOf(section, a.lineIds[0])?.text, to: toLine(bookId, sectionId, a.lineIds[0]),
           change: (s, keep) => withAnswers(s, bookId, sectionId, (old) => (keep ? [...old, a] : old.filter((o) => o.at !== a.at))),
         })
@@ -48,7 +48,7 @@ export function knotsOf(state: Pick<ReaderState, 'thoughts' | 'progress' | 'fini
     for (const said of own.said) {
       if (state.thoughts.some((t) => t.bookId === own.id && t.text.trim() === said.text.trim())) continue
       knots.push({
-        type: 'said', id: `${own.id}-${said.at}`, at: said.at, label: 'What you said', text: said.text, lang: state.lang, title: own.title, where: said.chapter, to: routes.own(own.id),
+        type: 'said', id: `${own.id}-${said.at}`, bookId: own.id, at: said.at, label: 'What you said', text: said.text, lang: state.lang, title: own.title, where: said.chapter, to: routes.own(own.id),
         change: (s, keep) => ({ ...s, ownBooks: s.ownBooks.map((b) => (b.id !== own.id ? b : { ...b, said: keep ? [...b.said, said] : b.said.filter((o) => o.at !== said.at) })) }),
       })
     }

@@ -43,7 +43,7 @@ export async function drawPicture({ cloth, book, kept }: { cloth: HTMLElement | 
   const { size, lines } = fit(c, words, font, 760, 420)
   const left = 110
   const wide = W - left * 2
-  const tall = 150 + lines.length * size * 1.2 + 200
+  const tall = 150 + lines.length * size * 1.2 + 176
   const top = Math.round((H - tall) / 2)
   c.save()
   c.shadowColor = 'rgb(14 17 48 / .45)'; c.shadowBlur = 40; c.shadowOffsetY = 14
@@ -53,8 +53,8 @@ export async function drawPicture({ cloth, book, kept }: { cloth: HTMLElement | 
 
   // The turmeric thread: through the cloth, round the patch as a running stitch, and tied beside their words.
   c.strokeStyle = dye('--turmeric'); c.lineCap = 'round'; c.lineWidth = 8
-  c.beginPath(); c.moveTo(left + 74, -10); c.bezierCurveTo(left + 120, top * 0.4, left + 30, top * 0.7, left + 74, top + 86); c.stroke()
-  c.beginPath(); c.moveTo(left + 74, top + 86); c.bezierCurveTo(left + 40, top + tall * 0.4, left + 104, top + tall * 0.7, left + 74, H + 10); c.stroke()
+  c.beginPath(); c.moveTo(left + 74, -10); c.bezierCurveTo(left + 120, top * 0.4, left + 30, top * 0.8, left + 74, top + 150); c.stroke()
+  c.beginPath(); c.moveTo(left + 74, top + 150); c.bezierCurveTo(left + 44, top + tall * 0.5, left + 104, top + tall * 0.7, left + 74, H + 10); c.stroke()
   c.lineWidth = 6; c.setLineDash([20, 15])
   c.strokeRect(left + 20, top + 20, wide - 40, tall - 40)
   c.setLineDash([])

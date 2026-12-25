@@ -1,9 +1,10 @@
 // The last page of a book. The whole cloth is there, large, with the lines they kept sewn into it.
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { Book, Section } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
-import { useReader } from '../../engine/store'
+import { getReader, useReader } from '../../engine/store'
+import { knotsOf } from '../../screens/mythread/knots'
 import { Cloth } from '../../thread'
 import { Button, Icon } from '../../ui/parts'
 import NextBooks from './NextBooks'
@@ -15,10 +16,12 @@ import type { Said } from './words'
 export default function Finished({ book, section, said, woven, open }: { book: Book; section: Section; said: Said[]; woven: boolean; open: boolean }) {
   const still = useReducedMotion()
   const thoughts = useReader((s) => s.thoughts)
+  const progress = useReader((s) => s.progress)
   const cloth = useRef<HTMLDivElement>(null)
   const [saving, setSaving] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
   const kept = keptIn({ thoughts }, book.id)
-  const knots = thoughts.filter((t) => t.bookId === book.id).length
+  // Counted the same way as on their thread: every answer and every thought, once each.
+  const knots = useMemo(() => knotsOf(getReader()).filter((k) => k.type === 'said' && k.bookId === book.id).length, [thoughts, progress, book.id])
 
   const save = async () => {
     setSaving('saving')
@@ -31,12 +34,12 @@ export default function Finished({ book, section, said, woven, open }: { book: B
   return (
     <main className="finished">
       <header className="finished-head">
-        <h1 className="finished-title">You finished {book.title}</h1>
+        <h1 className="finished-title">You finished <span lang={book.language}>{book.title}</span></h1>
         <SaidThread said={said} />
       </header>
       <motion.div className="finished-loom" initial={still ? false : { opacity: 0.35 }} animate={{ opacity: woven ? 1 : 0.35 }} transition={{ duration: 0.4 }}>
         <div className="finished-cloth" ref={cloth}>
-          <Cloth seed={book.id} kind={book.kind} progress={woven ? 1 : (book.sections.length - 1) / book.sections.length} animate className="finished-weave" />
+          <Cloth seed={`${book.id}-woven`} kind={book.kind} progress={woven ? 1 : (book.sections.length - 1) / book.sections.length} animate className="finished-weave" />
           <div className="finished-patches">
             {kept.map((t, i) => (
               <motion.p
