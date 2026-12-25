@@ -7,14 +7,14 @@ import { play } from '../../ui/sound'
 import type { Book, Character } from '../../engine/types'
 import type { Mood } from './cast'
 import { placesFor, type Placed } from './staging'
-import { Puppet } from './Puppet'
+import { Leathers, Puppet } from './Puppet'
 
 type Pulls = { people: Character[]; picked: string | null; onTug: (id: string | null) => void; onPick: (id: string) => void }
 
 export const Theatre = memo(function Theatre({ book, placed, mood, open, still, pulls }: {
   book: Book; placed: Placed[]; mood: Mood; open: boolean; still: boolean; pulls?: Pulls
 }) {
-  const size = placed.length > 3 ? 0.86 : placed.length === 3 ? 1.1 : 1.3
+  const size = placed.length > 3 ? 0.86 : placed.length === 3 ? 1.02 : 1.2
   return (
     <div className="novel-theatre">
       <div className="novel-cloth" data-mood={mood}>
@@ -22,8 +22,9 @@ export const Theatre = memo(function Theatre({ book, placed, mood, open, still, 
         <div className="novel-light novel-light-soft" />
         <div className="novel-light novel-light-storm" />
         <div className="novel-light novel-light-strange" />
-        <svg className="novel-stage" viewBox="0 0 600 460" preserveAspectRatio="xMidYMax meet" role="img"
+        <svg className="novel-stage" data-few={(placed.length < 3 && !pulls) || undefined} viewBox="0 0 600 520" preserveAspectRatio="xMidYMax meet" role="img"
           aria-label={`Shadow puppets of ${placed.map((p) => p.actor.name).join(', ')}`}>
+          <Leathers />
           {/* Whoever stands back is drawn first, so the one in front overlaps them. */}
           {[...placed].sort((a, b) => Number(b.far) - Number(a.far)).map(({ actor, ...where }) => (
             <Puppet key={actor.id} look={actor.look} {...where} size={size} still={still} />

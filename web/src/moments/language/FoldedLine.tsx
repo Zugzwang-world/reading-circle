@@ -25,24 +25,34 @@ function Fold({ from, delay, still, tone, children, below }: { from: number; del
   )
 }
 
+// A real button is laid out as one box and breaks the line around it; a span with a button's role wraps like the words it holds.
+function InLine({ pressed, onPick, children }: { pressed: boolean; onPick: () => void; children: string }) {
+  return (
+    <span role="button" tabIndex={0} aria-pressed={pressed} onClick={onPick}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick() } }}>{children}</span>
+  )
+}
+
 export function FoldedLine({ book, section, line, lang, gloss, waiting, from, still }: {
   book: Book; section: Section; line: Line; lang: LangCode; gloss: GlossReply | null; waiting: boolean; from: number; still: boolean
 }) {
   const voice = useReadAloud()
   const [word, setWord] = useState<KeyWord | null>(null)
+  const [saying, setSaying] = useState<'line' | 'word'>('line')
   const own = { fontFamily: `'${languageOf(book.language).font}', var(--ui)` }
   const theirs = { fontFamily: lang === 'en-IN' ? 'var(--read)' : `'${languageOf(lang).font}', var(--read)` }
   const { pieces, missing } = markWords(line.text, gloss?.words ?? [])
   const native = languageOf(book.language).english
 
-  const choose = (w: KeyWord) => { setWord(w); play('pluck'); voice.play(w.word, book.language) }
-  const hearLine = () => (voice.state === 'playing' ? voice.stop() : voice.play(() => api.speakLine(book.id, section.id, line.id, book.language), book.language))
+  const choose = (w: KeyWord) => { setWord(w); setSaying('word'); play('pluck'); voice.play(w.word, book.language) }
+  const lineVoice = saying === 'line' ? voice.state : 'off'
+  const hearLine = () => { setSaying('line'); return lineVoice === 'playing' ? voice.stop() : voice.play(() => api.speakLine(book.id, section.id, line.id, book.language), book.language) }
 
   return (
     <motion.article className="language-cloth" initial={still ? false : { y: Math.max(-40, Math.min(from - 90, 520)), scale: 0.94 }} animate={{ y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 130, damping: 19 }}>
       <section className="language-fold language-fold-line">
         <p className="language-line" lang={book.language} style={own} data-long={line.text.length > 90 || undefined}>
-          {pieces.map((p, i) => (p.word ? <button type="button" key={i} aria-pressed={word === p.word} onClick={() => choose(p.word!)}>{p.text}</button> : <span key={i}>{p.text}</span>))}
+          {pieces.map((p, i) => (p.word ? <InLine key={i} pressed={word === p.word} onPick={() => choose(p.word!)}>{p.text}</InLine> : <span key={i}>{p.text}</span>))}
         </p>
         {missing.length > 0 && <p className="language-missing" lang={book.language} style={own}>{missing.map((w) => <button type="button" key={w.word} aria-pressed={word === w} onClick={() => choose(w)}>{w.word}</button>)}</p>}
         <div className="language-word" aria-live="polite">
@@ -55,8 +65,8 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
           </AnimatePresence>
         </div>
         <button type="button" className="language-hear" onClick={hearLine}>
-          <Icon name={voice.state === 'playing' ? 'stop' : 'play'} />
-          {{ off: `Hear it in ${native}`, loading: 'One moment', playing: 'Stop', failed: 'The voice did not come. Try again' }[voice.state]}
+          <Icon name={lineVoice === 'playing' ? 'stop' : 'play'} />
+          {{ off: `Hear it in ${native}`, loading: 'One moment', playing: 'Stop', failed: 'The voice did not come. Try again' }[lineVoice]}
         </button>
       </section>
       {waiting && <div className="language-layers" aria-hidden><i /><i /></div>}

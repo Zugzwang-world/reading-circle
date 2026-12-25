@@ -94,8 +94,11 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
                       <button type="button" aria-pressed={way === 'own'} onClick={() => setWay('own')}>In my own words</button>
                       <button type="button" aria-pressed={way === 'aloud'} onClick={() => setWay('aloud')}>Say the line in {native}</button>
                     </div>
+                    {way === 'aloud'
+                      ? <p className="language-aloud" lang={book.language} style={{ fontFamily: `'${languageOf(book.language).font}', var(--ui)` }}>{picked.line.text}</p>
+                      : <p className="language-hint-own">What does this line say to you now?</p>}
                     <VoiceBox key={`${picked.line.id} ${way}`} book={book} section={section} lang={way === 'aloud' ? book.language : lang}
-                      label={way === 'aloud' ? 'Read the line aloud. No one is grading it.' : 'What does it say to you now?'}
+                      label={way === 'aloud' ? 'What you said' : 'In your own words'}
                       placeholder={way === 'aloud' ? picked.line.text : 'I think it says'} cta="Keep it" onSubmit={keep} />
                   </div>
                 )}

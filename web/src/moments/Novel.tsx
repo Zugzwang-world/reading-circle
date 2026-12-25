@@ -12,7 +12,7 @@ import { Bead } from '../thread'
 import { Button, Icon, Sheet } from '../ui/parts'
 import { play } from '../ui/sound'
 import VoiceBox from '../ui/VoiceBox'
-import { castSoFar, guestFor, lookOf, moodOf, type Actor } from './novel/cast'
+import { actorFor, castSoFar, guestFor, moodOf, type Actor } from './novel/cast'
 import { acting, choosing } from './novel/staging'
 import { Theatre } from './novel/Theatre'
 import { WrittenPage } from './novel/WrittenPage'
@@ -35,6 +35,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const [settled, setSettled] = useState(false) // every word has arrived
   const [editing, setEditing] = useState(false)
   const [kept, setKept] = useState(false)
+  const [trouble, setTrouble] = useState('') // why Sarvam did not write this one
   const [view, setView] = useState<View | null>(null)
   const voice = useReadAloud()
   const turn = useRef(0) // a late reply to an earlier steer is ignored
@@ -48,11 +49,11 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   useEffect(() => () => { turn.current++ }, [])
 
   const cast = useMemo<Actor[]>(() => {
-    const met = people.map((p, i) => ({ id: p.id, name: p.name, look: lookOf(p.name, p.who, i) }))
-    const guest = steer && phase !== 'side' && phase !== 'next' ? guestFor(steer, met.length) : undefined
+    const met = people.map((p) => actorFor(book, p))
+    const guest = steer && phase !== 'side' && phase !== 'next' ? guestFor(book, steer) : undefined
     const all = guest && met.length < 4 ? [...met, guest] : met
-    return all.length ? all : [{ id: 'someone', name: 'someone', look: lookOf(book.title, '', 0) }]
-  }, [people, steer, phase, book.title])
+    return all.length ? all : [actorFor(book, { id: 'someone', name: 'someone', who: '' })]
+  }, [people, steer, phase, book])
   const mood = steer && phase !== 'next' ? moodOf(steer) : 'plain'
   const onStage = phase === 'writing' || phase === 'alone' || phase === 'page'
   const placed = useMemo(
@@ -88,8 +89,11 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
       if (mine !== turn.current) return
       showTrace('Wrote on from your steer', reply.trace)
       show(reply.text.trim(), 'together')
-    } catch {
-      if (mine === turn.current) setPhase('alone')
+    } catch (err) {
+      if (mine !== turn.current) return
+      // The server's own sentences are plain enough to show; a dropped connection has none.
+      setTrouble(err instanceof TypeError || !(err instanceof Error) ? 'Sarvam could not be reached just now.' : err.message)
+      setPhase('alone')
     }
   }
 
@@ -101,7 +105,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   }
 
   const more = nextSection(book, section.id)
-  const onward = more ? `Now read what ${book.author} wrote` : 'Take one line with you'
+  const onward = more ? 'Keep a line, then read on' : 'Take one line with you'
   const lastLine = section.paragraphs.at(-1)?.lines.at(-1)?.text ?? ''
   const steers = section.moment?.steers ?? []
   const views = section.moment?.views ?? []
@@ -113,15 +117,15 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
     writing: steer, alone: steer, page: steer,
   }[phase]
   const under = {
-    side: chosen ? 'Pull another string to change your mind.' : 'Pull a string.',
+    side: chosen ? 'Say why. One line is enough. Or pull another string.' : 'Pull a string.',
     next: `${book.author} has stopped here for a moment. You take it.`,
     writing: 'The lamp is lit. The first lines are coming.',
-    alone: 'Sarvam could not be reached just now, so this one is all yours.',
+    alone: trouble,
     page: '',
   }[phase]
 
   return (
-    <main className="novel" data-phase={phase}>
+    <main className="novel" data-phase={phase} data-picked={picked ? true : undefined}>
       <Theatre book={book} placed={placed} mood={mood} open={open} still={still} pulls={pulls} />
 
       <div className="novel-panel">
@@ -149,7 +153,8 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
                 </motion.li>
               ))}
             </ul>
-            <VoiceBox book={book} section={section} lang={lang} label={steers.length ? 'Or take it somewhere else' : 'Take it anywhere'} placeholder="Then, that evening" cta="Go there" onSubmit={(text) => takeTurn(text)} />
+            {steers.length > 0 && <p className="novel-or">Or take it somewhere else.</p>}
+            <VoiceBox book={book} section={section} lang={lang} label="Where does it go now?"  placeholder="Then, that evening" cta="Go there" onSubmit={(text) => takeTurn(text)} />
             {views.length > 0 && (
               <div className="novel-views">
                 <p>What another reader made of it</p>
@@ -164,8 +169,12 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
 
         {phase === 'alone' && (
           <div className="novel-say">
-            <VoiceBox book={book} section={section} lang={lang} label="Write the next line yourself" placeholder={`${chosen?.name ?? 'Then someone'} looked up and`} cta="Put it on the page" onSubmit={show} />
-            <Button tone="ghost" onClick={() => takeTurn(steer)}>Try Sarvam again</Button>
+            <p className="novel-or">This one can be all yours. Write what happens and the puppets will play it.</p>
+            <VoiceBox book={book} section={section} lang={lang} label="What happened then?" placeholder={`${chosen?.name ?? 'Then someone'} looked up and`} cta="Put it on the page" onSubmit={show} />
+            <div className="novel-tools">
+              <Button tone="quiet" onClick={() => takeTurn(steer)}>Try again</Button>
+              <Button tone="quiet" onClick={() => setPhase('next')}><Icon name="undo" /> Another turn</Button>
+            </div>
           </div>
         )}
 
@@ -180,7 +189,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
                 <>
                   <p>Tied to your thread.</p>
                   <Button onClick={onDone}>{onward}</Button>
-                  {!more && <p className="novel-end">This is as far as the app goes in this book. What comes after is yours to imagine, or to look up.</p>}
+                  {!more && <p className="novel-end">This is the last section here. What comes after is yours to imagine.</p>}
                 </>
               ) : (
                 <Button onClick={keep} disabled={!written.text.trim()}>Keep this page</Button>

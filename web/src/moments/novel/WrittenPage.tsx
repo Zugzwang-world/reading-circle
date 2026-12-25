@@ -62,6 +62,8 @@ export function WrittenPage({ before, text, lang, label, kept, editing, still, o
       <p className="novel-before" lang={before.lang} style={{ fontFamily: fontFor(before.lang) }}>
         {before.text} <span lang="en">The last line {before.author} wrote here</span>
       </p>
+      {/* Said before the words, so nobody reads them as the author's. */}
+      <p className="novel-label">{label}</p>
       {editing ? (
         <textarea ref={field} className="novel-text" aria-label="Change the words" lang={lang} style={{ fontFamily: fontFor(lang) }} value={text} onChange={(e) => onEdit(e.target.value)} />
       ) : done ? (
@@ -71,7 +73,6 @@ export function WrittenPage({ before, text, lang, label, kept, editing, still, o
           {parts.flatMap((words) => words.map((word) => { const at = n++; return <span key={at} data-shown={at < shown || undefined}>{word}</span> }))}
         </p>
       )}
-      <p className="novel-label">{label}</p>
     </article>
   )
 }
