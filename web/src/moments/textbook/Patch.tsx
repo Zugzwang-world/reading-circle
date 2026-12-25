@@ -1,9 +1,9 @@
 // A piece of dyed cloth sewn onto the scene: the shape, and a running stitch just inside its edge.
 export function Patch({ d, dye, stitch = 'pale', edge = 6 }: { d: string; dye: string; stitch?: 'pale' | 'dark' | 'none'; edge?: number }) {
   return (
-    <g className={`patch patch--${dye}`}>
-      <path d={d} className="patch-cloth" strokeWidth={edge} />
-      {stitch !== 'none' && <path d={d} className={`patch-stitch patch-stitch--${stitch}`} />}
+    <g className={`textbook-patch textbook-patch--${dye}`}>
+      <path d={d} className="textbook-patch-cloth" strokeWidth={edge} />
+      {stitch !== 'none' && <path d={d} className={`textbook-patch-stitch textbook-patch-stitch--${stitch}`} />}
     </g>
   )
 }

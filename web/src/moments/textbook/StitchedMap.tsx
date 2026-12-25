@@ -89,11 +89,11 @@ export function StitchedMap({ map, scene, still, shown, lit, open, onOpen, repai
   const { Art } = scene
 
   return (
-    <div className="map" ref={cloth} data-repair={repair ? '' : undefined}>
-      <svg className="map-art" viewBox={`0 0 ${WIDE} ${TALL}`} role="img" aria-label={scene.alt} data-still={still || undefined}>
+    <div className="textbook-map" ref={cloth} data-repair={repair ? '' : undefined}>
+      <svg className="textbook-map-art" viewBox={`0 0 ${WIDE} ${TALL}`} role="img" aria-label={scene.alt} data-still={still || undefined}>
         {Art ? <Art /> : <PlainCloth />}
       </svg>
-      <svg className="map-threads" viewBox={`0 0 ${WIDE} ${TALL}`} aria-hidden>
+      <svg className="textbook-map-threads" viewBox={`0 0 ${WIDE} ${TALL}`} aria-hidden>
         <AnimatePresence>
           {map.arrows.filter((a) => shown.includes(a.id) && routes[a.id]).map((a) => (
             <Arrow key={a.id} id={a.id} route={routes[a.id]} flow={scene.flows[a.id]} points={!Art || !!scene.flows[a.id]}
@@ -101,8 +101,8 @@ export function StitchedMap({ map, scene, still, shown, lit, open, onOpen, repai
               delay={starts.get(a.id) ?? 0} onOpen={() => openArrow(a.id)} />
           ))}
         </AnimatePresence>
-        {holderBox && <path className="thread-held" d={heldThread(holderBox, held?.at ?? { x: holderBox.x + 26, y: holderBox.y + 44 })} />}
-        {held && <circle className="thread-end" cx={held.at.x} cy={held.at.y} r="6" />}
+        {holderBox && <path className="textbook-thread-held" d={heldThread(holderBox, held?.at ?? { x: holderBox.x + 26, y: holderBox.y + 44 })} />}
+        {held && <circle className="textbook-thread-end" cx={held.at.x} cy={held.at.y} r="6" />}
       </svg>
       {map.boxes.map((b) => {
         const used = map.arrows.some((a) => shown.includes(a.id) && (a.from === b.id || a.to === b.id))
@@ -110,18 +110,18 @@ export function StitchedMap({ map, scene, still, shown, lit, open, onOpen, repai
         const place = { left: `${b.x}%`, top: `${b.y}%` }
         const setRef = (el: HTMLElement | null) => { if (el) labels.current.set(b.id, el); else labels.current.delete(b.id) }
         return repair
-          ? <button key={b.id} ref={setRef} type="button" className="map-part" data-state={state} style={place} aria-pressed={picked === b.id}
-              onPointerDown={(e) => startDrag(b.id, e)} onClick={() => tapPart(b.id)}>{b.label}</button>
-          : <span key={b.id} ref={setRef} className="map-part" data-state={state} style={place}>{b.label}</span>
+          ? <button key={b.id} ref={setRef} type="button" className="textbook-map-part" data-state={state} style={place} aria-pressed={picked === b.id}
+              onPointerDown={(e) => startDrag(b.id, e)} onClick={() => tapPart(b.id)}><TwoLines text={b.label} /></button>
+          : <span key={b.id} ref={setRef} className="textbook-map-part" data-state={state} style={place}><TwoLines text={b.label} /></span>
       })}
       {map.arrows.filter((a) => shown.includes(a.id) && routes[a.id]).map((a) => {
         const p = routes[a.id].at(scene.bends[a.id]?.at ?? 0.5)
         return (
-          <motion.button key={a.id} type="button" className="map-verb" data-lit={lit.includes(a.id) || undefined} data-open={open === a.id || undefined}
+          <motion.button key={a.id} type="button" className="textbook-map-verb" data-lit={lit.includes(a.id) || undefined} data-open={open === a.id || undefined}
             style={{ left: `${(p.x / WIDE) * 100}%`, top: `${(p.y / TALL) * 100}%`, x: '-50%', y: '-50%' }} tabIndex={repair ? -1 : undefined}
             initial={{ opacity: still ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35, delay: still ? 0 : (starts.get(a.id) ?? 0) + 0.45 }}
             aria-label={`${map.boxes.find((b) => b.id === a.from)?.label} ${a.verb} ${map.boxes.find((b) => b.id === a.to)?.label}. Show the line.`}
-            onClick={() => openArrow(a.id)}><span>{a.verb}</span></motion.button>
+            onClick={() => openArrow(a.id)}><span><TwoLines text={a.verb} /></span></motion.button>
         )
       })}
     </div>
@@ -129,5 +129,13 @@ export function StitchedMap({ map, scene, still, shown, lit, open, onOpen, repai
 }
 
 function PlainCloth() {
-  return <g>{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M14 ${30 + i * 40}C120 ${22 + i * 40} 280 ${38 + i * 40} 386 ${30 + i * 40}`} className="scene-plain" />)}</g>
+  return <g>{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M14 ${30 + i * 40}C120 ${22 + i * 40} 280 ${38 + i * 40} 386 ${30 + i * 40}`} className="textbook-scene-plain" />)}</g>
+}
+
+// Long words on a small cloth: break once, at the space nearest the middle, so the tag stays snug.
+function TwoLines({ text }: { text: string }) {
+  if (text.length < 15) return text
+  const spaces = [...text.matchAll(/ /g)].map((m) => m.index)
+  const middle = spaces.sort((a, b) => Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2))[0]
+  return middle === undefined ? text : <>{text.slice(0, middle)}<br />{text.slice(middle + 1)}</>
 }

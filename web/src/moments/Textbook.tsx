@@ -54,8 +54,8 @@ export default function Textbook({ book, section, lang, onDone }: StageProps) {
     : step === 'tied' ? 'Tied, and by your own hand.'
     : note ? note
     : clearUp.state === 'chosen' ? 'These are the threads to look at.'
-    : answer?.result === 'right' ? 'You had it. Your part is lit.'
-    : answer ? 'Here is the whole picture, with the part you were asked about lit.'
+    : answer?.result === 'right' ? (theirs.length ? 'You had it. Your part is lit.' : 'You had it. Here is how it all joins up.')
+    : answer && theirs.length ? 'Here is the whole picture, with the part you were asked about lit.'
     : 'Here is how it all joins up.'
   const noteIsTheirs = heading === note && lang !== 'en-IN'
 

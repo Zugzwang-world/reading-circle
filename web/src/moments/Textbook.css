@@ -1,5 +1,5 @@
 /* The page that comes alive: one indigo cloth, a drawing in natural dyes, and the turmeric thread through it. */
-.textbook { max-width: 1180px; margin: 0 auto; padding: calc(var(--safe-t) + 72px) 14px calc(var(--safe-b) + 28px); display: grid; gap: 14px; }
+.textbook { max-width: 1180px; margin: 0 auto; padding: calc(var(--safe-t) + 60px) 14px calc(var(--safe-b) + 28px); display: grid; gap: 14px; }
 .textbook--bare { min-height: 70dvh; align-content: center; justify-items: start; padding-inline: 24px; }
 
 .textbook-note { min-height: 4.2rem; padding: 0 6px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
@@ -19,109 +19,109 @@
 .textbook-go { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---- the cloth ---- */
-.map { position: relative; width: 100%; aspect-ratio: 4 / 5; container-type: inline-size; border-radius: 10px; background: var(--indigo-800); box-shadow: 0 0 0 5px var(--indigo-800), 0 0 0 6px var(--indigo-700), 0 18px 40px var(--indigo-950); }
-.map::after { content: ''; position: absolute; inset: 0; border: 1.5px dashed var(--indigo-500); border-radius: 8px; pointer-events: none; }
-.map svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; }
-.map-art { overflow: hidden; }
-.map-threads { overflow: visible; pointer-events: none; }
+.textbook-map { position: relative; width: 100%; aspect-ratio: 4 / 5; container-type: inline-size; border-radius: 10px; background: var(--indigo-800); box-shadow: 0 0 0 5px var(--indigo-800), 0 0 0 6px var(--indigo-700), 0 18px 40px var(--indigo-950); }
+.textbook-map::after { content: ''; position: absolute; inset: 0; border: 1.5px dashed var(--indigo-500); border-radius: 8px; pointer-events: none; }
+.textbook-map svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; }
+.textbook-map-art { overflow: hidden; }
+.textbook-map-threads { overflow: visible; pointer-events: none; }
 
-.map-part { position: absolute; transform: translate(-50%, -50%); max-width: 36%; padding: .34em .6em .28em; background: var(--cotton); color: var(--ink); border: 0; border-radius: 4px; font: 600 clamp(12.5px, 3.75cqw, 18px)/1.12 var(--ui); font-stretch: 92%; text-align: center; text-wrap: balance; width: max-content; box-shadow: 0 2px 0 var(--indigo-950); outline: 1px dashed transparent; outline-offset: -3px; transition: background-color var(--mid), color var(--mid), scale var(--fast) var(--ease-out), opacity var(--mid); }
-.map-part[data-state='rest'] { background: var(--indigo-700); color: var(--indigo-100); box-shadow: none; }
-.map-part[data-state='lit'] { background: var(--turmeric-wash); outline-color: var(--turmeric-deep); }
-button.map-part { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
-button.map-part::after { content: ''; position: absolute; inset: -11px -6px; }
-button.map-part:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 2px; }
-.map-part[data-state='held'], .map-part[data-state='over'] { background: var(--turmeric); color: var(--indigo-900); scale: 1.08; }
+.textbook-map-part { position: absolute; transform: translate(-50%, -50%); padding: .34em .6em .28em; background: var(--cotton); color: var(--ink); border: 0; border-radius: 4px; font: 600 clamp(12.5px, 3.75cqw, 18px)/1.12 var(--ui); font-stretch: 92%; text-align: center; text-wrap: balance; width: max-content; box-shadow: 0 2px 0 var(--indigo-950); outline: 1px dashed transparent; outline-offset: -3px; transition: background-color var(--mid), color var(--mid), scale var(--fast) var(--ease-out), opacity var(--mid); }
+.textbook-map-part[data-state='rest'] { background: var(--indigo-700); color: var(--indigo-100); box-shadow: none; }
+.textbook-map-part[data-state='lit'] { background: var(--turmeric-wash); outline-color: var(--turmeric-deep); }
+button.textbook-map-part { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+button.textbook-map-part::after { content: ''; position: absolute; inset: -11px -6px; }
+button.textbook-map-part:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 2px; }
+.textbook-map-part[data-state='held'], .textbook-map-part[data-state='over'] { background: var(--turmeric); color: var(--indigo-900); scale: 1.08; }
 
-.map-verb { position: absolute; padding: 0; border: 0; background: none; max-width: 23%; width: max-content; font: 560 clamp(11.5px, 3.2cqw, 15.5px)/1.08 var(--ui); font-stretch: 88%; text-align: center; text-wrap: balance; color: var(--indigo-100); }
-.map-verb span { display: block; padding: .22em .45em .16em; border-radius: 4px; background: var(--indigo-900); }
-.map-verb::after { content: ''; position: absolute; inset: -12px -8px; }
-.map-verb[data-lit] { color: var(--turmeric); z-index: 1; }
-.map-verb[data-open] span { background: var(--turmeric); color: var(--indigo-900); }
-[data-repair] .map-verb { pointer-events: none; }
+.textbook-map-verb { position: absolute; padding: 0; border: 0; background: none; width: max-content; font: 560 clamp(11.5px, 3.2cqw, 15.5px)/1.08 var(--ui); font-stretch: 88%; text-align: center; text-wrap: balance; color: var(--indigo-100); }
+.textbook-map-verb span { display: block; padding: .22em .45em .16em; border-radius: 4px; background: var(--indigo-900); }
+.textbook-map-verb::after { content: ''; position: absolute; inset: -16px -8px; }
+.textbook-map-verb[data-lit] { color: var(--turmeric); z-index: 1; }
+.textbook-map-verb[data-open] span { background: var(--turmeric); color: var(--indigo-900); }
+[data-repair] .textbook-map-verb { pointer-events: none; }
 
 /* ---- threads ---- */
-.thread-shadow { fill: none; stroke: var(--indigo-950); stroke-width: 5; opacity: .55; }
-.thread-stitch { fill: none; stroke: var(--indigo-100); stroke-width: 2; stroke-dasharray: 7 4.5; stroke-linecap: round; opacity: .8; transition: stroke-width var(--mid); }
-.thread--lit .thread-stitch { stroke: var(--turmeric); stroke-width: 3.6; stroke-dasharray: 10 5.5; opacity: 1; }
-.thread--open .thread-stitch { stroke: var(--turmeric); stroke-width: 4.6; opacity: 1; }
-.thread-head { fill: var(--indigo-100); }
-.thread-ring { fill: var(--indigo-900); stroke: var(--indigo-100); stroke-width: 2.2; }
-.thread--lit .thread-head, .thread--open .thread-head { fill: var(--turmeric); }
-.thread--lit .thread-ring, .thread--open .thread-ring { stroke: var(--turmeric); }
-.thread-touch { fill: none; stroke: transparent; stroke-width: 26; pointer-events: stroke; cursor: pointer; }
-.thread-held { fill: none; stroke: var(--turmeric); stroke-width: 4; stroke-linecap: round; }
-.thread-end { fill: var(--turmeric); }
+.textbook-thread-shadow { fill: none; stroke: var(--indigo-950); stroke-width: 5; opacity: .55; }
+.textbook-thread-stitch { fill: none; stroke: var(--indigo-100); stroke-width: 2; stroke-dasharray: 7 4.5; stroke-linecap: round; opacity: .8; transition: stroke-width var(--mid); }
+.textbook-thread--lit .textbook-thread-stitch { stroke: var(--turmeric); stroke-width: 3.6; stroke-dasharray: 10 5.5; opacity: 1; }
+.textbook-thread--open .textbook-thread-stitch { stroke: var(--turmeric); stroke-width: 4.6; opacity: 1; }
+.textbook-thread-head { fill: var(--indigo-100); }
+.textbook-thread-ring { fill: var(--indigo-900); stroke: var(--indigo-100); stroke-width: 2.2; }
+.textbook-thread--lit .textbook-thread-head, .textbook-thread--open .textbook-thread-head { fill: var(--turmeric); }
+.textbook-thread--lit .textbook-thread-ring, .textbook-thread--open .textbook-thread-ring { stroke: var(--turmeric); }
+.textbook-thread-touch { fill: none; stroke: transparent; stroke-width: 26; pointer-events: stroke; cursor: pointer; }
+.textbook-thread-held { fill: none; stroke: var(--turmeric); stroke-width: 4; stroke-linecap: round; }
+.textbook-thread-end { fill: var(--turmeric); }
 
-.flow-piece { offset-rotate: auto; opacity: 0; animation: textbook-flow 2.4s linear both; stroke: var(--indigo-950); stroke-width: .8; }
-.flow-piece--light { stroke: var(--turmeric-wash); stroke-width: 3.4; stroke-linecap: round; }
-.flow-piece--water { fill: var(--indigo-300); }
-.flow-piece--carbon { fill: var(--cotton-line); }
-.flow-piece--oxygen { fill: var(--cotton); }
-.flow-piece--energy { fill: var(--turmeric-wash); }
-.flow-piece--sugar { fill: var(--cotton); }
-.flow-piece--in { animation-name: textbook-flow-in; }
-.flow-piece--out { animation-name: textbook-flow-out; }
+.textbook-flow-piece { offset-rotate: auto; opacity: 0; animation: textbook-flow 2.4s linear both; stroke: var(--indigo-950); stroke-width: .8; }
+.textbook-flow-piece--light { stroke: var(--turmeric-wash); stroke-width: 3.4; stroke-linecap: round; }
+.textbook-flow-piece--water { fill: var(--indigo-300); }
+.textbook-flow-piece--carbon { fill: var(--cotton-line); }
+.textbook-flow-piece--oxygen { fill: var(--cotton); }
+.textbook-flow-piece--energy { fill: var(--turmeric-wash); }
+.textbook-flow-piece--sugar { fill: var(--cotton); }
+.textbook-flow-piece--in { animation-name: textbook-flow-in; }
+.textbook-flow-piece--out { animation-name: textbook-flow-out; }
 @keyframes textbook-flow-in { from { offset-distance: 0%; opacity: 0; } 10%, 42% { opacity: 1; } 50%, to { offset-distance: 50%; opacity: 0; } }
 @keyframes textbook-flow-out { from, 50% { offset-distance: 50%; opacity: 0; } 58%, 88% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
 @keyframes textbook-flow { from { offset-distance: 0%; opacity: 0; } 14%, 82% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
 
 /* ---- the drawings: dyed cloth, sewn down ---- */
-.patch-cloth { fill: var(--patch); stroke: var(--patch); stroke-linejoin: round; }
-.patch-stitch { fill: none; stroke-width: 1.1; stroke-dasharray: 4 3.4; stroke-linecap: round; opacity: .62; }
-.patch-stitch--pale { stroke: var(--cotton); }
-.patch-stitch--dark { stroke: var(--ink); }
-.patch--sun { --patch: var(--cotton); }
-.patch--skin { --patch: color-mix(in oklab, var(--leaf) 55%, var(--cotton)); }
-.patch--cell { --patch: color-mix(in oklab, var(--leaf) 88%, var(--indigo-900)); }
-.patch--guard { --patch: color-mix(in oklab, var(--leaf) 72%, var(--cotton)); }
-.patch--leaf { --patch: var(--leaf); }
-.patch--chloroplast { --patch: var(--leaf); }
-.patch--disc { --patch: color-mix(in oklab, var(--leaf) 72%, var(--indigo-950)); }
-.patch--tuber { --patch: color-mix(in oklab, var(--walnut) 45%, var(--cotton)); }
-.patch--skin-tone { --patch: color-mix(in oklab, var(--walnut) 78%, var(--cotton)); }
-.patch--kurta { --patch: var(--madder); }
-.patch--cow { --patch: var(--cotton-line); }
-.scene-ray { stroke: var(--cotton); stroke-width: 4; stroke-dasharray: 5 4; stroke-linecap: round; }
-.scene-lightfall { stroke: var(--cotton); stroke-width: 1.6; stroke-dasharray: 6 5; stroke-linecap: round; opacity: .5; }
-.scene-airspace { fill: color-mix(in oklab, var(--leaf) 42%, var(--indigo-900)); }
-.scene-chloroplast { fill: color-mix(in oklab, var(--leaf) 60%, var(--indigo-950)); stroke: color-mix(in oklab, var(--leaf) 50%, var(--cotton)); stroke-width: 1; }
-.scene-soil { fill: color-mix(in oklab, var(--walnut) 62%, var(--indigo-950)); }
-.scene-soil-stitch { fill: none; stroke: color-mix(in oklab, var(--walnut) 55%, var(--cotton)); stroke-width: 1.4; stroke-dasharray: 6 8; stroke-linecap: round; opacity: .6; }
-.scene-stem { fill: none; stroke: color-mix(in oklab, var(--leaf) 72%, var(--cotton)); stroke-width: 15; stroke-linecap: round; }
-.scene-stem-stitch { fill: none; stroke: var(--indigo-700); stroke-width: 1.4; stroke-dasharray: 5 4; stroke-linecap: round; }
-.scene-vein { fill: none; stroke: color-mix(in oklab, var(--leaf) 72%, var(--cotton)); stroke-width: 5; stroke-linecap: round; }
-.scene-root { fill: none; stroke: color-mix(in oklab, var(--walnut) 35%, var(--cotton)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.scene-leafvein { fill: none; stroke: color-mix(in oklab, var(--leaf) 60%, var(--cotton)); stroke-width: 1.8; stroke-dasharray: 6 4; stroke-linecap: round; }
-.scene-water { fill: var(--indigo-300); }
-.scene-breeze { fill: none; stroke: var(--indigo-300); stroke-width: 1.6; stroke-dasharray: 5 3.5; stroke-linecap: round; opacity: .7; }
-.scene-pair { fill: none; stroke: var(--indigo-100); stroke-width: 1.4; opacity: .75; }
-.scene-crystal { fill: var(--cotton); }
-.scene-stroma { fill: color-mix(in oklab, var(--leaf) 52%, var(--indigo-900)); }
-.scene-speckle { fill: color-mix(in oklab, var(--leaf) 45%, var(--cotton)); opacity: .55; }
-.scene-lamella { fill: none; stroke: color-mix(in oklab, var(--leaf) 72%, var(--indigo-950)); stroke-width: 6; stroke-linecap: round; }
-.scene-wheel-cloth { fill: color-mix(in oklab, var(--leaf) 30%, var(--indigo-900)); stroke: color-mix(in oklab, var(--leaf) 62%, var(--cotton)); stroke-width: 8; }
-.scene-wheel-stitch { fill: none; stroke: var(--indigo-900); stroke-width: 1.6; stroke-dasharray: 6 4; }
-.scene-wheel-head { fill: none; stroke: var(--cotton); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-.scene-eye, .scene-horn { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.scene-horn { stroke: var(--cotton); }
-.scene-hair { fill: var(--ink); }
-.scene-leg { fill: none; stroke: var(--cotton-line); stroke-width: 5; stroke-linecap: round; }
-.scene-plain { fill: none; stroke: var(--indigo-500); stroke-width: 1.4; stroke-dasharray: 7 8; stroke-linecap: round; opacity: .5; }
+.textbook-patch-cloth { fill: var(--patch); stroke: var(--patch); stroke-linejoin: round; }
+.textbook-patch-stitch { fill: none; stroke-width: 1.1; stroke-dasharray: 4 3.4; stroke-linecap: round; opacity: .62; }
+.textbook-patch-stitch--pale { stroke: var(--cotton); }
+.textbook-patch-stitch--dark { stroke: var(--ink); }
+.textbook-patch--sun { --patch: var(--cotton); }
+.textbook-patch--skin { --patch: color-mix(in oklab, var(--leaf) 55%, var(--cotton)); }
+.textbook-patch--cell { --patch: color-mix(in oklab, var(--leaf) 88%, var(--indigo-900)); }
+.textbook-patch--guard { --patch: color-mix(in oklab, var(--leaf) 72%, var(--cotton)); }
+.textbook-patch--leaf { --patch: var(--leaf); }
+.textbook-patch--chloroplast { --patch: var(--leaf); }
+.textbook-patch--disc { --patch: color-mix(in oklab, var(--leaf) 72%, var(--indigo-950)); }
+.textbook-patch--tuber { --patch: color-mix(in oklab, var(--walnut) 45%, var(--cotton)); }
+.textbook-patch--skin-tone { --patch: color-mix(in oklab, var(--walnut) 78%, var(--cotton)); }
+.textbook-patch--kurta { --patch: var(--madder); }
+.textbook-patch--cow { --patch: var(--cotton-line); }
+.textbook-scene-ray { stroke: var(--cotton); stroke-width: 4; stroke-dasharray: 5 4; stroke-linecap: round; }
+.textbook-scene-lightfall { stroke: var(--cotton); stroke-width: 1.6; stroke-dasharray: 6 5; stroke-linecap: round; opacity: .5; }
+.textbook-scene-airspace { fill: color-mix(in oklab, var(--leaf) 42%, var(--indigo-900)); }
+.textbook-scene-chloroplast { fill: color-mix(in oklab, var(--leaf) 60%, var(--indigo-950)); stroke: color-mix(in oklab, var(--leaf) 50%, var(--cotton)); stroke-width: 1; }
+.textbook-scene-soil { fill: color-mix(in oklab, var(--walnut) 62%, var(--indigo-950)); }
+.textbook-scene-soil-stitch { fill: none; stroke: color-mix(in oklab, var(--walnut) 55%, var(--cotton)); stroke-width: 1.4; stroke-dasharray: 6 8; stroke-linecap: round; opacity: .6; }
+.textbook-scene-stem { fill: none; stroke: color-mix(in oklab, var(--leaf) 72%, var(--cotton)); stroke-width: 15; stroke-linecap: round; }
+.textbook-scene-stem-stitch { fill: none; stroke: var(--indigo-700); stroke-width: 1.4; stroke-dasharray: 5 4; stroke-linecap: round; }
+.textbook-scene-vein { fill: none; stroke: color-mix(in oklab, var(--leaf) 72%, var(--cotton)); stroke-width: 5; stroke-linecap: round; }
+.textbook-scene-root { fill: none; stroke: color-mix(in oklab, var(--walnut) 35%, var(--cotton)); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.textbook-scene-leafvein { fill: none; stroke: color-mix(in oklab, var(--leaf) 60%, var(--cotton)); stroke-width: 1.8; stroke-dasharray: 6 4; stroke-linecap: round; }
+.textbook-scene-water { fill: var(--indigo-300); }
+.textbook-scene-breeze { fill: none; stroke: var(--indigo-300); stroke-width: 1.6; stroke-dasharray: 5 3.5; stroke-linecap: round; opacity: .7; }
+.textbook-scene-pair { fill: none; stroke: var(--indigo-100); stroke-width: 1.4; opacity: .75; }
+.textbook-scene-crystal { fill: var(--cotton); }
+.textbook-scene-stroma { fill: color-mix(in oklab, var(--leaf) 52%, var(--indigo-900)); }
+.textbook-scene-speckle { fill: color-mix(in oklab, var(--leaf) 45%, var(--cotton)); opacity: .55; }
+.textbook-scene-lamella { fill: none; stroke: color-mix(in oklab, var(--leaf) 72%, var(--indigo-950)); stroke-width: 6; stroke-linecap: round; }
+.textbook-scene-wheel-cloth { fill: color-mix(in oklab, var(--leaf) 30%, var(--indigo-900)); stroke: color-mix(in oklab, var(--leaf) 62%, var(--cotton)); stroke-width: 8; }
+.textbook-scene-wheel-stitch { fill: none; stroke: var(--indigo-900); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.textbook-scene-wheel-head { fill: none; stroke: var(--cotton); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.textbook-scene-eye, .textbook-scene-horn { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.textbook-scene-horn { stroke: var(--cotton); }
+.textbook-scene-hair { fill: var(--ink); }
+.textbook-scene-leg { fill: none; stroke: var(--cotton-line); stroke-width: 5; stroke-linecap: round; }
+.textbook-scene-plain { fill: none; stroke: var(--indigo-500); stroke-width: 1.4; stroke-dasharray: 7 8; stroke-linecap: round; opacity: .5; }
 
 /* The leaf wakes once: the sun opens, the stoma opens, the wheel turns. Then it is still. */
-.map-art:not([data-still]) .scene-ray { animation: textbook-ray 1s var(--ease-pull) .1s both; }
-.map-art:not([data-still]) .scene-guard { animation: textbook-guard 1.4s var(--ease-in-out) .3s both; }
-.scene-guard--left { --shut: 9px; }
-.scene-guard--right { --shut: -9px; }
-.map-art:not([data-still]) .scene-wheel { transform-origin: 184px 395px; animation: textbook-turn 3.2s var(--ease-in-out) .2s both; }
+.textbook-map-art:not([data-still]) .textbook-scene-ray { animation: textbook-ray 1s var(--ease-pull) .1s both; }
+.textbook-map-art:not([data-still]) .textbook-scene-guard { animation: textbook-guard 1.4s var(--ease-in-out) .3s both; }
+.textbook-scene-guard--left { --shut: 9px; }
+.textbook-scene-guard--right { --shut: -9px; }
+.textbook-map-art:not([data-still]) .textbook-scene-wheel { transform-origin: 170px 395px; animation: textbook-turn 3.2s var(--ease-in-out) .2s both; }
 @keyframes textbook-ray { from { opacity: 0; stroke-dashoffset: 16; } }
 @keyframes textbook-guard { from { transform: translateX(var(--shut)); } }
 @keyframes textbook-turn { from { transform: rotate(-240deg); } }
 
 @media (min-width: 900px) {
   .textbook { grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr); grid-template-rows: auto 1fr; column-gap: 56px; row-gap: 20px; padding: 88px 40px 40px; min-height: 100dvh; align-content: center; }
-  .map { grid-row: 1 / 3; grid-column: 1; width: min(100%, calc((100dvh - 130px) * .8)); justify-self: end; align-self: center; }
+  .textbook-map { grid-row: 1 / 3; grid-column: 1; width: min(100%, calc((100dvh - 130px) * .8)); justify-self: end; align-self: center; }
   .textbook-note { grid-column: 2; grid-row: 1; min-height: 0; align-self: end; padding: 0; margin-top: 12dvh; flex-direction: column; align-items: flex-start; }
   .textbook-note h1 { font-size: var(--step-4); }
   .textbook-note h1[data-long] { font-size: var(--step-3); }

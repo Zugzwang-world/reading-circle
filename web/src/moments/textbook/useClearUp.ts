@@ -26,7 +26,8 @@ export function useClearUp(book: Book, section: Section, answer: AnswerRecord | 
       asked.set(key, reply)
       reply.then((r) => showTrace('Chose the threads for your answer', r.trace), () => asked.delete(key))
     }
-    const wait = setTimeout(() => here && setClearUp({ state: 'whole' }), PATIENCE)
+    // Once the whole map is up it stays up: a late reply must not take threads away from under the reader.
+    const wait = setTimeout(() => { here = false; setClearUp({ state: 'whole' }) }, PATIENCE)
     reply.then((r) => {
       if (!here) return
       const known = new Set(section.moment?.map?.arrows.map((a) => a.id))
