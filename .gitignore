@@ -1,0 +1,29 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# Node
+node_modules/
+.vite/
+*.tsbuildinfo
+
+# Local data
+*.sqlite
+*.sqlite3
+*.db
+
+# macOS
+.DS_Store
