@@ -14,6 +14,8 @@ Every book is cut into short sections, and the whole loop closes at the end of e
 4. **Keep** one line that stayed with you.
 5. **Go on** to the next section, or the next book, for a reason that comes from what you said.
 
+At the end of a book you talk it over: three short turns that start from something you said while reading, each set beside another line of the book.
+
 | Kind of book | What opens |
 | --- | --- |
 | Scripture | One verse, many readers. Say what it says to you, and the words you lean on grow. Then see how real people, with names, dates and sources, read the same verse. The app never says what a verse means or who is right |
@@ -33,8 +35,8 @@ In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follow
 
 | Model | What it does here | Functions in `web/api` |
 | --- | --- | --- |
-| **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story, what a line means to someone who grew up with it, the reason for the next book | `question` `recap` `reflect` `continue` `gloss` `next` `own` |
-| **Sarvam Prism** | Decides, in about a second: is the answer in the lines, does your answer agree with the text, which words of a verse does your view lean on, which part of a picture clears up your mix-up, should a sentence 105B wrote be thrown away | `mark` `lean` `diagram` and a check inside most of the others |
+| **Sarvam 105B** | Writes: the question about your pages, the recap when you come back, a reply to the line you keep, the next turn of a story, what a line means to someone who grew up with it, the reason for the next book | `question` `recap` `reflect` `continue` `gloss` `discuss` `next` `own` |
+| **Sarvam Prism** | Decides, in about a second: is the answer in the lines, does your answer agree with the text, which words of a verse does your view lean on, which part of a picture clears up your mix-up, should a sentence 105B wrote be thrown away, which of three replies stays closest to what you said | `mark` `lean` `diagram` and a check inside most of the others |
 | **Saaras v4** | Writes down what you say, helped by the names in the book | `listen` |
 | **Bulbul v4 Flash** | Reads lines, questions and recaps aloud in 11 languages | `speak` |
 | **Sarvam Translate** | Carries the pages into your language, line by line, so every line keeps its id | `translate` |
