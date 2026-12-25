@@ -1,0 +1,40 @@
+// The bar above the page: back to the book, the language, the text size and the voice. It steps aside while reading on.
+import { useState } from 'react'
+import type { Book, Section } from '../../engine/types'
+import { go, routes } from '../../engine/router'
+import { setSetting, useReader } from '../../engine/store'
+import { Icon, LanguagePicker } from '../../ui/kit'
+
+type Props = { book: Book; section: Section; hidden: boolean; listening: boolean; onListen: () => void }
+
+export function TopBar({ book, section, hidden, listening, onListen }: Props) {
+  const [sizing, setSizing] = useState(false)
+  const textSize = useReader((s) => s.textSize)
+  const away = hidden && !sizing
+  return (
+    <header className={`read-bar${away ? ' read-bar-away' : ''}`} onFocus={(e) => e.currentTarget.classList.remove('read-bar-away')}>
+      <div className="read-bar-row">
+        <button type="button" className="read-bar-button" aria-label={`Back to ${book.title}`} onClick={() => go(routes.book(book.id))}><Icon name="back" /></button>
+        <p className="read-bar-title" lang={book.language}>{section.title}</p>
+        <LanguagePicker compact />
+        <button type="button" className="read-bar-button" aria-label="Text size" aria-expanded={sizing} onClick={() => setSizing(!sizing)}><Icon name="text" /></button>
+        <button type="button" className="read-bar-button read-bar-listen" aria-label={listening ? 'Stop listening' : 'Listen to this section'} onClick={onListen}>
+          <Icon name={listening ? 'stop' : 'sound'} /><span>{listening ? 'Stop' : 'Listen'}</span>
+        </button>
+      </div>
+      {sizing && (
+        <div className="read-size">
+          <span aria-hidden="true" className="read-size-small">A</span>
+          <input
+            type="range" min={0.9} max={1.4} step={0.05} value={textSize} aria-label="Text size"
+            aria-valuetext={`${Math.round(textSize * 100)} percent`}
+            style={{ '--at': (textSize - 0.9) / 0.5 } as React.CSSProperties}
+            onChange={(e) => setSetting({ textSize: Number(e.target.value) })}
+          />
+          <span aria-hidden="true" className="read-size-big">A</span>
+          <button type="button" className="read-bar-button" aria-label="Close text size" onClick={() => setSizing(false)}><Icon name="check" /></button>
+        </div>
+      )}
+    </header>
+  )
+}

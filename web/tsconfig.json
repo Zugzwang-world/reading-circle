@@ -22,6 +22,10 @@
   },
   "include": [
     "src",
-    "api"
+    "api",
+    "lib",
+    "scripts",
+    "dev-api.ts",
+    "vite.config.ts"
   ]
 }

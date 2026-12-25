@@ -1,58 +1,44 @@
-import { useEffect, useState } from 'react'
-import { defaultStoryId, getStory, numberedLines } from './data/stories'
-import { Passage } from './components/Passage'
-import { QuestionCard, type QuestionState } from './components/QuestionCard'
+import { Suspense, lazy } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { getBook, getSection } from './books'
+import { useRoute } from './engine/router'
+import NoticeLayer from './ui/NoticeLayer'
+import TracePanel from './ui/TracePanel'
+import Shelf from './screens/Shelf'
+
+const BookDoor = lazy(() => import('./screens/BookDoor'))
+const ReadingRoom = lazy(() => import('./screens/ReadingRoom'))
+const MyThread = lazy(() => import('./screens/MyThread'))
+const OwnBook = lazy(() => import('./screens/OwnBook'))
+
+function Screen({ path }: { path: string[] }) {
+  const [name, id = '', sectionId = ''] = path
+  if (name === 'book') {
+    const book = getBook(id)
+    if (book) return <BookDoor book={book} />
+  }
+  if (name === 'read') {
+    const found = getSection(id, sectionId || 's1')
+    if (found) return <ReadingRoom key={`${id}/${found.section.id}`} {...found} />
+  }
+  if (name === 'thread') return <MyThread />
+  if (name === 'own') return <OwnBook id={id || 'new'} />
+  return <Shelf />
+}
 
 export default function App() {
-  const story = getStory(defaultStoryId)!
-  const lines = numberedLines(story)
-  const [state, setState] = useState<QuestionState>({ status: 'loading' })
-  const [showAnswer, setShowAnswer] = useState(false)
-
-  useEffect(() => {
-    // The server asks Sarvam 105B and caches the result, so this is cheap to call on every visit.
-    fetch(`/api/question?story=${encodeURIComponent(story.id)}`)
-      .then(async (r) => {
-        const body = await r.json().catch(() => ({}))
-        if (!r.ok) throw new Error(body.error || `The server answered ${r.status}`)
-        return body
-      })
-      .then((q) => setState({ status: 'ready', question: q }))
-      .catch((err: Error) => setState({ status: 'error', message: err.message }))
-  }, [story.id])
-
-  const highlighted = showAnswer && state.status === 'ready' ? new Set(state.question.lineIds) : new Set<string>()
-
+  const { path } = useRoute()
   return (
-    <div className="page">
-      <header className="masthead">
-        <p className="kicker">Reading Circle · work in progress</p>
-        <h1>{story.title}</h1>
-        <p className="byline">
-          {story.author} · translated by {story.translator} · {story.year}
-        </p>
-        <p className="part">{story.part}</p>
-      </header>
-
-      <main className="layout">
-        <Passage story={story} lines={lines} highlighted={highlighted} />
-        <aside className="aside">
-          <QuestionCard
-            state={state}
-            lines={lines}
-            showAnswer={showAnswer}
-            onToggleAnswer={() => setShowAnswer((v) => !v)}
-          />
-        </aside>
-      </main>
-
-      <footer className="footer">
-        <p>
-          Text: <a href={story.source.url}>{story.source.name}</a>, from <cite>{story.collection}</cite> ({story.year}),
-          in the public domain.
-        </p>
-        <p>Questions are written by Sarvam 105B from the passage above only.</p>
-      </footer>
-    </div>
+    <>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={path.join('/') || 'shelf'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+          <Suspense fallback={null}>
+            <Screen path={path} />
+          </Suspense>
+        </motion.div>
+      </AnimatePresence>
+      <NoticeLayer />
+      <TracePanel />
+    </>
   )
 }

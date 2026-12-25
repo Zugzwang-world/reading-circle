@@ -1,0 +1,106 @@
+// The shelf: every book hangs from one thread. The one in the middle faces you and says why to pick it up.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import type { Book } from '../engine/types'
+import { books as allBooks } from '../books'
+import { useReader } from '../engine/store'
+import { go, routes } from '../engine/router'
+import { Bead } from '../thread'
+import { Button, LanguagePicker } from '../ui/kit'
+import { play } from '../ui/sound'
+import Strand from './shelf/Strand'
+import type { StrandHandle } from './shelf/Strand'
+import PickUp from './shelf/PickUp'
+import { lift } from './shelf/handoff'
+import { inShelfOrder, kindOf, kinds } from './shelf/kinds'
+import { placeIn } from './shelf/place'
+import './Shelf.css'
+
+// The first visit gets the opening. After that the books are simply there.
+const SEEN = 'reading-circle:opening-seen'
+const seenOpening = () => { try { return !!localStorage.getItem(SEEN) } catch { return true } }
+const markSeen = () => { try { localStorage.setItem(SEEN, '1') } catch { /* private mode: they see it again */ } }
+
+let lastFocus: string | undefined // the book in the middle when they left, so coming back finds it there
+
+export default function Shelf() {
+  const books = useMemo(() => inShelfOrder(allBooks), [])
+  const progress = useReader((s) => s.progress)
+  const finished = useReader((s) => s.finished)
+  const lastPlace = useReader((s) => s.lastPlace)
+  const [opening] = useState(() => !seenOpening())
+  useEffect(markSeen, [])
+  useEffect(() => { void import('./BookDoor') }, []) // ready before the first tap, so the book never waits
+
+  const current = lastPlace && !finished[lastPlace.bookId] ? books.find((b) => b.id === lastPlace.bookId) : undefined
+  const currentPlace = current && placeIn(current, progress[current.id])
+
+  const [focus, setFocus] = useState(() => {
+    const at = books.findIndex((b) => b.id === (lastFocus ?? current?.id ?? allBooks[0]?.id))
+    return Math.max(0, at)
+  })
+  const book = books[focus]
+  lastFocus = book.id
+  const strand = useRef<StrandHandle>(null)
+
+  function open(index: number) {
+    const cover = strand.current?.coverOf(index)
+    if (cover) lift(books[index].id, cover)
+    play('open')
+    go(routes.book(books[index].id))
+  }
+  const pickUp = () => { if (current && currentPlace) go(routes.read(current.id, currentPlace.section.id)) }
+
+  const knots = (b: Book) => progress[b.id] && Object.values(progress[b.id]).filter((s) => s.doneAt || s.stage === 'done').length
+  const isCurrent = current?.id === book.id
+  const kindsHere = kinds.filter((k) => books.some((b) => b.kind === k.kind))
+
+  return (
+    <main className="shelf" data-kind={book.kind} data-opening={opening || undefined}>
+      <Strand ref={strand} books={books} focus={focus} opening={opening} finished={finished} knots={knots} onFocus={setFocus} onOpen={open} />
+
+      <header className="shelf-top">
+        <span className="shelf-name">Reading Circle</span>
+        <a className="shelf-mine" href={`#${routes.thread}`}>My thread</a>
+        <LanguagePicker compact />
+      </header>
+
+      <section className="shelf-words">
+        {current && currentPlace ? (
+          <>
+            <h1 className="sr-only">Pick up the thread</h1>
+            <PickUp book={current} place={currentPlace} onPickUp={pickUp} />
+          </>
+        ) : (
+          <>
+            <h1>Pick any book.</h1>
+            <p className="shelf-promise"><Bead state="idle" size={16} /><span>A companion stays with you from the first page to the last. Read a little, say something back, see something new.</span></p>
+          </>
+        )}
+      </section>
+
+      <section className="shelf-chosen" aria-label="The book in the middle">
+        <span className="sr-only" aria-live="polite">{book.title}, by {book.author}. {kindOf(book.kind).name}.</span>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p key={book.id} className="shelf-hook" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}>
+            {book.hook}
+          </motion.p>
+        </AnimatePresence>
+        {isCurrent
+          ? <Button tone="main" onClick={pickUp}>Pick up the thread</Button>
+          : <Button tone="main" onClick={() => open(focus)}>Open this book</Button>}
+      </section>
+
+      <nav className="shelf-kinds" aria-label="Kinds of book">
+        {kindsHere.map((k) => (
+          <button key={k.kind} type="button" data-kind={k.kind} aria-pressed={k.kind === book.kind} onClick={() => { strand.current?.glideTo(books.findIndex((b) => b.kind === k.kind)); play('pluck') }}>
+            <i aria-hidden="true" /><b>{k.name}</b><span>{k.moment}</span>
+          </button>
+        ))}
+        <p className="shelf-moment" aria-hidden="true">{kindOf(book.kind).moment}</p>
+      </nav>
+
+      <a className="shelf-own" href={`#${routes.own()}`}>Reading something else? <b>Bring your own book</b></a>
+    </main>
+  )
+}

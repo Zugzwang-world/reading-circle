@@ -1,0 +1,27 @@
+.Keep { min-height: 100dvh; display: flex; flex-direction: column; gap: 24px; padding: calc(28px + var(--safe-t)) 24px calc(20px + var(--safe-b)); background: var(--indigo-900); color: var(--cotton); font-family: var(--ui); overflow-x: clip; }
+.Keep-ask { display: grid; gap: 14px; justify-items: start; }
+.Keep-ask .bead { margin-left: -6px; }
+.Keep-ask h1 { font-size: clamp(3.3rem, 2.2rem + 4.4vw, 5.6rem); font-weight: 780; font-stretch: 82%; line-height: 1; letter-spacing: -.015em; max-width: 10ch; }
+.Keep-ask p { color: var(--indigo-100); font-size: var(--step-1); max-width: 32ch; }
+.Keep-box { margin-top: auto; }
+.Keep-skip { display: flex; justify-content: center; margin-top: 4px; }
+
+.WordsOnThread { margin: 0 -24px; }
+.WordsOnThread svg { display: block; overflow: visible; }
+.WordsOnThread text { fill: var(--cotton); font-size: 29px; font-weight: 640; }
+
+.Keep-after { display: grid; gap: 22px; }
+.Keep-line { font-size: var(--step-3); font-weight: 720; font-stretch: 88%; line-height: 1.15; max-width: 22ch; overflow-wrap: anywhere; }
+.Keep-line:not([lang='en-IN']) { line-height: 1.35; }
+.Keep-reply { display: grid; gap: 14px; }
+.Keep-said { font-size: var(--step-1); line-height: 1.45; max-width: 44ch; }
+.Keep-said .bead { display: block; margin: 0 0 8px -4px; }
+.Keep-reply .ProofLines-line { box-shadow: 0 -4px 0 var(--turmeric); }
+
+@media (min-width: 900px) {
+  .Keep { padding-inline: clamp(40px, 6vw, 96px); }
+  .Keep[data-step='asking'] { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; column-gap: clamp(56px, 8vw, 128px); max-width: 1320px; margin: 0 auto; }
+  .Keep-box { margin-top: 0; }
+  .WordsOnThread { margin: 0 calc(-1 * clamp(40px, 6vw, 96px)); }
+  .Keep-after { max-width: 760px; margin-left: 12vw; }
+}

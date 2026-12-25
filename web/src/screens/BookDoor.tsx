@@ -1,0 +1,117 @@
+// The moment between choosing a book and reading it. The cover opens; inside is what the book is and where you are in it.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import type { Book } from '../engine/types'
+import { useReader } from '../engine/store'
+import { go, routes } from '../engine/router'
+import { languageOf } from '../engine/languages'
+import { Cloth } from '../thread'
+import { Button, Icon } from '../ui/kit'
+import BookCover from './shelf/BookCover'
+import SectionKnots from './shelf/SectionKnots'
+import { carrying, land, letGo } from './shelf/handoff'
+import { kindOf } from './shelf/kinds'
+import { placeIn, startLabel } from './shelf/place'
+import './BookDoor.css'
+
+export default function BookDoor({ book }: { book: Book }) {
+  const progress = useReader((s) => s.progress[book.id])
+  const finishedAt = useReader((s) => s.finished[book.id])
+  const thoughts = useReader((s) => s.thoughts)
+  const place = placeIn(book, progress)
+  const kept = thoughts.filter((t) => t.bookId === book.id && t.kind === 'keep')
+  const minutes = book.sections.reduce((sum, s) => sum + s.minutes, 0)
+  const still = useReducedMotion()
+
+  const cover = useRef<HTMLDivElement>(null)
+  const startRow = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
+  const [waiting, setWaiting] = useState(() => carrying(book.id)) // hidden until the carried book lands here
+
+  // Wait for the book carried over from the shelf to land on this one, then open the cover.
+  useLayoutEffect(() => {
+    scrollTo({ top: 0 })
+    let gone = false
+    let wait: ReturnType<typeof setTimeout>
+    if (still) { letGo(); setWaiting(false); setOpen(true); return }
+    void land(book.id, cover.current!).then((carried) => {
+      if (gone) return
+      setWaiting(false)
+      wait = setTimeout(() => { letGo(); setOpen(true) }, carried ? 60 : 320)
+    })
+    return () => { gone = true; clearTimeout(wait) }
+  }, [book.id])
+
+  // Enter opens a book on the shelf; Enter again starts it.
+  useEffect(() => { if (open) startRow.current?.querySelector('button')?.focus({ preventScroll: true }) }, [open])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) go(routes.shelf)
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [])
+
+  const shownLine = place.line && !place.afterReading && !place.allDone ? place.line.text : undefined
+  const start = () => go(routes.read(book.id, place.section.id))
+  const font = book.language === 'en-IN' ? undefined : `'${languageOf(book.language).font}', var(--ui)`
+
+  return (
+    <main className="door" data-kind={book.kind} data-open={open || undefined} data-waiting={waiting || undefined} data-line={shownLine ? '' : undefined}>
+      <svg className="door-thread" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-2,9 Q26,17 50,12 T102,8" vectorEffect="non-scaling-stroke" /></svg>
+      <a className="door-back" href={`#${routes.shelf}`}><Icon name="back" /> All books</a>
+
+      <div className="door-stage">
+        <article className="door-book" aria-label={book.title}>
+          <div className="door-block" aria-hidden="true" />
+
+          <div className="door-about">
+            {finishedAt && (
+              <figure className="door-woven">
+                <Cloth seed={`${book.id}-woven`} kind={book.kind} className="door-woven-cloth" animate={open} />
+                <figcaption>The cloth you wove, finished {new Date(finishedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}</figcaption>
+              </figure>
+            )}
+            <h1 data-long={book.title.length > 24 || undefined}>{book.title}</h1>
+            <p className="door-by">{book.author}{book.translator && <>, translated by {book.translator}</>}. {book.year}.</p>
+            {!finishedAt && <p className="door-blurb">{book.blurb}</p>}
+            <p className="door-credit">
+              {book.credit.text}. {book.credit.licence}. <a href={book.credit.url} target="_blank" rel="noreferrer">{book.credit.source}</a>
+              {book.language !== 'en-IN' && <span lang={book.language} style={{ fontFamily: font }}> {languageOf(book.language).name}</span>}
+            </p>
+          </div>
+
+          <div className="door-inside">
+            {finishedAt && kept.length > 0 && (
+              <section className="door-kept">
+                <h2>What you kept</h2>
+                <ul>{kept.slice(-4).map((t) => <li key={t.id} lang={t.lang}>{t.text}</li>)}</ul>
+              </section>
+            )}
+            <section className="door-sections">
+              <h2>{book.sections.length === 1 ? 'One short section' : `${book.sections.length} short sections`}, {minutes} minutes in all</h2>
+              <SectionKnots book={book} progress={progress} hereId={place.started ? place.section.id : undefined} />
+            </section>
+            <p className="door-moment"><i aria-hidden="true" />After each section: {kindOf(book.kind).moment.toLowerCase()}.</p>
+          </div>
+
+          <motion.div
+            className="door-cover" ref={cover} aria-hidden="true"
+            initial={false}
+            animate={{ rotateY: open ? -180 : 0 }}
+            transition={still ? { duration: 0 } : { type: 'spring', stiffness: 46, damping: 13, mass: 1 }}
+          >
+            <div className="door-front"><BookCover book={book} finished={!!finishedAt} /></div>
+            <div className="door-lining" />
+          </motion.div>
+        </article>
+      </div>
+
+      <div className="door-go" ref={startRow}>
+        {shownLine && <p className="door-line" lang={book.language}>{shownLine}</p>}
+        <Button tone="main" onClick={start}>{startLabel(place)}</Button>
+      </div>
+    </main>
+  )
+}

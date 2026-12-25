@@ -1,0 +1,222 @@
+// One verse, many readers. You say what the verse says to you, and it re-sets itself around the words you leaned on.
+// Only then do other people's readings open, on a line of time that ends with yours.
+// The app never says what the verse means, and never says who is right.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, type AnimationPlaybackControls } from 'motion/react'
+import { api } from '../engine/api'
+import { languageOf } from '../engine/languages'
+import type { StageProps } from '../engine/stage-types'
+import { addThought, getReader } from '../engine/store'
+import { showTrace } from '../engine/trace'
+import type { SectionMoment } from '../engine/types'
+import { Button } from '../ui/kit'
+import { play } from '../ui/sound'
+import VoiceBox from '../ui/VoiceBox'
+import Everyone from './scripture/Everyone'
+import { compareReadings, evenReading, leanedPhrases, readingFromView, readingFromWeights, type Reading } from './scripture/lean'
+import ReaderWords from './scripture/ReaderWords'
+import TimeLine, { type Stop } from './scripture/TimeLine'
+import VerseType from './scripture/VerseType'
+import './Scripture.css'
+
+type Step = 'arriving' | 'ask' | 'weighing' | 'yours' | 'others' | 'everyone'
+
+export default function Scripture(props: StageProps) {
+  const { verse, views } = props.section.moment ?? {}
+  // A section without a verse has nothing to open here, so the reader simply goes on.
+  useEffect(() => { if (!verse) props.onDone() }, [verse])
+  return verse ? <OneVerse {...props} verse={verse} views={views ?? []} /> : null
+}
+
+type VerseProps = StageProps & { verse: NonNullable<SectionMoment['verse']>; views: NonNullable<SectionMoment['views']> }
+
+function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
+  const still = useReducedMotion() ?? false
+  const ids = useMemo(() => verse.phrases.map((p) => p.id), [verse])
+  const texts = useMemo(() => verse.phrases.map((p) => p.text), [verse])
+  const others = useMemo(() => [...views].sort((a, b) => a.sortYear - b.sortYear), [views])
+  // Someone who comes back finds the view they already gave.
+  const [said, setSaid] = useState(() => getReader().thoughts.filter((t) => t.kind === 'view' && t.bookId === book.id && t.sectionId === section.id).at(-1)?.text ?? '')
+  const [step, setStep] = useState<Step>(still ? 'ask' : 'arriving')
+  const [mine, setMine] = useState<Reading>()
+  const [failed, setFailed] = useState(false)
+
+  const readings = useMemo(() => [...others.map((v) => readingFromView(v, ids)), mine ?? evenReading(ids.length)], [others, ids, mine])
+  const last = readings.length - 1
+  const at = useMotionValue(last)
+  const [active, setActive] = useState(last)
+  useMotionValueEvent(at, 'change', (p) => setActive(Math.max(0, Math.min(last, Math.round(p)))))
+
+  const stops = useMemo<Stop[]>(() => [
+    ...others.map((v) => ({ id: v.id, who: v.who, when: v.when, year: v.sortYear })),
+    { id: 'you', who: 'You', when: 'Today', year: new Date().getFullYear() },
+  ], [others])
+
+  // The original stands alone for a moment before the English and the question arrive.
+  useEffect(() => {
+    if (step !== 'arriving') return
+    const wait = setTimeout(() => setStep('ask'), 2600)
+    return () => clearTimeout(wait)
+  }, [step])
+
+  async function weigh(text: string) {
+    setSaid(text)
+    setFailed(false)
+    setStep('weighing')
+    try {
+      // The wave runs for at least a second, so a quick answer does not make the type jump.
+      const [reply] = await Promise.all([api.lean({ book: book.id, section: section.id, view: text }), pause(still ? 0 : 1000)])
+      showTrace('Found the words your view leans on', reply.trace)
+      setMine(readingFromWeights(reply.weights, ids))
+    } catch {
+      setMine(evenReading(ids.length))
+      setFailed(true)
+    }
+    play('knot')
+    setStep('yours')
+  }
+  function submit(text: string, by: 'voice' | 'typing') {
+    addThought({ bookId: book.id, sectionId: section.id, lineId: verse.lineIds[0], kind: 'view', text, lang, by })
+    void weigh(text)
+  }
+
+  // Moving along the line. The first time, it goes back to the oldest reader and plays forward by itself.
+  const moving = useRef<AnimationPlaybackControls>(undefined)
+  const playing = useRef(false)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const hold = () => { playing.current = false; setIsPlaying(false); moving.current?.stop() }
+  const goTo = (index: number) => {
+    moving.current?.stop()
+    if (still) { at.set(index); return Promise.resolve() }
+    moving.current = animate(at, index, { type: 'spring', stiffness: 70, damping: 17 })
+    return moving.current.finished
+  }
+  useEffect(() => hold, [])
+
+  async function playThrough() {
+    playing.current = true
+    setIsPlaying(true)
+    moving.current?.stop()
+    moving.current = animate(at, 0, { duration: Math.min(2.2, 0.8 + last * 0.22), ease: [0.65, 0, 0.35, 1] })
+    await moving.current.finished
+    for (let i = 0; i <= last; i++) {
+      if (!playing.current) return
+      if (i) { play('pluck'); await goTo(i) }
+      if (i < last) await pause(Math.min(5200, 1900 + others[i].text.length * 14))
+    }
+    if (playing.current) hold()
+  }
+  function openOthers() {
+    setStep('others')
+    if (still) at.set(0)
+    else void playThrough()
+  }
+
+  const sum = useMemo(() => compareReadings(readings), [readings])
+  const everyone = step === 'everyone'
+  const shownReadings = useMemo(() => (everyone ? [sum.together] : readings), [everyone, sum, readings])
+  const steady = useMotionValue(0) // the woven verse does not follow the line
+  const leaned = leanedPhrases(readings[last], texts)
+  const reader = active < last ? others[active] : undefined
+  const lineShown = step === 'others' || everyone
+  // Some books print the original in Indian script, some spell it in English letters.
+  const inDevanagari = /[\u0900-\u097F]/.test(verse.original[0] ?? '')
+  const devanagari = { fontFamily: `'${languageOf('hi-IN').font}', var(--ui)` }
+
+  return (
+    <main className="scripture" data-step={step}>
+      <div className="scripture-verse">
+        <div className="scripture-original" lang={inDevanagari ? 'sa' : undefined} style={inDevanagari ? devanagari : undefined}>
+          {verse.original.map((line, i) => (
+            <motion.p
+              key={line}
+              initial={still ? false : { opacity: 0 }}
+              animate={{ opacity: step === 'arriving' ? 1 : 0.72 }}
+              transition={{ duration: 0.9, delay: step === 'arriving' ? 0.15 + i * 0.6 : 0 }}
+            >
+              {line}
+            </motion.p>
+          ))}
+        </div>
+        <VerseType
+          phrases={verse.phrases} readings={shownReadings} at={everyone ? steady : at}
+          waiting={step === 'weighing' && !still} hidden={step === 'arriving'} woven={everyone ? readings : undefined}
+        />
+        <p className="scripture-ref">{book.title}, {verse.ref}{book.translator ? `. English by ${book.translator}, ${book.year}` : ''}</p>
+      </div>
+
+      <div className="scripture-side">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.section
+            key={step === 'others' ? `reader-${stops[active].id}` : step}
+            initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={still ? undefined : { opacity: 0, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {step === 'ask' && (
+              <>
+                <h1 className="scripture-ask">{verse.ask}</h1>
+                <VoiceBox book={book} section={section} lang={lang} label="In your words" placeholder="In your own words, in any language" cta="This is how I read it" onSubmit={submit} />
+                {said && <Button tone="ghost" onClick={() => void weigh(said)}>Use what I said last time</Button>}
+              </>
+            )}
+
+            {step === 'weighing' && (
+              <>
+                <p className="scripture-said">{said}</p>
+                <p className="scripture-note" role="status">Listening for the words you lean on</p>
+              </>
+            )}
+
+            {step === 'yours' && (
+              <>
+                <h1 className="scripture-ask">{leaned.length ? 'The verse, the way you read it' : 'Your view is on the thread'}</h1>
+                <p className="scripture-said">{said}</p>
+                <p className="scripture-note">
+                  {failed ? 'We could not weigh your words just now, so the verse stays even. What you said is kept.'
+                    : leaned.length ? 'The heavy words are the ones Sarvam heard you lean on. It is not a mark, and not what the verse means.'
+                      : 'No words stood out from the rest, so the verse stays even.'}
+                </p>
+                <div className="scripture-actions">
+                  {others.length > 0
+                    ? <Button onClick={openOthers}>{others.length === 1 ? 'Meet another reader' : `Meet ${others.length} other readers`}</Button>
+                    : <Button onClick={onDone}>Keep going</Button>}
+                  <Button tone="ghost" onClick={() => setStep('ask')}>Say it another way</Button>
+                </div>
+              </>
+            )}
+
+            {step === 'others' && (reader
+              ? <ReaderWords view={reader} from={book.language} lang={lang} onTouch={hold} />
+              : (
+                <article className="reader-words">
+                  <header><h2>You</h2><p>Today</p></header>
+                  <blockquote data-form="quote">{said}</blockquote>
+                </article>
+              ))}
+
+            {everyone && <Everyone readings={readings} texts={texts} />}
+          </motion.section>
+        </AnimatePresence>
+      </div>
+
+      {lineShown && (
+        <motion.footer className="scripture-line" initial={still ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
+          <TimeLine stops={stops} at={at} active={active} quiet={everyone} onHold={hold} onGo={(i) => { if (everyone) setStep('others'); void goTo(i) }} />
+          <p className="scripture-honest">Which words each reader leans on is our reading of what they wrote.</p>
+          <div className="scripture-actions">
+            {everyone ? (
+              <Button onClick={onDone}>Keep going</Button>
+            ) : (
+              <>
+                <Button onClick={() => { hold(); play('weave'); setStep('everyone') }}>See them all at once</Button>
+                <Button tone="ghost" onClick={() => (isPlaying ? hold() : void playThrough())}>{isPlaying ? 'Pause' : 'Play again'}</Button>
+              </>
+            )}
+          </div>
+        </motion.footer>
+      )}
+    </main>
+  )
+}
+
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))

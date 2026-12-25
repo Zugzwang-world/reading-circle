@@ -1,0 +1,245 @@
+// The reading page. One section of the book, by eye or by ear, in the reader's language, with their thread down the margin.
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
+import type { StageProps } from '../engine/stage-types'
+import type { LangCode } from '../engine/types'
+import { languageOf } from '../engine/languages'
+import { numberedLines } from '../engine/lines'
+import { addThought, removeThought, toggleBookmark, updateSection, useReader } from '../engine/store'
+import { Bead } from '../thread'
+import { Icon } from '../ui/kit'
+import { play } from '../ui/sound'
+import { LineTools } from './read/LineTools'
+import { ListenBar } from './read/ListenBar'
+import { MarginNotes } from './read/MarginNotes'
+import { MarginThread, type LineKnot, type Pluck } from './read/MarginThread'
+import { SectionEnd } from './read/SectionEnd'
+import { TopBar } from './read/TopBar'
+import { typeset } from './read/typeset'
+import { useListening } from './read/useListening'
+import { usePlaces } from './read/usePlaces'
+import { useReadingPlace } from './read/useReadingPlace'
+import { useTranslation } from './read/useTranslation'
+import { Verse } from './read/Verse'
+import './Read.css'
+
+const lineUnder = (target: EventTarget) => (target as Element).closest<HTMLElement>('[data-line]')?.dataset.line
+const selecting = () => !!getSelection() && !getSelection()!.isCollapsed
+
+export default function Read({ book, section, lang, onDone }: StageProps) {
+  const still = useReducedMotion() ?? false
+  const lines = useMemo(() => numberedLines(section), [section])
+  const numberOf = useMemo(() => new Map(lines.map((l) => [l.id, l.n])), [lines])
+  const textSize = useReader((s) => s.textSize)
+  const thoughts = useReader((s) => s.thoughts)
+  const allBookmarks = useReader((s) => s.bookmarks)
+  const saved = useReader((s) => s.progress[book.id]?.[section.id]?.lineId)
+
+  const translation = useTranslation(book, section, lang)
+  const [turned, setTurned] = useState<string[]>([]) // lines turned over to show the original
+  const pageLang: LangCode = translation.on ? lang : book.language
+  useEffect(() => setTurned([]), [pageLang])
+
+  const sheet = useRef<HTMLDivElement>(null)
+  const places = usePlaces(sheet, `${pageLang} ${textSize} ${turned.join()} ${translation.state}`)
+  const save = useCallback((lineId: string) => updateSection(book.id, section.id, { lineId }), [book.id, section.id])
+  const [reading, setReading] = useState(false) // the voice is on
+  const place = useReadingPlace({ lines, places, saved, save, still, voice: reading })
+  const listening = useListening({
+    bookId: book.id, sectionId: section.id, lines, lang: pageLang,
+    onEnd: () => sheet.current?.querySelector('[data-loop]')?.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' }),
+  })
+  const speaking = listening.status !== 'off'
+  useEffect(() => setReading(speaking), [speaking])
+  const here = listening.lineId ?? place.lineId
+
+  // ---- the reader's own marks on this section ----
+  const mine = useMemo(() => thoughts.filter((t) => t.bookId === book.id && t.sectionId === section.id && t.lineId), [thoughts, book.id, section.id])
+  const marked = useMemo(() => allBookmarks.filter((b) => b.bookId === book.id && b.sectionId === section.id).map((b) => b.lineId), [allBookmarks, book.id, section.id])
+  const knots = useMemo<LineKnot[]>(
+    () => lines.map((l) => ({ lineId: l.id, note: mine.some((t) => t.lineId === l.id), marked: marked.includes(l.id) })).filter((k) => k.note || k.marked),
+    [lines, mine, marked],
+  )
+
+  // ---- one line in hand: the small row of tools ----
+  const [held, setHeld] = useState<string | null>(null)
+  const [pluck, setPluck] = useState<Pluck | null>(null)
+  const pluckAt = useCallback((lineId: string) => setPluck((p) => ({ lineId, times: (p?.times ?? 0) + 1 })), [])
+
+  // Coming back: the thread is plucked once at the line they left.
+  useEffect(() => {
+    if (!place.cameBack) return
+    const wait = setTimeout(() => { pluckAt(place.cameBack!); play('pluck') }, 650)
+    return () => clearTimeout(wait)
+  }, [place.cameBack, pluckAt])
+
+  const listenFrom = (lineId: string) => { setHeld(null); listening.playFrom(lineId) }
+  const touchLine = (id: string) => {
+    if (listening.status === 'playing' || listening.status === 'loading') return listening.playFrom(id)
+    if (translation.on) setTurned((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))
+    setHeld(held === id ? null : id)
+  }
+
+  // A tap opens the tools. So does a long press, which leaves the text free to be selected as usual.
+  const press = useRef({ timer: 0, x: 0, y: 0, used: false })
+  const endPress = () => clearTimeout(press.current.timer)
+  const onPointerDown = (e: PointerEvent) => {
+    const id = lineUnder(e.target)
+    endPress()
+    press.current = { x: e.clientX, y: e.clientY, used: false, timer: !id || e.button ? 0 : window.setTimeout(() => { press.current.used = true; setHeld(id) }, 480) }
+  }
+  const onPointerMove = (e: PointerEvent) => { if (Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 8) endPress() }
+  const onClick = (e: MouseEvent) => {
+    endPress()
+    if (press.current.used || selecting()) return
+    const id = lineUnder(e.target)
+    if (id) touchLine(id)
+    else setHeld(null)
+  }
+  const onKeyDown = (e: KeyboardEvent) => {
+    const id = lineUnder(e.target)
+    if (!id) return
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      setHeld(id)
+      setTimeout(() => sheet.current?.querySelector<HTMLElement>('.read-tools button')?.focus(), 60)
+    }
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+    const next = step && lines[lines.findIndex((l) => l.id === id) + step]
+    if (next) {
+      e.preventDefault()
+      sheet.current?.querySelector<HTMLElement>(`[data-line="${next.id}"]`)?.focus()
+    }
+  }
+
+  // ---- the page follows the voice, unless the reader has just moved it by hand ----
+  const handUntil = useRef(0)
+  useEffect(() => {
+    const byHand = () => { handUntil.current = performance.now() + 5000 }
+    addEventListener('wheel', byHand, { passive: true })
+    addEventListener('touchmove', byHand, { passive: true })
+    return () => { removeEventListener('wheel', byHand); removeEventListener('touchmove', byHand) }
+  }, [])
+  const spoken = listening.lineId
+  useEffect(() => {
+    if (!spoken || !places) return
+    place.keep(spoken)
+    const y = places.lines[spoken] ? places.lines[spoken].first + places.pageTop - scrollY : 0
+    if (performance.now() > handUntil.current && (y < innerHeight * 0.16 || y > innerHeight * 0.6)) place.scrollToLine(spoken, 'glide')
+  }, [spoken])
+
+  // When every line changes language or size, the line being read stays where it was on the screen.
+  const before = useRef(places)
+  const look = `${pageLang} ${textSize}`
+  const lastLook = useRef(look)
+  useLayoutEffect(() => {
+    if (lastLook.current !== look) {
+      lastLook.current = look
+      const was = before.current?.lines[here]
+      const el = sheet.current?.querySelector(`[data-line="${here}"]`)
+      if (was && el && scrollY > 80) scrollBy({ top: el.getClientRects()[0].top - (was.top + before.current!.pageTop - scrollY), behavior: 'instant' })
+    }
+    before.current = places
+  })
+
+  // ---- the words ----
+  const changed = useRef(false) // the first showing is still; later changes of language arrive line by line
+  const firstLang = useRef(pageLang)
+  if (firstLang.current !== pageLang) changed.current = true
+  const hereIndex = lines.findIndex((l) => l.id === here)
+  const verse = section.moment?.verse
+  const verseParagraph = verse && (section.paragraphs.find((p) => p.lines.some((l) => verse.lineIds.includes(l.id))) ?? section.paragraphs[0]).id
+  const numbersOut = held !== null || speaking
+
+  const line = (id: string, text: string) => {
+    const original = !translation.on || turned.includes(id) || !translation.lines[id]
+    const code = original ? book.language : lang
+    const indic = code !== 'en-IN'
+    const n = numberOf.get(id)!
+    const state = [spoken === id && 'read-line-lit', held === id && 'read-line-held', place.cameBack === id && !held && !speaking && 'read-line-found', (changed.current || turned.includes(id)) && 'read-line-new', indic && 'read-line-indic']
+    return (
+      <span
+        key={`${id} ${code}`} data-line={id} lang={code} tabIndex={here === id ? 0 : -1} className={['read-line', ...state.filter(Boolean)].join(' ')}
+        style={{ fontFamily: indic ? `'${languageOf(code).font}', var(--ui)` : undefined, '--wait': `${Math.min(14, Math.max(0, n - 1 - hereIndex)) * 45}ms` } as React.CSSProperties}
+      >{original ? (indic ? text : typeset(text)) : translation.lines[id]}</span>
+    )
+  }
+
+  const heldPlace = held ? places?.lines[held] : undefined
+  const nth = book.sections.findIndex((s) => s.id === section.id) + 1
+  const theirs = languageOf(lang)
+  const its = languageOf(book.language)
+
+  return (
+    <main className="read" style={{ '--text-scale': textSize } as React.CSSProperties}>
+      <TopBar book={book} section={section} hidden={place.barHidden} listening={speaking} onListen={() => (speaking ? listening.stop() : listenFrom(place.atEnd ? lines[0].id : here))} />
+      <div className="read-sheet" ref={sheet} data-numbers={numbersOut ? 'out' : undefined}>
+        <div className="read-hem" aria-hidden="true" />
+        <header className="read-head" lang={book.language}>
+          <p className="read-where" lang="en">{book.sections.length > 1 ? `Section ${nth} of ${book.sections.length}` : book.title}</p>
+          <h1 style={its.code !== 'en-IN' ? { fontFamily: `'${its.font}', var(--display)` } : undefined}>{section.title}</h1>
+          <div className="read-ways" lang="en">
+            <p>About {section.minutes} {section.minutes === 1 ? 'minute' : 'minutes'} by eye, or</p>
+            <button type="button" onClick={() => (speaking ? listening.stop() : listenFrom(lines[0].id))}><Icon name={speaking ? 'stop' : 'play'} size={20} />{speaking ? 'stop the voice' : 'hear it read'}</button>
+          </div>
+          {translation.offered && (
+            <div className="read-translated" lang="en" aria-live="polite">
+              {translation.state === 'waiting' && <><Bead state="thinking" size={28} /><p>Putting this section into <b lang={lang} style={{ fontFamily: `'${theirs.font}', var(--ui)` }}>{theirs.name}</b>. The original is here meanwhile.</p></>}
+              {translation.state === 'ready' && <><p>Translated by Sarvam. Tap a line to see the original.</p><button type="button" onClick={() => translation.show(false)}>Show it all in {its.english}</button></>}
+              {translation.state === 'none' && <button type="button" onClick={() => translation.show(true)}>Show this in {theirs.english}</button>}
+              {translation.state === 'failed' && <><p>The translation did not come through. Here is the original.</p><button type="button" onClick={translation.retry}>Try again</button></>}
+            </div>
+          )}
+          {!knots.length && <p className="read-hint" lang="en">Tap a line to hear it, mark it or write a note on it.</p>}
+        </header>
+
+        <article data-text className="read-text" lang={pageLang} onClick={onClick} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPress} onPointerCancel={endPress} onKeyDown={onKeyDown}>
+          {section.paragraphs.map((p) => (
+            <Fragment key={p.id}>
+              {verse && p.id === verseParagraph && <Verse reference={verse.ref} original={verse.original} />}
+              <p>{p.lines.map((l) => <Fragment key={l.id}>{line(l.id, l.text)}{' '}</Fragment>)}</p>
+            </Fragment>
+          ))}
+        </article>
+        <SectionEnd book={book} section={section} onDone={onDone} />
+
+        {places && (
+          <>
+            <MarginThread places={places} lineId={here} within={listening.within} speaking={speaking} atEnd={place.atEnd} knots={knots} pluck={pluck} still={still} onKnot={(id) => setHeld(held === id ? null : id)} />
+            <div className="read-numbers" aria-hidden="true">
+              {lines.map((l, i) => {
+                const at = places.lines[l.id]?.first
+                const active = l.id === (held ?? here)
+                // Two lines can start on the same row; only one number fits there.
+                const crowded = !active && lines.some((o, j) => j !== i && Math.abs((places.lines[o.id]?.first ?? -99) - at) < 9 && (j < i || o.id === (held ?? here)))
+                return at !== undefined && !crowded && <span key={l.id} className={active ? 'read-number-here' : ''} style={{ top: at, width: places.textLeft - 9 }}>{l.n}</span>
+              })}
+            </div>
+            <MarginNotes notes={mine} places={places} onOpen={setHeld} />
+          </>
+        )}
+        <AnimatePresence>
+          {held && heldPlace && places && (
+            <LineTools
+              key={held} top={heldPlace.bottom + 10} left={places.textLeft} number={numberOf.get(held)!} still={still}
+              bookmarked={marked.includes(held)} notes={mine.filter((t) => t.lineId === held)}
+              onListen={() => listenFrom(held)}
+              onBookmark={() => {
+                if (!marked.includes(held)) { play('knot'); pluckAt(held) }
+                toggleBookmark(book.id, section.id, held)
+              }}
+              onNote={(text) => {
+                addThought({ bookId: book.id, sectionId: section.id, lineId: held, kind: 'note', text, lang, by: 'typing' })
+                play('knot')
+                pluckAt(held)
+                setHeld(null)
+              }}
+              onRemoveNote={removeThought} onClose={() => setHeld(null)}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+      <ListenBar listening={listening} at={numberOf.get(here) ?? 1} of={lines.length} still={still} />
+    </main>
+  )
+}

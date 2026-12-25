@@ -1,0 +1,201 @@
+// The companion asks one question about the section, listens, and shows the line of the book that answers it.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { api } from '../engine/api'
+import type { QuestionReply } from '../engine/api-types'
+import { languageOf } from '../engine/languages'
+import type { StageProps } from '../engine/stage-types'
+import { addAnswer, now, updateSection } from '../engine/store'
+import { showTrace } from '../engine/trace'
+import type { MarkResult } from '../engine/types'
+import { Bead } from '../thread'
+import { Button, Icon } from '../ui/kit'
+import { play } from '../ui/sound'
+import { VoiceBox } from '../ui/VoiceBox'
+import { useSpeech } from '../audio/useSpeech'
+import { getQuestion } from './say/questions'
+import ProofLines, { readingFont } from './say/ProofLines'
+import ProofThread from './say/ProofThread'
+import Stitches from './say/Stitches'
+import { useLines } from './say/useLines'
+import { nextLabel, verdicts, type Outcome } from './say/verdicts'
+import './Say.css'
+
+type Answer = { text: string; by: 'voice' | 'typing' }
+type Step = 'thinking' | 'asking' | 'checking' | 'verdict'
+const holdOf = (o: Outcome) => (o === 'right' ? 'tight' : o === 'not_yet' ? 'loose' : 'held')
+const arriveUp = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, transition: { duration: 0.15 } }, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const } }
+
+export default function Say({ book, section, lang, onDone }: StageProps) {
+  const [step, setStep] = useState<Step>('thinking')
+  const [question, setQuestion] = useState<QuestionReply | null>(null)
+  const [lost, setLost] = useState(false) // the question could not be fetched
+  const [slow, setSlow] = useState(false)
+  const [answer, setAnswer] = useState<Answer | null>(null)
+  const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [arrived, setArrived] = useState(false) // the thread has reached the line
+  const lines = useLines(book, section, lang)
+  const speech = useSpeech()
+  const stage = useRef<HTMLDivElement>(null)
+  const said = useRef<HTMLParagraphElement>(null)
+  const line = useRef<HTMLElement>(null)
+  const result = useRef<HTMLDivElement>(null)
+  const alive = useRef(true)
+  const font = { fontFamily: `'${languageOf(lang).font}', var(--display)` }
+
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+
+  const ask = useCallback(() => {
+    let here = true
+    setStep('thinking'); setLost(false); setQuestion(null); setAnswer(null); setOutcome(null)
+    getQuestion(book.id, section.id, lang)
+      .then((q) => { if (here) { setQuestion(q); setStep('asking') } })
+      .catch(() => { if (here) setLost(true) })
+    return () => { here = false }
+  }, [book.id, section.id, lang])
+  useEffect(() => ask(), [ask])
+
+  // After a while, say so, and open a way past.
+  const waiting = (step === 'thinking' && !lost) || step === 'checking'
+  useEffect(() => {
+    setSlow(false)
+    if (!waiting) return
+    const timer = setTimeout(() => setSlow(true), 7000)
+    return () => clearTimeout(timer)
+  }, [waiting])
+
+  const save = (given: Answer, mark: MarkResult) => {
+    if (question) addAnswer(book.id, section.id, { question: question.question, expected: question.expected, lineIds: question.lineIds, answer: given.text, by: given.by, result: mark, at: now() })
+  }
+
+  function reveal(o: Outcome) {
+    speech.stop()
+    setArrived(false)
+    setOutcome(o)
+    setStep('verdict')
+    scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  async function check(given: Answer) {
+    if (!question) return
+    speech.stop()
+    setAnswer(given)
+    setStep('checking')
+    play('pluck')
+    scrollTo({ top: 0, behavior: 'smooth' })
+    try {
+      const reply = await api.mark({ book: book.id, section: section.id, question: question.question, expected: question.expected, lineIds: question.lineIds, answer: given.text })
+      showTrace('Compared your answer with the text', reply.trace)
+      save(given, reply.result) // saved before the thread moves, so leaving early loses nothing
+      if (alive.current) reveal(reply.result)
+    } catch {
+      if (alive.current) reveal('unreachable')
+    }
+  }
+
+  const hasLine = !!question && lines.some((l) => question.lineIds.includes(l.id))
+  const onArrive = useCallback(() => {
+    setArrived(true)
+    if (outcome) play(verdicts[outcome].sound)
+    // The next step takes the focus, so a keyboard or a screen reader goes on from here.
+    requestAnimationFrame(() => {
+      result.current?.querySelector('button')?.focus({ preventScroll: true })
+      result.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    })
+  }, [outcome])
+  useEffect(() => { if (step === 'verdict' && !hasLine) onArrive() }, [step, hasLine, onArrive])
+
+  function goOn() {
+    // An answer the checker never saw is still the reader's answer, so it is kept as "unsure".
+    if (outcome === 'unreachable' && answer) save(answer, 'unsure')
+    speech.stop()
+    onDone()
+  }
+
+  // On a second try the line they were just shown stays in sight.
+  const hint = step === 'asking' && outcome ? lines.find((l) => question?.lineIds.includes(l.id)) : undefined
+  const verdict = outcome ? verdicts[outcome] : null
+  const speaking = speech.state === 'speaking'
+  return (
+    <main className="Say" data-step={step}>
+      <header className="Say-top">
+        <Button tone="ghost" onClick={() => updateSection(book.id, section.id, { stage: 'read' })}><Icon name="back" />Back to the page</Button>
+      </header>
+
+      <div className="Say-stage" ref={stage}>
+        <div className="Say-talk">
+          <AnimatePresence mode="wait" initial={false}>
+            {step === 'thinking' && (
+              <motion.div key="thinking" className="Say-thinking" {...arriveUp}>
+                <Bead state={lost ? 'idle' : 'thinking'} size={44} />
+                <div>
+                  <p role="status" className="Say-now">
+                    {lost ? 'I could not reach my question just now.' : slow ? 'Still going through the lines. The first question for a section takes longest.' : `Going back over these ${lines.length} lines to ask you one good question`}
+                  </p>
+                  {(lost || slow) && (
+                    <div className="Say-row">
+                      {lost && <Button tone="main" onClick={ask}>Try again</Button>}
+                      <Button tone="quiet" onClick={onDone}>Go on without it</Button>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            )}
+
+            {step === 'asking' && question && (
+              <motion.div key="asking" className="Say-asking" {...arriveUp}>
+                <div className="Say-question">
+                  <Bead state={speaking ? 'speaking' : 'idle'} size={34} />
+                  <h1 lang={lang} style={font} data-long={question.question.length > 95}>{question.question}</h1>
+                </div>
+                {hint && <p className="Say-hint" lang={hint.shownLang} style={readingFont(hint.shownLang)}>{hint.shown}</p>}
+                <div className="Say-row">
+                  <Button tone="ghost" onClick={() => (speaking ? speech.stop() : void speech.say(question.question, lang))} disabled={speech.state === 'loading'}>
+                    <Icon name={speaking ? 'stop' : 'sound'} />{speaking ? 'Stop' : speech.state === 'loading' ? 'Getting the voice' : speech.state === 'failed' ? 'Try the voice again' : 'Hear it'}
+                  </Button>
+                  {!hint && <Button tone="ghost" onClick={() => { setAnswer(null); reveal('shown') }}>Show me the line</Button>}
+                </div>
+                <div className="Say-answerbox">
+                  <VoiceBox book={book} section={section} lang={lang} label="Your answer" placeholder="Say it in your own words" cta="Check it with the book" busy={false} onSubmit={(text, by) => void check({ text, by })} />
+                </div>
+              </motion.div>
+            )}
+
+            {(step === 'checking' || step === 'verdict') && question && (
+              <motion.div key="answered" className="Say-answered" {...arriveUp}>
+                <p className="Say-asked" lang={lang} style={font}>{question.question}</p>
+                {answer
+                  ? <p className="Say-said" ref={said} lang={lang} style={font}><span className="sr-only">You said: </span>{answer.text}</p>
+                  : <p className="Say-said" ref={said} lang={lang} style={font}>{question.expected}</p>}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="Say-page">
+          {step === 'verdict'
+            ? <ProofLines lines={lines} lineIds={question?.lineIds ?? []} lineRef={line} loose={outcome === 'not_yet'} />
+            : <Stitches section={section} sewing={waiting} />}
+        </div>
+
+        <div className="Say-result" ref={result} role="status">
+          {step === 'checking' && (
+            <p className="Say-checking"><Bead state="thinking" size={30} />{slow ? 'Still comparing. The network is slow today.' : 'Comparing your answer with the lines'}</p>
+          )}
+          {step === 'verdict' && arrived && verdict && outcome && (
+            <motion.div className="Say-verdict" {...arriveUp}>
+              <h2>{verdict.words}</h2>
+              <div className="Say-row">
+                {verdict.tryAgain && <Button tone={outcome === 'not_yet' ? 'main' : 'quiet'} onClick={() => setStep('asking')}>{verdict.tryAgain}</Button>}
+                <Button tone={outcome === 'not_yet' ? 'quiet' : 'main'} onClick={goOn}>{nextLabel(book.kind, outcome)}<Icon name="arrow" /></Button>
+                {outcome === 'unreachable' && answer && <Button tone="quiet" onClick={() => void check(answer)}>Check it again</Button>}
+              </div>
+            </motion.div>
+          )}
+        </div>
+
+        {step === 'verdict' && outcome && hasLine && <ProofThread key={outcome} stage={stage} from={said} line={line} hold={holdOf(outcome)} onArrive={onArrive} />}
+      </div>
+    </main>
+  )
+}

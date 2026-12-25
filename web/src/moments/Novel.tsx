@@ -1,0 +1,212 @@
+// The moment for a novel: take a side, then take the story somewhere.
+// The reader steers, Sarvam writes a page from there, and shadow puppets act it out. Then it is the author's turn again.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import type { StageProps } from '../engine/stage-types'
+import type { View } from '../engine/types'
+import { api } from '../engine/api'
+import { addThought } from '../engine/store'
+import { showTrace } from '../engine/trace'
+import { nextSection } from '../books'
+import { Bead } from '../thread'
+import { Button, Icon, Sheet } from '../ui/kit'
+import { play } from '../ui/sound'
+import VoiceBox from '../ui/VoiceBox'
+import { castSoFar, guestFor, lookOf, moodOf, type Actor } from './novel/cast'
+import { acting, choosing } from './novel/staging'
+import { Theatre } from './novel/Theatre'
+import { WrittenPage } from './novel/WrittenPage'
+import { useReadAloud } from './novel/useReadAloud'
+import './Novel.css'
+
+type Phase = 'side' | 'next' | 'writing' | 'alone' | 'page'
+type Written = { text: string; by: 'voice' | 'typing' | 'together'; turn: number }
+
+export default function Novel({ book, section, lang, onDone }: StageProps) {
+  const still = useReducedMotion() ?? false
+  const people = useMemo(() => castSoFar(book, section), [book, section])
+  const [phase, setPhase] = useState<Phase>(people.length > 1 ? 'side' : 'next')
+  const [open, setOpen] = useState(still)
+  const [picked, setPicked] = useState<string | null>(null)
+  const [tugged, setTugged] = useState<string | null>(null)
+  const [steer, setSteer] = useState('')
+  const [written, setWritten] = useState<Written | null>(null)
+  const [beat, setBeat] = useState({ sentence: '', index: -1 })
+  const [settled, setSettled] = useState(false) // every word has arrived
+  const [editing, setEditing] = useState(false)
+  const [kept, setKept] = useState(false)
+  const [view, setView] = useState<View | null>(null)
+  const voice = useReadAloud()
+  const turn = useRef(0) // a late reply to an earlier steer is ignored
+
+  // The curtain lifts once, just after the screen has settled.
+  useEffect(() => {
+    if (open) return
+    const wait = window.setTimeout(() => { setOpen(true); play('open') }, 350)
+    return () => clearTimeout(wait)
+  }, [open])
+  useEffect(() => () => { turn.current++ }, [])
+
+  const cast = useMemo<Actor[]>(() => {
+    const met = people.map((p, i) => ({ id: p.id, name: p.name, look: lookOf(p.name, p.who, i) }))
+    const guest = steer && phase !== 'side' && phase !== 'next' ? guestFor(steer, met.length) : undefined
+    const all = guest && met.length < 4 ? [...met, guest] : met
+    return all.length ? all : [{ id: 'someone', name: 'someone', look: lookOf(book.title, '', 0) }]
+  }, [people, steer, phase, book.title])
+  const mood = steer && phase !== 'next' ? moodOf(steer) : 'plain'
+  const onStage = phase === 'writing' || phase === 'alone' || phase === 'page'
+  const placed = useMemo(
+    () => (onStage ? acting(cast, beat.sentence, beat.index, mood, settled) : choosing(cast, phase === 'side' ? picked : null, tugged, open)),
+    [onStage, cast, beat, mood, settled, phase, picked, tugged, open],
+  )
+
+  const pick = useCallback((id: string) => { setPicked(id); play('pluck') }, [])
+  const pulls = useMemo(() => (phase === 'side' ? { people, picked, onTug: setTugged, onPick: pick } : undefined), [phase, people, picked, pick])
+  const chosen = people.find((p) => p.id === picked)
+
+  function saySide(text: string, by: 'voice' | 'typing') {
+    addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: `With ${chosen!.name}: ${text}`, lang, by })
+    play('knot')
+    setPhase('next')
+  }
+
+  function show(text: string, by: Written['by']) {
+    setBeat({ sentence: '', index: -1 })
+    setSettled(false); setEditing(false); setKept(false)
+    setWritten({ text, by, turn: turn.current })
+    setPhase('page')
+    play('page')
+  }
+
+  async function takeTurn(where: string) {
+    const mine = ++turn.current
+    voice.stop()
+    setSteer(where); setBeat({ sentence: '', index: -1 }); setSettled(false)
+    setPhase('writing')
+    try {
+      const reply = await api.continueStory({ book: book.id, section: section.id, characterId: picked ?? undefined, steer: where, lang })
+      if (mine !== turn.current) return
+      showTrace('Wrote on from your steer', reply.trace)
+      show(reply.text.trim(), 'together')
+    } catch {
+      if (mine === turn.current) setPhase('alone')
+    }
+  }
+
+  function keep() {
+    if (!written?.text.trim()) return
+    addThought({ bookId: book.id, sectionId: section.id, kind: 'continuation', text: written.text.trim(), lang, by: written.by })
+    setKept(true); setEditing(false)
+    play('knot')
+  }
+
+  const more = nextSection(book, section.id)
+  const onward = more ? `Now read what ${book.author} wrote` : 'Take one line with you'
+  const lastLine = section.paragraphs.at(-1)?.lines.at(-1)?.text ?? ''
+  const steers = section.moment?.steers ?? []
+  const views = section.moment?.views ?? []
+  const label = written?.by === 'together' ? `Written by you and Sarvam, not by ${book.author}.` : `Written by you, not by ${book.author}.`
+
+  const heading = {
+    side: chosen ? `You are with ${chosen.name}` : 'Whose side are you on?',
+    next: 'What happens next?',
+    writing: steer, alone: steer, page: steer,
+  }[phase]
+  const under = {
+    side: chosen ? 'Pull another string to change your mind.' : 'Pull a string.',
+    next: `${book.author} has stopped here for a moment. You take it.`,
+    writing: 'The lamp is lit. The first lines are coming.',
+    alone: 'Sarvam could not be reached just now, so this one is all yours.',
+    page: '',
+  }[phase]
+
+  return (
+    <main className="novel" data-phase={phase}>
+      <Theatre book={book} placed={placed} mood={mood} open={open} still={still} pulls={pulls} />
+
+      <div className="novel-panel">
+        <header className="novel-head" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={heading} initial={{ opacity: 0, y: still ? 0 : 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}>
+              <h1 data-long={heading.length > 34 || undefined}>{heading}</h1>
+              {under && <p>{under}</p>}
+            </motion.div>
+          </AnimatePresence>
+        </header>
+
+        {phase === 'side' && chosen && (
+          <motion.div className="novel-say" initial={{ opacity: 0, y: still ? 0 : 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+            <VoiceBox key={chosen.id} book={book} section={section} lang={lang} label={`Why ${chosen.name}? One line is enough.`} placeholder="Because" cta="That is my side" onSubmit={saySide} />
+          </motion.div>
+        )}
+
+        {phase === 'next' && (
+          <div className="novel-next">
+            <ul className="novel-steers">
+              {steers.map((s, i) => (
+                <motion.li key={s} initial={{ opacity: 0, x: still ? 0 : 36 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: still ? 0 : 0.12 + i * 0.07, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
+                  <button type="button" onClick={() => takeTurn(s)}><span>{s}</span><Icon name="arrow" /></button>
+                </motion.li>
+              ))}
+            </ul>
+            <VoiceBox book={book} section={section} lang={lang} label={steers.length ? 'Or take it somewhere else' : 'Take it anywhere'} placeholder="Then, that evening" cta="Go there" onSubmit={(text) => takeTurn(text)} />
+            {views.length > 0 && (
+              <div className="novel-views">
+                <p>What another reader made of it</p>
+                {views.map((v) => <button type="button" key={v.id} onClick={() => setView(v)}><strong>{v.who}</strong> {v.when}</button>)}
+              </div>
+            )}
+            {written && <Button tone="ghost" onClick={() => { setPhase('page'); setSettled(true) }}>Go back to the last turn</Button>}
+          </div>
+        )}
+
+        {phase === 'writing' && <div className="novel-waiting"><Bead state="thinking" size={56} /></div>}
+
+        {phase === 'alone' && (
+          <div className="novel-say">
+            <VoiceBox book={book} section={section} lang={lang} label="Write the next line yourself" placeholder={`${chosen?.name ?? 'Then someone'} looked up and`} cta="Put it on the page" onSubmit={show} />
+            <Button tone="ghost" onClick={() => takeTurn(steer)}>Try Sarvam again</Button>
+          </div>
+        )}
+
+        {phase === 'page' && written && (
+          <motion.div className="novel-written" initial={{ opacity: 0, y: still ? 0 : 60 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
+            <WrittenPage key={written.turn} before={{ text: lastLine, lang: book.language, author: book.author }} text={written.text} lang={lang} label={label}
+              kept={kept} editing={editing} still={still}
+              onEdit={(text) => setWritten({ ...written, text })}
+              onBeat={(sentence, index) => setBeat({ sentence, index })} onWritten={() => setSettled(true)} />
+            <div className="novel-acts" data-ready={settled || undefined}>
+              {kept ? (
+                <>
+                  <p>Tied to your thread.</p>
+                  <Button onClick={onDone}>{onward}</Button>
+                  {!more && <p className="novel-end">This is as far as the app goes in this book. What comes after is yours to imagine, or to look up.</p>}
+                </>
+              ) : (
+                <Button onClick={keep} disabled={!written.text.trim()}>Keep this page</Button>
+              )}
+              <div className="novel-tools">
+                <Button tone="quiet" onClick={() => (voice.state === 'off' || voice.state === 'failed' ? voice.play(written.text, lang) : voice.stop())}>
+                  <Icon name={voice.state === 'playing' ? 'stop' : 'play'} /> {{ off: 'Hear it', loading: 'One moment', playing: 'Stop', failed: 'Try the voice again' }[voice.state]}
+                </Button>
+                {!kept && <Button tone="quiet" onClick={() => setEditing(!editing)}><Icon name={editing ? 'check' : 'pen'} /> {editing ? 'Done' : 'Change the words'}</Button>}
+                <Button tone="quiet" onClick={() => { voice.stop(); setPhase('next') }}><Icon name="undo" /> Another turn</Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {!kept && <button type="button" className="novel-skip" onClick={onDone}>{onward}<Icon name="arrow" /></button>}
+      </div>
+
+      <Sheet open={view !== null} onClose={() => setView(null)} title={view ? `${view.who}, ${view.when}` : ''}>
+        {view && (
+          <div className="novel-view">
+            {view.form === 'quote' ? <blockquote>{view.text}</blockquote> : <><p>{view.text}</p><p className="novel-view-note">This is our summary, not their words.</p></>}
+            <a href={view.source.url} target="_blank" rel="noreferrer">{view.source.name}</a>
+          </div>
+        )}
+      </Sheet>
+    </main>
+  )
+}

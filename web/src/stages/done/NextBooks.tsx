@@ -1,0 +1,69 @@
+// The thread runs on from the finished cloth to the next book. The reason comes from what the reader said.
+import { useEffect, useRef, useState } from 'react'
+import { useInView, useReducedMotion } from 'motion/react'
+import type { Book, Section } from '../../engine/types'
+import { api } from '../../engine/api'
+import { getReader } from '../../engine/store'
+import { showTrace } from '../../engine/trace'
+import { go, routes } from '../../engine/router'
+import { books, getBook } from '../../books'
+import { Bead, Cloth, Knot, ThreadPath } from '../../thread'
+import { Button } from '../../ui/kit'
+import { threadThrough, useKnots } from './useKnots'
+
+type Pick = { book: Book; reason: string }
+
+export default function NextBooks({ finished, from, show }: { finished: Book; from: Section; show: boolean }) {
+  const [picks, setPicks] = useState<Pick[]>()
+  const [fromWords, setFromWords] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const seen = useInView(box, { once: true, amount: 0.15 })
+  const still = useReducedMotion()
+  const { w, h, at } = useKnots(box, picks)
+
+  useEffect(() => {
+    let gone = false
+    const { finished: done, thoughts, lang } = getReader()
+    const left = books.filter((b) => b.id !== finished.id && !done[b.id])
+    const said = thoughts.filter((t) => t.bookId === finished.id && t.by !== 'together').map((t) => t.text)
+    // Without a reason from their words, the shelf's own line is shown, and nothing pretends otherwise.
+    const plain = () => left.slice(0, 3).map((book) => ({ book, reason: book.hook }))
+    api.next({ finished: finished.id, done: Object.keys(done), thoughts: said, lang })
+      .then((r) => {
+        if (gone) return
+        showTrace('Found your next book', r.trace)
+        const found = r.picks.map((p) => ({ book: getBook(p.book), reason: p.reason })).filter((p): p is Pick => Boolean(p.book && p.book.id !== finished.id))
+        setPicks(found.length ? found.map((p) => ({ ...p, reason: p.reason || p.book.hook })) : plain())
+        setFromWords(said.length > 0 && found.some((p) => p.reason))
+      })
+      .catch(() => { if (!gone) setPicks(plain()) })
+    return () => { gone = true }
+  }, [finished.id, from.id])
+
+  const start = { x: at[0]?.x ?? 20, y: -40 }
+  return (
+    <section className="nextBooks" ref={box} data-show={show || undefined}>
+      <svg className="nextBooks-thread" width={w} height={h} aria-hidden>
+        {at.length > 0 && <ThreadPath d={threadThrough([start, ...at], 16)} progress={show && (seen || still) ? 1 : 0} slack={seen ? 0 : 0.6} width={3.4} />}
+        {at.map((p, i) => <Knot key={i} x={p.x} y={p.y} r={i ? 7 : 10} tied={show && seen} />)}
+      </svg>
+      <h2 className="nextBooks-title">{picks && !picks.length ? 'You have read the whole shelf' : fromWords ? 'Your thread goes on, from what you said' : 'Your thread goes on'}</h2>
+      {!picks && <p className="nextBooks-wait"><Bead state="thinking" size={18} /> Looking for the book that comes after this one</p>}
+      {picks && !picks.length && <p className="nextBooks-wait"><span>Bring a book of your own, and read it here.</span> <Button tone="main" onClick={() => go(routes.own())}>Add your book</Button></p>}
+      <ol className="nextBooks-list">
+        {picks?.slice(0, 3).map(({ book, reason }, i) => (
+          <li key={book.id} className="nextBooks-pick" data-first={i === 0 || undefined} data-kind={book.kind}>
+            <span className="nextBooks-place" data-knot aria-hidden />
+            <Cloth seed={book.id} kind={book.kind} className="nextBooks-cloth" />
+            <div>
+              <h3>{book.title}</h3>
+              <p className="nextBooks-by">{book.author}</p>
+              <p className="nextBooks-reason">{reason}</p>
+              <Button tone={i === 0 ? 'main' : 'quiet'} onClick={() => go(routes.book(book.id))}>Open {book.title}</Button>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

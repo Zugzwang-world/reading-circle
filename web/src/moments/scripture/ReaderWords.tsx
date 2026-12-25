@@ -1,0 +1,69 @@
+// One reader's words, with who said them, when, and where they can be checked.
+import { useEffect, useState } from 'react'
+import { api } from '../../engine/api'
+import { languageOf } from '../../engine/languages'
+import { showTrace } from '../../engine/trace'
+import type { LangCode, View } from '../../engine/types'
+import { Button, Icon } from '../../ui/kit'
+import { useSpeech } from './useSpeech'
+
+type Props = { view: View; from: LangCode; lang: LangCode; onTouch: () => void }
+
+export default function ReaderWords({ view, from, lang, onTouch }: Props) {
+  const speech = useSpeech()
+  const [carried, setCarried] = useState<string>()
+  const [step, setStep] = useState<'original' | 'busy' | 'carried' | 'failed'>('original')
+  useEffect(() => { setCarried(undefined); setStep('original'); speech.stop() }, [view.id, lang])
+
+  const inTheirs = step === 'carried' && carried !== undefined
+  const text = inTheirs ? carried : view.text
+  const shownIn = inTheirs ? lang : from
+  const theirs = languageOf(lang)
+
+  async function carry() {
+    onTouch()
+    speech.stop()
+    if (inTheirs) return setStep('original')
+    if (carried) return setStep('carried')
+    setStep('busy')
+    try {
+      const reply = await api.carry({ text: view.text, from, to: lang })
+      showTrace(`Put this view into ${theirs.english}`, reply.trace)
+      setCarried(reply.text)
+      setStep('carried')
+    } catch { setStep('failed') }
+  }
+  const hear = () => {
+    onTouch()
+    if (speech.state === 'idle' || speech.state === 'failed') void speech.say(text, shownIn)
+    else speech.stop()
+  }
+
+  const quoted = view.form === 'quote' && !/^[“"]/.test(text)
+  return (
+    <article className="reader-words">
+      <header>
+        <h2>{view.who}</h2>
+        <p>{view.when}</p>
+      </header>
+      {view.form === 'summary' && <p className="reader-words-ours">In our words, from {view.source.name}</p>}
+      <blockquote data-form={view.form} data-long={text.length > 260 || undefined} lang={shownIn} style={inTheirs ? { fontFamily: `'${theirs.font}', var(--ui)` } : undefined}>
+        {quoted ? `“${text}”` : text}
+      </blockquote>
+      {inTheirs && <p className="reader-words-ours">Translated into {theirs.english} by Sarvam</p>}
+      <a href={view.source.url} target="_blank" rel="noreferrer" onClick={onTouch}>{view.source.name}</a>
+      <div className="reader-words-actions">
+        <Button tone="quiet" onClick={hear} aria-busy={speech.state === 'loading'}>
+          <Icon name={speech.state === 'playing' ? 'stop' : 'sound'} />
+          {{ idle: 'Hear it', loading: 'Getting the voice', playing: 'Stop', failed: 'Try the voice again' }[speech.state]}
+        </Button>
+        {lang !== from && (
+          <Button tone="quiet" onClick={carry} disabled={step === 'busy'}>
+            <Icon name="language" />
+            {step === 'busy' ? 'Translating' : step === 'failed' ? 'Try translating again' : inTheirs ? `Back to ${languageOf(from).english}` : <span lang={lang} style={{ fontFamily: `'${theirs.font}', var(--ui)` }}>{theirs.name}</span>}
+          </Button>
+        )}
+      </div>
+    </article>
+  )
+}

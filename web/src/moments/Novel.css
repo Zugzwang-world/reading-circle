@@ -1,0 +1,121 @@
+/* The theatre is a lit cotton cloth in a dark room. Everything else sits in that dark. */
+.novel { min-height: 100dvh; padding-bottom: calc(40px + var(--safe-b)); --cloth-h: clamp(270px, 43dvh, 420px); }
+
+.novel-theatre { position: sticky; top: 0; z-index: 2; background: var(--indigo-900); }
+.novel-cloth {
+  position: relative; height: var(--cloth-h); overflow: hidden; background: var(--indigo-950);
+  transition: height var(--slow) var(--ease-out); box-shadow: 0 18px 40px -22px var(--indigo-950);
+}
+.novel-light {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 78% 92% at 50% 62%, var(--cotton) 0%, var(--cotton) 26%, var(--cotton-deep) 48%,
+    color-mix(in srgb, var(--walnut) 52%, var(--cotton-line)) 76%, color-mix(in srgb, var(--walnut) 45%, var(--indigo-950)) 100%);
+}
+/* The light changes by fading a tint in, so nothing but opacity moves. */
+.novel-light-soft, .novel-light-storm, .novel-light-strange { opacity: 0; mix-blend-mode: multiply; transition: opacity 1.4s var(--ease-in-out); }
+.novel-light-soft { background: radial-gradient(ellipse at 50% 60%, transparent 30%, color-mix(in srgb, var(--lac) 50%, transparent)); }
+.novel-light-storm { background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--madder) 22%, transparent) 10%, color-mix(in srgb, var(--madder) 85%, transparent)); }
+.novel-light-strange { background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--indigo-300) 45%, transparent) 10%, color-mix(in srgb, var(--indigo-700) 88%, transparent)); }
+[data-mood='soft'] .novel-light-soft, [data-mood='storm'] .novel-light-storm, [data-mood='strange'] .novel-light-strange { opacity: 1; }
+.novel-weave {
+  position: absolute; inset: 0; pointer-events: none; opacity: .16;
+  background: repeating-linear-gradient(0deg, var(--walnut) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, var(--walnut) 0 1px, transparent 1px 3px);
+}
+.novel-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.novel-curtain { position: absolute; inset: 0; will-change: transform; box-shadow: 0 6px 18px color-mix(in srgb, var(--indigo-950) 60%, transparent); }
+.novel-curtain > * { width: 100%; height: 100%; }
+
+/* the puppets */
+.novel-puppet { transition: opacity .5s var(--ease-out); }
+.novel-puppet[data-far] { opacity: .34; filter: blur(3px); } /* off the cloth, a shadow goes soft */
+.novel-skin { fill: color-mix(in srgb, var(--walnut) 46%, var(--indigo-950)); }
+.novel-hair { fill: var(--indigo-950); }
+.novel-eye { fill: var(--cotton); }
+.novel-brow { fill: none; stroke: var(--indigo-950); stroke-width: 3.4; stroke-linecap: round; }
+.novel-holes { fill: none; stroke: var(--cotton); stroke-linecap: round; }
+.novel-rivet { fill: var(--cotton); }
+.novel-earring { fill: none; stroke: var(--cotton); stroke-width: 3; }
+.novel-string { stroke: var(--turmeric-deep); stroke-width: 3.2; }
+
+/* the strings under the cloth */
+.novel-pulls { position: relative; height: 150px; width: min(100%, calc(var(--cloth-h) * 600 / 460)); margin-inline: auto; clip-path: inset(0 -100vw -80px -100vw); }
+.novel-pull { position: absolute; top: 0; width: 46%; transform: translateX(-50%); }
+[data-count='3'] .novel-pull { width: 31%; } [data-count='4'] .novel-pull { width: 24%; }
+.novel-pull button {
+  position: relative; display: grid; justify-items: center; align-content: start; width: 100%; min-height: 120px; padding: 34px 2px 8px; border: 0; background: none;
+  text-align: center; cursor: grab; -webkit-tap-highlight-color: transparent; transition: opacity var(--mid);
+}
+.novel-pull button:active { cursor: grabbing; }
+.novel-pull button[data-dim] { opacity: .62; }
+.novel-pull-thread { position: absolute; left: 50%; bottom: calc(100% - 46px); width: 3px; height: 240px; margin-left: -1.5px; background: var(--turmeric); }
+.novel-pull-knot { width: 44px; height: 44px; overflow: visible; }
+.novel-pull strong { font-size: var(--step-2); line-height: 1.05; font-weight: 750; font-stretch: 88%; }
+[data-count='3'] strong, [data-count='4'] strong { font-size: var(--step-1); }
+.novel-pull-who { margin-top: 4px; max-width: 22ch; font-size: var(--step--1); line-height: 1.25; color: var(--indigo-100); text-wrap: balance; }
+[data-count='4'] .novel-pull-who { display: none; }
+
+/* the words beside it */
+.novel-panel { position: relative; padding: 18px 22px 0; max-width: 620px; margin-inline: auto; }
+.novel-head { min-height: 92px; }
+.novel-head h1 { font-size: var(--step-4); line-height: .96; font-weight: 780; font-stretch: 82%; letter-spacing: -.012em; }
+.novel-head h1[data-long] { font-size: var(--step-3); line-height: 1.02; }
+.novel-head p { margin-top: 8px; color: var(--indigo-100); font-size: var(--step-0); text-wrap: pretty; }
+.novel-say, .novel-next { display: grid; gap: 22px; margin-top: 10px; justify-items: start; }
+.novel-waiting { display: grid; place-items: center; min-height: 160px; }
+
+.novel-steers { list-style: none; margin: 0; padding: 0; width: 100%; }
+.novel-steers li { border-top: 1px solid var(--indigo-700); }
+.novel-steers li:last-child { border-bottom: 1px solid var(--indigo-700); }
+.novel-steers button {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; background: none; text-align: left;
+  font-size: var(--step-2); line-height: 1.12; font-weight: 640; font-stretch: 90%; transition: transform var(--mid) var(--ease-out), color var(--fast);
+}
+.novel-steers button svg { flex: none; color: var(--turmeric); transition: transform var(--mid) var(--ease-out); }
+.novel-steers button:active { transform: scale(.985); }
+@media (hover: hover) { .novel-steers button:hover { transform: translateX(8px); } .novel-steers button:hover svg { transform: translateX(6px); } }
+
+.novel-views { display: grid; gap: 4px; justify-items: start; }
+.novel-views p { color: var(--indigo-100); font-size: var(--step--1); }
+.novel-views button { min-height: var(--tap); padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--turmeric); text-underline-offset: 5px; }
+.novel-view { display: grid; gap: 16px; }
+.novel-view blockquote, .novel-view > p:first-child { font-family: var(--read); font-size: var(--step-1); line-height: 1.6; }
+.novel-view-note { font-size: var(--step--1); opacity: .8; }
+.novel-view a { display: inline-flex; align-items: center; min-height: var(--tap); }
+
+/* the page */
+.novel-page { position: relative; margin-inline: -8px; padding: 26px 22px 20px 46px; background: var(--cotton); color: var(--ink); border-radius: 4px; }
+.novel-margin { position: absolute; left: 21px; top: 0; bottom: 34px; width: 3px; }
+.novel-margin span { position: absolute; inset: 0; background: var(--turmeric); transform-origin: top; transition: transform .2s linear; }
+.novel-margin svg { position: absolute; left: -15px; bottom: -22px; width: 33px; height: 33px; overflow: visible; opacity: 0; transition: opacity var(--mid); }
+.novel-margin svg[data-shown] { opacity: 1; }
+.novel-before { font-size: var(--step-0); line-height: 1.5; color: var(--ink-soft); }
+.novel-before span { display: block; margin-top: 2px; font-family: var(--ui); font-size: var(--step--1); }
+.novel-text { display: block; width: 100%; margin-top: 18px; font-size: var(--step-1); line-height: 1.62; white-space: pre-wrap; text-wrap: pretty; }
+.novel-text span { opacity: 0; transition: opacity .32s ease-out; }
+.novel-text span[data-shown] { opacity: 1; }
+textarea.novel-text { padding: 0; border: 0; background: none; color: inherit; resize: none; outline: none; caret-color: var(--turmeric-deep); box-shadow: 0 2px 0 var(--turmeric); }
+.novel-label { margin-top: 20px; font-weight: 640; font-size: var(--step--1); color: var(--ink); }
+
+.novel-acts { display: grid; gap: 12px; justify-items: start; margin-top: 18px; opacity: 0; pointer-events: none; transition: opacity var(--mid); }
+.novel-acts[data-ready] { opacity: 1; pointer-events: auto; }
+.novel-acts:not([data-ready]) { visibility: hidden; }
+.novel-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.novel-end { max-width: 44ch; color: var(--indigo-100); font-size: var(--step--1); }
+.novel-skip { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); margin-top: 26px; padding: 0; border: 0; background: none; color: var(--indigo-100); font-size: var(--step-0); text-align: left; }
+.novel-skip:hover { color: var(--cotton); }
+
+/* Once the story is moving, the page needs the room on a phone and the theatre stays in view above it. */
+@media (max-width: 899px) {
+  .novel[data-phase='writing'], .novel[data-phase='page'], .novel[data-phase='alone'], .novel[data-phase='next'] { --cloth-h: clamp(210px, 31dvh, 340px); }
+}
+
+/* On a wide screen the theatre takes the left side of the room, floor to ceiling. */
+@media (min-width: 900px) {
+  .novel { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(400px, 1fr); --cloth-h: calc(100dvh - 176px); padding: 0; }
+  .novel-theatre { height: 100dvh; align-self: start; }
+  .novel:not([data-phase='side']) { --cloth-h: 100dvh; }
+  .novel-pulls { height: 176px; }
+  .novel-panel { display: grid; align-content: center; justify-items: stretch; min-height: 100dvh; width: 100%; max-width: 640px; padding: 56px clamp(28px, 4vw, 64px); }
+  .novel-skip { justify-self: start; }
+  .novel-waiting { justify-content: start; }
+}
