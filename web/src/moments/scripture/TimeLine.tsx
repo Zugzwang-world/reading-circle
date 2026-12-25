@@ -9,15 +9,15 @@ export type Stop = { id: string; who: string; when: string; year: number }
 type Props = { stops: Stop[]; at: MotionValue<number>; active: number; onGo: (index: number) => void; onHold: () => void; quiet?: boolean }
 
 const TOP = 26 // where the thread rests
-const START = 64 // room at the left edge of a phone for the tab that shows what Sarvam did
 const END = 24
 
 // Longer gaps in time get longer gaps on the line, but never so long that the newer readers crowd together.
 function places(stops: Stop[], width: number): number[] {
+  const start = width < 560 ? 64 : END // on a phone, the tab for what Sarvam did sits at the left edge
   const steps = stops.map((s, i) => (i ? 1 + Math.min(1.2, Math.max(0, s.year - stops[i - 1].year) / 500) : 0))
   const total = steps.reduce((a, b) => a + b, 0) || 1
   let sum = 0
-  return steps.map((s) => { sum += s; return START + (sum / total) * (width - START - END) })
+  return steps.map((s) => { sum += s; return start + (sum / total) * (width - start - END) })
 }
 
 export default function TimeLine({ stops, at, active, onGo, onHold, quiet }: Props) {

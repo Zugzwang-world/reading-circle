@@ -8,14 +8,15 @@
 .scripture-ref { font-size: var(--step--1); color: var(--indigo-300); transition: opacity .6s; }
 .scripture[data-step='arriving'] .scripture-ref { opacity: 0; }
 
-.verse-type { position: relative; height: clamp(270px, 250px + var(--letters) * .6px, 48dvh); contain: layout style; }
-.scripture[data-step='others'] .verse-type, .scripture[data-step='everyone'] .verse-type { height: clamp(230px, 180px + var(--letters) * .6px, 38dvh); }
+.verse-type { position: relative; height: clamp(270px, 250px + var(--letters) * .6px, 45dvh); contain: layout style; }
+.scripture[data-step='others'] .verse-type, .scripture[data-step='everyone'] .verse-type { height: clamp(230px, 180px + var(--letters) * .7px, 44dvh); }
 .verse-type-row {
   --warm: clamp(0, (var(--lean, .5) - .5) * 2, 1);
   position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; font: 400 100px/1.06 var(--display);
-  font-variation-settings: 'wght' calc(200 + 580 * var(--lean, .5)), 'wdth' calc(76 + 48 * var(--lean, .5));
+  font-variation-settings: 'wght' calc(230 + 550 * var(--lean, .5)), 'wdth' calc(76 + 48 * var(--lean, .5));
   color: color-mix(in oklab, var(--turmeric) calc(var(--warm) * 100%), var(--cotton));
-  opacity: clamp(.62, .62 + var(--lean, .5) * .9, 1);
+  opacity: clamp(.68, .68 + var(--lean, .5) * .9, 1);
+  transition: none !important; /* it is moved frame by frame, and must measure true at once */
 }
 .verse-type-threads { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .verse-type-threads path { fill: none; stroke: var(--indigo-300); stroke-width: 1.6; stroke-linecap: round; opacity: 0; }
@@ -35,7 +36,7 @@
 .reader-words header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
 .reader-words h2 { font-size: var(--step-2); line-height: 1.15; font-weight: 680; font-stretch: 90%; }
 .reader-words header p { color: var(--indigo-100); }
-.reader-words blockquote { font: 400 var(--step-1)/1.5 var(--read); max-width: 44ch; overflow-wrap: anywhere; }
+.reader-words blockquote { font: 400 var(--step-1)/1.5 var(--read); max-width: 44ch; overflow-wrap: anywhere; white-space: pre-line; }
 .reader-words blockquote[data-long] { font-size: var(--step-0); }
 .reader-words blockquote[data-form='summary'] { font-family: var(--ui); }
 .reader-words-ours { font-size: var(--step--1); color: var(--indigo-100); }
@@ -44,13 +45,14 @@
 
 .everyone { display: grid; gap: 12px; max-width: 46ch; }
 .everyone h2 { font-size: var(--step-2); line-height: 1.15; font-weight: 680; font-stretch: 90%; }
-.everyone p { font-size: var(--step-1); line-height: 1.4; }
+.everyone p { font-size: var(--step-1); line-height: 1.4; text-wrap: pretty; }
+.scripture :is(.scripture-note, .scripture-honest, blockquote) { text-wrap: pretty; }
 .everyone .everyone-mine { color: var(--turmeric); }
 .everyone .everyone-key { font-size: var(--step--1); color: var(--indigo-100); }
 
 /* The line of readers stays under the thumb while longer views scroll above it. */
 .scripture-line { position: sticky; bottom: 0; margin: 0 -24px; padding: 10px 24px calc(var(--safe-b) + 18px); display: grid; gap: 10px; background: var(--indigo-950); }
-.scripture-honest { font-size: var(--step--1); line-height: 1.35; color: var(--indigo-100); }
+.scripture-honest { margin-top: 20px; font-size: var(--step--1); line-height: 1.4; color: var(--indigo-300); max-width: 46ch; }
 .time-line { position: relative; height: 80px; margin: 0 -24px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .time-line[data-holding] { cursor: grabbing; }
 .time-line svg { position: absolute; inset: 0 0 auto; overflow: hidden; }
@@ -67,6 +69,7 @@
 
 /* On a phone the original and the credit step aside while other readers speak, so their words have room. */
 @media (max-width: 899px) {
+  .scripture[data-step='yours'] .scripture-ref { display: none; }
   .scripture[data-step='others'] :is(.scripture-original, .scripture-ref), .scripture[data-step='everyone'] :is(.scripture-original, .scripture-ref) { display: none; }
 }
 /* On a wide screen the verse is a wall and the reader stands beside it. */
@@ -76,10 +79,18 @@
   .scripture-original { font-size: var(--step-1); }
   .scripture[data-step='arriving'] .scripture-original { transform: translateY(24dvh) scale(1.7); }
   .verse-type { height: clamp(320px, 100dvh - 330px, 660px); }
-  .scripture[data-step='others'] .verse-type, .scripture[data-step='everyone'] .verse-type { height: clamp(300px, 100dvh - 440px, 620px); }
+  .scripture[data-step='others'] .verse-type, .scripture[data-step='everyone'] .verse-type { height: clamp(300px, 100dvh - 390px, 640px); }
   .reader-words blockquote:not([data-long]), .scripture-said { font-size: 1.4rem; }
   .scripture-side { align-self: center; padding: 24px 0; }
-  .scripture-line { grid-column: 1 / -1; margin: 0 calc(-1 * clamp(40px, 6vw, 96px)); padding: 12px clamp(40px, 6vw, 96px) 22px; grid-template-columns: 1fr auto; align-items: center; }
-  .scripture-line .time-line { grid-column: 1 / -1; margin: 0; }
+  .scripture-line { grid-column: 1 / -1; margin: 0 calc(-1 * clamp(40px, 6vw, 96px)); padding: 12px clamp(40px, 6vw, 96px) 22px max(64px, 6vw); /* the tab for what Sarvam did sits in this corner */ grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px; }
+  .scripture-line .time-line { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .scripture[data-step='arriving'] .scripture-original { transform: none; } }
+/* On a very large screen the reader's side grows too, so it can be read from across a room. */
+@media (min-width: 1500px) {
+  .scripture-original { font-size: 1.7rem; }
+  .scripture-ask, .reader-words h2, .everyone h2 { font-size: 2.5rem; }
+  .scripture-said, .reader-words blockquote:not([data-long]) { font-size: 1.9rem; }
+  .reader-words blockquote[data-long], .everyone p { font-size: 1.5rem; }
+  .scripture-note, .scripture-honest, .scripture-ref, .reader-words-ours, .reader-words > a, .everyone .everyone-key { font-size: 1.1rem; }
+}

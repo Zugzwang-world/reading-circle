@@ -66,7 +66,9 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
       ...evenWidths.map((w) => (room / w) * DRAWN),
       size.height / (rows.length * LEADING),
     )
-    const big = heavyWidths.map((w) => Math.min((room / w) * DRAWN, even * 1.95))
+    const widest = heavyWidths.map((w) => Math.min((room / w) * DRAWN, even * 1.95))
+    // Rows of one phrase stay close in size, so the phrase still reads as one.
+    const big = widest.map((b, r) => Math.min(b, 1.3 * Math.min(...widest.filter((_, o) => rows[o].phrase === rows[r].phrase))))
     fit.current = { ...size, even, big }
     const s = spring.current
     if (s.lean.length !== rows.length) { s.lean = rows.map(() => (still ? 0.5 : 0)); s.speed = rows.map(() => 0) }
@@ -102,14 +104,21 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
     const lightHeight = sizes.reduce((sum, s, r) => sum + s * LEADING * light[r], 0)
     const grow = lightHeight > 1 ? hold(spare / lightHeight, 0, 0.35) : 0
     sizes.forEach((s, r) => { sizes[r] = s * (1 + grow * light[r]) })
+    // When many words are heavy, they give up size first, so the light ones never become too small to read.
     const total = sizes.reduce((sum, s) => sum + s * LEADING, 0)
-    const squeeze = Math.min(1, f.height / total)
+    if (total > f.height) {
+      const room = f.height / LEADING
+      const small = Math.min(13.5, (room * 0.85) / rows.length)
+      const share = (room - small * rows.length) / Math.max(1, total / LEADING - small * rows.length)
+      sizes.forEach((s, r) => { sizes[r] = small + (s - small) * share })
+    }
+    const used = sizes.reduce((sum, s) => sum + s * LEADING, 0)
     const left = gutter(open)
-    let y = Math.max(0, (f.height - total * squeeze) / 2)
+    let y = Math.max(0, (f.height - used) / 2)
     const middles: number[] = []
     rows.forEach((_, r) => {
       const el = rowEls.current[r]
-      const drawn = sizes[r] * squeeze
+      const drawn = sizes[r]
       if (el) {
         el.style.transform = `translate(${left.toFixed(2)}px, ${y.toFixed(2)}px) scale(${(drawn / DRAWN).toFixed(4)})`
         el.style.setProperty('--lean', hold(lean[r], 0, 1).toFixed(3))
@@ -125,7 +134,7 @@ export default function VerseType({ phrases, readings, at, waiting = false, hidd
       const rest = mix(3, 6 + t * laneGap, open)
       const touch = left - 7 - (threads.length - 1 - t) * 1.6 * open
       const bends = rows.map((row, r) => {
-const own = woven && reading[row.phrase] >= LEANED ? 1 : 0
+        const own = woven && reading[row.phrase] >= LEANED ? 1 : 0
         const now = hold((lean[r] - 0.5) * 2, 0, 1)
         return mix(rest, touch, woven ? mix(mine ? now : 0, own, open) : now)
       })

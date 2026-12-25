@@ -52,6 +52,19 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
     { id: 'you', who: 'You', when: 'Today', year: new Date().getFullYear() },
   ], [others])
 
+  // The question is asked in the reader's language when it can be. English stays if the translation does not come.
+  const [ask, setAsk] = useState({ text: verse.ask, lang: book.language })
+  useEffect(() => {
+    let here = true
+    setAsk({ text: verse.ask, lang: book.language })
+    if (lang !== book.language) {
+      api.carry({ text: verse.ask, from: book.language, to: lang })
+        .then((reply) => { if (here) { setAsk({ text: reply.text, lang }); showTrace(`Asked the question in ${languageOf(lang).english}`, reply.trace) } })
+        .catch(() => {})
+    }
+    return () => { here = false }
+  }, [verse, lang, book.language])
+
   // The original stands alone for a moment before the English and the question arrive.
   useEffect(() => {
     if (step !== 'arriving') return
@@ -82,9 +95,9 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
 
   // Moving along the line. The first time, it goes back to the oldest reader and plays forward by itself.
   const moving = useRef<AnimationPlaybackControls>(undefined)
-  const playing = useRef(false)
+  const run = useRef(0) // each play-through has a number, so touching the line ends only the one that is running
   const [isPlaying, setIsPlaying] = useState(false)
-  const hold = () => { playing.current = false; setIsPlaying(false); moving.current?.stop() }
+  const hold = () => { run.current++; setIsPlaying(false); moving.current?.stop() }
   const goTo = (index: number) => {
     moving.current?.stop()
     if (still) { at.set(index); return Promise.resolve() }
@@ -94,23 +107,29 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
   useEffect(() => hold, [])
 
   async function playThrough() {
-    playing.current = true
+    const mineRun = ++run.current
+    const ended = () => run.current !== mineRun
     setIsPlaying(true)
     moving.current?.stop()
     moving.current = animate(at, 0, { duration: Math.min(2.2, 0.8 + last * 0.22), ease: [0.65, 0, 0.35, 1] })
     await moving.current.finished
     for (let i = 0; i <= last; i++) {
-      if (!playing.current) return
+      if (ended()) return
       if (i) { play('pluck'); await goTo(i) }
       if (i < last) await pause(Math.min(5200, 1900 + others[i].text.length * 14))
     }
-    if (playing.current) hold()
+    if (!ended()) hold()
   }
   function openOthers() {
     setStep('others')
     if (still) at.set(0)
     else void playThrough()
   }
+
+  // A long view may have been scrolled. The next reader starts at the verse again.
+  useEffect(() => {
+    if (scrollY > 0) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' })
+  }, [active, step])
 
   const sum = useMemo(() => compareReadings(readings), [readings])
   const everyone = step === 'everyone'
@@ -119,14 +138,16 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
   const leaned = leanedPhrases(readings[last], texts)
   const reader = active < last ? others[active] : undefined
   const lineShown = step === 'others' || everyone
-  // Some books print the original in Indian script, some spell it in English letters.
-  const inDevanagari = /[\u0900-\u097F]/.test(verse.original[0] ?? '')
-  const devanagari = { fontFamily: `'${languageOf('hi-IN').font}', var(--ui)` }
+  // Books print the original in Devanagari, in Bangla, or spelled in English letters. Each needs its own font.
+  const original = verse.original.join(' ')
+  const script = /[\u0900-\u0963]/.test(original) ? { lang: 'sa', font: languageOf('hi-IN').font } : /[\u0980-\u09FF]/.test(original) ? { lang: 'bn', font: languageOf('bn-IN').font } : undefined
+  const theirFont = `'${languageOf(lang).font}', var(--ui)`
+  const saidFont = { fontFamily: `var(--read), ${theirFont}` }
 
   return (
     <main className="scripture" data-step={step}>
       <div className="scripture-verse">
-        <div className="scripture-original" lang={inDevanagari ? 'sa' : undefined} style={inDevanagari ? devanagari : undefined}>
+        <div className="scripture-original" lang={script?.lang} style={script && { fontFamily: `'${script.font}', var(--ui)` }}>
           {verse.original.map((line, i) => (
             <motion.p
               key={line}
@@ -154,7 +175,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
           >
             {step === 'ask' && (
               <>
-                <h1 className="scripture-ask">{verse.ask}</h1>
+                <h1 className="scripture-ask" lang={ask.lang} style={ask.lang === 'en-IN' ? undefined : { fontFamily: theirFont }}>{ask.text}</h1>
                 <VoiceBox book={book} section={section} lang={lang} label="In your words" placeholder="In your own words, in any language" cta="This is how I read it" onSubmit={submit} />
                 {said && <Button tone="ghost" onClick={() => void weigh(said)}>Use what I said last time</Button>}
               </>
@@ -162,7 +183,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
 
             {step === 'weighing' && (
               <>
-                <p className="scripture-said">{said}</p>
+                <p className="scripture-said" style={saidFont}>{said}</p>
                 <p className="scripture-note" role="status">Listening for the words you lean on</p>
               </>
             )}
@@ -170,7 +191,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
             {step === 'yours' && (
               <>
                 <h1 className="scripture-ask">{leaned.length ? 'The verse, the way you read it' : 'Your view is on the thread'}</h1>
-                <p className="scripture-said">{said}</p>
+                <p className="scripture-said" style={saidFont}>{said}</p>
                 <p className="scripture-note">
                   {failed ? 'We could not weigh your words just now, so the verse stays even. What you said is kept.'
                     : leaned.length ? 'The heavy words are the ones Sarvam heard you lean on. It is not a mark, and not what the verse means.'
@@ -180,7 +201,7 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
                   {others.length > 0
                     ? <Button onClick={openOthers}>{others.length === 1 ? 'Meet another reader' : `Meet ${others.length} other readers`}</Button>
                     : <Button onClick={onDone}>Keep going</Button>}
-                  <Button tone="ghost" onClick={() => setStep('ask')}>Say it another way</Button>
+                  <Button tone="ghost" onClick={() => { setMine(undefined); setStep('ask') }}>Say it another way</Button>
                 </div>
               </>
             )}
@@ -190,19 +211,19 @@ function OneVerse({ book, section, lang, onDone, verse, views }: VerseProps) {
               : (
                 <article className="reader-words">
                   <header><h2>You</h2><p>Today</p></header>
-                  <blockquote data-form="quote">{said}</blockquote>
+                  <blockquote data-form="quote" data-long={said.length > 260 || undefined} style={saidFont}>{said}</blockquote>
                 </article>
               ))}
 
             {everyone && <Everyone readings={readings} texts={texts} />}
           </motion.section>
         </AnimatePresence>
+        {lineShown && <p className="scripture-honest">Which words each reader leans on is our reading of what they wrote.</p>}
       </div>
 
       {lineShown && (
         <motion.footer className="scripture-line" initial={still ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20 }}>
           <TimeLine stops={stops} at={at} active={active} quiet={everyone} onHold={hold} onGo={(i) => { if (everyone) setStep('others'); void goTo(i) }} />
-          <p className="scripture-honest">Which words each reader leans on is our reading of what they wrote.</p>
           <div className="scripture-actions">
             {everyone ? (
               <Button onClick={onDone}>Keep going</Button>
