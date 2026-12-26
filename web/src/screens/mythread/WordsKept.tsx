@@ -1,7 +1,7 @@
 // The words and expressions they kept while reading. They are not things they said, so they stay apart from the thread.
 import { getBook, getSection } from '../../books'
 import { languageOf } from '../../engine/languages'
-import { excerpt, follow, lineOf, toLine } from '../../engine/notices'
+import { follow, inQuotes, lineOf, toLine } from '../../engine/notices'
 import { useReader, type KeptWord } from '../../engine/store'
 import type { LangCode } from '../../engine/types'
 import { say } from '../../engine/words'
@@ -14,7 +14,7 @@ const faceOf = (code: LangCode, latin?: string) => ({ fontFamily: code === 'en-I
 // The stretch of the line that has the phrase in it, so a long line does not cut it off.
 function around(line: string, phrase: string) {
   const at = line.indexOf(phrase)
-  return at <= 40 ? excerpt(line, 84) : `…${excerpt(line.slice(line.lastIndexOf(' ', at - 30) + 1), 84)}`
+  return at <= 40 ? inQuotes(line, 84) : `…${inQuotes(line.slice(line.lastIndexOf(' ', at - 30) + 1), 84)}`
 }
 
 export default function WordsKept({ onRemove }: { onRemove: (word: KeptWord) => void }) {

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { drawnIn, say, sayWith } from '../../engine/words'
 import type { Book, Section } from '../../engine/types'
-import { excerpt } from '../../engine/notices'
+import { inQuotes } from '../../engine/notices'
 import { go, routes } from '../../engine/router'
 import { Knot, ThreadPath } from '../../thread'
 import { Button } from '../../ui/parts'
@@ -32,7 +32,7 @@ export default function NextUp({ book, next }: { book: Book; next: Section }) {
     <section className="nextUp">
       <Loose />
       <h2 className="nextUp-title">{say('Next, {title}', about)}</h2>
-      {first && <p className="nextUp-why">{sayWith('It opens: {line}', { line: <span lang={drawnIn(first, book.language)}>“{excerpt(say(first).replace(/^["“]|["”]$/g, ''), 120)}”</span> })}</p>}
+      {first && <p className="nextUp-why">{sayWith('It opens: {line}', { line: <span lang={drawnIn(first, book.language)}>“{inQuotes(say(first), 120)}”</span> })}</p>}
       <div className="nextUp-actions">
         <Button tone="main" onClick={() => { play('page'); go(routes.read(book.id, next.id)) }}>{say('Read {title}', about)}</Button>
         <Button tone="quiet" onClick={() => setStopping(true)}>{say('Stop here for today')}</Button>

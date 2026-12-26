@@ -3,7 +3,7 @@ import { memo, useEffect, useRef, useState } from 'react'
 import type { Kind, LangCode } from '../../engine/types'
 import { getBook } from '../../books'
 import { languageOf } from '../../engine/languages'
-import { excerpt, follow } from '../../engine/notices'
+import { excerpt, follow, inQuotes } from '../../engine/notices'
 import { go } from '../../engine/router'
 import { useReader } from '../../engine/store'
 import { Knot as OneKnot, ThreadPath } from '../../thread'
@@ -75,7 +75,7 @@ const Words = memo(function Words({ knots, onTakeOff }: { knots: AnyKnot[]; onTa
               <button type="button" className="longThread-said" onClick={() => { play('pluck'); follow(k.to) }}>
                 <span className="longThread-when">{say(k.label)}, <span className="longThread-day">{dayOf(k.at)}</span></span>
                 <span className="longThread-text" lang={k.lang} style={k.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(k.lang).font}', var(--ui)` }}>{k.text}</span>
-                <span className="longThread-line">{k.line && <q>{excerpt(k.line, 84)}</q>} <b>{shelfWords(k.bookId, k.title)}</b></span>
+                <span className="longThread-line">{k.line && <q>{inQuotes(k.line, 84)}</q>} <b>{shelfWords(k.bookId, k.title)}</b></span>
               </button>
               <button type="button" className="longThread-off" onClick={() => onTakeOff(k)} aria-label={say('Delete: {text}', { text: excerpt(k.text, 40) })}><Icon name="close" size={18} /></button>
             </>

@@ -24,6 +24,15 @@ export function excerpt(text: string, most = 64): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), most - 16)).replace(/[\s,;:.]+$/, '')}…`
 }
 
+/** The same, to stand inside double quotation marks. A line that is all speech loses its own; speech in part of it gets single ones, always in pairs. */
+export function inQuotes(text: string, most = 64): string {
+  const short = excerpt(text.replace(/(^|[\s(—])"/g, '$1“').replace(/"/g, '”'), most)
+  const bare = short.replace(/^“/, '').replace(/”$/, '')
+  if (!/[“”]/.test(bare)) return bare
+  const spare = short.split('“').length - short.split('”').length
+  return `${spare < 0 ? '“' : ''}${short}${spare > 0 ? '”' : ''}`.replace(/“/g, '‘').replace(/”/g, '’')
+}
+
 export const lineOf = (section: Section, lineId?: string): Line | undefined =>
   section.paragraphs.flatMap((p) => p.lines).find((l) => l.id === lineId)
 
@@ -103,7 +112,7 @@ function pickUp({ gap, state }: Arrival): Waiting[] {
   const { book, section, line } = at
   return [{
     kind: 'pick-up', title: say('Pick up the thread'),
-    body: line ? say('You stopped where “{line}”', { line: excerpt(line.text) }) : say('You read “{section}” in {book}. Next, say what you made of it.', { section: say(section.title), book: say(book.title) }),
+    body: line ? say('You stopped where “{line}”', { line: inQuotes(line.text) }) : say('You read “{section}” in {book}. Next, say what you made of it.', { section: say(section.title), book: say(book.title) }),
     to: line ? toLine(book.id, section.id, line.id) : routes.read(book.id, section.id),
   }]
 }
