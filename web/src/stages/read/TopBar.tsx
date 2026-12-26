@@ -6,9 +6,9 @@ import { setSetting, useReader } from '../../engine/store'
 import { Icon, LanguagePicker } from '../../ui/parts'
 import { drawnIn, say } from '../../engine/words'
 
-type Props = { book: Book; section: Section; hidden: boolean; listening: boolean; onListen: () => void }
+type Props = { book: Book; section: Section; hidden: boolean; listening: boolean; from?: number; onListen: () => void } // from: the line the voice got to last time
 
-export function TopBar({ book, section, hidden, listening, onListen }: Props) {
+export function TopBar({ book, section, hidden, listening, from, onListen }: Props) {
   const [sizing, setSizing] = useState(false)
   const textSize = useReader((s) => s.textSize)
   const away = hidden && !sizing
@@ -19,8 +19,8 @@ export function TopBar({ book, section, hidden, listening, onListen }: Props) {
         <p className="read-bar-title" lang={drawnIn(section.title, book.language)}>{say(section.title)}</p>
         <LanguagePicker compact />
         <button type="button" className="read-bar-button" aria-label={say('Text size')} aria-expanded={sizing} onClick={() => setSizing(!sizing)}><Icon name="text" /></button>
-        <button type="button" className="read-bar-button read-bar-listen" aria-label={listening ? say('Stop listening') : say('Listen to this section')} onClick={onListen}>
-          <Icon name={listening ? 'stop' : 'sound'} /><span>{listening ? say('Stop') : say('Listen')}</span>
+        <button type="button" className="read-bar-button read-bar-listen" aria-label={listening ? say('Stop listening') : from ? say('Listen from line {n}', { n: from }) : say('Listen to this section')} onClick={onListen}>
+          <Icon name={listening ? 'stop' : 'sound'} /><span>{listening ? say('Stop') : from ? say('Listen from line {n}', { n: from }) : say('Listen')}</span>
         </button>
       </div>
       {sizing && (

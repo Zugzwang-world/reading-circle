@@ -15,6 +15,7 @@ export type Place = {
   part?: number // which part of its chapter it is, in a book read by chapters
   line?: NumberedLine // the line they stopped at, when they stopped inside the text
   afterReading: boolean // they read the section and stopped before saying something about it
+  heard: boolean // the voice read it to them, so they did not read it themselves
 }
 
 export function placeIn(book: Book, progress: Record<string, SectionProgress> | undefined): Place {
@@ -31,6 +32,7 @@ export function placeIn(book: Book, progress: Record<string, SectionProgress> | 
     part: placeInChapter(book, section)?.part,
     line,
     afterReading: leftIn(here) === 'after',
+    heard: !!here?.heard,
   }
 }
 

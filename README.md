@@ -32,6 +32,7 @@ Reading something the app does not hold? Bring your own copy. The app says it ha
 ## While you read, together or with your hands full
 
 - **A note for someone, at a line.** Leave a note at one line of a book and send the link. It opens only when they get to that line, first in your words and then in their language, and they can answer. Three Sarvam models each translate it, and a fourth compares each one with your words and throws out those that change the meaning, such as one that loses a "not".
+- **Listening on.** Tap once and a section is read to you, line by line. Switch on "Keep reading to me" and the voice goes on from section to section. There is a sleep timer, four speeds, play and pause on the lock screen, and next time it starts at the line where it stopped. Sections you only heard wait for your words, and the app says how many. If the voice fails, it stops and says so: it never turns pages in silence. Not yet tried on a real phone.
 - **Hands-free.** The phone reads a section to you, asks its question, listens until you stop talking, and answers aloud. Scripture is never marked there either, and a children's story never opens the microphone. If the voice or the microphone fails, it says why, and a second try starts where it stopped.
 - **A hard word.** Tap a word on the page and Sarvam says, in your language, what it means in that very line, or what the whole expression means when the word belongs to one. Prism compares the meaning with the line, and when two tries do not pass, the app says it is not sure. Keep a word and it meets you again at the end of the section, and then on another day: the next one, and after that 3, 7 and 21 days on, inside the line where you found it. You say what it means, see the meaning you kept, and decide for yourself whether you had it. The app remembers only when to ask again, not what you answered. Not in scripture, where the words are left to you. So far we have tried it on only ten hard words.
 - **English or Hindi.** The app itself speaks both, and the pages and the voice go into 11 languages. The Hindi has not been read through by a native reader yet.
@@ -80,7 +81,7 @@ The key stays in the server process and never reaches the browser. Without a key
 
 Replies that are the same for every reader, such as a translated page, its voice or a question about it, are kept in `web/.replies` on your own computer, so no page is paid for twice. What a reader says or writes is never kept there. The server prints about what each call cost (`web/lib/cost.ts`), and `web/.replies/spent.log` adds it up.
 
-While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. `npm test` checks the shelf, the marking, the translated pages, a book you bring, the daily limit and what we promise about your words, against a stand-in for Sarvam: it needs no key and costs nothing, and says nothing about how good Sarvam's answers are. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
+While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. `npm test` checks the shelf, the marking, the translated pages, a book you bring, being read to, the daily limit and what we promise about your words, against a stand-in for Sarvam: it needs no key and costs nothing, and says nothing about how good Sarvam's answers are. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
 
 ### Online
 
@@ -95,6 +96,7 @@ The page online is open to anyone, so it has a purse. All visitors together can 
 | `web/src/engine` | The shapes, the reader's state (kept in the browser), the router, and the typed calls to the server |
 | `web/src/stages` | Read, say, keep, done |
 | `web/src/moments` | The special moment for each kind of book |
+| `web/src/listening` | The voice that reads to you: it lives outside the page, so it can go on when a section ends |
 | `web/src/handsfree` | The hands-free mode: what it says, when it listens, and the few words it obeys |
 | `web/src/thread`, `web/src/ui` | The thread, the woven cloths, buttons, sounds, notices |
 | `web/api`, `web/lib` | One small function per thing Sarvam does, and the shared call to Sarvam |

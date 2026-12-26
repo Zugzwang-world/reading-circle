@@ -7,11 +7,40 @@
 .ListenBar .ListenBar-back { display: block; width: auto; height: auto; min-height: 48px; font-weight: 620; text-align: left; }
 .ListenBar-words span { display: block; color: var(--indigo-100); font-size: .86rem; font-variant-numeric: tabular-nums; }
 .ListenBar .ListenBar-rate { width: auto; min-width: 54px; font-weight: 620; font-variant-numeric: tabular-nums; }
-/* the second row: whose voice it is, and the way to listen without hands */
+/* between two sections: the name of the next, and the way to stay */
+.ListenBar-next { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ListenBar .ListenBar-stay { width: auto; padding: 0 12px; background: var(--indigo-700); font-weight: 620; }
+/* after it has stopped: what waits for their words, or where it got to */
+.ListenBar .ListenBar-waiting { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 10px; }
+.ListenBar .ListenBar-waiting .kit-icon { flex: none; color: var(--turmeric); }
+.ListenBar .ListenBar-from { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; min-width: 0; width: auto; height: auto; min-height: 52px; padding: 6px 8px; background: var(--turmeric); color: var(--indigo-900); font-weight: 620; line-height: 1.25; }
+.ListenBar .ListenBar-from:active { background: var(--turmeric-light); }
+.ListenBar .ListenBar-from .kit-icon { flex: none; }
+.ListenBar-from > span { display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.ListenBar .ListenBar-from .kit-ai-voice { background: transparent; }
+.ListenBar .ListenBar-again { width: auto; max-width: 8em; height: auto; min-height: 48px; padding: 4px 8px; font-size: .92rem; line-height: 1.25; }
+/* the second row: whose voice it is, the way to keep on or go to sleep, and the way to listen without hands */
 .ListenBar-foot { display: flex; flex-basis: 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0 0 8px; border-top: 1.5px dashed var(--indigo-700); }
 .ListenBar-foot .kit-ai-named { min-width: 0; color: var(--indigo-100); }
 .ListenBar-foot .kit-ai-voice { color: var(--cotton); }
 .ListenBar-foot .kit-ai-voice[data-on] { color: var(--indigo-900); }
+
+/* The short panel behind the middle button; it starts clear of the tab on the left edge. The button stands its words
+   under its clock, so the row fits a narrow phone and the bar is the same height whatever the words are. */
+.ListenMore { flex: none; }
+.ListenBar .ListenMore-open { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: auto; min-width: 48px; max-width: 4.8em; padding: 0 3px; font-size: .78rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ListenMore-open .kit-icon { flex: none; color: var(--turmeric); }
+.ListenPanel { position: absolute; bottom: calc(100% + 8px); right: 0; left: 18px; max-height: calc(100dvh - 220px); overflow-y: auto; padding: 8px; border-radius: 16px; background: var(--indigo-800); box-shadow: 0 14px 34px -12px rgb(14 17 48 / .7); }
+.ListenBar .ListenPanel-keep { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: auto; min-height: 52px; padding: 6px 8px; font-weight: 620; text-align: left; }
+.ListenPanel-keep i { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--indigo-500); transition: background-color var(--fast); }
+.ListenPanel-keep i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--cotton); transition: translate var(--fast) var(--ease-out); }
+.ListenPanel-keep[aria-checked='true'] i { background: var(--turmeric); }
+.ListenPanel-keep[aria-checked='true'] i::after { translate: 18px 0; }
+.ListenPanel p { margin-top: 4px; padding: 8px 8px 6px; border-top: 1.5px dashed var(--indigo-700); color: var(--indigo-100); font-size: .9rem; }
+.ListenPanel-sleep { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 4px; }
+.ListenBar .ListenPanel-sleep button { flex: 1 1 auto; width: auto; height: auto; min-height: 48px; padding: 4px 12px; background: var(--indigo-700); font-weight: 560; }
+.ListenBar .ListenPanel-sleep button[aria-pressed='true'] { background: var(--turmeric); color: var(--indigo-900); font-weight: 660; }
+@media (prefers-reduced-motion: reduce) { .ListenPanel-keep i, .ListenPanel-keep i::after { transition: none; } }
 
 /* the taller bar needs more room under the page, and the thread's end at the side moves up over it */
 .read:has(.ListenBar-foot) { padding-bottom: calc(172px + var(--safe-b)); }

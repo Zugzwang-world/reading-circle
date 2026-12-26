@@ -63,6 +63,9 @@ function pieces(seed: string, kind: Kind, size: Size) {
   }
 }
 
+// The same cloth as a picture, for places that cannot hold a canvas, such as a phone's lock screen.
+export const clothPicture = (seed: string, kind: Kind) => pieces(seed, kind, { w: 256, h: 256, ratio: 2 }).cloth().toDataURL('image/png')
+
 export function Cloth({ seed, kind, progress = 1, className = '', animate = false }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)

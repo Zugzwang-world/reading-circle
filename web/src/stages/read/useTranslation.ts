@@ -42,14 +42,17 @@ export type Translation = {
   retry: () => void
 }
 
-export function useTranslation(book: Book, section: Section, lang: LangCode): Translation {
+// carried: the language the voice is already reading in, when it brought them to this page. The page opens in the same one.
+export function useTranslation(book: Book, section: Section, lang: LangCode, carried?: LangCode): Translation {
   const offered = lang !== book.language
+  const [arrived] = useState(() => ({ lang, wanted: carried && carried !== book.language }))
   // Someone reading a story to learn its language came for the original, so it waits until they ask.
-  const [wanted, setWanted] = useState(book.kind !== 'language')
+  const usual = book.kind !== 'language'
+  const [wanted, setWanted] = useState(arrived.wanted ?? usual)
   const [got, setGot] = useState<{ lang: LangCode; lines?: Record<string, string>; unsure?: string[] } | null>(null)
   const [tries, setTries] = useState(0)
 
-  useEffect(() => { setWanted(book.kind !== 'language') }, [book.kind, lang])
+  useEffect(() => { setWanted(lang === arrived.lang ? arrived.wanted ?? usual : usual) }, [book.kind, lang])
   useEffect(() => {
     if (!offered || !wanted) return
     let gone = false

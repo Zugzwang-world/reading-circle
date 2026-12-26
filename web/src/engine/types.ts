@@ -104,6 +104,7 @@ export type AnswerRecord = {
 export type SectionProgress = {
   stage: Stage
   lineId?: string // the last line reached
+  heard?: boolean // the voice read it to them to its end, so it is not said that they read it
   answers: AnswerRecord[]
   startedAt: number
   doneAt?: number

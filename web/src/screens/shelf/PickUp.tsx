@@ -6,9 +6,9 @@ import type { Place } from './place'
 import { say, sayWith } from '../../engine/words'
 
 export default function PickUp({ book, place, onPickUp }: { book: Book; place: Place; onPickUp: () => void }) {
-  const { section, line, afterReading, started } = place
+  const { section, line, afterReading, heard, started } = place
   const where = afterReading
-    ? sayWith('You read “{section}” in {book}. Next, say what you made of it.', { section: say(section.title), book: <b>{say(book.title)}</b> })
+    ? sayWith(heard ? 'You heard “{section}” in {book}. Next, say what you made of it.' : 'You read “{section}” in {book}. Next, say what you made of it.', { section: say(section.title), book: <b>{say(book.title)}</b> })
     : line
       ? sayWith('You stopped at line {n} of {book}', { n: line.n, book: <b>{say(book.title)}</b> })
       : sayWith(started ? 'Next in {book}: “{section}”' : 'First in {book}: “{section}”', { section: say(section.title), book: <b>{say(book.title)}</b> })

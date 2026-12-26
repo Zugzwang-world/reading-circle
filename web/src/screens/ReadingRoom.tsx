@@ -1,10 +1,12 @@
 // One section, all the way round: read, say, see something new, keep one line, done.
 import { Suspense, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import type { Book, Kind, Section, Stage } from '../engine/types'
+import type { Book, Section, Stage } from '../engine/types'
 import type { StageComponent } from '../engine/stage-types'
 import { getReader, updateSection, useReader } from '../engine/store'
 import { go, rename, routeNow, routes, useRoute } from '../engine/router'
+import { orderFor } from '../engine/stage-order'
+import { release, useVoice } from '../listening/voice'
 import type { Route } from '../engine/router'
 import { moments } from '../moments'
 import { useCarriedThread } from '../thread'
@@ -15,10 +17,6 @@ import { steersFor, wantsSteers } from '../moments/novel/steers'
 import Keep from '../stages/Keep'
 import Done from '../stages/Done'
 
-const everyStage: Stage[] = ['read', 'say', 'see', 'keep', 'done']
-// A verse has no right answer, so scripture is never questioned and marked: it goes straight to its readers.
-const orderFor = (kind: Kind) => (kind === 'scripture' ? everyStage.filter((s) => s !== 'say') : everyStage)
-
 export default function ReadingRoom({ book, section }: { book: Book; section: Section }) {
   const lang = useReader((s) => s.lang)
   const saved = useReader((s) => s.progress[book.id]?.[section.id]?.stage)
@@ -28,17 +26,26 @@ export default function ReadingRoom({ book, section }: { book: Book; section: Se
   const here = ours(route)
   const asked = here ? (route.params.get('stage') as Stage | null) : null // ?stage=see opens a stage directly
   const order = orderFor(book.kind)
-  const stage: Stage = saved && order.includes(saved) ? saved : 'read'
+  // While the voice is on this section, or has just read it to them, its text stays up whatever step is saved.
+  const held = useVoice((v) => v.book?.id === book.id && v.section?.id === section.id)
+  const speaking = useVoice((v) => v.status !== 'off')
+  const keepOn = useReader((s) => s.listening.keepOn)
+  const runningOn = speaking && keepOn
+  const step: Stage = !held && saved && order.includes(saved) ? saved : 'read'
+  // The voice can move the address on while this room fades out, so a room that is leaving keeps the step it showed.
+  const showing = useRef(step)
+  if (here) showing.current = step
+  const stage = showing.current
   // The address always names the stage, so back, forward, reload and a shared link land where the reader expects.
   useEffect(() => {
-    if (!here) return
+    if (!here || held) return
     if (asked && order.includes(asked)) return updateSection(book.id, section.id, { stage: asked })
     updateSection(book.id, section.id, { stage })
     rename(`${routes.read(book.id, section.id)}?stage=${stage}`)
   }, [book.id, section.id, asked, here])
   useEffect(() => {
     const at = getReader().progress[book.id]?.[section.id]?.stage
-    if (at && ours(routeNow()) && routeNow().params.get('stage') !== at) go(`${routes.read(book.id, section.id)}?stage=${at}`)
+    if (!held && at && ours(routeNow()) && routeNow().params.get('stage') !== at) go(`${routes.read(book.id, section.id)}?stage=${at}`)
   }, [saved])
   // A new stage takes the focus, so the next Tab, and a screen reader, start at its top.
   const room = useRef<HTMLDivElement>(null)
@@ -49,11 +56,12 @@ export default function ReadingRoom({ book, section }: { book: Book; section: Se
     room.current?.focus({ preventScroll: true })
   }, [stage])
   // The question is written while the reader reads, so nobody waits for it. A few seconds in, so a glance costs nothing.
+  // Someone being read to from section to section may never ask, so none is written for them until they stop.
   useEffect(() => {
-    if (stage !== 'read' || !order.includes('say')) return
+    if (stage !== 'read' || !order.includes('say') || runningOn) return
     const later = setTimeout(() => prefetchQuestion(book.id, section.id, lang), 4000)
     return () => clearTimeout(later)
-  }, [book.id, section.id, lang, stage])
+  }, [book.id, section.id, lang, stage, runningOn])
   // While they answer the question, the theatre's choices are thought of, so nothing waits there.
   useEffect(() => {
     if (stage === 'say' && wantsSteers(book, section)) steersFor(book, section, lang).catch(() => {})
@@ -63,7 +71,16 @@ export default function ReadingRoom({ book, section }: { book: Book; section: Se
   useEffect(() => moments[book.kind].fetchAhead(), [book.kind]) // the moment is ready before the reader gets to it
 
   const Now: StageComponent = { read: Read, say: Say, see: moments[book.kind], keep: Keep, done: Done }[stage]
-  const onDone = () => updateSection(book.id, section.id, { stage: order[Math.min(order.indexOf(stage) + 1, order.length - 1)] })
+  const onDone = () => {
+    const next = order[Math.min(order.indexOf(stage) + 1, order.length - 1)]
+    // Where the voice had the page, the next step may already be the saved one, so the address is moved on here.
+    if (release(book.id, section.id)) {
+      const page = routes.read(book.id, section.id)
+      history.replaceState(history.state, '', `#${page}?stage=${stage}`)
+      go(`${page}?stage=${next}`)
+    }
+    updateSection(book.id, section.id, { stage: next })
+  }
 
   return (
     <div className="room" ref={room} tabIndex={-1} style={{ outline: 'none' }} data-kind={book.kind} data-stage={stage}>

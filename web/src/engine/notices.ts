@@ -120,7 +120,7 @@ function pickUp({ gap, state }: Arrival): Waiting[] {
   const { book, section, line } = at
   return [{
     kind: 'pick-up', title: say('Pick up the thread'),
-    body: line ? say('You stopped where “{line}”', { line: inQuotes(line.text) }) : say('You read “{section}” in {book}. Next, say what you made of it.', { section: say(section.title), book: say(book.title) }),
+    body: line ? say('You stopped where “{line}”', { line: inQuotes(line.text) }) : say(state.progress[book.id]?.[section.id]?.heard ? 'You heard “{section}” in {book}. Next, say what you made of it.' : 'You read “{section}” in {book}. Next, say what you made of it.', { section: say(section.title), book: say(book.title) }),
     to: line ? toLine(book.id, section.id, line.id) : routes.read(book.id, section.id),
   }]
 }

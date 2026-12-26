@@ -25,12 +25,16 @@ export type ReaderState = {
   notices: Notice[]
   ownBooks: OwnBook[]
   simulatedDays: number // "see tomorrow now", for trying the return without waiting a day
+  listening: Listening
 }
+// How they like to be read to, and the line the voice got to in each section it did not finish (book id/section id -> line id).
+export type Listening = { keepOn: boolean; rate: number; at: Record<string, string> }
 
 const KEY = 'reading-circle:v1'
 const fresh = (): ReaderState => ({
   v: 1, startedAt: Date.now(), lastSeenAt: Date.now(), lang: 'en-IN', sound: true, textSize: 1,
   progress: {}, thoughts: [], bookmarks: [], words: [], finished: {}, notices: [], ownBooks: [], simulatedDays: 0,
+  listening: { keepOn: false, rate: 1, at: {} },
 })
 
 function load(): ReaderState {
@@ -112,4 +116,5 @@ export const readNotice = (noticeId: string) =>
   setReader((s) => ({ ...s, notices: s.notices.map((n) => (n.id === noticeId ? { ...n, readAt: now() } : n)) }))
 export const setLang = (lang: LangCode) => setReader((s) => ({ ...s, lang }))
 export const setSetting = (change: Partial<Pick<ReaderState, 'sound' | 'textSize' | 'simulatedDays' | 'lastSeenAt'>>) => setReader((s) => ({ ...s, ...change }))
+export const setListening = (change: Partial<Listening>) => setReader((s) => ({ ...s, listening: { ...s.listening, ...change } }))
 export const startOver = () => setReader(() => fresh())

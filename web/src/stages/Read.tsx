@@ -8,6 +8,8 @@ import { placeInChapter } from '../books/long/chapters'
 import { numberedLines } from '../engine/lines'
 import { wordsOf } from '../engine/word-at'
 import { addThought, removeThought, toggleBookmark, updateSection, useReader } from '../engine/store'
+import { voiceWasAt } from '../listening/heard'
+import { pageShows, readerChose, voiceNow } from '../listening/voice'
 import { Bead } from '../thread'
 import { Icon } from '../ui/parts'
 import { play } from '../ui/sound'
@@ -51,7 +53,9 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   const allBookmarks = useReader((s) => s.bookmarks)
   const saved = useReader((s) => s.progress[book.id]?.[section.id]?.lineId)
 
-  const translation = useTranslation(book, section, lang)
+  // The voice brought them here from the section before, when it was on this one as the page was made.
+  const [carried] = useState(() => (voiceNow().section?.id === section.id && voiceNow().book?.id === book.id && voiceNow().status !== 'off' ? voiceNow().lang : undefined))
+  const translation = useTranslation(book, section, lang, carried)
   const [turned, setTurned] = useState<string[]>([]) // lines turned over to show the original
   const pageLang: LangCode = translation.on ? lang : book.language
   useEffect(() => setTurned([]), [pageLang])
@@ -60,14 +64,26 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   const places = usePlaces(sheet, `${pageLang} ${textSize} ${turned.join()} ${translation.state}`)
   const save = useCallback((lineId: string) => updateSection(book.id, section.id, { lineId }), [book.id, section.id])
   const [reading, setReading] = useState(false) // the voice is on
-  const place = useReadingPlace({ lines, places, saved, save, still, voice: reading })
+  const place = useReadingPlace({ lines, places, saved: carried ? undefined : saved, save, still, voice: reading })
   const listening = useListening({
-    bookId: book.id, sectionId: section.id, lines, lang: pageLang,
-    onEnd: () => sheet.current?.querySelector('[data-loop]')?.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' }),
+    book, section, lang: pageLang,
+    // As the voice goes quiet the page can change height, and putting the reader's line back would stop a glide
+    // already begun. So the way on is brought up two frames later, when the page has come to rest.
+    onEnd: () => requestAnimationFrame(() => requestAnimationFrame(() => sheet.current?.querySelector('[data-loop]')?.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' }))),
   })
+  useEffect(() => readerChose(lang), [lang])
+  // While a translation is on its way the page shows the original for a moment. That is not a change of language.
+  useEffect(() => { if (translation.state !== 'waiting' && translation.state !== 'failed') pageShows(section.id, pageLang) }, [pageLang, translation.state])
   const speaking = listening.status !== 'off'
   useEffect(() => setReading(speaking), [speaking])
   const here = listening.lineId ?? place.lineId
+
+  // ---- the line the voice got to last time, if it stopped part way ----
+  const stoppedAt = useReader((s) => voiceWasAt(book.id, section.id)(s.listening.at))
+  const kept = lines.find((l) => l.id === stoppedAt && l.n > 1)
+  // Offered at the foot of the page to someone coming back, and to someone the sleep timer left part way.
+  const [offered, setOffered] = useState(true)
+  useEffect(() => { if (speaking) setOffered(false) }, [speaking])
 
   // ---- the reader's own marks on this section ----
   const mine = useMemo(() => thoughts.filter((t) => t.bookId === book.id && t.sectionId === section.id && t.lineId), [thoughts, book.id, section.id])
@@ -117,6 +133,11 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   }, [place.lineId])
 
   const listenFrom = (lineId: string) => { hold(null); listening.playFrom(lineId) }
+  const listen = (otherwise: string) => (speaking ? listening.stop() : listenFrom(kept?.id ?? otherwise))
+  // When the timer stopped the voice, the way back is shown even part-way down the page.
+  const offer = kept && !speaking && (listening.slept || (offered && !place.barHidden))
+    ? { line: kept.n, onPlay: () => listenFrom(kept.id), onStart: () => listenFrom(lines[0].id), onClose: () => { setOffered(false); listening.dismiss() } }
+    : null
   const touched = useRef('') // a line turned by hand turns at once; it does not wait its place in the wave
   const voiceOn = listening.status === 'playing' || listening.status === 'loading'
   // at: the word the finger was on, when the line shows the original.
@@ -194,7 +215,6 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   useMotionValueEvent(place.moving, 'change', (moving) => { if (!moving && away && spoken && places && inView(spoken)) setAway(false) })
   useEffect(() => {
     if (!spoken || !places) return
-    place.keep(spoken)
     if (away) return
     const y = heightOf(spoken)
     if (y < places.view * 0.16 || y > places.view * 0.6) place.scrollToLine(spoken, 'glide')
@@ -256,8 +276,8 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
   const titleIn = languageOf(itsOwnTitle ? book.language : drawnIn(section.title, book.language))
 
   return (
-    <main className="read" data-voice={speaking || listening.notice ? '' : undefined} style={{ '--text-scale': textSize } as React.CSSProperties}>
-      <TopBar book={book} section={section} hidden={place.barHidden} listening={speaking} onListen={() => (speaking ? listening.stop() : listenFrom(place.atEnd ? lines[0].id : place.live.current))} />
+    <main className="read" data-voice={speaking || listening.notice || listening.waiting || offer ? '' : undefined} style={{ '--text-scale': textSize } as React.CSSProperties}>
+      <TopBar book={book} section={section} hidden={place.barHidden} listening={speaking} from={kept?.n} onListen={() => listen(place.atEnd ? lines[0].id : place.live.current)} />
       <div className="read-sheet" ref={sheet} data-numbers={numbersOut ? 'out' : undefined} data-note-open={theirs.open ? '' : undefined}>
         <div className="read-hem" aria-hidden="true" />
         <header className="read-head" lang={book.language}>
@@ -271,7 +291,8 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
           )}
           <div className="read-ways" lang={wordsLang()}>
             <p>{say(section.minutes === 1 ? 'About {n} minute by eye, or' : 'About {n} minutes by eye, or', { n: section.minutes })}</p>
-            <button type="button" onClick={() => (speaking ? listening.stop() : listenFrom(lines[0].id))}><Icon name={speaking ? 'stop' : 'play'} size={20} />{speaking ? say('stop') : say('hear it read')}</button>
+            <button type="button" onClick={() => listen(lines[0].id)}><Icon name={speaking ? 'stop' : 'play'} size={20} />{speaking ? say('stop') : kept ? say('hear it from line {n}', { n: kept.n }) : say('hear it read')}</button>
+            {!speaking && kept && <button type="button" onClick={() => listenFrom(lines[0].id)}>{say('or from the start')}</button>}
           </div>
           {translation.offered && (
             <div className="read-translated" data-state={translation.state} lang={wordsLang()} aria-live="polite">
@@ -311,7 +332,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
               })}
             </div>
             {/* a paused voice leaves its mark behind, which would sit beside the word they are asking about */}
-            {spoken && (voiceOn || asked === null) && <WordMark sheet={sheet} places={places} lineId={spoken} within={listening.within} />}
+            {spoken && !listening.next && (voiceOn || asked === null) && <WordMark sheet={sheet} places={places} lineId={spoken} within={listening.within} />}
             <AnimatePresence>{held && heldPlace && <LineLoop key={held} sheet={sheet} places={places} lineId={held} still={still} />}</AnimatePresence>
             <MarginNotes notes={mine} places={places} words={wordsAsked} onOpen={hold} />
             <TheirKnots notes={theirs.knots} places={places} x={threadX} onOpen={theirs.show} sent={theirs.sent} onAgain={(n) => setLeaving({ bookId: n.bookId, sectionId: n.sectionId, lineId: n.lineId, again: n })} />
@@ -356,7 +377,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
       </div>
       {theirs.missed && !theirs.open && !held && !speaking && <Missed note={theirs.missed} onBack={() => theirs.show(theirs.missed!)} />}
       {leaving && <Arriving><Leave at={leaving} lang={lang} onClose={() => setLeaving(null)} /></Arriving>}
-      <ListenBar listening={listening} at={numberOf.get(here) ?? 1} of={lines.length} still={still} away={away} onBack={() => { setAway(false); if (spoken) place.scrollToLine(spoken, 'glide') }} />
+      <ListenBar listening={listening} offer={offer} at={numberOf.get(here) ?? 1} of={lines.length} still={still} away={away} onBack={() => { setAway(false); if (spoken) place.scrollToLine(spoken, 'glide') }} />
     </main>
   )
 }
