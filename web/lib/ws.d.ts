@@ -15,7 +15,7 @@ declare module 'ws' {
   }
 
   export class WebSocketServer {
-    constructor(options: { server: Server; maxPayload?: number; verifyClient?: (info: { req: IncomingMessage }) => boolean })
+    constructor(options: { server: Server; maxPayload?: number; verifyClient?: (info: { req: IncomingMessage }, answer: (yes: boolean, status?: number) => void) => void })
     on(event: 'connection', listener: (socket: WebSocket, request: IncomingMessage) => void): this
   }
 }

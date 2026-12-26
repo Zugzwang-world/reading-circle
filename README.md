@@ -2,6 +2,8 @@
 
 Pick any book. A companion stays with you from the first page to the last, gets you to say something about it, and starts you on the next one.
 
+**Open it: https://reading-circle-rose.vercel.app** Nothing to install and no account. It changes as we build. When Sarvam cannot answer, the shelf says so, and every book still opens to its last page.
+
 Built on Sarvam's Indian-language models for Sarvam's Year-End Hackathon 2026, track **Read More Books**. Work in progress, built in public from 25 December 2026. The name may change.
 
 ## One loop for every book
@@ -80,6 +82,10 @@ Replies that are the same for every reader, such as a translated page, its voice
 
 While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. `npm test` checks the shelf, the marking, the translated pages and what we promise about your words, against a stand-in for Sarvam: it needs no key and costs nothing, and says nothing about how good Sarvam's answers are. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
 
+### Online
+
+The page online is open to anyone, so it has a purse. All visitors together can use ₹300 of Sarvam a day, and one visitor a third of that. Every paid call asks the purse first (`web/lib/limits.ts`), live speech too. When it is empty the app behaves as it does without credits, until the next day in India. Set `SARVAM_RUPEES_A_DAY` for another sum. Replies that are the same for every reader are kept for two weeks, so a page is paid for once there too, and another site's page cannot call the functions.
+
 ## How it is put together
 
 | Folder | What is in it |
@@ -93,13 +99,14 @@ While changing it, use `npm run dev` (http://localhost:5173), which runs the pag
 | `web/src/thread`, `web/src/ui` | The thread, the woven cloths, buttons, sounds, notices |
 | `web/api`, `web/lib` | One small function per thing Sarvam does, and the shared call to Sarvam |
 
-**Stack:** React 19, Vite 8, TypeScript 7, Motion 15 for animation, Vercel Functions for the server side. Type: Anek (Ek Type) and Literata (TypeTogether), both under the SIL Open Font License.
+**Stack:** React 19, Vite 8, TypeScript 7, Motion 15 for animation, `ws` for live speech, Vercel Functions for the server side and Vercel's Runtime Cache (`@vercel/functions`) for the day's count and the kept replies. Type: Anek (Ek Type) and Literata (TypeTogether), both under the SIL Open Font License.
 
 ## What stays on your device
 
 Everything you say, keep and finish is stored in your browser only. There is no account and no database. Your answers and recordings go to Sarvam's API to be understood, and the app does not store them anywhere else. While you speak, the sound goes there as you say it, so your words can appear on the screen. In a children's book the microphone is never opened.
 
 - A child's drawing is never sent and never stored.
+- To share the day's budget fairly, the page online counts what each visitor has used: a scrambled form of the internet address, new each day, beside a sum in rupees. It is forgotten after two days. Nothing about what you read or said is in it. Vercel, which hosts the page, keeps its usual request logs.
 - A note for someone travels inside the link itself, so whoever has the link can read it and no server keeps it. Sarvam sees its words only when it is translated or read aloud.
 - A photo of your notes goes to Sarvam to be read. We keep no copy. Sarvam's documentation says its own service may hold an upload for up to 45 days.
 

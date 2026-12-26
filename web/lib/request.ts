@@ -3,6 +3,7 @@
 import { getSection } from '../src/books/index.js'
 import { languages } from '../src/engine/languages.js'
 import type { Book, LangCode, Section } from '../src/engine/types.js'
+import { asVisitor } from './limits.js'
 import { MissingKeyError, SarvamError, json } from './sarvam.js'
 import './long-books.js'
 
@@ -26,8 +27,10 @@ export function serve(work: { GET?: Work; POST?: Work }) {
         const allowed = Object.keys(work).join(', ')
         return json({ error: `Use ${allowed}` }, 405, { Allow: allowed })
       }
+      // Browsers say when a request comes from another site's page. Such a page could spend our Sarvam credits.
+      if (request.headers.get('sec-fetch-site') === 'cross-site') return json({ error: 'This answers its own page only.' }, 403)
       try {
-        return await run(request, new URL(request.url))
+        return await asVisitor(request.headers.get('x-real-ip'), () => run(request, new URL(request.url)))
       } catch (err) {
         return errorReply(err)
       }

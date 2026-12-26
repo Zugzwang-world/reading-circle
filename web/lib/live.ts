@@ -1,10 +1,14 @@
 // The bridge between one reader's browser and Saaras's realtime service: sound goes up, words come down.
 // The key stays on this side. Nothing that passes through is stored or logged.
 /// <reference path="./ws.d.ts" />
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { waitUntil } from '@vercel/functions'
 import WebSocket from 'ws'
 import { getBook } from '../src/books/index.js'
 import type { LiveEvent } from '../src/engine/api-types.js'
 import { languages } from '../src/engine/languages.js'
+import { costOfSpeech } from './cost.js'
+import { addSpent } from './limits.js'
 
 const SARVAM = 'wss://api.sarvam.ai/speech-to-text-realtime/ws'
 const MODEL = 'saaras:v4'
@@ -43,6 +47,7 @@ export function bridge(browser: WebSocket, query: URLSearchParams, open: Open = 
   if (names.length > 0) settings.set('keyterms', JSON.stringify(names))
   const sarvam = open(`${SARVAM}?${settings}`, key)
 
+  const forThem = AsyncLocalStorage.snapshot() // the sockets forget whose they are, and the cost is this visitor's
   const waiting: string[] = [] // sound that arrived before Saaras was ready for it
   let ready = false
   let ending = false // the reader has stopped, and the last words are on their way
@@ -54,6 +59,7 @@ export function bridge(browser: WebSocket, query: URLSearchParams, open: Open = 
     over = true
     clearTimeout(limit)
     waiting.length = 0
+    if (ready) forThem(() => waitUntil(addSpent(costOfSpeech(bytes / BYTES_A_SECOND))))
     if (failed) tell({ event: 'error' })
     browser.close(failed ? 1011 : 1000)
     if (sarvam.readyState === WebSocket.CONNECTING) sarvam.terminate()

@@ -44,9 +44,9 @@ export function sarvamAnswers(answers: Answers): void {
 const firstOf = (criteria: object) => { const [first] = Object.keys(criteria); return { choice: first, probabilities: { [first]: 1 } } }
 
 /** Calls one of our server functions the way the app does. */
-export async function call(name: string, send?: object, query = ''): Promise<{ status: number; body: any }> {
+export async function call(name: string, send?: object, query = '', headers: Record<string, string> = {}): Promise<{ status: number; body: any }> {
   const { default: fn } = await functions[`../api/${name}.ts`]()
-  const response: Response = await fn.fetch(new Request(`http://localhost/api/${name}${query}`, send && { method: 'POST', body: JSON.stringify(send) }))
+  const response: Response = await fn.fetch(new Request(`http://localhost/api/${name}${query}`, { headers, ...(send && { method: 'POST', body: JSON.stringify(send) }) }))
   return { status: response.status, body: await response.json() }
 }
 const functions = import.meta.glob('../api/*.ts') as Record<string, () => Promise<any>>

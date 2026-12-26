@@ -1,18 +1,23 @@
 // About what a call costs, from Sarvam's price page as it stood on 26 December 2026, in rupees before tax.
-// Only the local server uses it, to print what a session of reading has cost so far. Live speech is not counted.
+// The local server prints it, and the page online holds it against the day's budget (limits.ts).
 const PER_THOUSAND_LETTERS: Record<string, number> = { '/translate': 2, '/text-to-speech': 2 }
 const PER_MILLION_TOKENS: Record<string, [read: number, written: number]> = {
   '/v2/chat/completions': [10, 25], // Sarvam 105B
   '/v2/systemone': [4, 0], // Prism
   '/v2/embeddings': [2, 0],
 }
-const SPEECH_TO_TEXT = 0.1 // one answer of about twelve seconds, at 0.49 a minute
+const SPEECH_A_MINUTE = 0.49
+const SPEECH_TO_TEXT = 0.1 // one answer of about twelve seconds
 const PAGE_READ = 0.5 // Document AI, one page
 
 let spent = 0
 export const spentSoFar = () => spent
 
-export function countCost(path: string, body: any, data: any): void {
+export const costOfSpeech = (seconds: number) => (seconds / 60) * SPEECH_A_MINUTE
+
+/** Adds one call to the count, and says what it cost. */
+export function countCost(path: string, body: any, data: any): number {
+  const before = spent
   const letters = String(body?.input ?? body?.text ?? '').length
   const tokens = PER_MILLION_TOKENS[path]
   if (PER_THOUSAND_LETTERS[path]) spent += (letters / 1000) * PER_THOUSAND_LETTERS[path]
@@ -22,4 +27,5 @@ export function countCost(path: string, body: any, data: any): void {
     spent += (read * tokens[0] + (data?.usage?.completion_tokens ?? 0) * tokens[1]) / 1_000_000
   } else if (path === '/speech-to-text') spent += SPEECH_TO_TEXT
   else if (path.endsWith('/parse')) spent += PAGE_READ
+  return spent - before
 }

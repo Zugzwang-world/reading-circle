@@ -11,6 +11,7 @@ import { play } from '../ui/sound'
 import Strand from './shelf/Strand'
 import type { StrandHandle } from './shelf/Strand'
 import PickUp from './shelf/PickUp'
+import Asleep, { useAsleep } from './shelf/Asleep'
 import { lift } from './shelf/handoff'
 import { inShelfOrder, kindOf, kinds } from './shelf/kinds'
 import { growPage } from './shelf/room'
@@ -43,6 +44,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
     return Math.max(0, at)
   })
   const book = books[focus]
+  const asleep = useAsleep()
   useEffect(() => { lastFocus = book.id }, [book.id])
   const strand = useRef<StrandHandle>(null)
 
@@ -79,11 +81,14 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
           <>
             <h1 className="sr-only">{say('Pick up the thread')}</h1>
             <PickUp book={current} place={currentPlace} onPickUp={pickUp} />
+            {asleep && <Asleep />}
           </>
         ) : (
           <>
             <h1>{say('Pick any book.')}</h1>
-            <p className="shelf-promise"><Bead state="idle" size={16} /><span>{say('Read or listen in English or ten Indian languages, say something back out loud, and see something new.')}</span></p>
+            {asleep
+              ? <Asleep books={books} onChoose={(at) => { strand.current?.glideTo(at); play('pluck') }} />
+              : <p className="shelf-promise"><Bead state="idle" size={16} /><span>{say('Read or listen in English or ten Indian languages, say something back out loud, and see something new.')}</span></p>}
           </>
         )}
       </section>

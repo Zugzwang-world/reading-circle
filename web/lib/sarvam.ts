@@ -5,6 +5,7 @@ import { numberedLines, type NumberedLine } from '../src/engine/lines.js'
 import type { Book, LangCode, Section } from '../src/engine/types.js'
 import { countCost } from './cost.js'
 import { findKept, noteFresh } from './kept.js'
+import { addSpent, mayAsk } from './limits.js'
 import { putNames } from './names.js'
 import { cut } from './trace.js'
 
@@ -30,6 +31,9 @@ export async function sarvamFetch(
 ): Promise<Response> {
   const apiKey = process.env.SARVAM_API_KEY
   if (!apiKey) throw new MissingKeyError('The server has no Sarvam key yet')
+
+  // The same answer as when the credits are gone, because for the reader it is the same thing.
+  if (!(await mayAsk())) throw new SarvamError(402, "Today's budget is used up")
 
   const { method = 'POST', body, timeoutMs = 25_000 } = init
   const headers: Record<string, string> = { 'api-subscription-key': apiKey }
@@ -59,7 +63,7 @@ export async function sarvamJson(path: string, body: object | FormData): Promise
   }
   const data = await res.json()
   noteFresh(path, asked, data)
-  countCost(path, body, data)
+  await addSpent(countCost(path, body, data))
   return { data, ms: Date.now() - started }
 }
 

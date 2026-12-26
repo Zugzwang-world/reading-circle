@@ -74,6 +74,7 @@ export const api = {
   lean: (r: T.LeanRequest) => post<T.LeanReply>('lean', r),
   diagram: (r: T.DiagramRequest) => post<T.DiagramReply>('diagram', r),
   continueStory: (r: T.ContinueRequest) => post<T.ContinueReply>('continue', r),
+  awake: () => get<{ awake: boolean }>('awake', {}),
   steers: (book: string, section: string, lang: LangCode) => get<T.SteersReply>('steers', { book, section, lang }),
   word: (book: string, section: string, line: string, at: number, lang: LangCode) => get<T.WordReply>('word', { book, section, line, at: String(at), lang }),
   gloss: (r: T.GlossRequest) => post<T.GlossReply>('gloss', r),
