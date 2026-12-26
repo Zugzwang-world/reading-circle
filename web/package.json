@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "test": "node tests/run.ts",
     "start": "vite build && vite preview --port 5280 --strictPort"
   },
   "dependencies": {

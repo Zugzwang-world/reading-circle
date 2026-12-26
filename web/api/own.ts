@@ -104,4 +104,4 @@ async function readyQuestion(lang: LangCode, sarvamIsUp: boolean, trace: TraceSt
   }
 }
 
-const tooLong = (ms: number) => new Promise<never>((_, fail) => setTimeout(() => fail(new Error('Writing a question took too long')), ms))
+const tooLong = (ms: number) => new Promise<never>((_, fail) => setTimeout(() => fail(new Error('Writing a question took too long')), ms).unref())

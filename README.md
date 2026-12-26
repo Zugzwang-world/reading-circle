@@ -51,7 +51,7 @@ In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follow
 | **Sarvam Vision** (Document AI) | Reads a photo of your own handwritten notes. So far tried only on pictures made with a handwriting-style font, not on real handwriting | `handwriting` |
 | **EmbeddingGemma** (Google's open model, served by Sarvam) | Finds the books closest to what you said | `next` |
 
-Every section also carries a question written ahead of time, with its answer tied to a line. If Sarvam's own question fails its check or does not come, the reader gets that one, and the app says which it was.
+Most sections also carry a question written ahead of time, with its answer tied to a line: every section of the stories, essays, textbook and language pages, and the first eight of each of the three whole novels. If Sarvam's own question fails its check or does not come, the reader gets that one, and the app says which it was. In the later chapters of the novels the reader is told that no question came, and reads on.
 
 Tap **What Sarvam did** in the app to see each step of your own reading: what went in, what came back, how long it took, and what a check threw away.
 
@@ -78,7 +78,7 @@ The key stays in the server process and never reaches the browser. Without a key
 
 Replies that are the same for every reader, such as a translated page, its voice or a question about it, are kept in `web/.replies` on your own computer, so no page is paid for twice. What a reader says or writes is never kept there. The server prints about what each call cost (`web/lib/cost.ts`), and `web/.replies/spent.log` adds it up.
 
-While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
+While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. `npm test` checks the shelf, the marking, the translated pages and what we promise about your words, against a stand-in for Sarvam: it needs no key and costs nothing, and says nothing about how good Sarvam's answers are. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
 
 ## How it is put together
 

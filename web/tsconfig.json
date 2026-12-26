@@ -25,6 +25,7 @@
     "api",
     "lib",
     "scripts",
+    "tests",
     "dev-api.ts",
     "vite.config.ts"
   ]
