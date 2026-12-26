@@ -4,6 +4,8 @@ import type { Book, Line, Notice, Section, Thought } from './types'
 import { books, getSection } from '../books'
 import { leftIn, unfinishedSection } from './left-off'
 import { nextInOrder, offeredAfter } from './next-book'
+import { dayNumber } from './words-due'
+import { waitingWords } from './words-place'
 import { addNotice, getReader, now, readNotice, setReader, setSetting, updateSection } from './store'
 import type { ReaderState } from './store'
 import { go, routes } from './router'
@@ -163,6 +165,31 @@ function nextBooks(state: ReaderState): Waiting[] {
   return [{ kind: 'next-book', title: say('Open {title}', { title: say(next.title) }), body: say(done.part ? 'You read all we hold of {done}, and {next} is on the shelf.' : '{done} is finished, and {next} is on the shelf.', { done: say(done.title), next: say(next.title) }), to: routes.book(next.id) }]
 }
 
+function wordsWaiting(state: ReaderState): Waiting | undefined {
+  const n = waitingWords(state.words, now()).length
+  if (!n) return undefined
+  return { kind: 'words', title: say(n === 1 ? 'Go to the word' : 'Go to the words'), body: say(n === 1 ? '1 word you kept is waiting.' : '{n} words you kept are waiting.', { n }), to: routes.words }
+}
+
+// The words' note has its own rule: said at most once a day, always with the number that is true now, and not on a
+// day they have already been to them.
+export function tellOfWords() {
+  const { notices, words } = getReader()
+  const waiting = wordsWaiting(getReader())
+  const unread = notices.find((n) => n.kind === 'words' && !n.readAt)
+  if (unread) {
+    if (!waiting) readNotice(unread.id)
+    else if (unread.body !== waiting.body) setReader((s) => ({ ...s, notices: s.notices.map((n) => (n.id === unread.id ? { ...n, ...waiting } : n)) }))
+    return
+  }
+  const today = dayNumber(now())
+  const saidToday = notices.some((n) => n.kind === 'words' && [n.at, n.readAt].some((t) => t !== undefined && dayNumber(t) === today))
+  if (!waiting || saidToday || words.some((w) => w.day === today)) return
+  // The last one goes first, so a note a day never pushes other notes out of the few that are kept.
+  setReader((s) => ({ ...s, notices: s.notices.filter((n) => n.kind !== 'words') }))
+  addNotice(waiting)
+}
+
 const DAYS_IN_WORDS = ['today', 'yesterday', 'two days ago', 'three days ago', 'four days ago', 'five days ago', 'six days ago']
 export function howLongAgo(at: number): string {
   const days = Math.floor((now() - at) / DAY)
@@ -180,11 +207,12 @@ export function gatherNotices() {
   }
   // A notice that is no longer true comes off the thread.
   for (const n of getReader().notices) {
-    if (!n.readAt && n.kind !== 'finished' && !waiting.some((w) => w.kind === n.kind && w.to === n.to)) readNotice(n.id)
+    if (!n.readAt && n.kind !== 'finished' && n.kind !== 'words' && !waiting.some((w) => w.kind === n.kind && w.to === n.to)) readNotice(n.id)
   }
+  tellOfWords()
 }
 
-const ORDER: Notice['kind'][] = ['pick-up', 'try-check', 'view-waiting', 'note-waiting', 'next-book', 'finished']
+const ORDER: Notice['kind'][] = ['pick-up', 'try-check', 'words', 'view-waiting', 'note-waiting', 'next-book', 'finished']
 export const waitingNotices = (notices: Notice[]) =>
   notices.filter((n) => !n.readAt).sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.at - b.at)
 

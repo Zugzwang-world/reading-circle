@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { getReader, now, useReader } from '../engine/store'
 import { useRoute } from '../engine/router'
-import { LONG_GAP, arriveAt, gatherNotices, getArrival, placeIn, stillHere, takeArrival, waitingNotices } from '../engine/notices'
+import { LONG_GAP, arriveAt, gatherNotices, getArrival, placeIn, stillHere, takeArrival, tellOfWords, waitingNotices } from '../engine/notices'
 import type { Arrival, Place } from '../engine/notices'
+import { dayNumber } from '../engine/words-due'
 import HangingThread from './notices/HangingThread'
 import Return from './notices/Return'
 import './NoticeLayer.css'
@@ -12,6 +13,8 @@ export default function NoticeLayer() {
   const { path, params } = useRoute()
   const notices = useReader((s) => s.notices)
   const progress = useReader((s) => s.progress)
+  const words = useReader((s) => s.words)
+  const ahead = useReader((s) => s.simulatedDays)
   const sectionsDone = Object.values(progress).flatMap(Object.values).filter((p) => p.doneAt).length
   const [returning, setReturning] = useState<Place>()
   const [, wake] = useState(0)
@@ -22,6 +25,7 @@ export default function NoticeLayer() {
     const beat = () => {
       if (document.visibilityState !== 'visible') return
       if (now() - getReader().lastSeenAt > LONG_GAP) { takeArrival(); gatherNotices(); wake((n) => n + 1) }
+      else if (dayNumber(now()) !== dayNumber(getReader().lastSeenAt)) tellOfWords() // midnight passed with the app open
       stillHere()
     }
     stillHere()
@@ -37,6 +41,9 @@ export default function NoticeLayer() {
     const later = setTimeout(gatherNotices, 5000)
     return () => clearTimeout(later)
   }, [sectionsDone])
+
+  // The words' note keeps up as words are deleted or answered, and as the clock is moved.
+  useEffect(tellOfWords, [words, ahead])
 
   // Back on a page they had left half read: the thread is picked up before the page is read.
   const arrival = getArrival()

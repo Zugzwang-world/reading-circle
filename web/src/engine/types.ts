@@ -124,7 +124,7 @@ export type Thought = {
 
 export type Notice = {
   id: string
-  kind: 'pick-up' | 'view-waiting' | 'note-waiting' | 'try-check' | 'finished' | 'next-book'
+  kind: 'pick-up' | 'view-waiting' | 'note-waiting' | 'try-check' | 'words' | 'finished' | 'next-book'
   title: string
   body: string
   to: string // a route

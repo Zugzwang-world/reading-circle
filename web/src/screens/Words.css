@@ -1,0 +1,65 @@
+.words { display: flex; flex-direction: column; min-height: 100dvh; padding: var(--safe-t) 20px calc(14px + var(--safe-b)) 36px; overflow-x: clip; }
+/* not the screen reader's line, which must stay 1px wide or the page grows wider than the phone */
+.words > :not(.sr-only), .words-one { width: 100%; max-width: 680px; margin-inline: auto; }
+.words-one { display: flex; flex: 1; flex-direction: column; }
+.words h1 { margin-top: 18px; font-size: var(--step-2); font-weight: 720; font-stretch: 90%; line-height: 1.2; outline: none; }
+
+/* the right end is left to the thread that hangs in that corner */
+.words-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; min-height: 56px; padding-right: 40px; background: var(--indigo-900); }
+.words-back { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); margin-left: -10px; padding: 0; border: 0; background: none; }
+.words-thread { flex: 1; min-width: 0; height: 40px; overflow: visible; }
+.words-thread line { stroke: var(--turmeric); stroke-width: 2.4; stroke-linecap: round; }
+.words-count { flex: none; font-size: var(--step--1); color: var(--indigo-300); white-space: nowrap; }
+
+/* a piece of the book's page */
+.words-page { margin: 0; padding: 10px 18px 2px; border-top: 6px solid var(--dye); border-radius: 3px; background: var(--cotton); color: var(--ink); }
+.words-line { position: relative; margin: 0; font-size: clamp(1.2rem, 1rem + 1.2vw, 1.6rem); line-height: 1.7; overflow-wrap: anywhere; }
+.words-line mark { margin: 0 .08em; padding: 0 .08em; border-radius: 4px; background: color-mix(in srgb, var(--turmeric) 52%, transparent); color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.words-loop { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--turmeric-deep); stroke-width: 2.4; stroke-linecap: round; }
+/* the book and its page on one row, the voice under them, so the ways to answer stay on a small phone */
+.words-page figcaption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; margin-top: 2px; }
+.words-page cite { color: var(--ink-soft); font-size: var(--step--1); font-style: normal; font-weight: 640; line-height: 1.35; }
+.words-page figcaption .kit-button { margin-right: -.9rem; font-size: 1rem; }
+.words-page figcaption .kit-button + .kit-button { grid-column: 1 / -1; justify-self: start; margin-left: -.9rem; }
+
+.words-one .VoiceBox { margin-top: 6px; }
+.words-nomic { margin-top: 10px; font-size: var(--step--1); color: var(--indigo-300); }
+/* on a narrow screen the thread under the microphone is cut short of the tab on the left edge, however thick a voice makes it */
+@media (max-width: 800px) { .words-one .VoiceBox-wave { clip-path: inset(-40px -40px -40px 16px); } }
+
+/* a small phone: everything sits closer, so the ways to answer stay on the screen */
+@media (max-height: 720px) {
+  .words h1 { margin-top: 10px; }
+  .words-line { line-height: 1.55; }
+  .words-one .VoiceBox { margin-top: 0; }
+  .words-one .VoiceBox-stage { height: 112px; }
+  .words-one .VoiceBox-form { gap: 8px; }
+  .words-one .VoiceBox-send { padding-top: 4px; }
+  .words-nomic { margin-top: 0; }
+  /* something went wrong and there is more to say: what has nothing to say now gives up its room */
+  .words-one .VoiceBox:has(.VoiceBox-trouble) :is(.LiveWords, .VoiceBox-said) { display: none; }
+  .words-one .VoiceBox:has(.VoiceBox-trouble) .VoiceBox-stage { height: 104px; }
+  .words-one .VoiceBox-voice .VoiceBox-trouble { margin-top: 6px; }
+  .words-one .VoiceBox:has(.VoiceBox-trouble) .VoiceBox-form { gap: 6px; }
+  .words-one .VoiceBox:has(.VoiceBox-trouble) textarea { min-height: 72px; }
+  .words-one .VoiceBox:has(.VoiceBox-trouble) .VoiceBox-send { padding-top: 2px; gap: 6px; }
+}
+
+.words-both { display: grid; gap: 16px; margin-top: 14px; outline: none; }
+.words-both[data-two] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.words-both h2, .words-when { font-size: var(--step--1); font-weight: 600; color: var(--indigo-300); }
+.words-both p { margin-top: 4px; font-size: clamp(1.15rem, 1rem + .8vw, 1.5rem); font-weight: 560; line-height: 1.42; overflow-wrap: anywhere; }
+
+/* the way on stays at the foot of the screen, however much is above it */
+.words-foot { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: center; gap: 12px; margin-top: auto; padding-top: 22px; padding-bottom: 4px; background: linear-gradient(transparent, var(--indigo-900) 20px); }
+.words-decide .kit-button { flex: 1 1 0; min-height: 56px; }
+/* both weigh the same; the one they chose takes the gold */
+.words-decide .kit-button[aria-pressed='true'] { background: var(--turmeric); color: var(--indigo-900); }
+
+.words-end { display: grid; margin-top: 8px; margin-bottom: 0; padding: 0; list-style: none; }
+.words-end li { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; padding: 14px 0 12px; border-bottom: 1.5px dashed color-mix(in srgb, currentColor 22%, transparent); }
+.words-end li > svg { grid-row: 1 / span 3; margin-top: 2px; overflow: visible; }
+.words-end li > p { grid-column: 2; line-height: 1.5; overflow-wrap: anywhere; }
+.words-end li > .words-phrase { font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+.words-end li > .words-when { margin-top: 4px; }
+.words-next { margin-top: 10px; font-size: var(--step-1); color: var(--indigo-100); }

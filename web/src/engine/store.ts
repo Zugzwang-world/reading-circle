@@ -5,7 +5,8 @@ import type { AnswerRecord, LangCode, Notice, SectionProgress, Stage, Thought } 
 
 export type OwnBook = { id: string; title: string; author: string; chapter: string; said: { chapter: string; text: string; at: number }[]; at: number }
 // A word or an expression they asked about and kept, with what it meant in that line. Not something they said, so not a thought.
-export type KeptWord = { id: string; bookId: string; sectionId: string; lineId: string; phrase: string; means: string; lang: LangCode; at: number }
+// step and day say when it comes back (words-due.ts). A word not yet asked about has neither.
+export type KeptWord = { id: string; bookId: string; sectionId: string; lineId: string; phrase: string; means: string; lang: LangCode; at: number; step?: number; day?: number }
 export type ReaderState = {
   v: 1
   startedAt: number
@@ -95,6 +96,9 @@ export function keepWord(word: Omit<KeptWord, 'id' | 'at'>) {
   })
 }
 export const removeWord = (wordId: string) => setReader((s) => ({ ...s, words: s.words.filter((w) => w.id !== wordId) }))
+// Of an answer about a kept word, only this is remembered.
+export const scheduleWord = (wordId: string, next: Required<Pick<KeptWord, 'step' | 'day'>>) =>
+  setReader((s) => ({ ...s, words: s.words.map((w) => (w.id === wordId ? { ...w, ...next } : w)) }))
 export const restoreWord = (word: KeptWord) => setReader((s) => ({ ...s, words: [...s.words.filter((w) => !sameWord(w, word)), word] }))
 export const finishBook = (bookId: string) => setReader((s) => ({ ...s, finished: { ...s.finished, [bookId]: s.finished[bookId] ?? now() } }))
 export function addNotice(n: Omit<Notice, 'id' | 'at'>) {

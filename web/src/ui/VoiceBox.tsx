@@ -1,6 +1,6 @@
 // A place to say something, by voice or by typing. The reader always sees their words before they are sent.
 import { useEffect, useId, useRef, useState } from 'react'
-import type { FormEvent, KeyboardEvent } from 'react'
+import type { FormEvent, KeyboardEvent, ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { languageOf } from '../engine/languages'
 import { showTrace } from '../engine/trace'
@@ -23,6 +23,7 @@ export type VoiceBoxProps = {
   placeholder: string
   cta: string
   busy?: boolean
+  also?: ReactNode // one more way on, set beside the other ways
   onSubmit: (text: string, by: 'voice' | 'typing') => void
 }
 
@@ -39,7 +40,7 @@ function micTrouble(err: unknown): string {
   return say('The microphone did not start. You can type here.')
 }
 
-export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = false, onSubmit }: VoiceBoxProps) {
+export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = false, also, onSubmit }: VoiceBoxProps) {
   const support = voiceSupport()
   const forChildren = book?.kind === 'children' // a child's voice is never recorded
   const voice = support === 'yes' && !forChildren
@@ -231,6 +232,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
           <div className="VoiceBox-other">
             {unsent && <Button tone="main" onClick={() => void writeDown(unsent)}>{say('Try again')}</Button>}
             {phase !== 'writing' && <Button tone="ghost" onClick={typeInstead}><Icon name="pen" />{say('Type instead')}</Button>}
+            {also}
           </div>
         </div>
       ) : (
@@ -249,6 +251,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
           <div className="VoiceBox-send" ref={send} onMouseDown={(e) => e.preventDefault()}>
             <Button type="submit" tone="main" disabled={!ready}>{cta}</Button>
             {voice && <Button type="button" tone="ghost" disabled={busy} onClick={() => void begin()}><Icon name="mic" />{by === 'voice' ? say('Say it again') : say('Speak instead')}</Button>}
+            {also}
           </div>
           {!forChildren && support === 'insecure' && <p className="VoiceBox-note">{say('Voice needs a secure page, so this one takes typing only.')}</p>}
         </form>

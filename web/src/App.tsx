@@ -17,6 +17,7 @@ import './ui/words.css'
 const BookDoor = later(() => import('./screens/BookDoor'))
 const ReadingRoom = later(() => import('./screens/ReadingRoom'))
 const MyThread = lazy(() => import('./screens/MyThread'))
+const Words = lazy(() => import('./screens/Words'))
 const OwnBook = lazy(() => import('./screens/OwnBook'))
 const HandsFree = lazy(() => import('./screens/HandsFree'))
 const Arrive = lazy(() => import('./screens/together/Arrive'))
@@ -38,6 +39,7 @@ function Screen({ path }: { path: string[] }) {
     if (found) return <HandsFree key={`${id}/${found.section.id}`} {...found} />
   }
   if (name === 'thread') return <MyThread />
+  if (name === 'words') return <Words />
   if (name === 'own') return <OwnBook id={id || 'new'} />
   if (name === 'note') return <Arrive key={id} packed={id} /> // a note someone sent, carried whole in the address
   return <Shelf lost={path.length > 0} />
