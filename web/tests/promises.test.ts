@@ -65,6 +65,16 @@ test('scripture is never given a reply that says what a verse means', async () =
   assert.equal(body.say, null) // only a line of the book and a plain question are left
   assert.ok(getBook('gita')!.sections.some((s) => s.id === body.sectionId))
 })
+test('when Sarvam has nothing for us, the reader gets the question written ahead of time, and is told so', async () => {
+  sarvamAnswers({ status: { write: 402, judge: 402, translate: 402 } })
+  for (const lang of ['en-IN', 'hi-IN']) {
+    const { status, body } = await call('question', undefined, `?book=alice&section=s20&lang=${lang}`)
+    assert.equal(status, 200)
+    assert.equal(body.question, 'What does the Pigeon take Alice to be?')
+    assert.match(body.trace[0].did, /written ahead of time/)
+    assert.equal(body.trace[0].product, 'This app') // never put down to Sarvam
+  }
+})
 test('speech inside a quoted line gets marks of its own, always in pairs', () => {
   assert.equal(inQuotes('“You see,” said Holmes, “it is simple.”', 80), '‘You see,’ said Holmes, ‘it is simple.’')
   assert.equal(inQuotes('“You may call me the Count.'), 'You may call me the Count.')

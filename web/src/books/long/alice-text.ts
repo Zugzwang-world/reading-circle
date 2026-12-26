@@ -1,4 +1,4 @@
-// The words of Alice's Adventures in Wonderland, section by section, with the questions written for some of them.
+// The words of Alice's Adventures in Wonderland, section by section, with a question written for each.
 // Project Gutenberg eBook #11: https://www.gutenberg.org/ebooks/11
 import type { BookText } from './fill.js'
 
@@ -94,6 +94,7 @@ const text: BookText = {
     ],
   },
   s9: {
+    ask: { question: "What does the Mouse do to try to get everyone dry?", expected: "It tells them the driest thing it knows, a piece of history.", proofLineId: "c3.p4.l2" },
     text: [
       ["c3.p1", ["They were indeed a queer-looking party that assembled on the bank—the birds with draggled feathers, the animals with their fur clinging close to them, and all dripping wet, cross, and uncomfortable."]],
       ["c3.p2", ["The first question of course was, how to get dry again: they had a consultation about this, and after a few minutes it seemed quite natural to Alice to find herself talking familiarly with them, as if she had known them all her life.", "Indeed, she had quite a long argument with the Lory, who at last turned sulky, and would only say, “I am older than you, and must know better;” and this Alice would not allow without knowing how old it was, and, as the Lory positively refused to tell its age, there was no more to be said."]],
@@ -110,6 +111,7 @@ const text: BookText = {
     ],
   },
   s10: {
+    ask: { question: "Who does the Dodo say has won the race?", expected: "Everybody, so all must have prizes.", proofLineId: "c3.p20.l2" },
     text: [
       ["c3.p13", ["“As wet as ever,” said Alice in a melancholy tone: “it doesn’t seem to dry me at all.”"]],
       ["c3.p14", ["“In that case,” said the Dodo solemnly, rising to its feet, “I move that the meeting adjourn, for the immediate adoption of more energetic remedies—”"]],
@@ -125,6 +127,7 @@ const text: BookText = {
     ],
   },
   s11: {
+    ask: { question: "Why doesn’t Alice laugh while she is being given her prize?", expected: "Everyone looks so serious that she does not dare.", proofLineId: "c3.p29.l1" },
     text: [
       ["c3.p24", ["“But she must have a prize herself, you know,” said the Mouse."]],
       ["c3.p25", ["“Of course,” the Dodo replied very gravely.", "“What else have you got in your pocket?” he went on, turning to Alice."]],
@@ -142,6 +145,7 @@ const text: BookText = {
     ],
   },
   s12: {
+    ask: { question: "What does Alice say about Dinah that frightens the birds off?", expected: "That Dinah will happily eat a little bird.", proofLineId: "c3.p46.l4" },
     text: [
       ["c3.p37", ["“I had not!” cried the Mouse, sharply and very angrily."]],
       ["c3.p38", ["“A knot!” said Alice, always ready to make herself useful, and looking anxiously about her.", "“Oh, do let me help to undo it!”"]],
@@ -158,6 +162,7 @@ const text: BookText = {
     ],
   },
   s13: {
+    ask: { question: "Who does the Rabbit mistake Alice for?", expected: "His housemaid.", proofLineId: "c4.p3.l1" },
     text: [
       ["c4.p1", ["It was the White Rabbit, trotting slowly back again, and looking anxiously about as it went, as if it had lost something; and she heard it muttering to itself “The Duchess!", "The Duchess!", "Oh my dear paws!", "Oh my fur and whiskers!", "She’ll get me executed, as sure as ferrets are ferrets!", "Where can I have dropped them, I wonder?”", "Alice guessed in a moment that it was looking for the fan and the pair of white kid gloves, and she very good-naturedly began hunting about for them, but they were nowhere to be seen—everything seemed to have changed since her swim in the pool, and the great hall, with the glass table and the little door, had vanished completely."]],
       ["c4.p2", ["Very soon the Rabbit noticed Alice, as she went hunting about, and called out to her in an angry tone, “Why, Mary Ann, what are you doing out here?", "Run home this moment, and fetch me a pair of gloves and a fan!", "Quick, now!”", "And Alice was so much frightened that she ran off at once in the direction it pointed to, without trying to explain the mistake it had made."]],
@@ -167,6 +172,7 @@ const text: BookText = {
     ],
   },
   s14: {
+    ask: { question: "What goes wrong when Alice drinks from the bottle in the Rabbit’s house?", expected: "She grows so big she cannot get out.", proofLineId: "c4.p6.l2" },
     text: [
       ["c4.p6", ["It did so indeed, and much sooner than she had expected: before she had drunk half the bottle, she found her head pressing against the ceiling, and had to stoop to save her neck from being broken.", "She hastily put down the bottle, saying to herself “That’s quite enough—I hope I shan’t grow any more—As it is, I can’t get out at the door—I do wish I hadn’t drunk quite so much!”"]],
       ["c4.p7", ["Alas! it was too late to wish that!", "She went on growing, and growing, and very soon had to kneel down on the floor: in another minute there was not even room for this, and she tried the effect of lying down with one elbow against the door, and the other arm curled round her head.", "Still she went on growing, and, as a last resource, she put one arm out of the window, and one foot up the chimney, and said to herself “Now I can do no more, whatever happens.", "What will become of me?”"]],
@@ -179,6 +185,7 @@ const text: BookText = {
     ],
   },
   s15: {
+    ask: { question: "What does Alice do to stop the Rabbit coming in at the window?", expected: "She puts out her hand and snatches at him.", proofLineId: "c4.p15.l1" },
     text: [
       ["c4.p14", ["Presently the Rabbit came up to the door, and tried to open it; but, as the door opened inwards, and Alice’s elbow was pressed hard against it, that attempt proved a failure.", "Alice heard it say to itself “Then I’ll go round and get in at the window.”"]],
       ["c4.p15", ["“That you won’t!” thought Alice, and, after waiting till she fancied she heard the Rabbit just under the window, she suddenly spread out her hand, and made a snatch in the air.", "She did not get hold of anything, but she heard a little shriek and a fall, and a crash of broken glass, from which she concluded that it was just possible it had fallen into a cucumber-frame, or something of the sort."]],
@@ -195,6 +202,7 @@ const text: BookText = {
     ],
   },
   s16: {
+    ask: { question: "How does Alice get small enough to leave the Rabbit’s house?", expected: "She eats one of the little cakes.", proofLineId: "c4.p34.l1" },
     text: [
       ["c4.p26", ["She drew her foot as far down the chimney as she could, and waited till she heard a little animal (she couldn’t guess of what sort it was) scratching and scrambling about in the chimney close above her: then, saying to herself “This is Bill,” she gave one sharp kick, and waited to see what would happen next."]],
       ["c4.p27", ["The first thing she heard was a general chorus of “There goes Bill!” then the Rabbit’s voice along—“Catch him, you by the hedge!” then silence, and then another confusion of voices—“Hold up his head—Brandy now—Don’t choke him—How was it, old fellow?", "What happened to you?", "Tell us all about it!”"]],
@@ -209,6 +217,7 @@ const text: BookText = {
     ],
   },
   s17: {
+    ask: { question: "Why is Alice frightened of the puppy while she coaxes it?", expected: "It might be hungry and eat her up.", proofLineId: "c4.p37.l2" },
     text: [
       ["c4.p36", ["It sounded an excellent plan, no doubt, and very neatly and simply arranged; the only difficulty was, that she had not the smallest idea how to set about it; and while she was peering about anxiously among the trees, a little sharp bark just over her head made her look up in a great hurry."]],
       ["c4.p37", ["An enormous puppy was looking down at her with large round eyes, and feebly stretching out one paw, trying to touch her.", "“Poor little thing!” said Alice, in a coaxing tone, and she tried hard to whistle to it; but she was terribly frightened all the time at the thought that it might be hungry, in which case it would be very likely to eat her up in spite of all her coaxing."]],
@@ -220,6 +229,7 @@ const text: BookText = {
     ],
   },
   s18: {
+    ask: { question: "What does Alice reply when the Caterpillar asks who she is?", expected: "She hardly knows, having changed several times that day.", proofLineId: "c5.p3.l2" },
     text: [
       ["c5.p1", ["The Caterpillar and Alice looked at each other for some time in silence: at last the Caterpillar took the hookah out of its mouth, and addressed her in a languid, sleepy voice."]],
       ["c5.p2", ["“Who are you?” said the Caterpillar."]],
@@ -251,6 +261,7 @@ const text: BookText = {
     ],
   },
   s19: {
+    ask: { question: "What tip does the Caterpillar leave Alice with as it crawls away?", expected: "One side makes you taller, the other shorter.", proofLineId: "c5.p48.l3" },
     text: [
       ["c5.p28", ["“In my youth,” Father William replied to his son,", "“I feared it might injure the brain;", "But, now that I’m perfectly sure I have none,", "Why, I do it again and again.”"], true],
       ["c5.p29", ["“You are old,” said the youth, “as I mentioned before,", "And have grown most uncommonly fat;", "Yet you turned a back-somersault in at the door—", "Pray, what is the reason of that?”"], true],
@@ -276,6 +287,7 @@ const text: BookText = {
     ],
   },
   s20: {
+    ask: { question: "What does the Pigeon take Alice to be?", expected: "A serpent.", proofLineId: "c5.p57.l1" },
     text: [
       ["c5.p49", ["“One side of what?", "The other side of what?” thought Alice to herself."]],
       ["c5.p50", ["“Of the mushroom,” said the Caterpillar, just as if she had asked it aloud; and in another moment it was out of sight."]],
@@ -293,6 +305,7 @@ const text: BookText = {
     ],
   },
   s21: {
+    ask: { question: "What does Alice truthfully admit to the suspicious Pigeon?", expected: "That she has eaten eggs.", proofLineId: "c5.p70.l1" },
     text: [
       ["c5.p62", ["Alice was more and more puzzled, but she thought there was no use in saying anything more till the Pigeon had finished."]],
       ["c5.p63", ["“As if it wasn’t trouble enough hatching the eggs,” said the Pigeon; “but I must be on the look-out for serpents night and day!", "Why, I haven’t had a wink of sleep these three weeks!”"]],
@@ -311,6 +324,7 @@ const text: BookText = {
     ],
   },
   s22: {
+    ask: { question: "Why does the Frog-Footman say it is no use knocking?", expected: "He is outside too, and it is too noisy inside.", proofLineId: "c6.p6.l2" },
     text: [
       ["c6.p1", ["For a minute or two she stood looking at the house, and wondering what to do next, when suddenly a footman in livery came running out of the wood—(she considered him to be a footman because he was in livery: otherwise, judging by his face only, she would have called him a fish)—and rapped loudly at the door with his knuckles.", "It was opened by another footman in livery, with a round face, and large eyes like a frog; and both footmen, Alice noticed, had powdered hair that curled all over their heads.", "She felt very curious to know what it was all about, and crept a little way out of the wood to listen."]],
       ["c6.p2", ["The Fish-Footman began by producing from under his arm a great letter, nearly as large as himself, and this he handed over to the other, saying, in a solemn tone, “For the Duchess.", "An invitation from the Queen to play croquet.”", "The Frog-Footman repeated, in the same solemn tone, only changing the order of the words a little, “From the Queen.", "An invitation for the Duchess to play croquet.”"]],
@@ -325,6 +339,7 @@ const text: BookText = {
     ],
   },
   s23: {
+    ask: { question: "How does Alice finally get into the Duchess’s house?", expected: "She just opens the door and goes in.", proofLineId: "c6.p18.l2" },
     text: [
       ["c6.p11", ["“—or next day, maybe,” the Footman continued in the same tone, exactly as if nothing had happened."]],
       ["c6.p12", ["“How am I to get in?” asked Alice again, in a louder tone."]],
@@ -348,6 +363,7 @@ const text: BookText = {
     ],
   },
   s24: {
+    ask: { question: "Why does Alice carry the baby away with her?", expected: "She thinks they would kill it if she left it.", proofLineId: "c6.p45.l2" },
     text: [
       ["c6.p30", ["“Oh, please mind what you’re doing!” cried Alice, jumping up and down in an agony of terror.", "“Oh, there goes his precious nose!” as an unusually large saucepan flew close by it, and very nearly carried it off."]],
       ["c6.p31", ["“If everybody minded their own business,” the Duchess said in a hoarse growl, “the world would go round a deal faster than it does.”"]],
@@ -368,6 +384,7 @@ const text: BookText = {
     ],
   },
   s25: {
+    ask: { question: "What does the baby turn into while Alice is carrying it?", expected: "A pig.", proofLineId: "c6.p48.l2" },
     text: [
       ["c6.p46", ["The baby grunted again, and Alice looked very anxiously into its face to see what was the matter with it.", "There could be no doubt that it had a very turn-up nose, much more like a snout than a real nose; also its eyes were getting extremely small for a baby: altogether Alice did not like the look of the thing at all.", "“But perhaps it was only sobbing,” she thought, and looked into its eyes again, to see if there were any tears."]],
       ["c6.p47", ["No, there were no tears.", "“If you’re going to turn into a pig, my dear,” said Alice, seriously, “I’ll have nothing more to do with you.", "Mind now!”", "The poor little thing sobbed again (or grunted, it was impossible to say which), and they went on for some while in silence."]],
@@ -385,6 +402,7 @@ const text: BookText = {
     ],
   },
   s26: {
+    ask: { question: "Why does the Cheshire Cat say Alice must be mad?", expected: "Otherwise she would not have come here.", proofLineId: "c6.p62.l1" },
     text: [
       ["c6.p59", ["“But I don’t want to go among mad people,” Alice remarked."]],
       ["c6.p60", ["“Oh, you can’t help that,” said the Cat: “we’re all mad here.", "I’m mad.", "You’re mad.”"]],
@@ -411,6 +429,7 @@ const text: BookText = {
     ],
   },
   s27: {
+    ask: { question: "What does Alice do when she is told there’s no room at the table?", expected: "She says there is plenty and sits down anyway.", proofLineId: "c7.p2.l3" },
     text: [
       ["c7.p1", ["There was a table set out under a tree in front of the house, and the March Hare and the Hatter were having tea at it: a Dormouse was sitting between them, fast asleep, and the other two were using it as a cushion, resting their elbows on it, and talking over its head.", "“Very uncomfortable for the Dormouse,” thought Alice; “only, as it’s asleep, I suppose it doesn’t mind.”"]],
       ["c7.p2", ["The table was a large one, but the three were all crowded together at one corner of it: “No room!", "No room!” they cried out when they saw Alice coming.", "“There’s plenty of room!” said Alice indignantly, and she sat down in a large arm-chair at one end of the table."]],
@@ -434,6 +453,7 @@ const text: BookText = {
     ],
   },
   s28: {
+    ask: { question: "What does the Hatter say when Alice asks for the riddle’s answer?", expected: "That he has no idea.", proofLineId: "c7.p36.l1" },
     text: [
       ["c7.p20", ["“It is the same thing with you,” said the Hatter, and here the conversation dropped, and the party sat silent for a minute, while Alice thought over all she could remember about ravens and writing-desks, which wasn’t much."]],
       ["c7.p21", ["The Hatter was the first to break the silence.", "“What day of the month is it?” he said, turning to Alice: he had taken his watch out of his pocket, and was looking at it uneasily, shaking it every now and then, and holding it to his ear."]],
@@ -458,6 +478,7 @@ const text: BookText = {
     ],
   },
   s29: {
+    ask: { question: "Why are so many tea-things put out on the table?", expected: "It is always tea-time, with no time to wash up.", proofLineId: "c7.p59.l1" },
     text: [
       ["c7.p40", ["“I don’t know what you mean,” said Alice."]],
       ["c7.p41", ["“Of course you don’t!” the Hatter said, tossing his head contemptuously.", "“I dare say you never even spoke to Time!”"]],
@@ -485,6 +506,7 @@ const text: BookText = {
     ],
   },
   s30: {
+    ask: { question: "What does Alice promise so the sulking Dormouse will carry on?", expected: "That she will not interrupt again.", proofLineId: "c7.p84.l1" },
     text: [
       ["c7.p63", ["“Suppose we change the subject,” the March Hare interrupted, yawning.", "“I’m getting tired of this.", "I vote the young lady tells us a story.”"]],
       ["c7.p64", ["“I’m afraid I don’t know one,” said Alice, rather alarmed at the proposal."]],
@@ -512,6 +534,7 @@ const text: BookText = {
     ],
   },
   s31: {
+    ask: { question: "Where does Alice at last manage to get after leaving the tea party?", expected: "Into the beautiful garden.", proofLineId: "c7.p105.l3" },
     text: [
       ["c7.p86", ["“What did they draw?” said Alice, quite forgetting her promise."]],
       ["c7.p87", ["“Treacle,” said the Dormouse, without considering at all this time."]],
@@ -536,6 +559,7 @@ const text: BookText = {
     ],
   },
   s32: {
+    ask: { question: "Why are the gardeners painting the white roses red?", expected: "They planted white by mistake and fear the Queen will behead them.", proofLineId: "c8.p10.l2" },
     text: [
       ["c8.p1", ["A large rose-tree stood near the entrance of the garden: the roses growing on it were white, but there were three gardeners at it, busily painting them red.", "Alice thought this a very curious thing, and she went nearer to watch them, and just as she came up to them she heard one of them say, “Look out now, Five!", "Don’t go splashing paint over me like that!”"]],
       ["c8.p2", ["“I couldn’t help it,” said Five, in a sulky tone; “Seven jogged my elbow.”"]],
@@ -551,6 +575,7 @@ const text: BookText = {
     ],
   },
   s33: {
+    ask: { question: "What does Alice say when the Queen screams for her head?", expected: "“Nonsense!”, very loudly, and the Queen goes quiet.", proofLineId: "c8.p19.l1" },
     text: [
       ["c8.p12", ["Alice was rather doubtful whether she ought not to lie down on her face like the three gardeners, but she could not remember ever having heard of such a rule at processions; “and besides, what would be the use of a procession,” thought she, “if people had all to lie down upon their faces, so that they couldn’t see it?”", "So she stood still where she was, and waited."]],
       ["c8.p13", ["When the procession came opposite to Alice, they all stopped and looked at her, and the Queen said severely “Who is this?” She said it to the Knave of Hearts, who only bowed and smiled in reply."]],
@@ -571,6 +596,7 @@ const text: BookText = {
     ],
   },
   s34: {
+    ask: { question: "What did the Duchess do to get herself sentenced to death?", expected: "She boxed the Queen’s ears.", proofLineId: "c8.p40.l1" },
     text: [
       ["c8.p28", ["“Are their heads off?” shouted the Queen."]],
       ["c8.p29", ["“Their heads are gone, if it please your Majesty!” the soldiers shouted in reply."]],
@@ -590,6 +616,7 @@ const text: BookText = {
     ],
   },
   s35: {
+    ask: { question: "What does Alice quickly say when she finds the Queen listening?", expected: "That the Queen is likely to win.", proofLineId: "c8.p50.l1" },
     text: [
       ["c8.p43", ["The players all played at once without waiting for turns, quarrelling all the while, and fighting for the hedgehogs; and in a very short time the Queen was in a furious passion, and went stamping about, and shouting “Off with his head!” or “Off with her head!” about once in a minute."]],
       ["c8.p44", ["Alice began to feel very uneasy: to be sure, she had not as yet had any dispute with the Queen, but she knew that it might happen any minute, “and then,” thought she, “what would become of me?", "They’re dreadfully fond of beheading people here; the great wonder is, that there’s any one left alive!”"]],
@@ -605,6 +632,7 @@ const text: BookText = {
     ],
   },
   s36: {
+    ask: { question: "Why does the executioner say he can’t cut off the Cat’s head?", expected: "There is no body to cut it off from.", proofLineId: "c8.p66.l1" },
     text: [
       ["c8.p54", ["“I don’t like the look of it at all,” said the King: “however, it may kiss my hand if it likes.”"]],
       ["c8.p55", ["“I’d rather not,” the Cat remarked."]],
@@ -627,6 +655,7 @@ const text: BookText = {
     ],
   },
   s37: {
+    ask: { question: "What does the cheerful Duchess say everything has?", expected: "A moral, if only you can find it.", proofLineId: "c9.p6.l2" },
     text: [
       ["c9.p1", ["“You can’t think how glad I am to see you again, you dear old thing!” said the Duchess, as she tucked her arm affectionately into Alice’s, and they walked off together."]],
       ["c9.p2", ["Alice was very glad to find her in such a pleasant temper, and thought to herself that perhaps it was only the pepper that had made her so savage when they met in the kitchen."]],
@@ -644,6 +673,7 @@ const text: BookText = {
     ],
   },
   s38: {
+    ask: { question: "What choice does the furious Queen give the Duchess?", expected: "Either she goes or her head comes off.", proofLineId: "c9.p32.l1" },
     text: [
       ["c9.p14", ["“He might bite,” Alice cautiously replied, not feeling at all anxious to have the experiment tried."]],
       ["c9.p15", ["“Very true,” said the Duchess: “flamingoes and mustard both bite.", "And the moral of that is—‘Birds of a feather flock together.’”"]],
@@ -667,6 +697,7 @@ const text: BookText = {
     ],
   },
   s39: {
+    ask: { question: "What does Alice hear the King quietly tell everyone as she leaves?", expected: "That they are all pardoned.", proofLineId: "c9.p42.l1" },
     text: [
       ["c9.p33", ["The Duchess took her choice, and was gone in a moment."]],
       ["c9.p34", ["“Let’s go on with the game,” the Queen said to Alice; and Alice was too much frightened to say a word, but slowly followed her back to the croquet-ground."]],
@@ -684,6 +715,7 @@ const text: BookText = {
     ],
   },
   s40: {
+    ask: { question: "What does the Gryphon say about the Queen’s executions?", expected: "They never really execute anybody.", proofLineId: "c9.p46.l2" },
     text: [
       ["c9.p46", ["“Why, she,” said the Gryphon.", "“It’s all her fancy, that: they never executes nobody, you know.", "Come on!”"]],
       ["c9.p47", ["“Everybody says ‘come on!’ here,” thought Alice, as she went slowly after it: “I never was so ordered about in all my life, never!”"]],
@@ -701,6 +733,7 @@ const text: BookText = {
     ],
   },
   s41: {
+    ask: { question: "Why does the Gryphon say lessons are called lessons?", expected: "Because they lessen from day to day.", proofLineId: "c9.p88.l1" },
     text: [
       ["c9.p59", ["“Yes, we went to school in the sea, though you mayn’t believe it—”"]],
       ["c9.p60", ["“I never said I didn’t!” interrupted Alice."]],
@@ -739,6 +772,7 @@ const text: BookText = {
     ],
   },
   s42: {
+    ask: { question: "Who are the partners in the dance the Gryphon and Mock Turtle describe?", expected: "Lobsters.", proofLineId: "c10.p8.l1" },
     text: [
       ["c10.p1", ["The Mock Turtle sighed deeply, and drew the back of one flapper across his eyes.", "He looked at Alice, and tried to speak, but for a minute or two sobs choked his voice.", "“Same as if he had a bone in his throat,” said the Gryphon: and it set to work shaking him and punching him in the back.", "At last the Mock Turtle recovered his voice, and, with tears running down his cheeks, he went on again:—"]],
       ["c10.p2", ["“You may not have lived much under the sea—” (“I haven’t,” said Alice)—“and perhaps you were never even introduced to a lobster—” (Alice began to say “I once tasted—” but checked herself hastily, and said “No, never”) “—so you can have no idea what a delightful thing a Lobster Quadrille is!”"]],
@@ -767,6 +801,7 @@ const text: BookText = {
     ],
   },
   s43: {
+    ask: { question: "What job does the Gryphon say a whiting does under the sea?", expected: "It does the boots and shoes.", proofLineId: "c10.p41.l1" },
     text: [
       ["c10.p25", ["“You can really have no notion how delightful it will be", "When they take us up and throw us, with the lobsters, out to sea!”", "But the snail replied “Too far, too far!” and gave a look askance—", "Said he thanked the whiting kindly, but he would not join the dance.", "Would not, could not, would not, could not, would not join the dance.", "Would not, could not, would not, could not, could not join the dance."], true],
       ["c10.p26", ["“What matters it how far we go?” his scaly friend replied.", "“There is another shore, you know, upon the other side.", "The further off from England the nearer is to France—", "Then turn not pale, beloved snail, but come and join the dance.", "Will you, won’t you, will you, won’t you, will you join the dance?", "Will you, won’t you, will you, won’t you, won’t you join the dance?”"], true],
@@ -788,6 +823,7 @@ const text: BookText = {
     ],
   },
   s44: {
+    ask: { question: "Why do the words come out so queer when Alice stands to recite?", expected: "Her head is full of the Lobster Quadrille.", proofLineId: "c10.p57.l2" },
     text: [
       ["c10.p42", ["“And what are they made of?” Alice asked in a tone of great curiosity."]],
       ["c10.p43", ["“Soles and eels, of course,” the Gryphon replied rather impatiently: “any shrimp could have told you that.”"]],
@@ -809,6 +845,7 @@ const text: BookText = {
     ],
   },
   s45: {
+    ask: { question: "What interrupts the Mock Turtle’s song about soup?", expected: "A cry that the trial is beginning.", proofLineId: "c10.p78.l1" },
     text: [
       ["c10.p59", ["[later editions continued as follows When the sands are all dry, he is gay as a lark, And will talk in contemptuous tones of the Shark, But, when the tide rises and sharks are around, His voice has a timid and tremulous sound.]"]],
       ["c10.p60", ["“That’s different from what I used to say when I was a child,” said the Gryphon."]],
@@ -836,6 +873,7 @@ const text: BookText = {
     ],
   },
   s46: {
+    ask: { question: "Why are the jurors busy writing before the trial has even started?", expected: "They are putting down their names in case they forget them.", proofLineId: "c11.p6.l1" },
     text: [
       ["c11.p1", ["The King and Queen of Hearts were seated on their throne when they arrived, with a great crowd assembled about them—all sorts of little birds and beasts, as well as the whole pack of cards: the Knave was standing before them, in chains, with a soldier on each side to guard him; and near the King was the White Rabbit, with a trumpet in one hand, and a scroll of parchment in the other.", "In the very middle of the court was a table, with a large dish of tarts upon it: they looked so good, that it made Alice quite hungry to look at them—“I wish they’d get the trial done,” she thought, “and hand round the refreshments!”", "But there seemed to be no chance of this, so she began looking at everything about her, to pass away the time."]],
       ["c11.p2", ["Alice had never been in a court of justice before, but she had read about them in books, and she was quite pleased to find that she knew the name of nearly everything there.", "“That’s the judge,” she said to herself, “because of his great wig.”"]],
@@ -848,6 +886,7 @@ const text: BookText = {
     ],
   },
   s47: {
+    ask: { question: "What is the Knave of Hearts accused of doing?", expected: "Stealing the tarts.", proofLineId: "c11.p12.l3" },
     text: [
       ["c11.p9", ["One of the jurors had a pencil that squeaked.", "This of course, Alice could not stand, and she went round the court and got behind him, and very soon found an opportunity of taking it away.", "She did it so quickly that the poor little juror (it was Bill, the Lizard) could not make out at all what had become of it; so, after hunting all about for it, he was obliged to write with one finger for the rest of the day; and this was of very little use, as it left no mark on the slate."]],
       ["c11.p10", ["“Herald, read the accusation!” said the King."]],
@@ -872,6 +911,7 @@ const text: BookText = {
     ],
   },
   s48: {
+    ask: { question: "What does the Queen send for that sets the Hatter trembling?", expected: "The list of singers at the last concert.", proofLineId: "c11.p35.l1" },
     text: [
       ["c11.p29", ["Just at this moment Alice felt a very curious sensation, which puzzled her a good deal until she made out what it was: she was beginning to grow larger again, and she thought at first she would get up and leave the court; but on second thoughts she decided to remain where she was as long as there was room for her."]],
       ["c11.p30", ["“I wish you wouldn’t squeeze so,” said the Dormouse, who was sitting next to her.", "“I can hardly breathe.”"]],
@@ -900,6 +940,7 @@ const text: BookText = {
     ],
   },
   s49: {
+    ask: { question: "Whose name does the White Rabbit call out as the next witness?", expected: "Alice’s.", proofLineId: "c11.p74.l2" },
     text: [
       ["c11.p53", ["Here one of the guinea-pigs cheered, and was immediately suppressed by the officers of the court.", "(As that is rather a hard word, I will just explain to you how it was done.", "They had a large canvas bag, which tied up at the mouth with strings: into this they slipped the guinea-pig, head first, and then sat upon it.)"]],
       ["c11.p54", ["“I’m glad I’ve seen that done,” thought Alice.", "“I’ve so often read in the newspapers, at the end of trials, “There was some attempts at applause, which was immediately suppressed by the officers of the court,” and I never understood what it meant till now.”"]],
@@ -926,6 +967,7 @@ const text: BookText = {
     ],
   },
   s50: {
+    ask: { question: "What rule does the King suddenly read out from his note-book?", expected: "Anyone more than a mile high must leave the court.", proofLineId: "c12.p14.l2" },
     text: [
       ["c12.p1", ["“Here!” cried Alice, quite forgetting in the flurry of the moment how large she had grown in the last few minutes, and she jumped up in such a hurry that she tipped over the jury-box with the edge of her skirt, upsetting all the jurymen on to the heads of the crowd below, and there they lay sprawling about, reminding her very much of a globe of goldfish she had accidentally upset the week before."]],
       ["c12.p2", ["“Oh, I beg your pardon!” she exclaimed in a tone of great dismay, and began picking them up again as quickly as she could, for the accident of the goldfish kept running in her head, and she had a vague sort of idea that they must be collected at once and put back into the jury-box, or they would die."]],
@@ -944,6 +986,7 @@ const text: BookText = {
     ],
   },
   s51: {
+    ask: { question: "Why does the King say not signing the paper makes things worse?", expected: "An honest man would sign, so the Knave must have meant mischief.", proofLineId: "c12.p33.l2" },
     text: [
       ["c12.p15", ["Everybody looked at Alice."]],
       ["c12.p16", ["“I’m not a mile high,” said Alice."]],
@@ -978,6 +1021,7 @@ const text: BookText = {
     ],
   },
   s52: {
+    ask: { question: "What does the Queen want to happen before the jury’s verdict?", expected: "The sentence.", proofLineId: "c12.p58.l2" },
     text: [
       ["c12.p45", ["My notion was that you had been", "(Before she had this fit)", "An obstacle that came between", "Him, and ourselves, and it."], true],
       ["c12.p46", ["Don’t let him know she liked them best,", "For this must ever be", "A secret, kept from all the rest,", "Between yourself and me.”"], true],
@@ -1000,6 +1044,7 @@ const text: BookText = {
     ],
   },
   s53: {
+    ask: { question: "Where does Alice find herself after trying to beat off the flying cards?", expected: "Lying on the bank with her head in her sister’s lap.", proofLineId: "c12.p64.l1" },
     text: [
       ["c12.p63", ["“Who cares for you?” said Alice, (she had grown to her full size by this time.)", "“You’re nothing but a pack of cards!”"]],
       ["c12.p64", ["At this the whole pack rose up into the air, and came flying down upon her: she gave a little scream, half of fright and half of anger, and tried to beat them off, and found herself lying on the bank, with her head in the lap of her sister, who was gently brushing away some dead leaves that had fluttered down from the trees upon her face."]],

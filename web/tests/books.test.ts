@@ -15,11 +15,10 @@ test('every section has lines, and no line id is used twice in it', () => {
   }
 })
 
-// Scripture is never given one. The three whole novels have them for their first eight sections only.
-const WHOLE_NOVELS = ['alice', 'time-machine', 'pride-and-prejudice']
+// Scripture is never given one. Pride and Prejudice has them for its first eight sections only.
 test('a question written ahead of time has an answer, and a line of that section to prove it', () => {
   for (const { book, section, where, lines } of sections) {
-    if (book.kind === 'scripture' || (WHOLE_NOVELS.includes(book.id) && section.number > 8)) continue
+    if (book.kind === 'scripture' || (book.id === 'pride-and-prejudice' && section.number > 8)) continue
     assert.ok(section.ask?.question.trim() && section.ask.expected.trim(), where)
     assert.ok(lines.some((l) => l.id === section.ask!.proofLineId), where)
   }
