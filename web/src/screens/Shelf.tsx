@@ -13,6 +13,8 @@ import type { StrandHandle } from './shelf/Strand'
 import PickUp from './shelf/PickUp'
 import Asleep, { useAsleep } from './shelf/Asleep'
 import PickUpOwn from './shelf/PickUpOwn'
+import Land, { type LandHandle } from '../land/Land'
+import { howFar } from '../land/how-far'
 import { lift } from './shelf/handoff'
 import { inShelfOrder, kindOf, kinds } from './shelf/kinds'
 import { growPage } from './shelf/room'
@@ -50,6 +52,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
   const asleep = useAsleep()
   useEffect(() => { lastFocus = book.id }, [book.id])
   const strand = useRef<StrandHandle>(null)
+  const land = useRef<LandHandle>(null)
 
   function open(index: number) {
     const cover = strand.current?.coverOf(index)
@@ -70,7 +73,8 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
 
   return (
     <main className="shelf" data-opening={opening || undefined}>
-      <Strand ref={strand} books={books} focus={focus} opening={opening} finished={finished} knots={knots} onFocus={setFocus} onOpen={open} />
+      <Land ref={land} kind={book.kind} done={finished[book.id] ? 1 : howFar(book, progress[book.id])} className="shelf-land" />
+      <Strand ref={strand} books={books} focus={focus} opening={opening} finished={finished} knots={knots} onFocus={setFocus} onOpen={open} onTravel={(at) => land.current?.travelTo(at * 0.8)} />
 
       <header className="shelf-top">
         <span className="shelf-name">Reading Circle</span>

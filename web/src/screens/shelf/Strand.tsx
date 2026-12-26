@@ -22,6 +22,7 @@ type Props = {
   knots: (book: Book) => number | undefined // sections said something about, or undefined when never opened
   onFocus: (index: number) => void
   onOpen: (index: number) => void
+  onTravel?: (at: number) => void // where the line is, on every frame it moves
   ref: Ref<StrandHandle>
 }
 
@@ -30,7 +31,7 @@ const wrap = (i: number, n: number) => ((i % n) + n) % n
 const weightAt = (at: number) => { const off = 2 * Math.abs(at - Math.round(at)); return 1 - off * off }
 const LOOPS_FROM = 7 // with fewer books than this the line has two ends; with more it closes into a circle
 
-export default function Strand({ books, focus, opening, finished, knots, onFocus, onOpen, ref }: Props) {
+export default function Strand({ books, focus, opening, finished, knots, onFocus, onOpen, onTravel, ref }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const items = useRef<(HTMLLIElement | null)[]>([])
   const turners = useRef<(HTMLElement | null | undefined)[]>([]) // the part of each book that turns, and the shade over its cover
@@ -42,8 +43,8 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
 
   // Everything that changes on every frame lives here, outside React.
   const m = useRef({ at: focus, speed: 0, target: focus, pull: 95, swing: 0, swingSpeed: 0, weight: 1, weightSpeed: 0, holding: false, frame: 0, last: 0, openedAt: 0, focus, told: focus, room: null as Room | null })
-  const calls = useRef({ onFocus, onOpen })
-  calls.current = { onFocus, onOpen }
+  const calls = useRef({ onFocus, onOpen, onTravel })
+  calls.current = { onFocus, onOpen, onTravel }
 
   const offsetOf = (i: number) => {
     const raw = i - m.current.at
@@ -67,6 +68,7 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
     const s = m.current
     const room = s.room
     if (!room) return
+    calls.current.onTravel?.(s.at)
     const seconds = s.openedAt ? (time - s.openedAt) / 1000 : Infinity
     // The room takes the dye of the book coming to the front. On a long glide it goes straight to the last one.
     const a = Math.floor(s.at), near = (i: number) => books[loops ? wrap(i, n) : Math.max(0, Math.min(n - 1, i))].kind
@@ -95,7 +97,7 @@ export default function Strand({ books, focus, opening, finished, knots, onFocus
       const turning = turners.current[i], dim = dims.current[i]
       if (turning) turning.style.transform = `perspective(1150px) rotateY(${h.turn.toFixed(2)}deg)`
       if (dim) dim.style.opacity = (Math.min(away, 1.6) * 0.3).toFixed(3)
-      if (!offPage && shown > 0.5) points.push({ x: h.x, y: down > 0.92 ? y : h.y - 24 })
+      if (!offPage && shown > 0.5 && h.x > room.column - 20) points.push({ x: h.x, y: down > 0.92 ? y : h.y - 24 })
     })
     points.sort((a, b) => a.x - b.x)
     const path = line.current

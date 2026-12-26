@@ -31,3 +31,5 @@
 .hangbook-mark { left: 74%; top: 99%; width: 3px; height: 24px; background: var(--turmeric); border-radius: 0 0 3px 3px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; }
 .hangbook-mark i { width: 10px; height: 9px; flex: none; border-radius: 50%; background: var(--turmeric); box-shadow: inset -1.5px -1.5px 0 var(--turmeric-deep); }
 @media (min-width: 900px) { .hangbook-mark { height: 11%; } }
+/* on a phone the knots lie on the cover, and only the last one hangs out below it, clear of the words */
+@media (max-width: 899px) { .hangbook-body > .hangbook-mark { top: auto; bottom: -20px; height: auto; min-height: 24px; transform: translateZ(calc(var(--thick) / 2 + 1px)); } }

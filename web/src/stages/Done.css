@@ -22,6 +22,21 @@
 
 .nextUp { position: relative; display: grid; gap: 14px; padding-left: 42px; }
 .nextUp-loose { position: absolute; left: 0; top: 4px; overflow: visible; }
+/* the window onto the next stop, and the station board in it. The board stands on two posts */
+.arriving { position: relative; display: grid; align-items: end; justify-items: start; min-height: 158px; margin: 0 -22px 0 -64px; overflow: hidden; }
+.arriving-land { position: absolute; inset: 0; }
+.arriving-land::after { inset: 7px -4px; }
+.arriving-board { position: relative; z-index: 1; max-width: calc(100% - 86px); margin: 26px 22px 30px 64px; padding: 9px 18px 10px; background: var(--turmeric); color: #17130a; border: 2.5px solid #17130a; box-shadow: 0 0 0 4px var(--turmeric), 0 10px 18px rgb(8 10 32 / .4); }
+.arriving-board::before, .arriving-board::after { content: ''; position: absolute; z-index: -1; top: calc(100% + 6px); width: 9px; height: 40px; background: #2a2418; }
+.arriving-board::before { left: 14%; } .arriving-board::after { right: 14%; }
+.arriving-board small { display: block; font-size: var(--step--1); font-weight: 560; line-height: 1.3; }
+.arriving-board span { display: block; font-size: var(--step-2); font-weight: 760; font-stretch: 84%; line-height: 1.08; text-wrap: balance; overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .arriving { min-height: 200px; margin: 0; border-radius: 26px; }
+  .arriving-land { border-radius: 26px; }
+  .arriving-land::after { inset: 7px; }
+  .arriving-board { margin: 40px 36px 40px; max-width: calc(100% - 72px); }
+}
 .nextUp-title { font-size: var(--step-3); font-weight: 740; font-stretch: 86%; line-height: 1.04; }
 .nextUp-why { font-size: var(--step-1); line-height: 1.42; color: var(--indigo-100); text-wrap: pretty; }
 .nextUp-why span { font-family: var(--read); }
@@ -43,6 +58,10 @@
 .finished-title { padding: 0 34px 0 42px; font-size: var(--step-4); font-weight: 780; font-stretch: 82%; line-height: .96; letter-spacing: -.018em; }
 .finished-title span { display: block; }
 .finished-loom { position: relative; z-index: 1; }
+/* the last page is the morning: the cloth is hung out in it */
+.finished .ownShow { padding-top: 34px; }
+.finished .finished-land { position: absolute; inset: 0 0 auto; height: calc(max(500px, 66dvh) + 34px + 16px + 14px); }
+.finished-land::after { inset: 7px -4px; }
 .finished-mine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; max-width: 1120px; margin: 0 auto; padding: 22px 22px 56px 64px; }
 .finished-drawings { max-width: 1120px; margin: 0 auto; padding: 0 22px 56px 64px; }
 .finished-mine p { flex: 1 1 240px; font-size: var(--step-1); text-wrap: pretty; }
@@ -53,6 +72,7 @@
   .finished { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); grid-template-rows: auto 1fr; column-gap: 56px; max-width: 1200px; margin: 0 auto; }
   .finished > * { grid-column: 1 / -1; min-width: 0; }
   .finished-head { grid-column: 1; grid-row: 1; margin: 0; padding: 24px 0 40px 40px; }
+  .finished .finished-land { height: calc(max(480px, 72dvh) + 34px + 16px + 14px); border-radius: 26px; } .finished-land::after { inset: 7px; }
   .finished-loom { grid-column: 2; grid-row: 1 / span 2; padding-right: 24px; }
   .finished-title { padding-right: 0; }
   .finished-drawings { grid-column: 1 / -1; width: 100%; padding: 0 40px 56px 82px; }

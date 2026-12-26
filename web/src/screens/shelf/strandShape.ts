@@ -23,7 +23,7 @@ export function hangAt(offset: number, room: Room): Hang {
   // On desktop, books already passed close up like spines on a shelf, and books to come fan out.
   const [first, rest] = !room.wide ? [0.8, 0.44] : side < 0 ? [0.8, 0.34] : [0.9, 0.52]
   const x = focusX(room) + side * room.book * (near * first + beyond * rest)
-  const clear = room.wide ? between((x - room.book * 0.3 - room.column) / 90, 0, 1) : 1
+  const clear = room.wide ? between((x + room.book * 0.5 - room.column) / 40, 0, 1) : 1 // gone once it is behind the edge of the window
   return {
     x,
     y: strandY(room) + 30 * (1 - near * near) - beyond * 7,

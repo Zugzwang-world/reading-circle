@@ -1,7 +1,12 @@
 // The way on: the next section with its own first line as the reason, and an honest place to stop.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { drawnIn, say, sayWith } from '../../engine/words'
 import type { Book, Section } from '../../engine/types'
+import { placeInChapter } from '../../books/long/chapters'
+import Land from '../../land/Land'
+import { howFar } from '../../land/how-far'
+import { useReader } from '../../engine/store'
 import { inQuotes } from '../../engine/notices'
 import { go, routes } from '../../engine/router'
 import { Knot, ThreadPath } from '../../thread'
@@ -30,8 +35,7 @@ export default function NextUp({ book, next }: { book: Book; next: Section }) {
   }
   return (
     <section className="nextUp">
-      <Loose />
-      <h2 className="nextUp-title">{say('Next, {title}', about)}</h2>
+      <Arriving book={book} next={next} title={say('Next, {title}', about)} />
       {first && <p className="nextUp-why">{sayWith('It opens: {line}', { line: <span lang={drawnIn(first, book.language)}>“{inQuotes(say(first), 120)}”</span> })}</p>}
       <div className="nextUp-actions">
         <Button tone="main" onClick={() => { play('page'); go(routes.read(book.id, next.id)) }}>{say('Read {title}', about)}</Button>
@@ -39,6 +43,27 @@ export default function NextUp({ book, next }: { book: Book; next: Section }) {
       </div>
       <p className="nextUp-stop">{say('The next section takes about {minutes}. If that is more than you have now, the end of a section is a good place to stop.', about)}</p>
     </section>
+  )
+}
+
+// The train comes into the next stop. Outside it is a little lighter than it was, by one section of this book,
+// and the name of the stop stands on a yellow board, as at every railway station in India.
+const COMING_IN = 2.4 // seconds
+function Arriving({ book, next, title }: { book: Book; next: Section; title: string }) {
+  const still = useReducedMotion()
+  const progress = useReader((s) => s.progress[book.id])
+  const now = howFar(book, progress), one = 1 / book.sections.length
+  const [there, setThere] = useState(!!still)
+  useEffect(() => setThere(true), [])
+  const stop = book.sections.indexOf(next), at = placeInChapter(book, next)
+  return (
+    <div className="arriving">
+      <Land className="arriving-land" kind={book.kind} done={there ? now : Math.max(0, now - one)} travel={(there ? stop : stop - 1) * 1.6} seconds={COMING_IN} horizon={0.6} />
+      <motion.h2 className="arriving-board" initial={still ? false : { x: '105%' }} animate={{ x: 0 }} transition={{ duration: COMING_IN, ease: [0.4, 0, 0.1, 1] }}>
+        <small>{at ? say('Chapter {c}, part {p} of {all}', { c: at.chapter.number, p: at.part, all: at.chapter.sections.length }) : say('Section {n} of {all}', { n: stop + 1, all: book.sections.length })}</small>
+        <span>{title}</span>
+      </motion.h2>
+    </div>
   )
 }
 

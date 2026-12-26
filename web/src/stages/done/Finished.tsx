@@ -7,6 +7,7 @@ import { getReader, useReader } from '../../engine/store'
 import { knotsOf } from '../../screens/mythread/knots'
 import { ClothShow, eveningsOf } from '../../thread/own'
 import { Button, Icon } from '../../ui/parts'
+import Land from '../../land/Land'
 import NextBooks from './NextBooks'
 import SaidThread from './SaidThread'
 import BookTalk from './BookTalk'
@@ -49,7 +50,8 @@ export default function Finished({ book, section, said, woven, open }: { book: B
         <SaidThread said={first} />
       </header>
       <div className="finished-loom">
-        <ClothShow book={book} reader={reader} nowDone={section.id} go={woven} onHung={() => setHung(true)} />
+        <ClothShow book={book} reader={reader} nowDone={section.id} go={woven} onHung={() => setHung(true)}
+          behind={<Land className="finished-land" kind={book.kind} done={hung ? 1 : 0.99} travel={hung ? 1 : 0} seconds={3.2} horizon={0.7} />} />
       </div>
       <motion.div className="finished-mine" initial={still ? false : { opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.5 }}>
         <p>{clothLine(eveningsOf(reader, book.id, section.id).length, knots, !!section.chapter)}</p>

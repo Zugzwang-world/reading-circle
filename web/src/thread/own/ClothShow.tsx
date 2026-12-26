@@ -1,6 +1,6 @@
 // The finished cloth on its loom: it is woven band by band, lifted off, and left hanging. Touch a band and it lifts,
 // and what the reader said that evening is there.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { Kind } from '../../engine/types'
 import { languageOf } from '../../engine/languages'
@@ -26,8 +26,9 @@ type Props = {
   nowDone?: string
   go?: boolean // false: the loom waits
   onHung?: () => void // woven, lifted off and hanging
+  behind?: ReactNode // what is seen behind the cloth
 }
-export function ClothShow({ book, reader, nowDone, go = true, onHung }: Props) {
+export function ClothShow({ book, reader, nowDone, go = true, onHung, behind }: Props) {
   const still = useReducedMotion()
   const bands = useBands(book, reader, nowDone)
   const byChapter = !!getBook(book.id)?.sections[0]?.chapter
@@ -86,6 +87,7 @@ export function ClothShow({ book, reader, nowDone, go = true, onHung }: Props) {
   if (!bands.length) return null
   return (
     <div className="ownShow" data-hung={hung || undefined}>
+      {behind}
       <div className="ownShow-rod" aria-hidden="true" />
       <div className="ownShow-frame" ref={frame} onPointerMove={brush} onPointerLeave={() => { finger.current = null }} onClick={hung ? undefined : () => go && lift()}>
         {!hung && size.h > 0 && (

@@ -41,6 +41,8 @@ Reading something the app does not hold? Bring your own copy. The app says it ha
 
 In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follows you down the page, loops the line that proves an answer, and ties a knot when you say something. It goes slack when you drift off, and you pick it up when you come back. A finished book is a cloth woven from your own words.
 
+Behind the books is a window onto a land made of cloth, and its light says how far you are. It is night when you open a book, a little lighter after every section, and morning when you finish it. A section ends at the next stop, with its name on a yellow station board.
+
 ## What Sarvam does
 
 | Model | What it does here | Functions in `web/api` |
@@ -96,6 +98,7 @@ The page online is open to anyone, so it has a purse. All visitors together can 
 | `web/src/engine` | The shapes, the reader's state (kept in the browser), the router, and the typed calls to the server |
 | `web/src/stages` | Read, say, keep, done |
 | `web/src/moments` | The special moment for each kind of book |
+| `web/src/land` | The land outside the window: its light, and the WebGL shader that draws it as cloth, with no picture to load |
 | `web/src/listening` | The voice that reads to you: it lives outside the page, so it can go on when a section ends |
 | `web/src/handsfree` | The hands-free mode: what it says, when it listens, and the few words it obeys |
 | `web/src/thread`, `web/src/ui` | The thread, the woven cloths, buttons, sounds, notices |
