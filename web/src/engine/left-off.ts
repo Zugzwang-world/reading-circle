@@ -1,6 +1,6 @@
 // Where the reader left off. The shelf, the notices and My thread all ask here, so they can never disagree.
 import { books } from '../books'
-import type { ReaderState } from './store'
+import { ownThread, type OwnBook, type ReaderState } from './store'
 import type { Book, Section, SectionProgress } from './types'
 
 type Progress = Record<string, SectionProgress> | undefined
@@ -25,4 +25,11 @@ export function unfinishedSection(book: Book, progress: Progress, last: ReaderSt
 export function currentBook({ lastPlace, finished, progress }: Pick<ReaderState, 'lastPlace' | 'finished' | 'progress'>): Book | undefined {
   const last = lastPlace && !finished[lastPlace.bookId] ? books.find((b) => b.id === lastPlace.bookId) : undefined
   return last && !last.sections.every((s) => sectionFinished(progress[last.id]?.[s.id])) ? last : undefined
+}
+
+/** A book they brought, when it is the last thing they were in and is not finished. It then comes before any book on the shelf. */
+export function broughtBook({ ownBooks, finished, lastPlace }: Pick<ReaderState, 'ownBooks' | 'finished' | 'lastPlace'>): OwnBook | undefined {
+  const touched = (b: OwnBook) => Math.max(finished[ownThread(b.id)] ?? 0, b.said.at(-1)?.at ?? b.at)
+  const [newest] = [...ownBooks].sort((a, b) => touched(b) - touched(a))
+  return newest && !finished[ownThread(newest.id)] && touched(newest) >= (lastPlace?.at ?? 0) ? newest : undefined
 }

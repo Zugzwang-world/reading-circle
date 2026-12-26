@@ -1,21 +1,26 @@
 // The thread runs on from the finished cloth to the next book. The reason comes from what the reader said.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useInView, useReducedMotion } from 'motion/react'
 import { say } from '../../engine/words'
-import type { Book, Section } from '../../engine/types'
+import type { Book } from '../../engine/types'
 import { api } from '../../engine/api'
 import { getReader } from '../../engine/store'
 import { showTrace } from '../../engine/trace'
 import { nextInOrder, rememberOffer } from '../../engine/next-book'
 import { go, routes } from '../../engine/router'
 import { books, getBook } from '../../books'
+import { inShelfOrder } from '../../screens/shelf/kinds'
 import { Bead, Cloth, Knot, ThreadPath } from '../../thread'
 import { Button } from '../../ui/parts'
 import { threadThrough, useKnots } from './useKnots'
+import './NextBooks.css'
 
 type Pick = { book: Book; reason: string }
 
-export default function NextBooks({ finished, from, show }: { finished: Book; from: Section; show: boolean }) {
+// finished: the id of the book just closed, from the shelf or brought by the reader. words: what they said about it.
+type Props = { finished: string; words: string[]; show: boolean; children?: ReactNode }
+
+export default function NextBooks({ finished, words, show, children }: Props) {
   const [picks, setPicks] = useState<Pick[]>()
   const [fromWords, setFromWords] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -25,25 +30,26 @@ export default function NextBooks({ finished, from, show }: { finished: Book; fr
 
   useEffect(() => {
     let gone = false
-    const { finished: done, thoughts, lang } = getReader()
-    const left = books.filter((b) => b.id !== finished.id && !done[b.id])
-    const said = thoughts.filter((t) => t.bookId === finished.id && t.by !== 'together').map((t) => t.text)
+    const { finished: done, lang } = getReader()
+    const left = books.filter((b) => b.id !== finished && !done[b.id])
+    // A book from the shelf leads to one like it. A brought book has no kind to go by, so the shelf's own order stands.
+    const shelved = getBook(finished)
     // Without a reason from their words, the book's own description is shown, and nothing pretends otherwise.
-    const plain = () => nextInOrder(finished, left).slice(0, 3).map((book) => ({ book, reason: say(book.blurb) }))
-    api.next({ finished: finished.id, done: Object.keys(done), thoughts: said, lang })
+    const plain = () => (shelved ? nextInOrder(shelved, left) : inShelfOrder(left)).slice(0, 3).map((book) => ({ book, reason: say(book.blurb) }))
+    api.next({ finished, done: Object.keys(done), thoughts: words, lang })
       .then((r) => {
         if (gone) return
         showTrace('Found your next book', r.trace)
-        const found = r.picks.map((p) => ({ book: getBook(p.book), reason: p.reason })).filter((p): p is Pick => Boolean(p.book && p.book.id !== finished.id))
-        setPicks(found.length ? found.map((p) => ({ ...p, reason: (said.length && p.reason) || say(p.book.blurb) })) : plain())
-        setFromWords(said.length > 0 && found.some((p) => p.reason))
+        const found = r.picks.map((p) => ({ book: getBook(p.book), reason: p.reason })).filter((p): p is Pick => Boolean(p.book && p.book.id !== finished))
+        setPicks(found.length ? found.map((p) => ({ ...p, reason: (words.length && p.reason) || say(p.book.blurb) })) : plain())
+        setFromWords(words.length > 0 && found.some((p) => p.reason))
       })
       .catch(() => { if (!gone) setPicks(plain()) })
     return () => { gone = true }
-  }, [finished.id, from.id])
+  }, [finished])
 
   // Once they have seen it, this is the book a note will offer later.
-  useEffect(() => { if (show && seen && picks?.[0]) rememberOffer(finished.id, picks[0].book.id) }, [show, seen, picks, finished.id])
+  useEffect(() => { if (show && seen && picks?.[0]) rememberOffer(finished, picks[0].book.id) }, [show, seen, picks, finished])
 
   const start = { x: at[0]?.x ?? 20, y: -8 }
   return (
@@ -53,6 +59,7 @@ export default function NextBooks({ finished, from, show }: { finished: Book; fr
         {at.map((p, i) => <Knot key={i} x={p.x} y={p.y} r={i ? 7 : 10} tied={show && seen} />)}
       </svg>
       <h2 className="nextBooks-title">{say(picks && !picks.length ? 'That is the whole shelf' : fromWords ? 'Your thread goes on, from what you said' : 'Your thread goes on')}</h2>
+      {children && !(picks && !picks.length) && <div className="nextBooks-own">{children}</div>}
       {!picks && <p className="nextBooks-wait"><Bead state="thinking" size={18} /> {say('Looking for the book that comes after this one')}</p>}
       {picks && !picks.length && <p className="nextBooks-wait"><span>{say('Bring a book of your own, and read it here.')}</span> <Button tone="main" onClick={() => go(routes.own())}>{say('Add your book')}</Button></p>}
       <ol className="nextBooks-list">

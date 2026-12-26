@@ -10,6 +10,7 @@ import { Button, Icon } from '../../ui/parts'
 import NextBooks from './NextBooks'
 import SaidThread from './SaidThread'
 import BookTalk from './BookTalk'
+import { shelfTalk } from './shelfTalk'
 import { Procession } from '../../moments/children/Procession'
 import { savePicture } from './picture'
 import { keptIn } from './words'
@@ -29,6 +30,7 @@ export default function Finished({ book, section, said, woven, open }: { book: B
   const lang = useReader((s) => s.lang)
   const [talked, setTalked] = useState(false)
   const next = useRef<HTMLDivElement>(null)
+  const words = thoughts.filter((t) => t.bookId === book.id && t.by !== 'together').map((t) => t.text)
   // Counted the same way as on their thread: every answer and every thought, once each.
   const knots = useMemo(() => knotsOf(getReader()).filter((k) => k.type === 'said' && k.bookId === book.id).length, [thoughts, progress, book.id])
 
@@ -54,9 +56,9 @@ export default function Finished({ book, section, said, woven, open }: { book: B
         <Button tone="quiet" onClick={save} disabled={saving === 'saving'}><Icon name="share" /> {say({ idle: 'Save it as a picture', saving: 'Drawing it', saved: 'Saved', failed: 'It did not save. Try again' }[saving])}</Button>
       </motion.div>
       {book.kind === 'children' && ready && <div className="finished-drawings"><Procession book={book} /></div>}
-      <BookTalk key={lang} book={book} section={section} lang={lang} show={ready} onOver={() => setTalked(true)} onSkip={() => next.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })} />
+      <BookTalk key={lang} source={() => shelfTalk(book, section, lang)} lang={lang} show={ready} onOver={() => setTalked(true)} onSkip={() => next.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })} />
       {/* After the talk the next book is looked for again, because what they just said is a better reason. */}
-      <div ref={next}><NextBooks key={talked ? 'talked' : 'finished'} finished={book} from={section} show={ready} /></div>
+      <div ref={next}><NextBooks key={talked ? 'talked' : 'finished'} finished={book.id} words={words} show={ready} /></div>
     </main>
   )
 }

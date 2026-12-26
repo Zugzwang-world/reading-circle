@@ -19,7 +19,8 @@ export function useSpeech() {
     setState('idle')
   }
 
-  async function say(text: string, lang: LangCode) {
+  // after: what to do once it has been heard to the end, such as going on to the next piece.
+  async function say(text: string, lang: LangCode, after?: () => void) {
     const mine = ++turn.current
     const audio = (player.current ??= new Audio())
     const key = `${lang} ${text}`
@@ -35,7 +36,7 @@ export function useSpeech() {
       }
       if (turn.current !== mine) return
       audio.src = kept.current!.url
-      audio.onended = () => { if (turn.current === mine) setState('idle') }
+      audio.onended = () => { if (turn.current === mine) { setState('idle'); after?.() } }
       await audio.play()
       if (turn.current === mine) setState('speaking')
     } catch {

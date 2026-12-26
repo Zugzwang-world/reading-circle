@@ -10,16 +10,21 @@ import { planOf } from './plan'
 import { withFringe } from './weaving'
 import { eveningsOf, type Reader } from './words'
 
+// What the picture needs to know of a book, so that one the reader brought can be drawn too.
+// typed: the reader typed the title, so it is drawn as they typed it and never looked up among our words.
+export type Pictured = Pick<Book, 'id' | 'title' | 'kind' | 'language' | 'part'> & { typed?: boolean }
+
 const W = 1080, H = 1350, SIDE = 150, ROD = 74, FRINGE = 62, PAD = 60
 
-export async function drawPortrait({ book, reader, kept }: { book: Book; reader: Reader; kept?: Thought }): Promise<Blob> {
+export async function drawPortrait({ book, reader, kept }: { book: Pictured; reader: Reader; kept?: Thought }): Promise<Blob> {
   const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H })
   const c = canvas.getContext('2d')!, dye = dyes()
   const face = (lang: Book['language']) => `'${languageOf(lang).font}', 'Anek Latin Variable', sans-serif`
-  const mine = kept ? face(kept.lang) : '', title = face(drawnIn(book.title, book.language))
+  const mine = kept ? face(kept.lang) : '', title = face(book.typed ? book.language : drawnIn(book.title, book.language))
   const maker = say('Woven from what I said about it, with Reading Circle')
   // When the app holds only some of the book, the picture says so too.
-  const name = book.part ? say('From {title}', { title: say(book.title) }) : say(book.title)
+  const called = book.typed ? book.title : say(book.title)
+  const name = book.part ? say('From {title}', { title: called }) : called
   await Promise.all([document.fonts.load(`700 60px ${mine || title}`, kept?.text ?? name), document.fonts.load(`640 40px ${title}`, name), document.fonts.load(`440 28px ${face(wordsLang())}`, maker)])
 
   c.fillStyle = dye.indigo900; c.fillRect(0, 0, W, H)

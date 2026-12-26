@@ -12,8 +12,9 @@ import OwnCover from './own/OwnCover'
 import OwnThread from './own/OwnThread'
 import TellBox from './own/TellBox'
 import NotesPhoto from './own/NotesPhoto'
+import OwnEnd from './own/OwnEnd'
+import SoFar from './own/SoFar'
 import Where from './own/Where'
-import Woven from './own/Woven'
 import { keepAndFinish, moveToChapter, say, threadId } from './own/own-books'
 import './OwnBook.css'
 import './own/Notes.css'
@@ -55,11 +56,11 @@ function Reading({ book }: { book: Book }) {
   const next = (chapter: string) => { moveToChapter(book.id, chapter); setJustTied(false); scrollTo({ top: 0 }) }
   const finish = (text: string, by: 'voice' | 'typing') => { keepAndFinish(book, text, by, lang); play('weave'); scrollTo({ top: 0 }) }
 
-  const step = finished ? (
-    <Woven book={book} thoughts={thoughts} />
-  ) : ending ? (
+  if (finished) return <OwnEnd book={book} thoughts={thoughts} />
+
+  const step = ending ? (
     <div className="own-step">
-      <h1>{inWords('One line to keep from {title}', { title: book.title })}</h1>
+      <h1 className="own-named" data-long={book.title.length > 24 || undefined}>{inWords('One line to keep from {title}', { title: book.title })}</h1>
       <p className="own-lead">{inWords('What stays with you, now that it is over?')}</p>
       <TellBox key="keep" lang={lang} label={inWords('Your line')} placeholder={inWords('One sentence is plenty')} cta={inWords('Keep it')} onSubmit={finish} />
     </div>
@@ -67,8 +68,8 @@ function Reading({ book }: { book: Book }) {
     <NotesPhoto lang={lang} onTold={(text, written) => { tell(text, 'typing', written); setNotes(false) }} onBack={() => setNotes(false)} />
   ) : !told ? (
     <div className="own-step">
-      {before && <><p className="own-lead">{inWords('Last time you said')}</p><blockquote className="own-last">{before.text}</blockquote></>}
-      <h1>{inWords('What happened in {chapter}?', { chapter: book.chapter })}</h1>
+      <SoFar book={book} thoughts={thoughts} />
+      <h1 data-long={book.chapter.length > 24 || undefined}>{inWords('What happened in {chapter}?', { chapter: book.chapter })}</h1>
       {!before && <p className="own-lead">{inWords('I haven’t read your copy, so I’ll only ask about what you tell me.')}</p>}
       <TellBox key={`tell-${book.chapter}`} lang={lang} label={inWords('Tell it your way')} placeholder={inWords('Who was there, and what changed?')} cta={inWords('That’s what happened')} onSubmit={(text, by) => tell(text, by)} />
       <p className="own-write">{inWords('Wrote it down already?')} <Button tone="ghost" onClick={() => { setNotes(true); scrollTo({ top: 0 }) }}>{inWords('Photograph my notes')}</Button></p>
@@ -76,18 +77,18 @@ function Reading({ book }: { book: Book }) {
   ) : !answered ? (
     <Ask book={book} lang={lang} onAnswer={answer} onSkip={() => { setSkipped(book.chapter); setJustTied(true) }} />
   ) : (
-    <Where key={book.chapter} book={book} justTied={justTied} onNext={next} onEnd={() => setEnding(true)} />
+    <Where key={book.chapter} book={book} thoughts={thoughts} justTied={justTied} onNext={next} onEnd={() => setEnding(true)} />
   )
 
   return (
-    <main className="own own-reading" data-woven={finished ? true : undefined}>
+    <main className="own own-reading">
       <header className="own-reading__top">
         <a className="own-back" href={`#${routes.shelf}`} aria-label={inWords('Back to the shelf')}><Icon name="back" /></a>
         <LanguagePicker compact />
       </header>
       <aside className="own-reading__book">
         <OwnCover title={book.title} author={book.author} />
-        <div className="own-reading__about"><b>{book.title}</b><span>{finished ? inWords('Finished') : book.chapter}</span></div>
+        <div className="own-reading__about"><b>{book.title}</b><span>{book.chapter}</span></div>
       </aside>
       <section className="own-reading__now">{step}</section>
       <div className="own-reading__thread"><OwnThread thoughts={thoughts} /></div>

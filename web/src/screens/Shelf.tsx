@@ -12,11 +12,12 @@ import Strand from './shelf/Strand'
 import type { StrandHandle } from './shelf/Strand'
 import PickUp from './shelf/PickUp'
 import Asleep, { useAsleep } from './shelf/Asleep'
+import PickUpOwn from './shelf/PickUpOwn'
 import { lift } from './shelf/handoff'
 import { inShelfOrder, kindOf, kinds } from './shelf/kinds'
 import { growPage } from './shelf/room'
 import { placeIn } from './shelf/place'
-import { currentBook } from '../engine/left-off'
+import { broughtBook, currentBook } from '../engine/left-off'
 import './Shelf.css'
 import { say, sayWith } from '../engine/words'
 
@@ -32,12 +33,14 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
   const progress = useReader((s) => s.progress)
   const finished = useReader((s) => s.finished)
   const lastPlace = useReader((s) => s.lastPlace)
+  const ownBooks = useReader((s) => s.ownBooks)
   const [opening] = useState(() => !seenOpening())
   useEffect(markSeen, [])
   useEffect(() => { void import('./BookDoor'); void import('./ReadingRoom') }, []) // ready before the first tap, so the book never waits
 
   const current = currentBook({ lastPlace, finished, progress })
   const currentPlace = current && placeIn(current, progress[current.id])
+  const brought = broughtBook({ ownBooks, finished, lastPlace })
 
   const [focus, setFocus] = useState(() => {
     const at = books.findIndex((b) => b.id === (lastFocus ?? current?.id ?? allBooks[0]?.id))
@@ -77,7 +80,12 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
 
       <section className="shelf-words">
         {lost && <p className="shelf-lost" role="status">{say('That link does not lead to a book here. This is the whole shelf.')}</p>}
-        {current && currentPlace ? (
+        {brought ? (
+          <>
+            <h1 className="sr-only">{say('Pick up the thread')}</h1>
+            <PickUpOwn book={brought} />{/* a brought book can be read on without Sarvam, so nothing is said about it here */}
+          </>
+        ) : current && currentPlace ? (
           <>
             <h1 className="sr-only">{say('Pick up the thread')}</h1>
             <PickUp book={current} place={currentPlace} onPickUp={pickUp} />

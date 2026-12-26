@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react'
 import type { AnswerRecord, LangCode, Notice, SectionProgress, Stage, Thought } from './types'
 
 export type OwnBook = { id: string; title: string; author: string; chapter: string; said: { chapter: string; text: string; at: number }[]; at: number }
+// Its knots, its cloth and its end are kept under this name, so it can never be taken for a book on the shelf.
+export const ownThread = (id: string) => `own:${id}`
 // A word or an expression they asked about and kept, with what it meant in that line. Not something they said, so not a thought.
 // step and day say when it comes back (words-due.ts). A word not yet asked about has neither.
 export type KeptWord = { id: string; bookId: string; sectionId: string; lineId: string; phrase: string; means: string; lang: LangCode; at: number; step?: number; day?: number }

@@ -1,0 +1,6 @@
+/* the cover: cloth patterned from the title, and a sewn label */
+.own-cover { position: relative; container-type: inline-size; aspect-ratio: 5 / 7; border-radius: 3px 7px 7px 3px; overflow: hidden; background: var(--dye); box-shadow: 0 24px 44px -20px rgb(4 6 24 / .8); }
+.own-cover__cloth { position: absolute; inset: 0; width: 100%; height: 100%; }
+.own-cover__label { position: absolute; left: 12%; right: 12%; top: 16%; padding: 7cqw 7cqw 6cqw; background: var(--cotton); color: var(--ink); outline: .7cqw dashed var(--dye); outline-offset: -2.6cqw; }
+.own-cover__title { display: block; font-weight: 760; font-stretch: 80%; line-height: .98; overflow-wrap: break-word; }
+.own-cover__author { display: block; margin-top: 3cqw; font-size: 6.4cqw; line-height: 1.15; color: var(--ink-soft); }

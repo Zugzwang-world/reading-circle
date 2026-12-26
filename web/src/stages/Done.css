@@ -47,22 +47,6 @@
 .finished-drawings { max-width: 1120px; margin: 0 auto; padding: 0 22px 56px 64px; }
 .finished-mine p { flex: 1 1 240px; font-size: var(--step-1); text-wrap: pretty; }
 
-.nextBooks { position: relative; max-width: 1120px; margin: 0 auto; padding: 0 22px; opacity: 0; transition: opacity var(--slow); }
-.nextBooks[data-show] { opacity: 1; }
-.nextBooks-thread { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
-.nextBooks-title { margin-left: 42px; font-size: var(--step-3); font-weight: 740; font-stretch: 86%; line-height: 1.04; }
-.nextBooks-wait { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0 0 42px; color: var(--indigo-100); }
-.nextBooks-list { display: grid; gap: 40px; margin: 28px 0 0; padding: 0; list-style: none; }
-.nextBooks-pick { display: grid; grid-template-columns: 28px 86px 1fr; gap: 14px; align-items: start; }
-.nextBooks-place { width: 28px; height: 28px; }
-.nextBooks-cloth { width: 86px; height: 122px; }
-.nextBooks-pick[data-first] { grid-template-columns: 28px 1fr; }
-.nextBooks-pick[data-first] .nextBooks-cloth { width: 100%; height: 190px; }
-.nextBooks-pick[data-first] > div:last-child { grid-column: 2; }
-.nextBooks-pick h3 { font-size: var(--step-2); font-weight: 720; font-stretch: 90%; line-height: 1.1; }
-.nextBooks-by { color: var(--indigo-300); }
-.nextBooks-reason { margin: 8px 0 14px; font-size: var(--step-1); line-height: 1.38; text-wrap: pretty; }
-
 @media (min-width: 900px) {
   .finished { padding-top: 64px; }
   /* the loom stands on the right at full height; the title, their words and the picture button are beside it */
@@ -72,11 +56,7 @@
   .finished-loom { grid-column: 2; grid-row: 1 / span 2; padding-right: 24px; }
   .finished-title { padding-right: 0; }
   .finished-drawings { grid-column: 1 / -1; width: 100%; padding: 0 40px 56px 82px; }
-  .finished-mine { grid-column: 1; grid-row: 2; display: block; margin: 0; padding: 0 0 56px 82px; } .finished-mine button { margin-top: 18px; } .nextBooks { padding-inline: 40px; }
+  .finished-mine { grid-column: 1; grid-row: 2; display: block; margin: 0; padding: 0 0 56px 82px; } .finished-mine button { margin-top: 18px; }
   /* here the thread of the talk starts below the picture button, not behind the cloth, so it never crosses the words beside the loom */
   .finished .talk-thread { clip-path: inset(-48px -100vw -400px -100vw); }
-  .nextBooks-list { grid-template-columns: 1.5fr 1fr 1fr; gap: 36px; }
-  .nextBooks-pick, .nextBooks-pick[data-first] { grid-template-columns: 1fr; align-content: start; }
-  .nextBooks-cloth, .nextBooks-pick[data-first] .nextBooks-cloth { width: 100%; height: 200px; }
-  .nextBooks-pick[data-first] > div:last-child { grid-column: 1; }
 }

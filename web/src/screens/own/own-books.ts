@@ -1,10 +1,10 @@
 // Everything about books the app does not hold: finding one, adding one, and what the reader has said about it.
 // What a reader says is kept twice, for two uses: as a knot on their thread, and in `said`, which is all Sarvam is told.
-import { addThought, finishBook, now, setReader, type OwnBook } from '../../engine/store'
+import { addThought, finishBook, getReader, now, ownThread, setReader, type OwnBook } from '../../engine/store'
 import type { LangCode, Thought } from '../../engine/types'
 import { say as inWords } from '../../engine/words'
 
-export const threadId = (id: string) => `own:${id}`
+export const threadId = ownThread
 // The cover is woven from this family of cloth; the title decides the pattern.
 export const OWN_KIND = 'novel' as const
 
@@ -19,10 +19,17 @@ const changeBook = (id: string, change: (b: OwnBook) => OwnBook) =>
 
 export const moveToChapter = (id: string, chapter: string) => changeBook(id, (b) => ({ ...b, chapter }))
 
-export function say(book: OwnBook, kind: 'note' | 'answer', text: string, by: Thought['by'], lang: LangCode) {
+export function say(book: OwnBook, kind: 'note' | 'answer' | 'view', text: string, by: Thought['by'], lang: LangCode) {
   changeBook(book.id, (b) => ({ ...b, said: [...b.said, { chapter: b.chapter, text, at: now() }] }))
   addThought({ bookId: threadId(book.id), sectionId: book.chapter, kind, text, by, lang })
 }
+// What they say while talking the finished book over goes the same two ways, under the last chapter.
+// A talk can start again after a reload, so the same words are never tied a second time.
+export function sayInTalk(book: OwnBook, text: string, by: Thought['by'], lang: LangCode) {
+  const had = getReader().thoughts.some((t) => t.bookId === threadId(book.id) && t.kind === 'view' && t.text.trim() === text.trim())
+  if (!had) say(book, 'view', text, by, lang)
+}
+
 export function keepAndFinish(book: OwnBook, text: string, by: Thought['by'], lang: LangCode) {
   addThought({ bookId: threadId(book.id), sectionId: book.chapter, kind: 'keep', text, by, lang })
   finishBook(threadId(book.id))

@@ -27,7 +27,7 @@ At the end of a book you talk it over: three short turns that start from somethi
 | Hindi story, in Hindi | A line opened word by word, then what it means to someone who grew up with it. A word the app is not sure of says so |
 | Self-help and money | Try one small thing, then come back and say what happened |
 
-Reading something the app does not hold? Bring your own copy. The app says it hasn't read it, and asks only about what you tell it, or about a photo of your own handwritten notes. It asks for no photo of the book's own pages. When it recognises one, which it does not always manage, it throws the words away.
+Reading something the app does not hold? Bring your own copy. The app says it hasn't read it, and asks only about what you tell it, or about a photo of your own handwritten notes. The shelf then offers that book first, and it goes all the way to the end: each chapter opens on the story so far in your own words, a new answer stands beside something you said before, and after the last chapter come a cloth to keep, a talk and the next book. It asks for no photo of the book's own pages. When it recognises one, which it does not always manage, it throws the words away.
 
 ## While you read, together or with your hands full
 
@@ -80,7 +80,7 @@ The key stays in the server process and never reaches the browser. Without a key
 
 Replies that are the same for every reader, such as a translated page, its voice or a question about it, are kept in `web/.replies` on your own computer, so no page is paid for twice. What a reader says or writes is never kept there. The server prints about what each call cost (`web/lib/cost.ts`), and `web/.replies/spent.log` adds it up.
 
-While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. `npm test` checks the shelf, the marking, the translated pages and what we promise about your words, against a stand-in for Sarvam: it needs no key and costs nothing, and says nothing about how good Sarvam's answers are. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
+While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. `npm test` checks the shelf, the marking, the translated pages, a book you bring, the daily limit and what we promise about your words, against a stand-in for Sarvam: it needs no key and costs nothing, and says nothing about how good Sarvam's answers are. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
 
 ### Online
 

@@ -83,9 +83,9 @@ export default function Ask({ book, lang, onAnswer, onSkip }: Props) {
         <Button tone="ghost" onClick={() => void ask()}><Icon name="undo" /> {say('Ask me something else')}</Button>
         <Button tone="ghost" onClick={onSkip}>{say('Go on without it')}</Button>
       </div>
-      {asked.ready && <p className="own-tell__note">{say('I could not write a question from your words just now, so this is one I keep ready. What you said is safe on your thread.')}</p>}
       {voice && <p className="own-tell__note" role="status">{voice}</p>}
       <TellBox lang={lang} label={say('Your answer')} placeholder={say('There is no wrong answer here')} cta={say('Tie it to my thread')} onSubmit={onAnswer} />
+      {asked.ready && <p className="own-tell__note">{say('I could not write a question from your words just now, so this is one I keep ready. What you said is safe on your thread.')}</p>}
     </motion.div>
   )
 }

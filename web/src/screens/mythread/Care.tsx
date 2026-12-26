@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { DAY, moveClockOneDay, toLine } from '../../engine/notices'
 import { go, routes } from '../../engine/router'
 import { getReader, setSetting, startOver, useReader } from '../../engine/store'
-import { currentBook } from '../../engine/left-off'
+import { broughtBook, currentBook } from '../../engine/left-off'
 import { forgetOffers } from '../../engine/next-book'
 import { getSection } from '../../books'
 import { Button, Sheet } from '../../ui/parts'
@@ -25,12 +25,12 @@ export default function Care({ knots }: { knots: AnyKnot[] }) {
   const tomorrow = () => {
     if (leaving.current) return // a double tap is still one day
     const at = moveClockOneDay()
-    const shelf = currentBook(getReader())
-    if (!at && !shelf) return setNothing(true)
+    const shelf = currentBook(getReader()), brought = broughtBook(getReader())
+    if (!at && !shelf && !brought) return setNothing(true)
     leaving.current = true
     // Stopped inside the text: the return is laid over that page. Stopped anywhere else, coming back is the shelf,
     // with where they got to on it and a note on the thread.
-    if (at?.line && (!shelf || shelf === at.book)) go(toLine(at.book.id, at.section.id, at.line.id))
+    if (at?.line && !brought && (!shelf || shelf === at.book)) go(toLine(at.book.id, at.section.id, at.line.id))
     else go(routes.shelf)
   }
   const today = () => { setSetting({ simulatedDays: 0, lastSeenAt: Date.now() }); setNothing(false) }

@@ -1,11 +1,44 @@
-// What a talk about a finished book is made of, and what it starts from.
-import type { DiscussReply } from '../../engine/api-types'
+// What a talk about a finished book is made of, who answers in it, and what a shelf book's talk starts from.
+import type { TraceStep } from '../../engine/api-types'
 import type { ReaderState } from '../../engine/store'
-import type { Book, LangCode, Thought } from '../../engine/types'
+import type { Book, LangCode, Section, Thought } from '../../engine/types'
 
-// One pull of the thread: the reader's words, the line set beside them, and what the companion says and asks.
-export type Pull = { words: string; lang: LangCode; from?: string; reply?: DiscussReply }
+/** Something the reader said before the talk. where: the part of the book it was said about, by its name. */
+export type Recalled = { text: string; lang: LangCode; where?: string }
+
+/** One turn of the companion's. */
+export type Reply = {
+  said: Recalled | null // only when the talk opens: the thing they said that it starts from
+  say: string | null
+  ask: string | null // null when the talk is over
+  lang: LangCode // the language of say and ask
+  beside?: { text: string; lang: LangCode; where: string; original?: { text: string; lang: LangCode } } // what stands beside their words
+  place?: { sectionId: string; lineId: string } // where their next answer is tied, when the reply points somewhere
+  trace?: { title: string; steps: TraceStep[] }
+}
+
+// One pull of the thread: the reader's words, what stands beside them, and what the companion says and asks.
+export type Pull = { words: string; lang: LangCode; from?: string; reply?: Reply }
+export type Answered = Pull & { reply: Reply }
 export type Talk = { pulls: Pull[]; over: boolean }
+
+export type Partner = {
+  open: () => Promise<Reply>
+  answer: (rounds: Answered[], words: string) => Promise<Reply>
+}
+
+/** What differs from one book's talk to another's. The view and the steps are the same for all. */
+export type Source = {
+  key: string // the talk is kept under this while the app is open
+  partner: Partner
+  invite: string // said before they start
+  looking: string // said while they wait
+  placeholder: string
+  voice: { book?: Book; section?: Section } // what the voice box listens for
+  whose: (where: string) => string // over the thing they said earlier that the talk starts from
+  under: (where: string) => string // under what stands beside their words
+  tie: (words: string, lang: LangCode, by: 'voice' | 'typing', reply?: Reply) => void
+}
 
 export const ANSWERS = 3 // three answers, then the companion has the last line
 

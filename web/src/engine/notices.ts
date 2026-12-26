@@ -2,7 +2,7 @@
 // a sourced reading they have not opened, a note they wrote, a thing they said they would try, a book after this one.
 import type { Book, Line, Notice, Section, Thought } from './types'
 import { books, getSection } from '../books'
-import { leftIn, unfinishedSection } from './left-off'
+import { broughtBook, leftIn, unfinishedSection } from './left-off'
 import { nextInOrder, offeredAfter } from './next-book'
 import { dayNumber } from './words-due'
 import { waitingWords } from './words-place'
@@ -109,7 +109,13 @@ export const stillHere = () => setSetting({ lastSeenAt: now() })
 const placeOf = (t: { bookId: string; sectionId: string }) => getSection(t.bookId, t.sectionId)
 
 function pickUp({ gap, state }: Arrival): Waiting[] {
-  const at = gap >= LONG_GAP ? leftOff(state) : undefined
+  if (gap < LONG_GAP) return []
+  const own = broughtBook(state)
+  if (own) {
+    const last = own.said.at(-1)
+    return [{ kind: 'pick-up', title: say('Pick up the thread'), body: last ? say('In {book}, you last said: “{words}”', { book: excerpt(own.title, 40), words: inQuotes(last.text) }) : say('{book} is waiting for its first chapter.', { book: excerpt(own.title, 40) }), to: routes.own(own.id) }]
+  }
+  const at = leftOff(state)
   if (!at) return []
   const { book, section, line } = at
   return [{
