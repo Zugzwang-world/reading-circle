@@ -15,10 +15,9 @@ test('every section has lines, and no line id is used twice in it', () => {
   }
 })
 
-// Scripture is never given one. Pride and Prejudice has them for its first eight sections only.
-test('a question written ahead of time has an answer, and a line of that section to prove it', () => {
+test('every section but scripture has a question written ahead of time, with an answer and a line of that section to prove it', () => {
   for (const { book, section, where, lines } of sections) {
-    if (book.kind === 'scripture' || (book.id === 'pride-and-prejudice' && section.number > 8)) continue
+    if (book.kind === 'scripture') continue
     assert.ok(section.ask?.question.trim() && section.ask.expected.trim(), where)
     assert.ok(lines.some((l) => l.id === section.ask!.proofLineId), where)
   }

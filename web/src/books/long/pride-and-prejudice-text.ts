@@ -1,4 +1,4 @@
-// The words of Pride and Prejudice, section by section, with the questions written for some of them.
+// The words of Pride and Prejudice, section by section, with a question written for each.
 // Project Gutenberg eBook #1342: https://www.gutenberg.org/ebooks/1342
 import type { BookText } from './fill.js'
 
@@ -125,6 +125,7 @@ const text: BookText = {
     ],
   },
   s9: {
+    ask: { question: "What does Jane admit to Elizabeth once the two are alone?", expected: "That she admires Mr. Bingley very much.", proofLineId: "c4.p1.l1" },
     text: [
       ["c4.p1", ["When Jane and Elizabeth were alone, the former, who had been cautious in her praise of Mr. Bingley before, expressed to her sister how very much she admired him."]],
       ["c4.p2", ["“He is just what a young man ought to be,” said she, “sensible, good-humoured, lively; and I never saw such happy manners! so much ease, with such perfect good breeding!”"]],
@@ -140,6 +141,7 @@ const text: BookText = {
     ],
   },
   s10: {
+    ask: { question: "What fault does Mr. Darcy find in Jane, though he thinks her pretty?", expected: "She smiles too much.", proofLineId: "c4.p15.l4" },
     text: [
       ["c4.p12", ["Mr. Bingley inherited property to the amount of nearly a hundred thousand pounds from his father, who had intended to purchase an estate, but did not live to do it.", "Mr. Bingley intended it likewise, and sometimes made choice of his county; but, as he was now provided with a good house and the liberty of a manor, it was doubtful to many of those who best knew the easiness of his temper, whether he might not spend the remainder of his days at Netherfield, and leave the next generation to purchase."]],
       ["c4.p13", ["His sisters were very anxious for his having an estate of his own; but though he was now established only as a tenant, Miss Bingley was by no means unwilling to preside at his table; nor was Mrs. Hurst, who had married a man of more fashion than fortune, less disposed to consider his house as her home when it suited her.", "Mr. Bingley had not been of age two years when he was tempted, by an accidental recommendation, to look at Netherfield House.", "He did look at it, and into it, for half an hour; was pleased with the situation and the principal rooms, satisfied with what the owner said in its praise, and took it immediately."]],
@@ -149,6 +151,7 @@ const text: BookText = {
     ],
   },
   s11: {
+    ask: { question: "Who did Charlotte hear Mr. Bingley call the prettiest woman at the ball?", expected: "Jane, the eldest Miss Bennet.", proofLineId: "c5.p7.l2" },
     text: [
       ["c5.p1", ["Within a short walk of Longbourn lived a family with whom the Bennets were particularly intimate.", "Sir William Lucas had been formerly in trade in Meryton, where he had made a tolerable fortune, and risen to the honour of knighthood by an address to the king during his mayoralty.", "The distinction had, perhaps, been felt too strongly.", "It had given him a disgust to his business and to his residence in a small market town; and, quitting them both, he had removed with his family to a house about a mile from Meryton, denominated from that period Lucas Lodge; where he could think with pleasure of his own importance, and, unshackled by business, occupy himself solely in being civil to all the world.", "For, though elated by his rank, it did not render him supercilious; on the contrary, he was all attention to everybody.", "By nature inoffensive, friendly, and obliging, his presentation at St. James’s had made him courteous."]],
       ["c5.p2", ["Lady Lucas was a very good kind of woman, not too clever to be a valuable neighbour to Mrs. Bennet.", "They had several children.", "The eldest of them, a sensible, intelligent young woman, about twenty-seven, was Elizabeth’s intimate friend."]],
@@ -163,6 +166,7 @@ const text: BookText = {
     ],
   },
   s12: {
+    ask: { question: "Why can’t Elizabeth easily forgive Mr. Darcy for being proud?", expected: "Because he has wounded her own pride.", proofLineId: "c5.p19.l1" },
     text: [
       ["c5.p11", ["“Are you quite sure, ma’am?", "Is not there a little mistake?” said Jane.", "“I certainly saw Mr. Darcy speaking to her.”"]],
       ["c5.p12", ["“Ay, because she asked him at last how he liked Netherfield, and he could not help answering her; but she said he seemed very angry at being spoke to.”"]],
@@ -180,6 +184,7 @@ const text: BookText = {
     ],
   },
   s13: {
+    ask: { question: "What does Charlotte warn may happen if Jane does not encourage Mr. Bingley?", expected: "He may never do more than like her.", proofLineId: "c6.p2.l6" },
     text: [
       ["c6.p1", ["The ladies of Longbourn soon waited on those of Netherfield.", "The visit was returned in due form.", "Miss Bennet’s pleasing manners grew on the good-will of Mrs. Hurst and Miss Bingley; and though the mother was found to be intolerable, and the younger sisters not worth speaking to, a wish of being better acquainted with them was expressed towards the two eldest.", "By Jane this attention was received with the greatest pleasure; but Elizabeth still saw superciliousness in their treatment of everybody, hardly excepting even her sister, and could not like them; though their kindness to Jane, such as it was, had a value, as arising, in all probability, from the influence of their brother’s admiration.", "It was generally evident, whenever they met, that he did admire her; and to her it was equally evident that Jane was yielding to the preference which she had begun to entertain for him from the first, and was in a way to be very much in love; but she considered with pleasure that it was not likely to be discovered by the world in general, since Jane united with great strength of feeling, a composure of temper and an uniform cheerfulness of manner, which would guard her from the suspicions of the impertinent.", "She mentioned this to her friend, Miss Lucas."]],
       ["c6.p2", ["“It may, perhaps, be pleasant,” replied Charlotte, “to be able to impose on the public in such a case; but it is sometimes a disadvantage to be so very guarded.", "If a woman conceals her affection with the same skill from the object of it, she may lose the opportunity of fixing him; and it will then be but poor consolation to believe the world equally in the dark.", "There is so much of gratitude or vanity in almost every attachment, that it is not safe to leave any to itself.", "We can all begin freely—a slight preference is natural enough; but there are very few of us who have heart enough to be really in love without encouragement.", "In nine cases out of ten, a woman had better show more affection than she feels.", "Bingley likes your sister undoubtedly; but he may never do more than like her, if she does not help him on.”"]],
@@ -189,6 +194,7 @@ const text: BookText = {
     ],
   },
   s14: {
+    ask: { question: "What does Charlotte say happiness in marriage comes down to?", expected: "Pure chance.", proofLineId: "c6.p10.l2" },
     text: [
       ["c6.p6", ["“Perhaps he must, if he sees enough of her.", "But though Bingley and Jane meet tolerably often, it is never for many hours together; and as they always see each other in large mixed parties, it is impossible that every moment should be employed in conversing together.", "Jane should therefore make the most of every half hour in which she can command his attention.", "When she is secure of him, there will be leisure for falling in love as much as she chooses.”"]],
       ["c6.p7", ["“Your plan is a good one,” replied Elizabeth, “where nothing is in question but the desire of being well married; and if I were determined to get a rich husband, or any husband, I dare say I should adopt it.", "But these are not Jane’s feelings; she is not acting by design.", "As yet she cannot even be certain of the degree of her own regard, nor of its reasonableness.", "She has known him only a fortnight.", "She danced four dances with him at Meryton; she saw him one morning at his own house, and has since dined in company with him four times.", "This is not quite enough to make her understand his character.”"]],
@@ -200,6 +206,7 @@ const text: BookText = {
     ],
   },
   s15: {
+    ask: { question: "Why does Elizabeth mean to be cheeky to Mr. Darcy first?", expected: "So that she does not grow afraid of him.", proofLineId: "c6.p16.l2" },
     text: [
       ["c6.p13", ["He began to wish to know more of her; and, as a step towards conversing with her himself, attended to her conversation with others.", "His doing so drew her notice.", "It was at Sir William Lucas’s, where a large party were assembled."]],
       ["c6.p14", ["“What does Mr. Darcy mean,” said she to Charlotte, “by listening to my conversation with Colonel Forster?”"]],
@@ -216,6 +223,7 @@ const text: BookText = {
     ],
   },
   s16: {
+    ask: { question: "How does Elizabeth respond when Sir William tries to pair her with Mr. Darcy?", expected: "She refuses to dance.", proofLineId: "c6.p39.l1" },
     text: [
       ["c6.p25", ["Mr. Darcy stood near them in silent indignation at such a mode of passing the evening, to the exclusion of all conversation, and was too much engrossed by his own thoughts to perceive that Sir William Lucas was his neighbour, till Sir William thus began:—"]],
       ["c6.p26", ["“What a charming amusement for young people this is, Mr. Darcy!", "There is nothing like dancing, after all.", "I consider it as one of the first refinements of polished societies.”"]],
@@ -237,6 +245,7 @@ const text: BookText = {
     ],
   },
   s17: {
+    ask: { question: "What does Mr. Darcy admit to Miss Bingley he has been thinking about?", expected: "The pleasure a pretty woman’s fine eyes can give.", proofLineId: "c6.p48.l3" },
     text: [
       ["c6.p42", ["“Mr. Darcy is all politeness,” said Elizabeth, smiling."]],
       ["c6.p43", ["“He is, indeed: but considering the inducement, my dear Miss Eliza, we cannot wonder at his complaisance; for who would object to such a partner?”"]],
@@ -254,6 +263,7 @@ const text: BookText = {
     ],
   },
   s18: {
+    ask: { question: "After all their talk of officers, what does Mr. Bennet call Lydia and Catherine?", expected: "Two of the silliest girls in the country.", proofLineId: "c7.p6.l1" },
     text: [
       ["c7.p1", ["Mr. Bennet’s property consisted almost entirely in an estate of two thousand a year, which, unfortunately for his daughters, was entailed, in default of heirs male, on a distant relation; and their mother’s fortune, though ample for her situation in life, could but ill supply the deficiency of his.", "Her father had been an attorney in Meryton, and had left her four thousand pounds."]],
       ["c7.p2", ["She had a sister married to a Mr. Philips, who had been a clerk to their father and succeeded him in the business, and a brother settled in London in a respectable line of trade."]],
@@ -266,6 +276,7 @@ const text: BookText = {
     ],
   },
   s19: {
+    ask: { question: "Why does Mrs. Bennet want Jane to go on horseback?", expected: "It looks like rain, so Jane would have to stay the night.", proofLineId: "c7.p23.l1" },
     text: [
       ["c7.p9", ["“If my children are silly, I must hope to be always sensible of it.”"]],
       ["c7.p10", ["“Yes; but as it happens, they are all of them very clever.”"]],
@@ -287,6 +298,7 @@ const text: BookText = {
     ],
   },
   s20: {
+    ask: { question: "What does Elizabeth decide to do on hearing that Jane is ill?", expected: "To walk over and see her.", proofLineId: "c7.p37.l1" },
     text: [
       ["c7.p26", ["“I had much rather go in the coach.”"]],
       ["c7.p27", ["“But, my dear, your father cannot spare the horses, I am sure.", "They are wanted in the farm, Mr. Bennet, are not they?”"]],
@@ -307,6 +319,7 @@ const text: BookText = {
     ],
   },
   s21: {
+    ask: { question: "Why does Miss Bingley end up inviting Elizabeth to stay at Netherfield?", expected: "Jane is so upset at the thought of Elizabeth leaving.", proofLineId: "c7.p49.l2" },
     text: [
       ["c7.p42", ["“I admire the activity of your benevolence,” observed Mary, “but every impulse of feeling should be guided by reason; and, in my opinion, exertion should always be in proportion to what is required.”"]],
       ["c7.p43", ["“We will go as far as Meryton with you,” said Catherine and Lydia.", "Elizabeth accepted their company, and the three young ladies set off together."]],
@@ -319,6 +332,7 @@ const text: BookText = {
     ],
   },
   s22: {
+    ask: { question: "What does Miss Bingley do as soon as Elizabeth is out of the room?", expected: "She starts running Elizabeth down.", proofLineId: "c8.p3.l1" },
     text: [
       ["c8.p1", ["At five o’clock the two ladies retired to dress, and at half-past six Elizabeth was summoned to dinner.", "To the civil inquiries which then poured in, and amongst which she had the pleasure of distinguishing the much superior solicitude of Mr. Bingley, she could not make a very favourable answer.", "Jane was by no means better.", "The sisters, on hearing this, repeated three or four times how much they were grieved, how shocking it was to have a bad cold, and how excessively they disliked being ill themselves; and then thought no more of the matter: and their indifference towards Jane, when not immediately before them, restored Elizabeth to the enjoyment of all her original dislike."]],
       ["c8.p2", ["Their brother, indeed, was the only one of the party whom she could regard with any complacency.", "His anxiety for Jane was evident, and his attentions to herself most pleasing; and they prevented her feeling herself so much an intruder as she believed she was considered by the others.", "She had very little notice from any but him.", "Miss Bingley was engrossed by Mr. Darcy, her sister scarcely less so; and as for Mr. Hurst, by whom Elizabeth sat, he was an indolent man, who lived only to eat, drink, and play at cards, who, when he found her prefer a plain dish to a ragout, had nothing to say to her."]],
@@ -331,6 +345,7 @@ const text: BookText = {
     ],
   },
   s23: {
+    ask: { question: "How does Mr. Darcy think low relations will affect the Bennet sisters?", expected: "They will be much less likely to marry men of standing.", proofLineId: "c8.p19.l1" },
     text: [
       ["c8.p9", ["“Certainly not.”"]],
       ["c8.p10", ["“To walk three miles, or four miles, or five miles, or whatever it is, above her ancles in dirt, and alone, quite alone! what could she mean by it?", "It seems to me to show an abominable sort of conceited independence, a most country-town indifference to decorum.”"]],
@@ -352,6 +367,7 @@ const text: BookText = {
     ],
   },
   s24: {
+    ask: { question: "What does Mr. Bingley admit about himself while offering Elizabeth books?", expected: "He is idle and has more books than he has ever looked into.", proofLineId: "c8.p27.l1" },
     text: [
       ["c8.p26", ["Elizabeth thanked him from her heart, and then walked towards a table where a few books were lying.", "He immediately offered to fetch her others; all that his library afforded."]],
       ["c8.p27", ["“And I wish my collection were larger for your benefit and my own credit; but I am an idle fellow; and though I have not many, I have more than I ever looked into.”"]],
@@ -376,6 +392,7 @@ const text: BookText = {
     ],
   },
   s25: {
+    ask: { question: "What does Mr. Darcy say an accomplished woman needs besides all those talents?", expected: "A mind improved by plenty of reading.", proofLineId: "c8.p51.l1" },
     text: [
       ["c8.p46", ["“Your list of the common extent of accomplishments,” said Darcy, “has too much truth.", "The word is applied to many a woman who deserves it no otherwise than by netting a purse or covering a screen; but I am very far from agreeing with you in your estimation of ladies in general.", "I cannot boast of knowing more than half-a-dozen in the whole range of my acquaintance that are really accomplished.”"]],
       ["c8.p47", ["“Nor I, I am sure,” said Miss Bingley."]],
@@ -394,6 +411,7 @@ const text: BookText = {
     ],
   },
   s26: {
+    ask: { question: "Why is Mrs. Bennet in no hurry for Jane to get better?", expected: "Once well, Jane would probably have to leave Netherfield.", proofLineId: "c9.p2.l1" },
     text: [
       ["c9.p1", ["Elizabeth passed the chief of the night in her sister’s room, and in the morning had the pleasure of being able to send a tolerable answer to the inquiries which she very early received from Mr. Bingley by a housemaid, and some time afterwards from the two elegant ladies who waited on his sisters.", "In spite of this amendment, however, she requested to have a note sent to Longbourn, desiring her mother to visit Jane, and form her own judgment of her situation.", "The note was immediately despatched, and its contents as quickly complied with.", "Mrs. Bennet, accompanied by her two youngest girls, reached Netherfield soon after the family breakfast."]],
       ["c9.p2", ["Had she found Jane in any apparent danger, Mrs. Bennet would have been very miserable; but being satisfied on seeing her that her illness was not alarming, she had no wish of her recovering immediately, as her restoration to health would probably remove her from Netherfield.", "She would not listen, therefore, to her daughter’s proposal of being carried home; neither did the apothecary, who arrived about the same time, think it at all advisable.", "After sitting a little while with Jane, on Miss Bingley’s appearance and invitation, the mother and three daughters all attended her into the breakfast parlour.", "Bingley met them with hopes that Mrs. Bennet had not found Miss Bennet worse than she expected."]],
@@ -405,6 +423,7 @@ const text: BookText = {
     ],
   },
   s27: {
+    ask: { question: "What does Elizabeth do when her mother takes Mr. Darcy the wrong way?", expected: "She blushes for her mother and says she is mistaken.", proofLineId: "c9.p24.l1" },
     text: [
       ["c9.p8", ["“Whatever I do is done in a hurry,” replied he; “and therefore if I should resolve to quit Netherfield, I should probably be off in five minutes.", "At present, however, I consider myself as quite fixed here.”"]],
       ["c9.p9", ["“That is exactly what I should have supposed of you,” said Elizabeth."]],
@@ -426,6 +445,7 @@ const text: BookText = {
     ],
   },
   s28: {
+    ask: { question: "How does Mrs. Bennet answer when Mr. Bingley calls Charlotte pleasant?", expected: "She agrees, but says Charlotte is very plain.", proofLineId: "c9.p31.l1" },
     text: [
       ["c9.p25", ["“Certainly, my dear, nobody said there were; but as to not meeting with many people in this neighbourhood, I believe there are few neighbourhoods larger.", "I know we dine with four-and-twenty families.”"]],
       ["c9.p26", ["Nothing but concern for Elizabeth could enable Bingley to keep his countenance.", "His sister was less delicate, and directed her eye towards Mr. Darcy with a very expressive smile.", "Elizabeth, for the sake of saying something that might turn her mother’s thoughts, now asked her if Charlotte Lucas had been at Longbourn since her coming away."]],
@@ -439,6 +459,7 @@ const text: BookText = {
     ],
   },
   s29: {
+    ask: { question: "What promise does Lydia boldly hold Mr. Bingley to?", expected: "To give a ball at Netherfield.", proofLineId: "c9.p35.l6" },
     text: [
       ["c9.p34", ["“Of a fine, stout, healthy love it may.", "Everything nourishes what is strong already.", "But if it be only a slight, thin sort of inclination, I am convinced that one good sonnet will starve it entirely away.”"]],
       ["c9.p35", ["Darcy only smiled; and the general pause which ensued made Elizabeth tremble lest her mother should be exposing herself again.", "She longed to speak, but could think of nothing to say; and after a short silence Mrs. Bennet began repeating her thanks to Mr. Bingley for his kindness to Jane, with an apology for troubling him also with Lizzy.", "Mr. Bingley was unaffectedly civil in his answer, and forced his younger sister to be civil also, and say what the occasion required.", "She performed her part, indeed, without much graciousness, but Mrs. Bennet was satisfied, and soon afterwards ordered her carriage.", "Upon this signal, the youngest of her daughters put herself forward.", "The two girls had been whispering to each other during the whole visit; and the result of it was, that the youngest should tax Mr. Bingley with having promised on his first coming into the country to give a ball at Netherfield."]],
@@ -449,6 +470,7 @@ const text: BookText = {
     ],
   },
   s30: {
+    ask: { question: "How does Mr. Darcy take Miss Bingley’s praise while he writes his letter?", expected: "He is completely unmoved by it.", proofLineId: "c10.p2.l2" },
     text: [
       ["c10.p1", ["The day passed much as the day before had done.", "Mrs. Hurst and Miss Bingley had spent some hours of the morning with the invalid, who continued, though slowly, to mend; and, in the evening, Elizabeth joined their party in the drawing-room.", "The loo table, however, did not appear.", "Mr. Darcy was writing, and Miss Bingley, seated near him, was watching the progress of his letter, and repeatedly calling off his attention by messages to his sister.", "Mr. Hurst and Mr. Bingley were at piquet, and Mrs. Hurst was observing their game."]],
       ["c10.p2", ["Elizabeth took up some needlework, and was sufficiently amused in attending to what passed between Darcy and his companion.", "The perpetual commendations of the lady either on his hand-writing, or on the evenness of his lines, or on the length of his letter, with the perfect unconcern with which her praises were received, formed a curious dialogue, and was exactly in unison with her opinion of each."]],
@@ -472,6 +494,7 @@ const text: BookText = {
     ],
   },
   s31: {
+    ask: { question: "What does Mr. Darcy call Mr. Bingley’s modesty about his careless letters?", expected: "A boast in disguise.", proofLineId: "c10.p27.l1" },
     text: [
       ["c10.p20", ["“That will not do for a compliment to Darcy, Caroline,” cried her brother, “because he does not write with ease.", "He studies too much for words of four syllables.", "Do not you, Darcy?”"]],
       ["c10.p21", ["“My style of writing is very different from yours.”"]],
@@ -487,6 +510,7 @@ const text: BookText = {
     ],
   },
   s32: {
+    ask: { question: "What does Elizabeth tell Mr. Darcy he makes no allowance for?", expected: "The pull of friendship and affection.", proofLineId: "c10.p37.l1" },
     text: [
       ["c10.p31", ["“I am exceedingly gratified,” said Bingley, “by your converting what my friend says into a compliment on the sweetness of my temper.", "But I am afraid you are giving it a turn which that gentleman did by no means intend; for he would certainly think the better of me if, under such a circumstance, I were to give a flat denial, and ride off as fast as I could.”"]],
       ["c10.p32", ["“Would Mr. Darcy then consider the rashness of your original intention as atoned for by your obstinacy in adhering to it?”"]],
@@ -500,6 +524,7 @@ const text: BookText = {
     ],
   },
   s33: {
+    ask: { question: "Why does Elizabeth imagine Mr. Darcy keeps looking at her?", expected: "She thinks he sees something more wrong in her than in others.", proofLineId: "c10.p46.l3" },
     text: [
       ["c10.p40", ["Mr. Darcy smiled; but Elizabeth thought she could perceive that he was rather offended, and therefore checked her laugh.", "Miss Bingley warmly resented the indignity he had received, in an expostulation with her brother for talking such nonsense."]],
       ["c10.p41", ["“I see your design, Bingley,” said his friend.", "“You dislike an argument, and want to silence this.”"]],
@@ -515,6 +540,7 @@ const text: BookText = {
     ],
   },
   s34: {
+    ask: { question: "What does Mr. Darcy believe keeps him safe from Elizabeth’s charm?", expected: "Her lowly family connections.", proofLineId: "c10.p52.l2" },
     text: [
       ["c10.p51", ["“Indeed I do not dare.”"]],
       ["c10.p52", ["Elizabeth, having rather expected to affront him, was amazed at his gallantry; but there was a mixture of sweetness and archness in her manner which made it difficult for her to affront anybody, and Darcy had never been so bewitched by any woman as he was by her.", "He really believed that, were it not for the inferiority of her connections, he should be in some danger."]],
@@ -535,6 +561,7 @@ const text: BookText = {
     ],
   },
   s35: {
+    ask: { question: "Why did Miss Bingley pick the book she is yawning over?", expected: "It is the second volume of the one Mr. Darcy is reading.", proofLineId: "c11.p4.l3" },
     text: [
       ["c11.p1", ["When the ladies removed after dinner Elizabeth ran up to her sister, and seeing her well guarded from cold, attended her into the drawing-room, where she was welcomed by her two friends with many professions of pleasure; and Elizabeth had never seen them so agreeable as they were during the hour which passed before the gentlemen appeared.", "Their powers of conversation were considerable.", "They could describe an entertainment with accuracy, relate an anecdote with humour, and laugh at their acquaintance with spirit."]],
       ["c11.p2", ["But when the gentlemen entered, Jane was no longer the first object; Miss Bingley’s eyes were instantly turned towards Darcy, and she had something to say to him before he had advanced many steps.", "He addressed himself directly to Miss Bennet with a polite congratulation; Mr. Hurst also made her a slight bow, and said he was “very glad;” but diffuseness and warmth remained for Bingley’s salutation.", "He was full of joy and attention.", "The first half hour was spent in piling up the fire, lest she should suffer from the change of room; and she removed, at his desire, to the other side of the fireplace, that she might be farther from the door.", "He then sat down by her, and talked scarcely to anyone else.", "Elizabeth, at work in the opposite corner, saw it all with great delight."]],
@@ -544,6 +571,7 @@ const text: BookText = {
     ],
   },
   s36: {
+    ask: { question: "What is Miss Bingley really after when she asks Elizabeth to walk about?", expected: "To catch Mr. Darcy’s attention.", proofLineId: "c11.p12.l2" },
     text: [
       ["c11.p6", ["“By the bye Charles, are you really serious in meditating a dance at Netherfield?", "I would advise you, before you determine on it, to consult the wishes of the present party; I am much mistaken if there are not some among us to whom a ball would be rather a punishment than a pleasure.”"]],
       ["c11.p7", ["“If you mean Darcy,” cried her brother, “he may go to bed, if he chooses, before it begins; but as for the ball, it is quite a settled thing, and as soon as Nicholls has made white soup enough I shall send round my cards.”"]],
@@ -558,6 +586,7 @@ const text: BookText = {
     ],
   },
   s37: {
+    ask: { question: "What does Mr. Darcy admit about his good opinion, once someone loses it?", expected: "It is gone for ever.", proofLineId: "c11.p28.l8" },
     text: [
       ["c11.p16", ["“Oh, shocking!” cried Miss Bingley.", "“I never heard anything so abominable.", "How shall we punish him for such a speech?”"]],
       ["c11.p17", ["“Nothing so easy, if you have but the inclination,” said Elizabeth.", "“We can all plague and punish one another.", "Tease him—laugh at him.", "Intimate as you are, you must know how it is to be done.”"]],
@@ -581,6 +610,7 @@ const text: BookText = {
     ],
   },
   s38: {
+    ask: { question: "What does Mr. Darcy resolve before Elizabeth leaves Netherfield?", expected: "To let no sign of admiration for her show.", proofLineId: "c12.p4.l3" },
     text: [
       ["c12.p1", ["In consequence of an agreement between the sisters, Elizabeth wrote the next morning to her mother, to beg that the carriage might be sent for them in the course of the day.", "But Mrs. Bennet, who had calculated on her daughters remaining at Netherfield till the following Tuesday, which would exactly finish Jane’s week, could not bring herself to receive them with pleasure before.", "Her answer, therefore, was not propitious, at least not to Elizabeth’s wishes, for she was impatient to get home.", "Mrs. Bennet sent them word that they could not possibly have the carriage before Tuesday; and in her postscript it was added, that if Mr. Bingley and his sister pressed them to stay longer, she could spare them very well.", "Against staying longer, however, Elizabeth was positively resolved—nor did she much expect it would be asked; and fearful, on the contrary, of being considered as intruding themselves needlessly long, she urged Jane to borrow Mr. Bingley’s carriage immediately, and at length it was settled that their original design of leaving Netherfield that morning should be mentioned, and the request made."]],
       ["c12.p2", ["The communication excited many professions of concern; and enough was said of wishing them to stay at least till the following day to work on Jane; and till the morrow their going was deferred.", "Miss Bingley was then sorry that she had proposed the delay; for her jealousy and dislike of one sister much exceeded her affection for the other."]],
@@ -592,6 +622,7 @@ const text: BookText = {
     ],
   },
   s39: {
+    ask: { question: "What can Mr. Collins do to the family once Mr. Bennet dies?", expected: "Turn them out of the house whenever he likes.", proofLineId: "c13.p7.l2" },
     text: [
       ["c13.p1", ["“I hope, my dear,” said Mr. Bennet to his wife, as they were at breakfast the next morning, “that you have ordered a good dinner to-day, because I have reason to expect an addition to our family party.”"]],
       ["c13.p2", ["“Who do you mean, my dear?", "I know of nobody that is coming, I am sure, unless Charlotte Lucas should happen to call in; and I hope my dinners are good enough for her.", "I do not believe she often sees such at home.”"]],
@@ -605,6 +636,7 @@ const text: BookText = {
     ],
   },
   s40: {
+    ask: { question: "What does Mr. Collins’s letter say he is sorry for?", expected: "Being the cause of harm to the Bennet daughters.", proofLineId: "c13.p15.l3" },
     text: [
       ["c13.p10", ["“It certainly is a most iniquitous affair,” said Mr. Bennet; “and nothing can clear Mr. Collins from the guilt of inheriting Longbourn.", "But if you will listen to his letter, you may, perhaps, be a little softened by his manner of expressing himself.”"]],
       ["c13.p11", ["“No, that I am sure I shall not: and I think it was very impertinent of him to write to you at all, and very hypocritical.", "I hate such false friends.", "Why could not he keep on quarrelling with you, as his father did before him?”"]],
@@ -615,6 +647,7 @@ const text: BookText = {
     ],
   },
   s41: {
+    ask: { question: "How does Mr. Collins’s letter change Mrs. Bennet’s feelings towards him?", expected: "She is much less angry with him.", proofLineId: "c13.p24.l3" },
     text: [
       ["c13.p16", ["“WILLIAM COLLINS.”"]],
       ["c13.p17", ["“At four o’clock, therefore, we may expect this peace-making gentleman,” said Mr. Bennet, as he folded up the letter.", "“He seems to be a most conscientious and polite young man, upon my word; and, I doubt not, will prove a valuable acquaintance, especially if Lady Catherine should be so indulgent as to let him come to us again.”"]],
@@ -629,6 +662,7 @@ const text: BookText = {
     ],
   },
   s42: {
+    ask: { question: "What mistake about dinner makes Mrs. Bennet sharp with Mr. Collins?", expected: "He supposes one of her daughters cooked it.", proofLineId: "c13.p30.l5" },
     text: [
       ["c13.p26", ["“You are very kind, sir, I am sure; and I wish with all my heart it may prove so; for else they will be destitute enough.", "Things are settled so oddly.”"]],
       ["c13.p27", ["“You allude, perhaps, to the entail of this estate.”"]],
@@ -638,6 +672,7 @@ const text: BookText = {
     ],
   },
   s43: {
+    ask: { question: "What does Mr. Collins say about Lady Catherine, whom many call proud?", expected: "He has only ever found her friendly and gracious.", proofLineId: "c14.p1.l8" },
     text: [
       ["c14.p1", ["During dinner, Mr. Bennet scarcely spoke at all; but when the servants were withdrawn, he thought it time to have some conversation with his guest, and therefore started a subject in which he expected him to shine, by observing that he seemed very fortunate in his patroness.", "Lady Catherine de Bourgh’s attention to his wishes, and consideration for his comfort, appeared very remarkable.", "Mr. Bennet could not have chosen better.", "Mr. Collins was eloquent in her praise.", "The subject elevated him to more than usual solemnity of manner; and with a most important aspect he protested that he had never in his life witnessed such behaviour in a person of rank—such affability and condescension, as he had himself experienced from Lady Catherine.", "She had been graciously pleased to approve of both the discourses which he had already had the honour of preaching before her.", "She had also asked him twice to dine at Rosings, and had sent for him only the Saturday before, to make up her pool of quadrille in the evening.", "Lady Catherine was reckoned proud by many people, he knew, but he had never seen anything but affability in her.", "She had always spoken to him as she would to any other gentleman; she made not the smallest objection to his joining in the society of the neighbourhood, nor to his leaving his parish occasionally for a week or two to visit his relations.", "She had even condescended to advise him to marry as soon as he could, provided he chose with discretion; and had once paid him a visit in his humble parsonage, where she had perfectly approved all the alterations he had been making, and had even vouchsafed to suggest some herself,—some shelves in the closets upstairs."]],
       ["c14.p2", ["“That is all very proper and civil, I am sure,” said Mrs. Bennet, “and I dare say she is a very agreeable woman.", "It is a pity that great ladies in general are not more like her.", "Does she live near you, sir?”"]],
@@ -649,6 +684,7 @@ const text: BookText = {
     ],
   },
   s44: {
+    ask: { question: "What does Mr. Collins admit he sometimes does with his little compliments?", expected: "He thinks them up ahead of time.", proofLineId: "c14.p11.l1" },
     text: [
       ["c14.p8", ["“Has she been presented?", "I do not remember her name among the ladies at court.”"]],
       ["c14.p9", ["“Her indifferent state of health unhappily prevents her being in town; and by that means, as I told Lady Catherine myself one day, has deprived the British Court of its brightest ornament.", "Her Ladyship seemed pleased with the idea; and you may imagine that I am happy on every occasion to offer those little delicate compliments which are always acceptable to ladies.", "I have more than once observed to Lady Catherine, that her charming daughter seemed born to be a duchess; and that the most elevated rank, instead of giving her consequence, would be adorned by her.", "These are the kind of little things which please her Ladyship, and it is a sort of attention which I conceive myself peculiarly bound to pay.”"]],
@@ -663,6 +699,7 @@ const text: BookText = {
     ],
   },
   s45: {
+    ask: { question: "What hint about Jane does Mrs. Bennet give Mr. Collins?", expected: "That Jane is likely to be engaged very soon.", proofLineId: "c15.p3.l4" },
     text: [
       ["c15.p1", ["Mr. Collins was not a sensible man, and the deficiency of nature had been but little assisted by education or society; the greatest part of his life having been spent under the guidance of an illiterate and miserly father; and though he belonged to one of the universities, he had merely kept the necessary terms without forming at it any useful acquaintance.", "The subjection in which his father had brought him up had given him originally great humility of manner; but it was now a good deal counteracted by the self-conceit of a weak head, living in retirement, and the consequential feelings of early and unexpected prosperity.", "A fortunate chance had recommended him to Lady Catherine de Bourgh when the living of Hunsford was vacant; and the respect which he felt for her high rank, and his veneration for her as his patroness, mingling with a very good opinion of himself, of his authority as a clergyman, and his right as a rector, made him altogether a mixture of pride and obsequiousness, self-importance and humility."]],
       ["c15.p2", ["Having now a good house and a very sufficient income, he intended to marry; and in seeking a reconciliation with the Longbourn family he had a wife in view, as he meant to choose one of the daughters, if he found them as handsome and amiable as they were represented by common report.", "This was his plan of amends—of atonement—for inheriting their father’s estate; and he thought it an excellent one, full of eligibility and suitableness, and excessively generous and disinterested on his own part."]],
@@ -670,6 +707,7 @@ const text: BookText = {
     ],
   },
   s46: {
+    ask: { question: "Why is Mr. Bennet so keen for Mr. Collins to go walking?", expected: "To be rid of him and have the library to himself.", proofLineId: "c15.p6.l1" },
     text: [
       ["c15.p4", ["Mr. Collins had only to change from Jane to Elizabeth—and it was soon done—done while Mrs. Bennet was stirring the fire.", "Elizabeth, equally next to Jane in birth and beauty, succeeded her of course."]],
       ["c15.p5", ["Mrs. Bennet treasured up the hint, and trusted that she might soon have two daughters married; and the man whom she could not bear to speak of the day before, was now high in her good graces."]],
@@ -678,11 +716,13 @@ const text: BookText = {
     ],
   },
   s47: {
+    ask: { question: "What startles Elizabeth when Mr. Darcy and Mr. Wickham see each other?", expected: "Both change colour, one going white and the other red.", proofLineId: "c15.p8.l12" },
     text: [
       ["c15.p8", ["But the attention of every lady was soon caught by a young man, whom they had never seen before, of most gentlemanlike appearance, walking with an officer on the other side of the way.", "The officer was the very Mr. Denny concerning whose return from London Lydia came to inquire, and he bowed as they passed.", "All were struck with the stranger’s air, all wondered who he could be; and Kitty and Lydia, determined if possible to find out, led the way across the street, under pretence of wanting something in an opposite shop, and fortunately had just gained the pavement, when the two gentlemen, turning back, had reached the same spot.", "Mr. Denny addressed them directly, and entreated permission to introduce his friend, Mr. Wickham, who had returned with him the day before from town, and, he was happy to say, had accepted a commission in their corps.", "This was exactly as it should be; for the young man wanted only regimentals to make him completely charming.", "His appearance was greatly in his favour: he had all the best parts of beauty, a fine countenance, a good figure, and very pleasing address.", "The introduction was followed up on his side by a happy readiness of conversation—a readiness at the same time perfectly correct and unassuming; and the whole party were still standing and talking together very agreeably, when the sound of horses drew their notice, and Darcy and Bingley were seen riding down the street.", "On distinguishing the ladies of the group the two gentlemen came directly towards them, and began the usual civilities.", "Bingley was the principal spokesman, and Miss Bennet the principal object.", "He was then, he said, on his way to Longbourn on purpose to inquire after her.", "Mr. Darcy corroborated it with a bow, and was beginning to determine not to fix his eyes on Elizabeth, when they were suddenly arrested by the sight of the stranger; and Elizabeth happening to see the countenance of both as they looked at each other, was all astonishment at the effect of the meeting.", "Both changed colour, one looked white, the other red.", "Mr. Wickham, after a few moments, touched his hat—a salutation which Mr. Darcy just deigned to return.", "What could be the meaning of it?", "It was impossible to imagine; it was impossible not to long to know."]],
     ],
   },
   s48: {
+    ask: { question: "What does Mrs. Philips promise her nieces about Mr. Wickham?", expected: "To get him invited for the next evening.", proofLineId: "c15.p11.l5" },
     text: [
       ["c15.p9", ["In another minute Mr. Bingley, but without seeming to have noticed what passed, took leave and rode on with his friend."]],
       ["c15.p10", ["Mr. Denny and Mr. Wickham walked with the young ladies to the door of Mr. Philips’s house, and then made their bows, in spite of Miss Lydia’s pressing entreaties that they would come in, and even in spite of Mrs. Philips’s throwing up the parlour window, and loudly seconding the invitation."]],
@@ -692,6 +732,7 @@ const text: BookText = {
     ],
   },
   s49: {
+    ask: { question: "What can Mr. Wickham do with even the dullest subject, Elizabeth feels?", expected: "He can make it interesting.", proofLineId: "c16.p4.l1" },
     text: [
       ["c16.p1", ["As no objection was made to the young people’s engagement with their aunt, and all Mr. Collins’s scruples of leaving Mr. and Mrs. Bennet for a single evening during his visit were most steadily resisted, the coach conveyed him and his five cousins at a suitable hour to Meryton; and the girls had the pleasure of hearing, as they entered the drawing-room, that Mr. Wickham had accepted their uncle’s invitation, and was then in the house."]],
       ["c16.p2", ["When this information was given, and they had all taken their seats, Mr. Collins was at leisure to look around him and admire, and he was so much struck with the size and furniture of the apartment, that he declared he might almost have supposed himself in the small summer breakfast parlour at Rosings; a comparison that did not at first convey much gratification; but when Mrs. Philips understood from him what Rosings was, and who was its proprietor, when she had listened to the description of only one of Lady Catherine’s drawing-rooms, and found that the chimney-piece alone had cost eight hundred pounds, she felt all the force of the compliment, and would hardly have resented a comparison with the housekeeper’s room."]],
@@ -700,6 +741,7 @@ const text: BookText = {
     ],
   },
   s50: {
+    ask: { question: "What does Elizabeth frankly tell Mr. Wickham she thinks of Mr. Darcy?", expected: "That he is very disagreeable.", proofLineId: "c16.p13.l2" },
     text: [
       ["c16.p5", ["With such rivals for the notice of the fair as Mr. Wickham and the officers, Mr. Collins seemed to sink into insignificance; to the young ladies he certainly was nothing; but he had still at intervals a kind listener in Mrs. Philips, and was, by her watchfulness, most abundantly supplied with coffee and muffin."]],
       ["c16.p6", ["When the card tables were placed, he had an opportunity of obliging her, in return, by sitting down to whist."]],
@@ -714,6 +756,7 @@ const text: BookText = {
     ],
   },
   s51: {
+    ask: { question: "What does Mr. Wickham say he was brought up to be?", expected: "A clergyman.", proofLineId: "c16.p24.l7" },
     text: [
       ["c16.p15", ["“Upon my word I say no more here than I might say in any house in the neighbourhood, except Netherfield.", "He is not at all liked in Hertfordshire.", "Everybody is disgusted with his pride.", "You will not find him more favourably spoken of by anyone.”"]],
       ["c16.p16", ["“I cannot pretend to be sorry,” said Wickham, after a short interruption, “that he or that any man should not be estimated beyond their deserts; but with him I believe it does not often happen.", "The world is blinded by his fortune and consequence, or frightened by his high and imposing manners, and sees him only as he chooses to be seen.”"]],
@@ -728,6 +771,7 @@ const text: BookText = {
     ],
   },
   s52: {
+    ask: { question: "Why does Mr. Wickham think Mr. Darcy came to dislike him?", expected: "Mr. Darcy was jealous of how fond his father was of Mr. Wickham.", proofLineId: "c16.p33.l2" },
     text: [
       ["c16.p25", ["“Indeed!”"]],
       ["c16.p26", ["“Yes—the late Mr. Darcy bequeathed me the next presentation of the best living in his gift.", "He was my godfather, and excessively attached to me.", "I cannot do justice to his kindness.", "He meant to provide for me amply, and thought he had done it; but when the living fell, it was given elsewhere.”"]],
@@ -743,6 +787,7 @@ const text: BookText = {
     ],
   },
   s53: {
+    ask: { question: "What good does Mr. Wickham say pride has led Mr. Darcy to do?", expected: "To be generous, help his tenants and relieve the poor.", proofLineId: "c16.p42.l1" },
     text: [
       ["c16.p36", ["“I will not trust myself on the subject,” replied Wickham; “I can hardly be just to him.”"]],
       ["c16.p37", ["Elizabeth was again deep in thought, and after a time exclaimed, “To treat in such a manner the godson, the friend, the favourite of his father!”", "She could have added, “A young man, too, like you, whose very countenance may vouch for your being amiable.”", "But she contented herself with—“And one, too, who had probably been his own companion from childhood, connected together, as I think you said, in the closest manner.”"]],
@@ -754,6 +799,7 @@ const text: BookText = {
     ],
   },
   s54: {
+    ask: { question: "What does Mr. Wickham say Miss Darcy is like now?", expected: "Very proud, like her brother.", proofLineId: "c16.p44.l3" },
     text: [
       ["c16.p43", ["“What sort of a girl is Miss Darcy?”"]],
       ["c16.p44", ["He shook his head.", "“I wish I could call her amiable.", "It gives me pain to speak ill of a Darcy; but she is too much like her brother,—very, very proud.", "As a child, she was affectionate and pleasing, and extremely fond of me; and I have devoted hours and hours to her amusement.", "But she is nothing to me now.", "She is a handsome girl, about fifteen or sixteen, and, I understand, highly accomplished.", "Since her father’s death her home has been London, where a lady lives with her, and superintends her education.”"]],
@@ -768,6 +814,7 @@ const text: BookText = {
     ],
   },
   s55: {
+    ask: { question: "What does Elizabeth learn Lady Catherine is to Mr. Darcy?", expected: "His aunt.", proofLineId: "c16.p54.l1" },
     text: [
       ["c16.p53", ["“Lady Catherine de Bourgh,” she replied, “has very lately given him a living.", "I hardly know how Mr. Collins was first introduced to her notice, but he certainly has not known her long.”"]],
       ["c16.p54", ["“You know of course that Lady Catherine de Bourgh and Lady Anne Darcy were sisters; consequently that she is aunt to the present Mr. Darcy.”"]],
@@ -780,6 +827,7 @@ const text: BookText = {
     ],
   },
   s56: {
+    ask: { question: "How does Jane explain the trouble between Mr. Darcy and Mr. Wickham?", expected: "Both must have been misled in some way.", proofLineId: "c17.p2.l1" },
     text: [
       ["c17.p1", ["Elizabeth related to Jane, the next day, what had passed between Mr. Wickham and herself.", "Jane listened with astonishment and concern: she knew not how to believe that Mr. Darcy could be so unworthy of Mr. Bingley’s regard; and yet it was not in her nature to question the veracity of a young man of such amiable appearance as Wickham.", "The possibility of his having really endured such unkindness was enough to interest all her tender feelings; and nothing therefore remained to be done but to think well of them both, to defend the conduct of each, and throw into the account of accident or mistake whatever could not be otherwise explained."]],
       ["c17.p2", ["“They have both,” said she, “been deceived, I dare say, in some way or other, of which we can form no idea.", "Interested people have perhaps misrepresented each to the other.", "It is, in short, impossible for us to conjecture the causes or circumstances which may have alienated them, without actual blame on either side.”"]],
@@ -792,6 +840,7 @@ const text: BookText = {
     ],
   },
   s57: {
+    ask: { question: "Who does Elizabeth look forward to dancing with a lot at Netherfield?", expected: "Mr. Wickham.", proofLineId: "c17.p10.l3" },
     text: [
       ["c17.p9", ["The two young ladies were summoned from the shrubbery, where this conversation passed, by the arrival of some of the very persons of whom they had been speaking; Mr. Bingley and his sisters came to give their personal invitation for the long expected ball at Netherfield, which was fixed for the following Tuesday.", "The two ladies were delighted to see their dear friend again, called it an age since they had met, and repeatedly asked what she had been doing with herself since their separation.", "To the rest of the family they paid little attention; avoiding Mrs. Bennet as much as possible, saying not much to Elizabeth, and nothing at all to the others.", "They were soon gone again, rising from their seats with an activity which took their brother by surprise, and hurrying off as if eager to escape from Mrs. Bennet’s civilities."]],
       ["c17.p10", ["The prospect of the Netherfield ball was extremely agreeable to every female of the family.", "Mrs. Bennet chose to consider it as given in compliment to her eldest daughter, and was particularly flattered by receiving the invitation from Mr. Bingley himself, instead of a ceremonious card.", "Jane pictured to herself a happy evening in the society of her two friends, and the attentions of their brother; and Elizabeth thought with pleasure of dancing a great deal with Mr. Wickham, and of seeing a confirmation of everything in Mr. Darcy’s look and behaviour.", "The happiness anticipated by Catherine and Lydia depended less on any single event, or any particular person; for though they each, like Elizabeth, meant to dance half the evening with Mr. Wickham, he was by no means the only partner who could satisfy them, and a ball was, at any rate, a ball.", "And even Mary could assure her family that she had no disinclination for it."]],
@@ -800,6 +849,7 @@ const text: BookText = {
     ],
   },
   s58: {
+    ask: { question: "What suddenly strikes Elizabeth once Mr. Collins has claimed her for dancing?", expected: "He has picked her out to be his wife.", proofLineId: "c17.p14.l6" },
     text: [
       ["c17.p13", ["“I am by no means of opinion, I assure you,” said he, “that a ball of this kind, given by a young man of character, to respectable people, can have any evil tendency; and I am so far from objecting to dancing myself, that I shall hope to be honoured with the hands of all my fair cousins in the course of the evening; and I take this opportunity of soliciting yours, Miss Elizabeth, for the two first dances especially; a preference which I trust my cousin Jane will attribute to the right cause, and not to any disrespect for her.”"]],
       ["c17.p14", ["Elizabeth felt herself completely taken in.", "She had fully proposed being engaged by Wickham for those very dances; and to have Mr. Collins instead!—her liveliness had been never worse timed.", "There was no help for it, however.", "Mr. Wickham’s happiness and her own was perforce delayed a little longer, and Mr. Collins’s proposal accepted with as good a grace as she could.", "She was not the better pleased with his gallantry, from the idea it suggested of something more.", "It now first struck her, that she was selected from among her sisters as worthy of being the mistress of Hunsford Parsonage, and of assisting to form a quadrille table at Rosings, in the absence of more eligible visitors.", "The idea soon reached to conviction, as she observed his increasing civilities towards herself, and heard his frequent attempt at a compliment on her wit and vivacity; and though more astonished than gratified herself by this effect of her charms, it was not long before her mother gave her to understand that the probability of their marriage was exceedingly agreeable to her.", "Elizabeth, however, did not choose to take the hint, being well aware that a serious dispute must be the consequence of any reply.", "Mr. Collins might never make the offer, and, till he did, it was useless to quarrel about him."]],
@@ -807,6 +857,7 @@ const text: BookText = {
     ],
   },
   s59: {
+    ask: { question: "Who does Elizabeth blame for Mr. Wickham missing the ball?", expected: "Mr. Darcy.", proofLineId: "c18.p3.l1" },
     text: [
       ["c18.p1", ["Till Elizabeth entered the drawing-room at Netherfield, and looked in vain for Mr. Wickham among the cluster of red coats there assembled, a doubt of his being present had never occurred to her.", "The certainty of meeting him had not been checked by any of those recollections that might not unreasonably have alarmed her.", "She had dressed with more than usual care, and prepared in the highest spirits for the conquest of all that remained unsubdued of his heart, trusting that it was not more than might be won in the course of the evening.", "But in an instant arose the dreadful suspicion of his being purposely omitted, for Mr. Darcy’s pleasure, in the Bingleys’ invitation to the officers; and though this was not exactly the case, the absolute fact of his absence was pronounced by his friend Mr. Denny, to whom Lydia eagerly applied, and who told them that Wickham had been obliged to go to town on business the day before, and was not yet returned; adding, with a significant smile,—"]],
       ["c18.p2", ["“I do not imagine his business would have called him away just now, if he had not wished to avoid a certain gentleman here.”"]],
@@ -815,6 +866,7 @@ const text: BookText = {
     ],
   },
   s60: {
+    ask: { question: "How does Elizabeth come to agree to dance with Mr. Darcy?", expected: "He takes her so much by surprise that she accepts without thinking.", proofLineId: "c18.p5.l2" },
     text: [
       ["c18.p5", ["She danced next with an officer, and had the refreshment of talking of Wickham, and of hearing that he was universally liked.", "When those dances were over, she returned to Charlotte Lucas, and was in conversation with her, when she found herself suddenly addressed by Mr. Darcy, who took her so much by surprise in his application for her hand, that, without knowing what she did, she accepted him.", "He walked away again immediately, and she was left to fret over her own want of presence of mind: Charlotte tried to console her."]],
       ["c18.p6", ["“I dare say you will find him very agreeable.”"]],
@@ -829,6 +881,7 @@ const text: BookText = {
     ],
   },
   s61: {
+    ask: { question: "What can’t Elizabeth resist bringing up while dancing with Mr. Darcy?", expected: "Her new acquaintance, Mr. Wickham.", proofLineId: "c18.p18.l2" },
     text: [
       ["c18.p15", ["“Both,” replied Elizabeth archly; “for I have always seen a great similarity in the turn of our minds.", "We are each of an unsocial, taciturn disposition, unwilling to speak, unless we expect to say something that will amaze the whole room, and be handed down to posterity with all the éclat of a proverb.”"]],
       ["c18.p16", ["“This is no very striking resemblance of your own character, I am sure,” said he.", "“How near it may be to mine, I cannot pretend to say.", "You think it a faithful portrait, undoubtedly.”"]],
@@ -843,6 +896,7 @@ const text: BookText = {
     ],
   },
   s62: {
+    ask: { question: "Why does Elizabeth say she cannot make out Mr. Darcy’s character?", expected: "She hears very different reports of him.", proofLineId: "c18.p40.l3" },
     text: [
       ["c18.p25", ["“Sir William’s interruption has made me forget what we were talking of.”"]],
       ["c18.p26", ["“I do not think we were speaking at all.", "Sir William could not have interrupted any two people in the room who had less to say for themselves.", "We have tried two or three subjects already without success, and what we are to talk of next I cannot imagine.”"]],
@@ -867,6 +921,7 @@ const text: BookText = {
     ],
   },
   s63: {
+    ask: { question: "What does Elizabeth see in Miss Bingley’s warning about Mr. Wickham?", expected: "Only Miss Bingley’s ignorance and Mr. Darcy’s spite.", proofLineId: "c18.p48.l3" },
     text: [
       ["c18.p45", ["“So, Miss Eliza, I hear you are quite delighted with George Wickham?", "Your sister has been talking to me about him, and asking me a thousand questions; and I find that the young man forgot to tell you, among his other communications, that he was the son of old Wickham, the late Mr. Darcy’s steward.", "Let me recommend you, however, as a friend, not to give implicit confidence to all his assertions; for, as to Mr. Darcy’s using him ill, it is perfectly false: for, on the contrary, he has been always remarkably kind to him, though George Wickham has treated Mr. Darcy in a most infamous manner.", "I do not know the particulars, but I know very well that Mr. Darcy is not in the least to blame; that he cannot bear to hear George Wickham mentioned; and that though my brother thought he could not well avoid including him in his invitation to the officers, he was excessively glad to find that he had taken himself out of the way.", "His coming into the country at all is a most insolent thing, indeed, and I wonder how he could presume to do it.", "I pity you, Miss Eliza, for this discovery of your favourite’s guilt; but really, considering his descent, one could not expect much better.”"]],
       ["c18.p46", ["“His guilt and his descent appear, by your account, to be the same,” said Elizabeth, angrily; “for I have heard you accuse him of nothing worse than of being the son of Mr. Darcy’s steward, and of that, I can assure you, he informed me himself.”"]],
@@ -876,6 +931,7 @@ const text: BookText = {
     ],
   },
   s64: {
+    ask: { question: "Why is Elizabeth not won over by Mr. Bingley’s defence of Mr. Darcy?", expected: "He only knows part of it, and that from Mr. Darcy himself.", proofLineId: "c18.p55.l2" },
     text: [
       ["c18.p50", ["“No,” replied Jane, “I have not forgotten him; but I have nothing satisfactory to tell you.", "Mr. Bingley does not know the whole of his history, and is quite ignorant of the circumstances which have principally offended Mr. Darcy; but he will vouch for the good conduct, the probity and honour, of his friend, and is perfectly convinced that Mr. Wickham has deserved much less attention from Mr. Darcy than he has received; and I am sorry to say that by his account, as well as his sister’s, Mr. Wickham is by no means a respectable young man.", "I am afraid he has been very imprudent, and has deserved to lose Mr. Darcy’s regard.”"]],
       ["c18.p51", ["“Mr. Bingley does not know Mr. Wickham himself.”"]],
@@ -888,6 +944,7 @@ const text: BookText = {
     ],
   },
   s65: {
+    ask: { question: "Why does Elizabeth try to stop Mr. Collins approaching Mr. Darcy?", expected: "Without an introduction, Mr. Darcy would find it rude.", proofLineId: "c18.p60.l1" },
     text: [
       ["c18.p58", ["“You are not going to introduce yourself to Mr. Darcy?”"]],
       ["c18.p59", ["“Indeed I am.", "I shall entreat his pardon for not having done it earlier.", "I believe him to be Lady Catherine’s nephew.", "It will be in my power to assure him that her Ladyship was quite well yesterday se’nnight.”"]],
@@ -896,12 +953,14 @@ const text: BookText = {
     ],
   },
   s66: {
+    ask: { question: "What is Mrs. Bennet talking about so freely at supper?", expected: "How she expects Jane to marry Mr. Bingley soon.", proofLineId: "c18.p63.l4" },
     text: [
       ["c18.p62", ["“I have no reason, I assure you,” said he, “to be dissatisfied with my reception.", "Mr. Darcy seemed much pleased with the attention.", "He answered me with the utmost civility, and even paid me the compliment of saying, that he was so well convinced of Lady Catherine’s discernment as to be certain she could never bestow a favour unworthily.", "It was really a very handsome thought.", "Upon the whole, I am much pleased with him.”"]],
       ["c18.p63", ["As Elizabeth had no longer any interest of her own to pursue, she turned her attention almost entirely on her sister and Mr. Bingley; and the train of agreeable reflections which her observations gave birth to made her perhaps almost as happy as Jane.", "She saw her in idea settled in that very house, in all the felicity which a marriage of true affection could bestow; and she felt capable, under such circumstances, of endeavouring even to like Bingley’s two sisters.", "Her mother’s thoughts she plainly saw were bent the same way, and she determined not to venture near her, lest she might hear too much.", "When they sat down to supper, therefore, she considered it a most unlucky perverseness which placed them within one of each other; and deeply was she vexed to find that her mother was talking to that one person (Lady Lucas) freely, openly, and of nothing else but of her expectation that Jane would be soon married to Mr. Bingley.", "It was an animating subject, and Mrs. Bennet seemed incapable of fatigue while enumerating the advantages of the match.", "His being such a charming young man, and so rich, and living but three miles from them, were the first points of self-gratulation; and then it was such a comfort to think how fond the two sisters were of Jane, and to be certain that they must desire the connection as much as she could do.", "It was, moreover, such a promising thing for her younger daughters, as Jane’s marrying so greatly must throw them in the way of other rich men; and, lastly, it was so pleasant at her time of life to be able to consign her single daughters to the care of their sister, that she might not be obliged to go into company more than she liked.", "It was necessary to make this circumstance a matter of pleasure, because on such occasions it is the etiquette; but no one was less likely than Mrs. Bennet to find comfort in staying at home at any period of her life.", "She concluded with many good wishes that Lady Lucas might soon be equally fortunate, though evidently and triumphantly believing there was no chance of it."]],
     ],
   },
   s67: {
+    ask: { question: "What does Elizabeth look to her father to do during Mary’s singing?", expected: "Step in and stop Mary singing all night.", proofLineId: "c18.p68.l10" },
     text: [
       ["c18.p64", ["In vain did Elizabeth endeavour to check the rapidity of her mother’s words, or persuade her to describe her felicity in a less audible whisper; for to her inexpressible vexation she could perceive that the chief of it was overheard by Mr. Darcy, who sat opposite to them.", "Her mother only scolded her for being nonsensical."]],
       ["c18.p65", ["“What is Mr. Darcy to me, pray, that I should be afraid of him?", "I am sure we owe him no such particular civility as to be obliged to say nothing he may not like to hear.”"]],
@@ -911,6 +970,7 @@ const text: BookText = {
     ],
   },
   s68: {
+    ask: { question: "How does Elizabeth think her family have behaved over the evening?", expected: "As if they had agreed to show themselves up as much as possible.", proofLineId: "c18.p72.l1" },
     text: [
       ["c18.p69", ["“That will do extremely well, child.", "You have delighted us long enough.", "Let the other young ladies have time to exhibit.”"]],
       ["c18.p70", ["Mary, though pretending not to hear, was somewhat disconcerted; and Elizabeth, sorry for her, and sorry for her father’s speech, was afraid her anxiety had done no good.", "Others of the party were now applied to."]],
@@ -919,6 +979,7 @@ const text: BookText = {
     ],
   },
   s69: {
+    ask: { question: "Why does Mr. Collins stick by Elizabeth for the rest of the ball?", expected: "He wants to win her over with his attentions.", proofLineId: "c18.p73.l4" },
     text: [
       ["c18.p73", ["The rest of the evening brought her little amusement.", "She was teased by Mr. Collins, who continued most perseveringly by her side; and though he could not prevail with her to dance with him again, put it out of her power to dance with others.", "In vain did she entreat him to stand up with somebody else, and offered to introduce him to any young lady in the room.", "He assured her that, as to dancing, he was perfectly indifferent to it; that his chief object was, by delicate attentions, to recommend himself to her; and that he should therefore make a point of remaining close to her the whole evening.", "There was no arguing upon such a project.", "She owed her greatest relief to her friend Miss Lucas, who often joined them, and good-naturedly engaged Mr. Collins’s conversation to herself."]],
       ["c18.p74", ["She was at least free from the offence of Mr. Darcy’s further notice: though often standing within a very short distance of her, quite disengaged, he never came near enough to speak.", "She felt it to be the probable consequence of her allusions to Mr. Wickham, and rejoiced in it."]],
@@ -928,6 +989,7 @@ const text: BookText = {
     ],
   },
   s70: {
+    ask: { question: "What does Mrs. Bennet insist on when Elizabeth tries to slip away?", expected: "That Elizabeth stays and hears Mr. Collins.", proofLineId: "c19.p6.l3" },
     text: [
       ["c19.p1", ["The next day opened a new scene at Longbourn.", "Mr. Collins made his declaration in form.", "Having resolved to do it without loss of time, as his leave of absence extended only to the following Saturday, and having no feelings of diffidence to make it distressing to himself even at the moment, he set about it in a very orderly manner, with all the observances which he supposed a regular part of the business.", "On finding Mrs. Bennet, Elizabeth, and one of the younger girls together, soon after breakfast, he addressed the mother in these words,—"]],
       ["c19.p2", ["“May I hope, madam, for your interest with your fair daughter Elizabeth, when I solicit for the honour of a private audience with her in the course of this morning?”"]],
@@ -940,12 +1002,14 @@ const text: BookText = {
     ],
   },
   s71: {
+    ask: { question: "Why did Mr. Collins decide to look for a wife among the Bennets?", expected: "So they lose as little as possible when he inherits.", proofLineId: "c19.p10.l10" },
     text: [
       ["c19.p9", ["The idea of Mr. Collins, with all his solemn composure, being run away with by his feelings, made Elizabeth so near laughing that she could not use the short pause he allowed in any attempt to stop him farther, and he continued,—"]],
       ["c19.p10", ["“My reasons for marrying are, first, that I think it a right thing for every clergyman in easy circumstances (like myself) to set the example of matrimony in his parish; secondly, that I am convinced it will add very greatly to my happiness; and, thirdly, which perhaps I ought to have mentioned earlier, that it is the particular advice and recommendation of the very noble lady whom I have the honour of calling patroness.", "Twice has she condescended to give me her opinion (unasked too!) on this subject; and it was but the very Saturday night before I left Hunsford,—between our pools at quadrille, while Mrs. Jenkinson was arranging Miss De Bourgh’s footstool,—that she said, ‘Mr. Collins, you must marry.", "A clergyman like you must marry.", "Choose properly, choose a gentlewoman for my sake, and for your own; let her be an active, useful sort of person, not brought up high, but able to make a small income go a good way.", "This is my advice.", "Find such a woman as soon as you can, bring her to Hunsford, and I will visit her.’", "Allow me, by the way, to observe, my fair cousin, that I do not reckon the notice and kindness of Lady Catherine de Bourgh as among the least of the advantages in my power to offer.", "You will find her manners beyond anything I can describe; and your wit and vivacity, I think, must be acceptable to her, especially when tempered with the silence and respect which her rank will inevitably excite.", "Thus much for my general intention in favour of matrimony; it remains to be told why my views were directed to Longbourn instead of my own neighbourhood, where I assure you there are many amiable young women.", "But the fact is, that being, as I am, to inherit this estate after the death of your honoured father (who, however, may live many years longer), I could not satisfy myself without resolving to choose a wife from among his daughters, that the loss to them might be as little as possible when the melancholy event takes place—which, however, as I have already said, may not be for several years.", "This has been my motive, my fair cousin, and I flatter myself it will not sink me in your esteem.", "And now nothing remains for me but to assure you in the most animated language of the violence of my affection.", "To fortune I am perfectly indifferent, and shall make no demand of that nature on your father, since I am well aware that it could not be complied with; and that one thousand pounds in the 4 per cents., which will not be yours till after your mother’s decease, is all that you may ever be entitled to.", "On that head, therefore, I shall be uniformly silent: and you may assure yourself that no ungenerous reproach shall ever pass my lips when we are married.”"]],
     ],
   },
   s72: {
+    ask: { question: "Why is Mr. Collins not put off when Elizabeth refuses him?", expected: "He thinks young ladies usually say no at first.", proofLineId: "c19.p13.l1" },
     text: [
       ["c19.p11", ["It was absolutely necessary to interrupt him now."]],
       ["c19.p12", ["“You are too hasty, sir,” she cried.", "“You forget that I have made no answer.", "Let me do it without further loss of time.", "Accept my thanks for the compliment you are paying me.", "I am very sensible of the honour of your proposals, but it is impossible for me to do otherwise than decline them.”"]],
@@ -957,6 +1021,7 @@ const text: BookText = {
     ],
   },
   s73: {
+    ask: { question: "What will Elizabeth do if Mr. Collins still won’t take no for an answer?", expected: "Ask her father to turn him down.", proofLineId: "c19.p22.l1" },
     text: [
       ["c19.p18", ["“Really, Mr. Collins,” cried Elizabeth, with some warmth, “you puzzle me exceedingly.", "If what I have hitherto said can appear to you in the form of encouragement, I know not how to express my refusal in such a way as may convince you of its being one.”"]],
       ["c19.p19", ["“You must give me leave to flatter myself, my dear cousin, that your refusal of my addresses are merely words of course.", "My reasons for believing it are briefly these:—It does not appear to me that my hand is unworthy of your acceptance, or that the establishment I can offer would be any other than highly desirable.", "My situation in life, my connections with the family of De Bourgh, and my relationship to your own, are circumstances highly in my favour; and you should take it into further consideration that, in spite of your manifold attractions, it is by no means certain that another offer of marriage may ever be made you.", "Your portion is unhappily so small, that it will in all likelihood undo the effects of your loveliness and amiable qualifications.", "As I must, therefore, conclude that you are not serious in your rejection of me, I shall choose to attribute it to your wish of increasing my love by suspense, according to the usual practice of elegant females.”"]],
@@ -966,6 +1031,7 @@ const text: BookText = {
     ],
   },
   s74: {
+    ask: { question: "What makes Mr. Collins doubt that Elizabeth would be a good wife?", expected: "Hearing that she is headstrong and foolish.", proofLineId: "c20.p4.l1" },
     text: [
       ["c20.p1", ["Mr. Collins was not left long to the silent contemplation of his successful love; for Mrs. Bennet, having dawdled about in the vestibule to watch for the end of the conference, no sooner saw Elizabeth open the door and with quick step pass her towards the staircase, than she entered the breakfast-room, and congratulated both him and herself in warm terms on the happy prospect of their nearer connection.", "Mr. Collins received and returned these felicitations with equal pleasure, and then proceeded to relate the particulars of their interview, with the result of which he trusted he had every reason to be satisfied, since the refusal which his cousin had steadfastly given him would naturally flow from her bashful modesty and the genuine delicacy of her character."]],
       ["c20.p2", ["This information, however, startled Mrs. Bennet: she would have been glad to be equally satisfied that her daughter had meant to encourage him by protesting against his proposals, but she dared not believe it, and could not help saying so."]],
@@ -982,6 +1048,7 @@ const text: BookText = {
     ],
   },
   s75: {
+    ask: { question: "What does Mr. Bennet say will happen if Elizabeth marries Mr. Collins?", expected: "Mr. Bennet will never see her again.", proofLineId: "c20.p21.l3" },
     text: [
       ["c20.p13", ["“Let her be called down.", "She shall hear my opinion.”"]],
       ["c20.p14", ["Mrs. Bennet rang the bell, and Miss Elizabeth was summoned to the library."]],
@@ -1002,6 +1069,7 @@ const text: BookText = {
     ],
   },
   s76: {
+    ask: { question: "What does Mr. Collins tell Mrs. Bennet about his offer to Elizabeth?", expected: "He is withdrawing it.", proofLineId: "c20.p35.l5" },
     text: [
       ["c20.p29", ["Charlotte’s reply was spared by the entrance of Jane and Elizabeth."]],
       ["c20.p30", ["“Ay, there she comes,” continued Mrs. Bennet, “looking as unconcerned as may be, and caring no more for us than if we were at York, provided she can have her own way.", "But I tell you what, Miss Lizzy, if you take it into your head to go on refusing every offer of marriage in this way, you will never get a husband at all—and I am sure I do not know who is to maintain you when your father is dead.", "I shall not be able to keep you—and so I warn you.", "I have done with you from this very day.", "I told you in the library, you know, that I should never speak to you again, and you will find me as good as my word.", "I have no pleasure in talking to undutiful children.", "Not that I have much pleasure, indeed, in talking to anybody.", "People who suffer as I do from nervous complaints can have no great inclination for talking.", "Nobody can tell what I suffer!", "But it is always so.", "Those who do not complain are never pitied.”"]],
@@ -1013,6 +1081,7 @@ const text: BookText = {
     ],
   },
   s77: {
+    ask: { question: "What surprising news does Miss Bingley’s letter bring Jane?", expected: "The whole party have left Netherfield and do not mean to return.", proofLineId: "c21.p6.l5" },
     text: [
       ["c21.p1", ["The discussion of Mr. Collins’s offer was now nearly at an end, and Elizabeth had only to suffer from the uncomfortable feelings necessarily attending it, and occasionally from some peevish allusion of her mother.", "As for the gentleman himself, his feelings were chiefly expressed, not by embarrassment or dejection, or by trying to avoid her, but by stiffness of manner and resentful silence.", "He scarcely ever spoke to her; and the assiduous attentions which he had been so sensible of himself were transferred for the rest of the day to Miss Lucas, whose civility in listening to him was a seasonable relief to them all, and especially to her friend."]],
       ["c21.p2", ["The morrow produced no abatement of Mrs. Bennet’s ill humour or ill health.", "Mr. Collins was also in the same state of angry pride.", "Elizabeth had hoped that his resentment might shorten his visit, but his plan did not appear in the least affected by it.", "He was always to have gone on Saturday, and to Saturday he still meant to stay."]],
@@ -1023,6 +1092,7 @@ const text: BookText = {
     ],
   },
   s78: {
+    ask: { question: "How does Elizabeth take Miss Bingley’s gushing words about friendship?", expected: "She does not trust them at all.", proofLineId: "c21.p7.l4" },
     text: [
       ["c21.p7", ["She then read the first sentence aloud, which comprised the information of their having just resolved to follow their brother to town directly, and of their meaning to dine that day in Grosvenor Street, where Mr. Hurst had a house.", "The next was in these words:—“‘I do not pretend to regret anything I shall leave in Hertfordshire except your society, my dearest friend; but we will hope, at some future period, to enjoy many returns of that delightful intercourse we have known, and in the meanwhile may lessen the pain of separation by a very frequent and most unreserved correspondence.", "I depend on you for that.’”", "To these high-flown expressions Elizabeth listened with all the insensibility of distrust; and though the suddenness of their removal surprised her, she saw nothing in it really to lament: it was not to be supposed that their absence from Netherfield would prevent Mr. Bingley’s being there; and as to the loss of their society, she was persuaded that Jane must soon cease to regard it in the enjoyment of his."]],
       ["c21.p8", ["“It is unlucky,” said she, after a short pause, “that you should not be able to see your friends before they leave the country.", "But may we not hope that the period of future happiness, to which Miss Bingley looks forward, may arrive earlier than she is aware, and that the delightful intercourse you have known as friends will be renewed with yet greater satisfaction as sisters?", "Mr. Bingley will not be detained in London by them.”"]],
@@ -1033,6 +1103,7 @@ const text: BookText = {
     ],
   },
   s79: {
+    ask: { question: "Why does Elizabeth think Miss Bingley has followed her brother to London?", expected: "To keep him there and make Jane think he does not care.", proofLineId: "c21.p16.l3" },
     text: [
       ["c21.p13", ["“Why will you think so?", "It must be his own doing; he is his own master.", "But you do not know all.", "I will read you the passage which particularly hurts me.", "I will have no reserves from you.", "‘Mr. Darcy is impatient to see his sister; and to confess the truth, we are scarcely less eager to meet her again.", "I really do not think Georgiana Darcy has her equal for beauty, elegance, and accomplishments; and the affection she inspires in Louisa and myself is heightened into something still more interesting from the hope we dare to entertain of her being hereafter our sister.", "I do not know whether I ever before mentioned to you my feelings on this subject, but I will not leave the country without confiding them, and I trust you will not esteem them unreasonable.", "My brother admires her greatly already; he will have frequent opportunity now of seeing her on the most intimate footing; her relations all wish the connection as much as his own; and a sister’s partiality is not misleading me, I think, when I call Charles most capable of engaging any woman’s heart.", "With all these circumstances to favour an attachment, and nothing to prevent it, am I wrong, my dearest Jane, in indulging the hope of an event which will secure the happiness of so many?’", "What think you of this sentence, my dear Lizzy?” said Jane, as she finished it.", "“Is it not clear enough?", "Does it not expressly declare that Caroline neither expects nor wishes me to be her sister; that she is perfectly convinced of her brother’s indifference; and that if she suspects the nature of my feelings for him she means (most kindly!) to put me on my guard.", "Can there be any other opinion on the subject?”"]],
       ["c21.p14", ["“Yes, there can; for mine is totally different.", "Will you hear it?”"]],
@@ -1043,6 +1114,7 @@ const text: BookText = {
     ],
   },
   s80: {
+    ask: { question: "What does Jane hope explains Miss Bingley’s letter?", expected: "That Miss Bingley has been deceived herself.", proofLineId: "c21.p19.l3" },
     text: [
       ["c21.p19", ["“If we thought alike of Miss Bingley,” replied Jane, “your representation of all this might make me quite easy.", "But I know the foundation is unjust.", "Caroline is incapable of wilfully deceiving anyone; and all that I can hope in this case is, that she is deceived herself.”"]],
       ["c21.p20", ["“That is right.", "You could not have started a more happy idea, since you will not take comfort in mine: believe her to be deceived, by all means.", "You have now done your duty by her, and must fret no longer.”"]],
@@ -1057,6 +1129,7 @@ const text: BookText = {
     ],
   },
   s81: {
+    ask: { question: "What is Charlotte really after when she keeps Mr. Collins company?", expected: "To turn his attentions from Elizabeth to herself.", proofLineId: "c22.p2.l2" },
     text: [
       ["c22.p1", ["The Bennets were engaged to dine with the Lucases; and again, during the chief of the day, was Miss Lucas so kind as to listen to Mr. Collins.", "Elizabeth took an opportunity of thanking her.", "“It keeps him in good humour,” said she, “and I am more obliged to you than I can express.”"]],
       ["c22.p2", ["Charlotte assured her friend of her satisfaction in being useful, and that it amply repaid her for the little sacrifice of her time.", "This was very amiable; but Charlotte’s kindness extended farther than Elizabeth had any conception of:—its object was nothing less than to secure her from any return of Mr. Collins’s addresses, by engaging them towards herself.", "Such was Miss Lucas’s scheme; and appearances were so favourable, that when they parted at night, she would have felt almost sure of success if he had not been to leave Hertfordshire so very soon.", "But here she did injustice to the fire and independence of his character; for it led him to escape out of Longbourn House the next morning with admirable slyness, and hasten to Lucas Lodge to throw himself at her feet.", "He was anxious to avoid the notice of his cousins, from a conviction that, if they saw him depart, they could not fail to conjecture his design, and he was not willing to have the attempt known till its success could be known likewise; for, though feeling almost secure, and with reason, for Charlotte had been tolerably encouraging, he was comparatively diffident since the adventure of Wednesday.", "His reception, however, was of the most flattering kind.", "Miss Lucas perceived him from an upper window as he walked towards the house, and instantly set out to meet him accidentally in the lane.", "But little had she dared to hope that so much love and eloquence awaited her there."]],
@@ -1064,11 +1137,13 @@ const text: BookText = {
     ],
   },
   s82: {
+    ask: { question: "What part of her engagement does Charlotte like least?", expected: "How surprised Elizabeth is bound to be.", proofLineId: "c22.p4.l13" },
     text: [
       ["c22.p4", ["Sir William and Lady Lucas were speedily applied to for their consent; and it was bestowed with a most joyful alacrity.", "Mr. Collins’s present circumstances made it a most eligible match for their daughter, to whom they could give little fortune; and his prospects of future wealth were exceedingly fair.", "Lady Lucas began directly to calculate, with more interest than the matter had ever excited before, how many years longer Mr. Bennet was likely to live; and Sir William gave it as his decided opinion, that whenever Mr. Collins should be in possession of the Longbourn estate, it would be highly expedient that both he and his wife should make their appearance at St. James’s.", "The whole family in short were properly overjoyed on the occasion.", "The younger girls formed hopes of coming out a year or two sooner than they might otherwise have done; and the boys were relieved from their apprehension of Charlotte’s dying an old maid.", "Charlotte herself was tolerably composed.", "She had gained her point, and had time to consider of it.", "Her reflections were in general satisfactory.", "Mr. Collins, to be sure, was neither sensible nor agreeable: his society was irksome, and his attachment to her must be imaginary.", "But still he would be her husband.", "Without thinking highly either of men or of matrimony, marriage had always been her object: it was the only honourable provision for well-educated young women of small fortune, and, however uncertain of giving happiness, must be their pleasantest preservative from want.", "This preservative she had now obtained; and at the age of twenty-seven, without having ever been handsome, she felt all the good luck of it.", "The least agreeable circumstance in the business was the surprise it must occasion to Elizabeth Bennet, whose friendship she valued beyond that of any other person.", "Elizabeth would wonder, and probably would blame her; and though her resolution was not to be shaken, her feelings must be hurt by such a disapprobation.", "She resolved to give her the information herself; and therefore charged Mr. Collins, when he returned to Longbourn to dinner, to drop no hint of what had passed before any of the family.", "A promise of secrecy was of course very dutifully given, but it could not be kept without difficulty; for the curiosity excited by his long absence burst forth in such very direct questions on his return, as required some ingenuity to evade, and he was at the same time exercising great self-denial, for he was longing to publish his prosperous love."]],
     ],
   },
   s83: {
+    ask: { question: "What does Mrs. Bennet hope Mr. Collins’s plan to return means?", expected: "That he means to court one of her younger daughters.", proofLineId: "c22.p13.l2" },
     text: [
       ["c22.p6", ["As he was to begin his journey too early on the morrow to see any of the family, the ceremony of leave-taking was performed when the ladies moved for the night; and Mrs. Bennet, with great politeness and cordiality, said how happy they should be to see him at Longbourn again, whenever his other engagements might allow him to visit them."]],
       ["c22.p7", ["“My dear madam,” he replied, “this invitation is particularly gratifying, because it is what I have been hoping to receive; and you may be very certain that I shall avail myself of it as soon as possible.”"]],
@@ -1081,6 +1156,7 @@ const text: BookText = {
     ],
   },
   s84: {
+    ask: { question: "What does Charlotte tell Elizabeth is all she asks for?", expected: "A comfortable home.", proofLineId: "c22.p19.l5" },
     text: [
       ["c22.p14", ["The possibility of Mr. Collins’s fancying himself in love with her friend had once occurred to Elizabeth within the last day or two: but that Charlotte could encourage him seemed almost as far from possibility as that she could encourage him herself; and her astonishment was consequently so great as to overcome at first the bounds of decorum, and she could not help crying out,—"]],
       ["c22.p15", ["“Engaged to Mr. Collins! my dear Charlotte, impossible!”"]],
@@ -1092,6 +1168,7 @@ const text: BookText = {
     ],
   },
   s85: {
+    ask: { question: "Who does Mrs. Bennet decide is to blame for the whole business?", expected: "Elizabeth.", proofLineId: "c23.p5.l3" },
     text: [
       ["c23.p1", ["Elizabeth was sitting with her mother and sisters, reflecting on what she had heard, and doubting whether she was authorized to mention it, when Sir William Lucas himself appeared, sent by his daughter to announce her engagement to the family.", "With many compliments to them, and much self-gratulation on the prospect of a connection between the houses, he unfolded the matter,—to an audience not merely wondering, but incredulous; for Mrs. Bennet, with more perseverance than politeness, protested he must be entirely mistaken; and Lydia, always unguarded and often uncivil, boisterously exclaimed,—"]],
       ["c23.p2", ["“Good Lord!", "Sir William, how can you tell such a story?", "Do not you know that Mr. Collins wants to marry Lizzy?”"]],
@@ -1103,6 +1180,7 @@ const text: BookText = {
     ],
   },
   s86: {
+    ask: { question: "What does Elizabeth believe can never come back between her and Charlotte?", expected: "Real trust, so that they can confide in each other.", proofLineId: "c23.p9.l1" },
     text: [
       ["c23.p8", ["Lady Lucas could not be insensible of triumph on being able to retort on Mrs. Bennet the comfort of having a daughter well married; and she called at Longbourn rather oftener than usual to say how happy she was, though Mrs. Bennet’s sour looks and ill-natured remarks might have been enough to drive happiness away."]],
       ["c23.p9", ["Between Elizabeth and Charlotte there was a restraint which kept them mutually silent on the subject; and Elizabeth felt persuaded that no real confidence could ever subsist between them again.", "Her disappointment in Charlotte made her turn with fonder regard to her sister, of whose rectitude and delicacy she was sure her opinion could never be shaken, and for whose happiness she grew daily more anxious, as Bingley had now been gone a week, and nothing was heard of his return."]],
@@ -1113,6 +1191,7 @@ const text: BookText = {
     ],
   },
   s87: {
+    ask: { question: "How does Mr. Bennet try to console his wife about losing the house?", expected: "By saying they can hope that he outlives her.", proofLineId: "c23.p18.l3" },
     text: [
       ["c23.p14", ["As for Jane, her anxiety under this suspense was, of course, more painful than Elizabeth’s: but whatever she felt she was desirous of concealing; and between herself and Elizabeth, therefore, the subject was never alluded to.", "But as no such delicacy restrained her mother, an hour seldom passed in which she did not talk of Bingley, express her impatience for his arrival, or even require Jane to confess that if he did not come back she should think herself very ill-used.", "It needed all Jane’s steady mildness to bear these attacks with tolerable tranquillity."]],
       ["c23.p15", ["Mr. Collins returned most punctually on the Monday fortnight, but his reception at Longbourn was not quite so gracious as it had been on his first introduction.", "He was too happy, however, to need much attention; and, luckily for the others, the business of love-making relieved them from a great deal of his company.", "The chief of every day was spent by him at Lucas Lodge, and he sometimes returned to Longbourn only in time to make an apology for his absence before the family went to bed."]],
@@ -1129,6 +1208,7 @@ const text: BookText = {
     ],
   },
   s88: {
+    ask: { question: "What weakness in Mr. Bingley does Elizabeth feel angry about?", expected: "He is so easily led that he lets his friends decide for him.", proofLineId: "c24.p3.l4" },
     text: [
       ["c24.p1", ["Miss Bingley’s letter arrived, and put an end to doubt.", "The very first sentence conveyed the assurance of their being all settled in London for the winter, and concluded with her brother’s regret at not having had time to pay his respects to his friends in Hertfordshire before he left the country."]],
       ["c24.p2", ["Hope was over, entirely over; and when Jane could attend to the rest of the letter, she found little, except the professed affection of the writer, that could give her any comfort.", "Miss Darcy’s praise occupied the chief of it.", "Her many attractions were again dwelt on; and Caroline boasted joyfully of their increasing intimacy, and ventured to predict the accomplishment of the wishes which had been unfolded in her former letter.", "She wrote also with great pleasure of her brother’s being an inmate of Mr. Darcy’s house, and mentioned with raptures some plans of the latter with regard to new furniture."]],
@@ -1138,6 +1218,7 @@ const text: BookText = {
     ],
   },
   s89: {
+    ask: { question: "What comfort does Jane find in her mistake over Mr. Bingley?", expected: "It was only her own fancy and has hurt nobody but herself.", proofLineId: "c24.p8.l1" },
     text: [
       ["c24.p6", ["Elizabeth looked at her sister with incredulous solicitude, but said nothing."]],
       ["c24.p7", ["“You doubt me,” cried Jane, slightly colouring; “indeed, you have no reason.", "He may live in my memory as the most amiable man of my acquaintance but that is all.", "I have nothing either to hope or fear, and nothing to reproach him with.", "Thank God I have not that pain.", "A little time, therefore—I shall certainly try to get the better—”"]],
@@ -1150,6 +1231,7 @@ const text: BookText = {
     ],
   },
   s90: {
+    ask: { question: "What would upset Jane far more than having been wrong about Mr. Bingley?", expected: "Thinking badly of him or his sisters.", proofLineId: "c24.p24.l8" },
     text: [
       ["c24.p14", ["“I must think your language too strong in speaking of both,” replied Jane; “and I hope you will be convinced of it, by seeing them happy together.", "But enough of this.", "You alluded to something else.", "You mentioned two instances.", "I cannot misunderstand you, but I entreat you, dear Lizzy, not to pain me by thinking that person to blame, and saying your opinion of him is sunk.", "We must not be so ready to fancy ourselves intentionally injured.", "We must not expect a lively young man to be always so guarded and circumspect.", "It is very often nothing but our own vanity that deceives us.", "Women fancy admiration means more than it does.”"]],
       ["c24.p15", ["“And men take care that they should.”"]],
@@ -1165,6 +1247,7 @@ const text: BookText = {
     ],
   },
   s91: {
+    ask: { question: "How is Mr. Darcy judged once Mr. Wickham’s story is out?", expected: "Almost everybody calls him the worst of men.", proofLineId: "c24.p31.l1" },
     text: [
       ["c24.p25", ["Elizabeth could not oppose such a wish; and from this time Mr. Bingley’s name was scarcely ever mentioned between them."]],
       ["c24.p26", ["Mrs. Bennet still continued to wonder and repine at his returning no more; and though a day seldom passed in which Elizabeth did not account for it clearly, there seemed little chance of her ever considering it with less perplexity.", "Her daughter endeavoured to convince her of what she did not believe herself, that his attentions to Jane had been merely the effect of a common and transient liking, which ceased when he saw her no more; but though the probability of the statement was admitted at the time, she had the same story to repeat every day.", "Mrs. Bennet’s best comfort was, that Mr. Bingley must be down again in the summer."]],
@@ -1176,6 +1259,7 @@ const text: BookText = {
     ],
   },
   s92: {
+    ask: { question: "What complaint about Elizabeth does Mrs. Bennet pour out to Mrs. Gardiner?", expected: "She could be married to Mr. Collins but for her own stubbornness.", proofLineId: "c25.p4.l3" },
     text: [
       ["c25.p1", ["After a week spent in professions of love and schemes of felicity, Mr. Collins was called from his amiable Charlotte by the arrival of Saturday.", "The pain of separation, however, might be alleviated on his side by preparations for the reception of his bride, as he had reason to hope, that shortly after his next return into Hertfordshire, the day would be fixed that was to make him the happiest of men.", "He took leave of his relations at Longbourn with as much solemnity as before; wished his fair cousins health and happiness again, and promised their father another letter of thanks."]],
       ["c25.p2", ["On the following Monday, Mrs. Bennet had the pleasure of receiving her brother and his wife, who came, as usual, to spend the Christmas at Longbourn.", "Mr. Gardiner was a sensible, gentlemanlike man, greatly superior to his sister, as well by nature as education.", "The Netherfield ladies would have had difficulty in believing that a man who lived by trade, and within view of his own warehouses, could have been so well-bred and agreeable.", "Mrs. Gardiner, who was several years younger than Mrs. Bennet and Mrs. Philips, was an amiable, intelligent, elegant woman, and a great favourite with her Longbourn nieces.", "Between the two eldest and herself especially, there subsisted a very particular regard.", "They had frequently been staying with her in town."]],
@@ -1184,6 +1268,7 @@ const text: BookText = {
     ],
   },
   s93: {
+    ask: { question: "What does Mrs. Gardiner think might help Jane get over things?", expected: "A change of scene, with some time away from home.", proofLineId: "c25.p10.l6" },
     text: [
       ["c25.p5", ["Mrs. Gardiner, to whom the chief of this news had been given before, in the course of Jane and Elizabeth’s correspondence with her, made her sister a slight answer, and, in compassion to her nieces, turned the conversation."]],
       ["c25.p6", ["When alone with Elizabeth afterwards, she spoke more on the subject.", "“It seems likely to have been a desirable match for Jane,” said she.", "“I am sorry it went off.", "But these things happen so often!", "A young man, such as you describe Mr. Bingley, so easily falls in love with a pretty girl for a few weeks, and, when accident separates them, so easily forgets her, that these sort of inconstancies are very frequent.”"]],
@@ -1197,6 +1282,7 @@ const text: BookText = {
     ],
   },
   s94: {
+    ask: { question: "What makes Mrs. Gardiner uneasy as she watches Elizabeth and Mr. Wickham?", expected: "It is plain that they like each other.", proofLineId: "c25.p18.l4" },
     text: [
       ["c25.p14", ["“So much the better.", "I hope they will not meet at all.", "But does not Jane correspond with his sister?", "She will not be able to help calling.”"]],
       ["c25.p15", ["“She will drop the acquaintance entirely.”"]],
@@ -1208,6 +1294,7 @@ const text: BookText = {
     ],
   },
   s95: {
+    ask: { question: "What is the one thing Elizabeth will promise about Mr. Wickham?", expected: "Not to be in a hurry.", proofLineId: "c26.p7.l10" },
     text: [
       ["c26.p1", ["Mrs. Gardiner’s caution to Elizabeth was punctually and kindly given on the first favourable opportunity of speaking to her alone: after honestly telling her what she thought, she thus went on:—"]],
       ["c26.p2", ["“You are too sensible a girl, Lizzy, to fall in love merely because you are warned against it; and, therefore, I am not afraid of speaking openly.", "Seriously, I would have you be on your guard.", "Do not involve yourself, or endeavour to involve him, in an affection which the want of fortune would make so very imprudent.", "I have nothing to say against him: he is a most interesting young man; and if he had the fortune he ought to have, I should think you could not do better.", "But as it is—you must not let your fancy run away with you.", "You have sense, and we all expect you to use it.", "Your father would depend on your resolution and good conduct, I am sure.", "You must not disappoint your father.”"]],
@@ -1219,6 +1306,7 @@ const text: BookText = {
     ],
   },
   s96: {
+    ask: { question: "What does Charlotte get Elizabeth to agree to before the wedding?", expected: "To come and visit her at Hunsford.", proofLineId: "c26.p16.l2" },
     text: [
       ["c26.p8", ["“Perhaps it will be as well if you discourage his coming here so very often.", "At least you should not remind your mother of inviting him.”"]],
       ["c26.p9", ["“As I did the other day,” said Elizabeth, with a conscious smile; “very true, it will be wise in me to refrain from that.", "But do not imagine that he is always here so often.", "It is on your account that he has been so frequently invited this week.", "You know my mother’s ideas as to the necessity of constant company for her friends.", "But really, and upon my honour, I will try to do what I think to be wisest; and now I hope you are satisfied.”"]],
@@ -1235,6 +1323,7 @@ const text: BookText = {
     ],
   },
   s97: {
+    ask: { question: "How does Elizabeth think Mr. Bingley could now learn Jane is in London?", expected: "Only by chance.", proofLineId: "c26.p24.l2" },
     text: [
       ["c26.p20", ["Jane had already written a few lines to her sister, to announce their safe arrival in London; and when she wrote again, Elizabeth hoped it would be in her power to say something of the Bingleys."]],
       ["c26.p21", ["Her impatience for this second letter was as well rewarded as impatience generally is.", "Jane had been a week in town, without either seeing or hearing from Caroline.", "She accounted for it, however, by supposing that her last letter to her friend from Longbourn had by some accident been lost."]],
@@ -1245,11 +1334,13 @@ const text: BookText = {
     ],
   },
   s98: {
+    ask: { question: "What does Jane admit to Elizabeth in her letter?", expected: "That she was completely wrong about Miss Bingley caring for her.", proofLineId: "c26.p26.l1" },
     text: [
       ["c26.p26", ["“My dearest Lizzy will, I am sure, be incapable of triumphing in her better judgment, at my expense, when I confess myself to have been entirely deceived in Miss Bingley’s regard for me.", "But, my dear sister, though the event has proved you right, do not think me obstinate if I still assert that, considering what her behaviour was, my confidence was as natural as your suspicion.", "I do not at all comprehend her reason for wishing to be intimate with me; but, if the same circumstances were to happen again, I am sure I should be deceived again.", "Caroline did not return my visit till yesterday; and not a note, not a line, did I receive in the meantime.", "When she did come, it was very evident that she had no pleasure in it; she made a slight, formal apology for not calling before, said not a word of wishing to see me again, and was, in every respect, so altered a creature, that when she went away I was perfectly resolved to continue the acquaintance no longer.", "I pity, though I cannot help blaming, her.", "She was very wrong in singling me out as she did; I can safely say, that every advance to intimacy began on her side.", "But I pity her, because she must feel that she has been acting wrong, and because I am very sure that anxiety for her brother is the cause of it.", "I need not explain myself farther; and though we know this anxiety to be quite needless, yet if she feels it, it will easily account for her behaviour to me; and so deservedly dear as he is to his sister, whatever anxiety she may feel on his behalf is natural and amiable.", "I cannot but wonder, however, at her having any such fears now, because if he had at all cared about me, we must have met long, long ago.", "He knows of my being in town, I am certain, from something she said herself; and yet it would seem, by her manner of talking, as if she wanted to persuade herself that he is really partial to Miss Darcy.", "I cannot understand it.", "If I were not afraid of judging harshly, I should be almost tempted to say, that there is a strong appearance of duplicity in all this.", "I will endeavour to banish every painful thought, and think only of what will make me happy, your affection, and the invariable kindness of my dear uncle and aunt.", "Let me hear from you very soon.", "Miss Bingley said something of his never returning to Netherfield again, of giving up the house, but not with any certainty.", "We had better not mention it.", "I am extremely glad that you have such pleasant accounts from our friends at Hunsford.", "Pray go to see them, with Sir William and Maria.", "I am sure you will be very comfortable there."]],
     ],
   },
   s99: {
+    ask: { question: "What does Elizabeth admit to her aunt about her feelings for Mr. Wickham?", expected: "She has never been much in love with him.", proofLineId: "c26.p30.l1" },
     text: [
       ["c26.p27", ["“Yours, etc.”"]],
       ["c26.p28", ["This letter gave Elizabeth some pain; but her spirits returned, as she considered that Jane would no longer be duped, by the sister at least.", "All expectation from the brother was now absolutely over.", "She would not even wish for any renewal of his attentions.", "His character sunk on every review of it; and, as a punishment for him, as well as a possible advantage to Jane, she seriously hoped he might really soon marry Mr. Darcy’s sister, as, by Wickham’s account, she would make him abundantly regret what he had thrown away."]],
@@ -1258,6 +1349,7 @@ const text: BookText = {
     ],
   },
   s100: {
+    ask: { question: "What is the one painful thing for Elizabeth about going away?", expected: "Leaving her father, who will miss her.", proofLineId: "c27.p2.l1" },
     text: [
       ["c27.p1", ["With no greater events than these in the Longbourn family, and otherwise diversified by little beyond the walks to Meryton, sometimes dirty and sometimes cold, did January and February pass away.", "March was to take Elizabeth to Hunsford.", "She had not at first thought very seriously of going thither; but Charlotte, she soon found, was depending on the plan, and she gradually learned to consider it herself with greater pleasure as well as greater certainty.", "Absence had increased her desire of seeing Charlotte again, and weakened her disgust of Mr. Collins.", "There was novelty in the scheme; and as, with such a mother and such uncompanionable sisters, home could not be faultless, a little change was not unwelcome for its own sake.", "The journey would, moreover, give her a peep at Jane; and, in short, as the time drew near, she would have been very sorry for any delay.", "Everything, however, went on smoothly, and was finally settled according to Charlotte’s first sketch.", "She was to accompany Sir William and his second daughter.", "The improvement of spending a night in London was added in time, and the plan became as perfect as plan could be."]],
       ["c27.p2", ["The only pain was in leaving her father, who would certainly miss her, and who, when it came to the point, so little liked her going, that he told her to write to him, and almost promised to answer her letter."]],
@@ -1266,6 +1358,7 @@ const text: BookText = {
     ],
   },
   s101: {
+    ask: { question: "What does Elizabeth hear from her aunt about how Jane is coping?", expected: "Jane tries to keep cheerful, but has spells of feeling low.", proofLineId: "c27.p6.l2" },
     text: [
       ["c27.p5", ["It was a journey of only twenty-four miles, and they began it so early as to be in Gracechurch Street by noon.", "As they drove to Mr. Gardiner’s door, Jane was at a drawing-room window watching their arrival: when they entered the passage, she was there to welcome them, and Elizabeth, looking earnestly in her face, was pleased to see it healthful and lovely as ever.", "On the stairs were a troop of little boys and girls, whose eagerness for their cousin’s appearance would not allow them to wait in the drawing-room, and whose shyness, as they had not seen her for a twelvemonth, prevented their coming lower.", "All was joy and kindness.", "The day passed most pleasantly away; the morning in bustle and shopping, and the evening at one of the theatres."]],
       ["c27.p6", ["Elizabeth then contrived to sit by her aunt.", "Their first subject was her sister; and she was more grieved than astonished to hear, in reply to her minute inquiries, that though Jane always struggled to support her spirits, there were periods of dejection.", "It was reasonable, however, to hope that they would not continue long.", "Mrs. Gardiner gave her the particulars also of Miss Bingley’s visit in Gracechurch Street, and repeated conversations occurring at different times between Jane and herself, which proved that the former had, from her heart, given up the acquaintance."]],
@@ -1279,6 +1372,7 @@ const text: BookText = {
     ],
   },
   s102: {
+    ask: { question: "What do the Gardiners invite Elizabeth to do in the summer?", expected: "To join them on a pleasure tour.", proofLineId: "c27.p21.l1" },
     text: [
       ["c27.p14", ["“But there seems indelicacy in directing his attentions towards her so soon after this event.”"]],
       ["c27.p15", ["“A man in distressed circumstances has not time for all those elegant decorums which other people may observe.", "If she does not object to it, why should we?”"]],
@@ -1293,6 +1387,7 @@ const text: BookText = {
     ],
   },
   s103: {
+    ask: { question: "What does Elizabeth fancy Mr. Collins wants her to feel in his house?", expected: "What she lost by refusing him.", proofLineId: "c28.p4.l1" },
     text: [
       ["c28.p1", ["Every object in the next day’s journey was new and interesting to Elizabeth; and her spirits were in a state of enjoyment; for she had seen her sister looking so well as to banish all fear for her health, and the prospect of her northern tour was a constant source of delight."]],
       ["c28.p2", ["When they left the high road for the lane to Hunsford, every eye was in search of the Parsonage, and every turning expected to bring it in view.", "The paling of Rosings park was their boundary on one side.", "Elizabeth smiled at the recollection of all that she had heard of its inhabitants."]],
@@ -1301,6 +1396,7 @@ const text: BookText = {
     ],
   },
   s104: {
+    ask: { question: "What does Elizabeth admit that night about how Charlotte handles Mr. Collins?", expected: "Charlotte does it all very well.", proofLineId: "c28.p10.l1" },
     text: [
       ["c28.p5", ["From his garden, Mr. Collins would have led them round his two meadows; but the ladies, not having shoes to encounter the remains of a white frost, turned back; and while Sir William accompanied him, Charlotte took her sister and friend over the house, extremely well pleased, probably, to have the opportunity of showing it without her husband’s help.", "It was rather small, but well built and convenient; and everything was fitted up and arranged with a neatness and consistency, of which Elizabeth gave Charlotte all the credit.", "When Mr. Collins could be forgotten, there was really a great air of comfort throughout, and by Charlotte’s evident enjoyment of it, Elizabeth supposed he must be often forgotten."]],
       ["c28.p6", ["She had already learnt that Lady Catherine was still in the country.", "It was spoken of again while they were at dinner, when Mr. Collins joining in, observed,—"]],
@@ -1312,6 +1408,7 @@ const text: BookText = {
     ],
   },
   s105: {
+    ask: { question: "What piece of good fortune does Mr. Collins congratulate the girls on?", expected: "They are all asked to dine at Rosings.", proofLineId: "c28.p20.l2" },
     text: [
       ["c28.p12", ["“Oh, my dear Eliza! pray make haste and come into the dining-room, for there is such a sight to be seen!", "I will not tell you what it is.", "Make haste, and come down this moment.”"]],
       ["c28.p13", ["Elizabeth asked questions in vain; Maria would tell her nothing more; and down they ran into the dining-room which fronted the lane, in quest of this wonder; it was two ladies, stopping in a low phaeton at the garden gate."]],
@@ -1325,6 +1422,7 @@ const text: BookText = {
     ],
   },
   s106: {
+    ask: { question: "Why does Mr. Collins think plain clothes will suit Lady Catherine?", expected: "She likes the difference in rank to show.", proofLineId: "c29.p6.l5" },
     text: [
       ["c29.p1", ["Mr. Collins’s triumph, in consequence of this invitation, was complete.", "The power of displaying the grandeur of his patroness to his wondering visitors, and of letting them see her civility towards himself and his wife, was exactly what he had wished for; and that an opportunity of doing it should be given so soon was such an instance of Lady Catherine’s condescension as he knew not how to admire enough."]],
       ["c29.p2", ["“I confess,” said he, “that I should not have been at all surprised by her Ladyship’s asking us on Sunday to drink tea and spend the evening at Rosings.", "I rather expected, from my knowledge of her affability, that it would happen.", "But who could have foreseen such an attention as this?", "Who could have imagined that we should receive an invitation to dine there (an invitation, moreover, including the whole party) so immediately after your arrival?”"]],
@@ -1337,6 +1435,7 @@ const text: BookText = {
     ],
   },
   s107: {
+    ask: { question: "What does Elizabeth conclude about Mr. Wickham’s account of Lady Catherine?", expected: "She is exactly as he described her.", proofLineId: "c29.p11.l5" },
     text: [
       ["c29.p9", ["When they ascended the steps to the hall, Maria’s alarm was every moment increasing, and even Sir William did not look perfectly calm.", "Elizabeth’s courage did not fail her.", "She had heard nothing of Lady Catherine that spoke her awful from any extraordinary talents or miraculous virtue, and the mere stateliness of money and rank she thought she could witness without trepidation."]],
       ["c29.p10", ["From the entrance hall, of which Mr. Collins pointed out, with a rapturous air, the fine proportion and finished ornaments, they followed the servants through an antechamber to the room where Lady Catherine, her daughter, and Mrs. Jenkinson were sitting.", "Her Ladyship, with great condescension, arose to receive them; and as Mrs. Collins had settled it with her husband that the office of introduction should be hers, it was performed in a proper manner, without any of those apologies and thanks which he would have thought necessary."]],
@@ -1346,12 +1445,14 @@ const text: BookText = {
     ],
   },
   s108: {
+    ask: { question: "How does Elizabeth handle Lady Catherine’s nosy questions?", expected: "She finds them rude but answers calmly.", proofLineId: "c29.p15.l6" },
     text: [
       ["c29.p14", ["The dinner was exceedingly handsome, and there were all the servants, and all the articles of plate which Mr. Collins had promised; and, as he had likewise foretold, he took his seat at the bottom of the table, by her Ladyship’s desire, and looked as if he felt that life could furnish nothing greater.", "He carved and ate and praised with delighted alacrity; and every dish was commended first by him, and then by Sir William, who was now enough recovered to echo whatever his son-in-law said, in a manner which Elizabeth wondered Lady Catherine could bear.", "But Lady Catherine seemed gratified by their excessive admiration, and gave most gracious smiles, especially when any dish on the table proved a novelty to them.", "The party did not supply much conversation.", "Elizabeth was ready to speak whenever there was an opening, but she was seated between Charlotte and Miss de Bourgh—the former of whom was engaged in listening to Lady Catherine, and the latter said not a word to her all the dinnertime.", "Mrs. Jenkinson was chiefly employed in watching how little Miss de Bourgh ate, pressing her to try some other dish and fearing she was indisposed.", "Maria thought speaking out of the question, and the gentlemen did nothing but eat and admire."]],
       ["c29.p15", ["When the ladies returned to the drawing-room, there was little to be done but to hear Lady Catherine talk, which she did without any intermission till coffee came in, delivering her opinion on every subject in so decisive a manner as proved that she was not used to have her judgment controverted.", "She inquired into Charlotte’s domestic concerns familiarly and minutely, and gave her a great deal of advice as to the management of them all; told her how everything ought to be regulated in so small a family as hers, and instructed her as to the care of her cows and her poultry.", "Elizabeth found that nothing was beneath this great lady’s attention which could furnish her with an occasion for dictating to others.", "In the intervals of her discourse with Mrs. Collins, she addressed a variety of questions to Maria and Elizabeth, but especially to the latter, of whose connections she knew the least, and who, she observed to Mrs. Collins, was a very genteel, pretty kind of girl.", "She asked her at different times how many sisters she had, whether they were older or younger than herself, whether any of them were likely to be married, whether they were handsome, where they had been educated, what carriage her father kept, and what had been her mother’s maiden name?", "Elizabeth felt all the impertinence of her questions, but answered them very composedly.", "Lady Catherine then observed,—"]],
     ],
   },
   s109: {
+    ask: { question: "What about the Bennet girls’ upbringing astonishes Lady Catherine?", expected: "Five daughters were brought up without a governess.", proofLineId: "c29.p28.l3" },
     text: [
       ["c29.p16", ["“Your father’s estate is entailed on Mr. Collins, I think?", "For your sake,” turning to Charlotte, “I am glad of it; but otherwise I see no occasion for entailing estates from the female line.", "It was not thought necessary in Sir Lewis de Bourgh’s family.", "Do you play and sing, Miss Bennet?”"]],
       ["c29.p17", ["“A little.”"]],
@@ -1373,6 +1474,7 @@ const text: BookText = {
     ],
   },
   s110: {
+    ask: { question: "What astonishes Lady Catherine when she asks how old Elizabeth is?", expected: "She does not get a straight answer.", proofLineId: "c29.p38.l1" },
     text: [
       ["c29.p33", ["“Yes, ma’am, all.”"]],
       ["c29.p34", ["“All!", "What, all five out at once?", "Very odd!", "And you only the second.", "The younger ones out before the elder are married!", "Your younger sisters must be very young?”"]],
@@ -1387,6 +1489,7 @@ const text: BookText = {
     ],
   },
   s111: {
+    ask: { question: "Why does Charlotte choose to sit in the less pleasant back room?", expected: "So that Mr. Collins spends less time with them.", proofLineId: "c30.p1.l4" },
     text: [
       ["c30.p1", ["Sir William stayed only a week at Hunsford; but his visit was long enough to convince him of his daughter’s being most comfortably settled, and of her possessing such a husband and such a neighbour as were not often met with.", "While Sir William was with them, Mr. Collins devoted his mornings to driving him out in his gig, and showing him the country: but when he went away, the whole family returned to their usual employments, and Elizabeth was thankful to find that they did not see more of her cousin by the alteration; for the chief of the time between breakfast and dinner was now passed by him either at work in the garden, or in reading and writing, and looking out of window in his own book room, which fronted the road.", "The room in which the ladies sat was backwards.", "Elizabeth at first had rather wondered that Charlotte should not prefer the dining parlour for common use; it was a better sized room, and had a pleasanter aspect: but she soon saw that her friend had an excellent reason for what she did, for Mr. Collins would undoubtedly have been much less in his own apartment had they sat in one equally lively; and she gave Charlotte credit for the arrangement."]],
       ["c30.p2", ["From the drawing-room they could distinguish nothing in the lane, and were indebted to Mr. Collins for the knowledge of what carriages went along, and how often especially Miss De Bourgh drove by in her phaeton, which he never failed coming to inform them of, though it happened almost every day.", "She not unfrequently stopped at the Parsonage, and had a few minutes’ conversation with Charlotte, but was scarcely ever prevailed on to get out."]],
@@ -1394,6 +1497,7 @@ const text: BookText = {
     ],
   },
   s112: {
+    ask: { question: "Who does Elizabeth hear is coming to stay at Rosings?", expected: "Mr. Darcy.", proofLineId: "c30.p6.l3" },
     text: [
       ["c30.p4", ["Elizabeth soon perceived, that though this great lady was not in the commission of the peace for the county, she was a most active magistrate in her own parish, the minutest concerns of which were carried to her by Mr. Collins; and whenever any of the cottagers were disposed to be quarrelsome, discontented, or too poor, she sallied forth into the village to settle their differences, silence their complaints, and scold them into harmony and plenty."]],
       ["c30.p5", ["The entertainment of dining at Rosings was repeated about twice a week; and, allowing for the loss of Sir William, and there being only one card-table in the evening, every such entertainment was the counterpart of the first.", "Their other engagements were few, as the style of living of the neighbourhood in general was beyond the Collinses’ reach.", "This, however, was no evil to Elizabeth, and upon the whole she spent her time comfortably enough: there were half hours of pleasant conversation with Charlotte, and the weather was so fine for the time of year, that she had often great enjoyment out of doors.", "Her favourite walk, and where she frequently went while the others were calling on Lady Catherine, was along the open grove which edged that side of the park, where there was a nice sheltered path, which no one seemed to value but herself, and where she felt beyond the reach of Lady Catherine’s curiosity."]],
@@ -1401,6 +1505,7 @@ const text: BookText = {
     ],
   },
   s113: {
+    ask: { question: "Why does Elizabeth ask Mr. Darcy if he has seen Jane in London?", expected: "To see if he gives away what he knows about Jane and the Bingleys.", proofLineId: "c30.p13.l1" },
     text: [
       ["c30.p7", ["His arrival was soon known at the Parsonage; for Mr. Collins was walking the whole morning within view of the lodges opening into Hunsford Lane, in order to have the earliest assurance of it; and, after making his bow as the carriage turned into the park, hurried home with the great intelligence.", "On the following morning he hastened to Rosings to pay his respects.", "There were two nephews of Lady Catherine to require them, for Mr. Darcy had brought with him a Colonel Fitzwilliam, the younger son of his uncle, Lord—; and, to the great surprise of all the party, when Mr. Collins returned, the gentlemen accompanied him.", "Charlotte had seen them from her husband’s room, crossing the road, and immediately running into the other, told the girls what an honour they might expect, adding,—"]],
       ["c30.p9", ["“I may thank you, Eliza, for this piece of civility.", "Mr. Darcy would never have come so soon to wait upon me.”"]],
@@ -1411,6 +1516,7 @@ const text: BookText = {
     ],
   },
   s114: {
+    ask: { question: "What would Lady Catherine have been, she says, had she learnt music?", expected: "Extremely good at it.", proofLineId: "c31.p6.l6" },
     text: [
       ["c31.p1", ["Colonel Fitzwilliam’s manners were very much admired at the Parsonage, and the ladies all felt that he must add considerably to the pleasure of their engagements at Rosings.", "It was some days, however, before they received any invitation thither, for while there were visitors in the house they could not be necessary; and it was not till Easter-day, almost a week after the gentlemen’s arrival, that they were honoured by such an attention, and then they were merely asked on leaving church to come there in the evening.", "For the last week they had seen very little of either Lady Catherine or her daughter.", "Colonel Fitzwilliam had called at the Parsonage more than once during the time, but Mr. Darcy they had only seen at church."]],
       ["c31.p2", ["The invitation was accepted, of course, and at a proper hour they joined the party in Lady Catherine’s drawing-room.", "Her Ladyship received them civilly, but it was plain that their company was by no means so acceptable as when she could get nobody else; and she was, in fact, almost engrossed by her nephews, speaking to them, especially to Darcy, much more than to any other person in the room."]],
@@ -1423,6 +1529,7 @@ const text: BookText = {
     ],
   },
   s115: {
+    ask: { question: "What does Elizabeth say happens whenever somebody tries to frighten her?", expected: "Her courage rises.", proofLineId: "c31.p13.l4" },
     text: [
       ["c31.p9", ["“I assure you, madam,” he replied, “that she does not need such advice.", "She practises very constantly.”"]],
       ["c31.p10", ["“So much the better.", "It cannot be done too much; and when I next write to her, I shall charge her not to neglect it on any account.", "I often tell young ladies, that no excellence in music is to be acquired without constant practice.", "I have told Miss Bennet several times, that she will never play really well, unless she practises more; and though Mrs. Collins has no instrument, she is very welcome, as I have often told her, to come to Rosings every day, and play on the pianoforte in Mrs. Jenkinson’s room.", "She would be in nobody’s way, you know, in that part of the house.”"]],
@@ -1436,6 +1543,7 @@ const text: BookText = {
     ],
   },
   s116: {
+    ask: { question: "Why does Colonel Fitzwilliam say Mr. Darcy is bad with strangers?", expected: "He will not take the trouble.", proofLineId: "c31.p23.l2" },
     text: [
       ["c31.p18", ["“You shall hear, then—but prepare for something very dreadful.", "The first time of my ever seeing him in Hertfordshire, you must know, was at a ball—and at this ball, what do you think he did?", "He danced only four dances!", "I am sorry to pain you, but so it was.", "He danced only four dances, though gentlemen were scarce; and, to my certain knowledge, more than one young lady was sitting down in want of a partner.", "Mr. Darcy, you cannot deny the fact.”"]],
       ["c31.p19", ["“I had not at that time the honour of knowing any lady in the assembly beyond my own party.”"]],
@@ -1453,6 +1561,7 @@ const text: BookText = {
     ],
   },
   s117: {
+    ask: { question: "How much time does Mr. Darcy expect Mr. Bingley to spend at Netherfield?", expected: "Probably very little from now on.", proofLineId: "c32.p8.l1" },
     text: [
       ["c32.p1", ["Elizabeth was sitting by herself the next morning, and writing to Jane, while Mrs. Collins and Maria were gone on business into the village, when she was startled by a ring at the door, the certain signal of a visitor.", "As she had heard no carriage, she thought it not unlikely to be Lady Catherine; and under that apprehension was putting away her half-finished letter, that she might escape all impertinent questions, when the door opened, and to her very great surprise Mr. Darcy, and Mr. Darcy only, entered the room."]],
       ["c32.p2", ["He seemed astonished too on finding her alone, and apologized for his intrusion, by letting her know that he had understood all the ladies to be within."]],
@@ -1469,6 +1578,7 @@ const text: BookText = {
     ],
   },
   s118: {
+    ask: { question: "Why does Elizabeth blush as she and Mr. Darcy argue about distance?", expected: "She thinks he supposes she has Jane and Netherfield in mind.", proofLineId: "c32.p21.l1" },
     text: [
       ["c32.p13", ["“I believe she did—and I am sure she could not have bestowed her kindness on a more grateful object.”"]],
       ["c32.p14", ["“Mr. Collins appears very fortunate in his choice of a wife.”"]],
@@ -1487,6 +1597,7 @@ const text: BookText = {
     ],
   },
   s119: {
+    ask: { question: "What idea about Mr. Darcy does Elizabeth always laugh off?", expected: "That he might be fond of her.", proofLineId: "c32.p30.l1" },
     text: [
       ["c32.p27", ["“What can be the meaning of this?” said Charlotte, as soon as he was gone.", "“My dear Eliza, he must be in love with you, or he would never have called on us in this familiar way.”"]],
       ["c32.p28", ["But when Elizabeth told of his silence, it did not seem very likely, even to Charlotte’s wishes, to be the case; and, after various conjectures, they could at last only suppose his visit to proceed from the difficulty of finding anything to do, which was the more probable from the time of year.", "All field sports were over.", "Within doors there was Lady Catherine, books, and a billiard table, but gentlemen cannot be always within doors; and in the nearness of the Parsonage, or the pleasantness of the walk to it, or of the people who lived in it, the two cousins found a temptation from this period of walking thither almost every day.", "They called at various times of the morning, sometimes separately, sometimes together, and now and then accompanied by their aunt.", "It was plain to them all that Colonel Fitzwilliam came because he had pleasure in their society, a persuasion which of course recommended him still more; and Elizabeth was reminded by her own satisfaction in being with him, as well as by his evident admiration, of her former favourite, George Wickham; and though, in comparing them, she saw there was less captivating softness in Colonel Fitzwilliam’s manners, she believed he might have the best informed mind."]],
@@ -1496,6 +1607,7 @@ const text: BookText = {
     ],
   },
   s120: {
+    ask: { question: "How does Elizabeth try to stop Mr. Darcy bumping into her again?", expected: "She tells him it is a favourite walk of hers.", proofLineId: "c33.p1.l2" },
     text: [
       ["c33.p1", ["More than once did Elizabeth, in her ramble within the park, unexpectedly meet Mr. Darcy.", "She felt all the perverseness of the mischance that should bring him where no one else was brought; and, to prevent its ever happening again, took care to inform him, at first, that it was a favourite haunt of hers.", "How it could occur a second time, therefore, was very odd!", "Yet it did, and even the third.", "It seemed like wilful ill-nature, or a voluntary penance; for on these occasions it was not merely a few formal inquiries and an awkward pause and then away, but he actually thought it necessary to turn back and walk with her.", "He never said a great deal, nor did she give herself the trouble of talking or of listening much; but it struck her in the course of their third encounter that he was asking some odd unconnected questions—about her pleasure in being at Hunsford, her love of solitary walks, and her opinion of Mr. and Mrs. Collins’s happiness; and that in speaking of Rosings, and her not perfectly understanding the house, he seemed to expect that whenever she came into Kent again she would be staying there too.", "His words seemed to imply it.", "Could he have Colonel Fitzwilliam in his thoughts?", "She supposed, if he meant anything, he must mean an allusion to what might arise in that quarter.", "It distressed her a little, and she was quite glad to find herself at the gate in the pales opposite the Parsonage."]],
       ["c33.p2", ["She was engaged one day, as she walked, in re-perusing Jane’s last letter, and dwelling on some passages which proved that Jane had not written in spirits, when, instead of being again surprised by Mr. Darcy, she saw, on looking up, that Colonel Fitzwilliam was meeting her.", "Putting away the letter immediately, and forcing a smile, she said,—"]],
@@ -1509,6 +1621,7 @@ const text: BookText = {
     ],
   },
   s121: {
+    ask: { question: "What does Colonel Fitzwilliam say a younger son is not free to do?", expected: "Marry whoever he likes.", proofLineId: "c33.p12.l3" },
     text: [
       ["c33.p10", ["“He likes to have his own way very well,” replied Colonel Fitzwilliam.", "“But so we all do.", "It is only that he has better means of having it than many others, because he is rich, and many others are poor.", "I speak feelingly.", "A younger son, you know, must be inured to self-denial and dependence.”"]],
       ["c33.p11", ["“In my opinion, the younger son of an earl can know very little of either.", "Now, seriously, what have you ever known of self-denial and dependence?", "When have you been prevented by want of money from going wherever you chose or procuring anything you had a fancy for?”"]],
@@ -1524,6 +1637,7 @@ const text: BookText = {
     ],
   },
   s122: {
+    ask: { question: "What does Mr. Darcy congratulate himself on, according to Colonel Fitzwilliam?", expected: "Saving a friend from a very unwise marriage.", proofLineId: "c33.p28.l2" },
     text: [
       ["c33.p21", ["“You need not be frightened.", "I never heard any harm of her; and I dare say she is one of the most tractable creatures in the world.", "She is a very great favourite with some ladies of my acquaintance, Mrs. Hurst and Miss Bingley.", "I think I have heard you say that you know them.”"]],
       ["c33.p22", ["“I know them a little.", "Their brother is a pleasant, gentlemanlike man—he is a great friend of Darcy’s.”"]],
@@ -1544,6 +1658,7 @@ const text: BookText = {
     ],
   },
   s123: {
+    ask: { question: "What does Elizabeth decide drove Mr. Darcy to part Jane and Mr. Bingley?", expected: "Pride, and wanting to keep Mr. Bingley for his sister.", proofLineId: "c33.p40.l4" },
     text: [
       ["c33.p37", ["“That is not an unnatural surmise,” said Fitzwilliam; “but it is lessening the honour of my cousin’s triumph very sadly.”"]],
       ["c33.p38", ["This was spoken jestingly, but it appeared to her so just a picture of Mr. Darcy, that she would not trust herself with an answer; and, therefore, abruptly changing the conversation, talked on indifferent matters till they reached the Parsonage.", "There, shut into her own room, as soon as their visitor left them, she could think without interruption of all that she had heard.", "It was not to be supposed that any other people could be meant than those with whom she was connected.", "There could not exist in the world two men over whom Mr. Darcy could have such boundless influence.", "That he had been concerned in the measures taken to separate Mr. Bingley and Jane, she had never doubted; but she had always attributed to Miss Bingley the principal design and arrangement of them.", "If his own vanity, however, did not mislead him, he was the cause—his pride and caprice were the cause—of all that Jane had suffered, and still continued to suffer.", "He had ruined for a while every hope of happiness for the most affectionate, generous heart in the world; and no one could say how lasting an evil he might have inflicted."]],
@@ -1553,6 +1668,7 @@ const text: BookText = {
     ],
   },
   s124: {
+    ask: { question: "What does Mr. Darcy, after struggling against it, confess to Elizabeth?", expected: "That he loves her deeply.", proofLineId: "c34.p4.l4" },
     text: [
       ["c34.p1", ["When they were gone, Elizabeth, as if intending to exasperate herself as much as possible against Mr. Darcy, chose for her employment the examination of all the letters which Jane had written to her since her being in Kent.", "They contained no actual complaint, nor was there any revival of past occurrences, or any communication of present suffering.", "But in all, and in almost every line of each, there was a want of that cheerfulness which had been used to characterize her style, and which, proceeding from the serenity of a mind at ease with itself, and kindly disposed towards everyone, had been scarcely ever clouded.", "Elizabeth noticed every sentence conveying the idea of uneasiness, with an attention which it had hardly received on the first perusal.", "Mr. Darcy’s shameful boast of what misery he had been able to inflict gave her a keener sense of her sister’s sufferings.", "It was some consolation to think that his visit to Rosings was to end on the day after the next, and a still greater that in less than a fortnight she should herself be with Jane again, and enabled to contribute to the recovery of her spirits, by all that affection could do."]],
       ["c34.p2", ["She could not think of Darcy’s leaving Kent without remembering that his cousin was to go with him; but Colonel Fitzwilliam had made it clear that he had no intentions at all, and, agreeable as he was, she did not mean to be unhappy about him."]],
@@ -1562,6 +1678,7 @@ const text: BookText = {
     ],
   },
   s125: {
+    ask: { question: "What has Mr. Darcy done that means Elizabeth could never accept him?", expected: "He has ruined her sister’s happiness.", proofLineId: "c34.p10.l5" },
     text: [
       ["c34.p6", ["In spite of her deeply-rooted dislike, she could not be insensible to the compliment of such a man’s affection, and though her intentions did not vary for an instant, she was at first sorry for the pain he was to receive; till roused to resentment by his subsequent language, she lost all compassion in anger.", "She tried, however, to compose herself to answer him with patience, when he should have done.", "He concluded with representing to her the strength of that attachment which in spite of all his endeavours he had found impossible to conquer; and with expressing his hope that it would now be rewarded by her acceptance of his hand.", "As he said this she could easily see that he had no doubt of a favourable answer.", "He spoke of apprehension and anxiety, but his countenance expressed real security.", "Such a circumstance could only exasperate farther; and when he ceased the colour rose into her cheeks and she said,—"]],
       ["c34.p7", ["“In such cases as this, it is, I believe, the established mode to express a sense of obligation for the sentiments avowed, however unequally they may be returned.", "It is natural that obligation should be felt, and if I could feel gratitude, I would now thank you.", "But I cannot—I have never desired your good opinion, and you have certainly bestowed it most unwillingly.", "I am sorry to have occasioned pain to anyone.", "It has been most unconsciously done, however, and I hope will be of short duration.", "The feelings which you tell me have long prevented the acknowledgment of your regard can have little difficulty in overcoming it after this explanation.”"]],
@@ -1571,6 +1688,7 @@ const text: BookText = {
     ],
   },
   s126: {
+    ask: { question: "What does Mr. Darcy think has really made Elizabeth so hard on him?", expected: "Her pride was hurt by his honesty about his doubts.", proofLineId: "c34.p22.l5" },
     text: [
       ["c34.p11", ["As she pronounced these words, Mr. Darcy changed colour; but the emotion was short, and he listened without attempting to interrupt her while she continued,—"]],
       ["c34.p12", ["“I have every reason in the world to think ill of you.", "No motive can excuse the unjust and ungenerous part you acted there.", "You dare not, you cannot deny that you have been the principal, if not the only means of dividing them from each other, of exposing one to the censure of the world for caprice and instability, the other to its derision for disappointed hopes, and involving them both in misery of the acutest kind.”"]],
@@ -1587,6 +1705,7 @@ const text: BookText = {
     ],
   },
   s127: {
+    ask: { question: "What does Elizabeth do once Mr. Darcy has left the house?", expected: "She sits down and cries for half an hour.", proofLineId: "c34.p30.l3" },
     text: [
       ["c34.p23", ["Elizabeth felt herself growing more angry every moment; yet she tried to the utmost to speak with composure when she said,—"]],
       ["c34.p24", ["“You are mistaken, Mr. Darcy, if you suppose that the mode of your declaration affected me in any other way than as it spared me the concern which I might have felt in refusing you, had you behaved in a more gentlemanlike manner.”"]],
@@ -1600,6 +1719,7 @@ const text: BookText = {
     ],
   },
   s128: {
+    ask: { question: "What does Mr. Darcy ask Elizabeth to do when he meets her walking?", expected: "To read his letter.", proofLineId: "c35.p2.l7" },
     text: [
       ["c35.p1", ["Elizabeth awoke the next morning to the same thoughts and meditations which had at length closed her eyes.", "She could not yet recover from the surprise of what had happened: it was impossible to think of anything else; and, totally indisposed for employment, she resolved soon after breakfast to indulge herself in air and exercise.", "She was proceeding directly to her favourite walk, when the recollection of Mr. Darcy’s sometimes coming there stopped her, and instead of entering the park, she turned up the lane which led her farther from the turnpike road.", "The park paling was still the boundary on one side, and she soon passed one of the gates into the ground."]],
       ["c35.p2", ["After walking two or three times along that part of the lane, she was tempted, by the pleasantness of the morning, to stop at the gates and look into the park.", "The five weeks which she had now passed in Kent had made a great difference in the country, and every day was adding to the verdure of the early trees.", "She was on the point of continuing her walk, when she caught a glimpse of a gentleman within the sort of grove which edged the park: he was moving that way; and fearful of its being Mr. Darcy, she was directly retreating.", "But the person who advanced was now near enough to see her, and stepping forward with eagerness, pronounced her name.", "She had turned away; but on hearing herself called, though in a voice which proved it to be Mr. Darcy, she moved again towards the gate.", "He had by that time reached it also; and, holding out a letter, which she instinctively took, said, with a look of haughty composure, “I have been walking in the grove some time, in the hope of meeting you.", "Will you do me the honour of reading that letter?” and then, with a slight bow, turned again into the plantation, and was soon out of sight."]],
@@ -1608,37 +1728,44 @@ const text: BookText = {
     ],
   },
   s129: {
+    ask: { question: "What did Mr. Darcy conclude from watching Jane at the Netherfield ball?", expected: "She welcomed Mr. Bingley’s attention but did not share his feelings.", proofLineId: "c35.p5.l14" },
     text: [
       ["c35.p5", ["“Two offences of a very different nature, and by no means of equal magnitude, you last night laid to my charge.", "The first mentioned was, that, regardless of the sentiments of either, I had detached Mr. Bingley from your sister,—and the other, that I had, in defiance of various claims, in defiance of honour and humanity, ruined the immediate prosperity and blasted the prospects of Mr. Wickham.", "Wilfully and wantonly to have thrown off the companion of my youth, the acknowledged favourite of my father, a young man who had scarcely any other dependence than on our patronage, and who had been brought up to expect its exertion, would be a depravity, to which the separation of two young persons whose affection could be the growth of only a few weeks, could bear no comparison.", "But from the severity of that blame which was last night so liberally bestowed, respecting each circumstance, I shall hope to be in future secured, when the following account of my actions and their motives has been read.", "If, in the explanation of them which is due to myself, I am under the necessity of relating feelings which may be offensive to yours, I can only say that I am sorry.", "The necessity must be obeyed, and further apology would be absurd.", "I had not been long in Hertfordshire before I saw, in common with others, that Bingley preferred your elder sister to any other young woman in the country.", "But it was not till the evening of the dance at Netherfield that I had any apprehension of his feeling a serious attachment.", "I had often seen him in love before.", "At that ball, while I had the honour of dancing with you, I was first made acquainted, by Sir William Lucas’s accidental information, that Bingley’s attentions to your sister had given rise to a general expectation of their marriage.", "He spoke of it as a certain event, of which the time alone could be undecided.", "From that moment I observed my friend’s behaviour attentively; and I could then perceive that his partiality for Miss Bennet was beyond what I had ever witnessed in him.", "Your sister I also watched.", "Her look and manners were open, cheerful, and engaging as ever, but without any symptom of peculiar regard; and I remained convinced, from the evening’s scrutiny, that though she received his attentions with pleasure, she did not invite them by any participation of sentiment.", "If you have not been mistaken here, I must have been in an error."]],
     ],
   },
   s130: {
+    ask: { question: "What put Mr. Darcy off far more than Mrs. Bennet’s relations did?", expected: "The improper way Mrs. Bennet, the younger sisters and sometimes Mr. Bennet behave.", proofLineId: "c35.p5.l9" },
     text: [
       ["c35.p5", ["Your superior knowledge of your sister must make the latter probable.", "If it be so, if I have been misled by such error to inflict pain on her, your resentment has not been unreasonable.", "But I shall not scruple to assert, that the serenity of your sister’s countenance and air was such as might have given the most acute observer a conviction that, however amiable her temper, her heart was not likely to be easily touched.", "That I was desirous of believing her indifferent is certain; but I will venture to say that my investigations and decisions are not usually influenced by my hopes or fears.", "I did not believe her to be indifferent because I wished it; I believed it on impartial conviction, as truly as I wished it in reason.", "My objections to the marriage were not merely those which I last night acknowledged to have required the utmost force of passion to put aside in my own case; the want of connection could not be so great an evil to my friend as to me.", "But there were other causes of repugnance; causes which, though still existing, and existing to an equal degree in both instances, I had myself endeavoured to forget, because they were not immediately before me.", "These causes must be stated, though briefly.", "The situation of your mother’s family, though objectionable, was nothing in comparison of that total want of propriety so frequently, so almost uniformly betrayed by herself, by your three younger sisters, and occasionally even by your father:—pardon me,—it pains me to offend you.", "But amidst your concern for the defects of your nearest relations, and your displeasure at this representation of them, let it give you consolation to consider that to have conducted yourselves so as to avoid any share of the like censure is praise no less generally bestowed on you and your eldest sister than it is honourable to the sense and disposition of both.", "I will only say, farther, that from what passed that evening my opinion of all parties was confirmed, and every inducement heightened, which could have led me before to preserve my friend from what I esteemed a most unhappy connection.", "He left Netherfield for London on the day following, as you, I am certain, remember, with the design of soon returning.", "The part which I acted is now to be explained.", "His sisters’ uneasiness had been equally excited with my own: our coincidence of feeling was soon discovered; and, alike sensible that no time was to be lost in detaching their brother, we shortly resolved on joining him directly in London."]],
     ],
   },
   s131: {
+    ask: { question: "In his letter, what does Mr. Darcy admit he is not proud of?", expected: "Hiding from Mr. Bingley that Jane was in town.", proofLineId: "c35.p5.l9" },
     text: [
       ["c35.p5", ["We accordingly went—and there I readily engaged in the office of pointing out to my friend the certain evils of such a choice.", "I described and enforced them earnestly.", "But however this remonstrance might have staggered or delayed his determination, I do not suppose that it would ultimately have prevented the marriage, had it not been seconded by the assurance, which I hesitated not in giving, of your sister’s indifference.", "He had before believed her to return his affection with sincere, if not with equal, regard.", "But Bingley has great natural modesty, with a stronger dependence on my judgment than on his own.", "To convince him, therefore, that he had deceived himself was no very difficult point.", "To persuade him against returning into Hertfordshire, when that conviction had been given, was scarcely the work of a moment.", "I cannot blame myself for having done thus much.", "There is but one part of my conduct, in the whole affair, on which I do not reflect with satisfaction; it is that I condescended to adopt the measures of art so far as to conceal from him your sister’s being in town.", "I knew it myself, as it was known to Miss Bingley; but her brother is even yet ignorant of it.", "That they might have met without ill consequence is, perhaps, probable; but his regard did not appear to me enough extinguished for him to see her without some danger.", "Perhaps this concealment, this disguise, was beneath me.", "It is done, however, and it was done for the best.", "On this subject I have nothing more to say, no other apology to offer.", "If I have wounded your sister’s feelings, it was unknowingly done; and though the motives which governed me may to you very naturally appear insufficient, I have not yet learnt to condemn them.—With respect to that other, more weighty accusation, of having injured Mr. Wickham, I can only refute it by laying before you the whole of his connection with my family.", "Of what he has particularly accused me I am ignorant; but of the truth of what I shall relate I can summon more than one witness of undoubted veracity.", "Mr. Wickham is the son of a very respectable man, who had for many years the management of all the Pemberley estates, and whose good conduct in the discharge of his trust naturally inclined my father to be of service to him; and on George Wickham, who was his godson, his kindness was therefore liberally bestowed."]],
     ],
   },
   s132: {
+    ask: { question: "What deal did Mr. Wickham make about a career in the church?", expected: "He gave up his claim in return for three thousand pounds.", proofLineId: "c35.p5.l15" },
     text: [
       ["c35.p5", ["My father supported him at school, and afterwards at Cambridge; most important assistance, as his own father, always poor from the extravagance of his wife, would have been unable to give him a gentleman’s education.", "My father was not only fond of this young man’s society, whose manners were always engaging, he had also the highest opinion of him, and hoping the church would be his profession, intended to provide for him in it.", "As for myself, it is many, many years since I first began to think of him in a very different manner.", "The vicious propensities, the want of principle, which he was careful to guard from the knowledge of his best friend, could not escape the observation of a young man of nearly the same age with himself, and who had opportunities of seeing him in unguarded moments, which Mr. Darcy could not have.", "Here again I shall give you pain—to what degree you only can tell.", "But whatever may be the sentiments which Mr. Wickham has created, a suspicion of their nature shall not prevent me from unfolding his real character.", "It adds even another motive.", "My excellent father died about five years ago; and his attachment to Mr. Wickham was to the last so steady, that in his will he particularly recommended it to me to promote his advancement in the best manner that his profession might allow, and if he took orders, desired that a valuable family living might be his as soon as it became vacant.", "There was also a legacy of one thousand pounds.", "His own father did not long survive mine; and within half a year from these events Mr. Wickham wrote to inform me that, having finally resolved against taking orders, he hoped I should not think it unreasonable for him to expect some more immediate pecuniary advantage, in lieu of the preferment, by which he could not be benefited.", "He had some intention, he added, of studying the law, and I must be aware that the interest of one thousand pounds would be a very insufficient support therein.", "I rather wished than believed him to be sincere; but, at any rate, was perfectly ready to accede to his proposal.", "I knew that Mr. Wickham ought not to be a clergyman.", "The business was therefore soon settled.", "He resigned all claim to assistance in the church, were it possible that he could ever be in a situation to receive it, and accepted in return three thousand pounds."]],
     ],
   },
   s133: {
+    ask: { question: "What had Mr. Wickham talked Mr. Darcy’s young sister into agreeing to?", expected: "Running away with him to get married.", proofLineId: "c35.p5.l15" },
     text: [
       ["c35.p5", ["All connection between us seemed now dissolved.", "I thought too ill of him to invite him to Pemberley, or admit his society in town.", "In town, I believe, he chiefly lived, but his studying the law was a mere pretence; and being now free from all restraint, his life was a life of idleness and dissipation.", "For about three years I heard little of him; but on the decease of the incumbent of the living which had been designed for him, he applied to me again by letter for the presentation.", "His circumstances, he assured me, and I had no difficulty in believing it, were exceedingly bad.", "He had found the law a most unprofitable study, and was now absolutely resolved on being ordained, if I would present him to the living in question—of which he trusted there could be little doubt, as he was well assured that I had no other person to provide for, and I could not have forgotten my revered father’s intentions.", "You will hardly blame me for refusing to comply with this entreaty, or for resisting every repetition of it.", "His resentment was in proportion to the distress of his circumstances—and he was doubtless as violent in his abuse of me to others as in his reproaches to myself.", "After this period, every appearance of acquaintance was dropped.", "How he lived, I know not.", "But last summer he was again most painfully obtruded on my notice.", "I must now mention a circumstance which I would wish to forget myself, and which no obligation less than the present should induce me to unfold to any human being.", "Having said thus much, I feel no doubt of your secrecy.", "My sister, who is more than ten years my junior, was left to the guardianship of my mother’s nephew, Colonel Fitzwilliam, and myself.", "About a year ago, she was taken from school, and an establishment formed for her in London; and last summer she went with the lady who presided over it to Ramsgate; and thither also went Mr. Wickham, undoubtedly by design; for there proved to have been a prior acquaintance between him and Mrs. Younge, in whose character we were most unhappily deceived; and by her connivance and aid he so far recommended himself to Georgiana, whose affectionate heart retained a strong impression of his kindness to her as a child, that she was persuaded to believe herself in love and to consent to an elopement.", "She was then but fifteen, which must be her excuse; and after stating her imprudence, I am happy to add, that I owed the knowledge of it to herself."]],
     ],
   },
   s134: {
+    ask: { question: "According to Mr. Darcy, what was Mr. Wickham mainly after?", expected: "Miss Darcy’s fortune.", proofLineId: "c35.p5.l4" },
     text: [
       ["c35.p5", ["I joined them unexpectedly a day or two before the intended elopement; and then Georgiana, unable to support the idea of grieving and offending a brother whom she almost looked up to as a father, acknowledged the whole to me.", "You may imagine what I felt and how I acted.", "Regard for my sister’s credit and feelings prevented any public exposure; but I wrote to Mr. Wickham, who left the place immediately, and Mrs. Younge was of course removed from her charge.", "Mr. Wickham’s chief object was unquestionably my sister’s fortune, which is thirty thousand pounds; but I cannot help supposing that the hope of revenging himself on me was a strong inducement.", "His revenge would have been complete indeed.", "This, madam, is a faithful narrative of every event in which we have been concerned together; and if you do not absolutely reject it as false, you will, I hope, acquit me henceforth of cruelty towards Mr. Wickham.", "I know not in what manner, under what form of falsehood, he has imposed on you; but his success is not perhaps to be wondered at, ignorant as you previously were of everything concerning either.", "Detection could not be in your power, and suspicion certainly not in your inclination.", "You may possibly wonder why all this was not told you last night.", "But I was not then master enough of myself to know what could or ought to be revealed.", "For the truth of everything here related, I can appeal more particularly to the testimony of Colonel Fitzwilliam, who, from our near relationship and constant intimacy, and still more as one of the executors of my father’s will, has been unavoidably acquainted with every particular of these transactions.", "If your abhorrence of me should make my assertions valueless, you cannot be prevented by the same cause from confiding in my cousin; and that there may be the possibility of consulting him, I shall endeavour to find some opportunity of putting this letter in your hands in the course of the morning.", "I will only add, God bless you."]],
       ["c35.p6", ["“FITZWILLIAM DARCY.”"]],
     ],
   },
   s135: {
+    ask: { question: "Reading again, what does Elizabeth see about Mr. Darcy’s treatment of Mr. Wickham?", expected: "It may have been entirely blameless.", proofLineId: "c36.p3.l9" },
     text: [
       ["c36.p1", ["Elizabeth, when Mr. Darcy gave her the letter, did not expect it to contain a renewal of his offers, she had formed no expectation at all of its contents.", "But such as they were, it may be well supposed how eagerly she went through them, and what a contrariety of emotion they excited.", "Her feelings as she read were scarcely to be defined.", "With amazement did she first understand that he believed any apology to be in his power; and steadfastly was she persuaded, that he could have no explanation to give, which a just sense of shame would not conceal.", "With a strong prejudice against everything he might say, she began his account of what had happened at Netherfield.", "She read with an eagerness which hardly left her power of comprehension; and from impatience of knowing what the next sentence might bring, was incapable of attending to the sense of the one before her eyes.", "His belief of her sister’s insensibility she instantly resolved to be false; and his account of the real, the worst objections to the match, made her too angry to have any wish of doing him justice.", "He expressed no regret for what he had done which satisfied her; his style was not penitent, but haughty.", "It was all pride and insolence."]],
       ["c36.p2", ["But when this subject was succeeded by his account of Mr. Wickham—when she read, with somewhat clearer attention, a relation of events which, if true, must overthrow every cherished opinion of his worth, and which bore so alarming an affinity to his own history of himself—her feelings were yet more acutely painful and more difficult of definition.", "Astonishment, apprehension, and even horror, oppressed her.", "She wished to discredit it entirely, repeatedly exclaiming, “This must be false!", "This cannot be!", "This must be the grossest falsehood!”—and when she had gone through the whole letter, though scarcely knowing anything of the last page or two, put it hastily away, protesting that she would not regard it, that she would never look in it again."]],
@@ -1646,12 +1773,14 @@ const text: BookText = {
     ],
   },
   s136: {
+    ask: { question: "When Elizabeth searches her memory for Mr. Wickham’s good deeds, what turns up?", expected: "Nothing solid, only that people liked him.", proofLineId: "c36.p4.l8" },
     text: [
       ["c36.p4", ["The extravagance and general profligacy which he scrupled not to lay to Mr. Wickham’s charge exceedingly shocked her; the more so, as she could bring no proof of its injustice.", "She had never heard of him before his entrance into the—shire militia, in which he had engaged at the persuasion of the young man, who, on meeting him accidentally in town, had there renewed a slight acquaintance.", "Of his former way of life, nothing had been known in Hertfordshire but what he told himself.", "As to his real character, had information been in her power, she had never felt a wish of inquiring.", "His countenance, voice, and manner, had established him at once in the possession of every virtue.", "She tried to recollect some instance of goodness, some distinguished trait of integrity or benevolence, that might rescue him from the attacks of Mr. Darcy; or at least, by the predominance of virtue, atone for those casual errors, under which she would endeavour to class what Mr. Darcy had described as the idleness and vice of many years’ continuance.", "But no such recollection befriended her.", "She could see him instantly before her, in every charm of air and address, but she could remember no more substantial good than the general approbation of the neighbourhood, and the regard which his social powers had gained him in the mess.", "After pausing on this point a considerable while, she once more continued to read.", "But, alas! the story which followed, of his designs on Miss Darcy, received some confirmation from what had passed between Colonel Fitzwilliam and herself only the morning before; and at last she was referred for the truth of every particular to Colonel Fitzwilliam himself—from whom she had previously received the information of his near concern in all his cousin’s affairs and whose character she had no reason to question.", "At one time she had almost resolved on applying to him, but the idea was checked by the awkwardness of the application, and at length wholly banished by the conviction that Mr. Darcy would never have hazarded such a proposal, if he had not been well assured of his cousin’s corroboration."]],
       ["c36.p6", ["She perfectly remembered everything that had passed in conversation between Wickham and herself in their first evening at Mr. Philips’s.", "Many of his expressions were still fresh in her memory.", "She was now struck with the impropriety of such communications to a stranger, and wondered it had escaped her before.", "She saw the indelicacy of putting himself forward as he had done, and the inconsistency of his professions with his conduct.", "She remembered that he had boasted of having no fear of seeing Mr. Darcy—that Mr. Darcy might leave the country, but that he should stand his ground; yet he had avoided the Netherfield ball the very next week.", "She remembered, also, that till the Netherfield family had quitted the country, he had told his story to no one but herself; but that after their removal, it had been everywhere discussed; that he had then no reserves, no scruples in sinking Mr. Darcy’s character, though he had assured her that respect for the father would always prevent his exposing the son."]],
     ],
   },
   s137: {
+    ask: { question: "If not love, what does Elizabeth say made her so blind?", expected: "Her vanity.", proofLineId: "c36.p9.l7" },
     text: [
       ["c36.p7", ["How differently did everything now appear in which he was concerned!", "His attentions to Miss King were now the consequence of views solely and hatefully mercenary; and the mediocrity of her fortune proved no longer the moderation of his wishes, but his eagerness to grasp at anything.", "His behaviour to herself could now have had no tolerable motive: he had either been deceived with regard to her fortune, or had been gratifying his vanity by encouraging the preference which she believed she had most incautiously shown.", "Every lingering struggle in his favour grew fainter and fainter; and in further justification of Mr. Darcy, she could not but allow that Mr. Bingley, when questioned by Jane, had long ago asserted his blamelessness in the affair;—that, proud and repulsive as were his manners, she had never, in the whole course of their acquaintance—an acquaintance which had latterly brought them much together, and given her a sort of intimacy with his ways—seen anything that betrayed him to be unprincipled or unjust—anything that spoke him of irreligious or immoral habits;—that among his own connections he was esteemed and valued;—that even Wickham had allowed him merit as a brother, and that she had often heard him speak so affectionately of his sister as to prove him capable of some amiable feeling;—that had his actions been what Wickham represented them, so gross a violation of everything right could hardly have been concealed from the world; and that friendship between a person capable of it and such an amiable man as Mr. Bingley was incomprehensible."]],
       ["c36.p8", ["She grew absolutely ashamed of herself.", "Of neither Darcy nor Wickham could she think, without feeling that she had been blind, partial, prejudiced, absurd."]],
@@ -1660,6 +1789,7 @@ const text: BookText = {
     ],
   },
   s138: {
+    ask: { question: "How does Elizabeth take what Mr. Darcy says about her family?", expected: "She feels it is deserved and is deeply ashamed.", proofLineId: "c36.p11.l1" },
     text: [
       ["c36.p11", ["When she came to that part of the letter in which her family were mentioned, in tones of such mortifying, yet merited, reproach, her sense of shame was severe.", "The justice of the charge struck her too forcibly for denial; and the circumstances to which he particularly alluded, as having passed at the Netherfield ball, and as confirming all his first disapprobation, could not have made a stronger impression on his mind than on hers."]],
       ["c36.p12", ["The compliment to herself and her sister was not unfelt.", "It soothed, but it could not console her for the contempt which had been thus self-attracted by the rest of her family; and as she considered that Jane’s disappointment had, in fact, been the work of her nearest relations, and reflected how materially the credit of both must be hurt by such impropriety of conduct, she felt depressed beyond anything she had ever known before."]],
@@ -1668,6 +1798,7 @@ const text: BookText = {
     ],
   },
   s139: {
+    ask: { question: "What private thought makes Elizabeth smile when she sees Lady Catherine?", expected: "How angry Lady Catherine would have been to meet her as a future niece.", proofLineId: "c37.p2.l1" },
     text: [
       ["c37.p1", ["The two gentlemen left Rosings the next morning; and Mr. Collins having been in waiting near the lodges, to make them his parting obeisance, was able to bring home the pleasing intelligence of their appearing in very good health, and in as tolerable spirits as could be expected, after the melancholy scene so lately gone through at Rosings.", "To Rosings he then hastened to console Lady Catherine and her daughter; and on his return brought back, with great satisfaction, a message from her Ladyship, importing that she felt herself so dull as to make her very desirous of having them all to dine with her."]],
       ["c37.p2", ["Elizabeth could not see Lady Catherine without recollecting that, had she chosen it, she might by this time have been presented to her as her future niece; nor could she think, without a smile, of what her Ladyship’s indignation would have been.", "“What would she have said? how would she have behaved?” were the questions with which she amused herself."]],
@@ -1680,6 +1811,7 @@ const text: BookText = {
     ],
   },
   s140: {
+    ask: { question: "After studying the letter, how does Elizabeth feel about refusing Mr. Darcy?", expected: "She does not regret it for a moment.", proofLineId: "c37.p16.l4" },
     text: [
       ["c37.p9", ["“But my father cannot.", "He wrote last week to hurry my return.”"]],
       ["c37.p10", ["“Oh, your father, of course, may spare you, if your mother can.", "Daughters are never of so much consequence to a father.", "And if you will stay another month complete, it will be in my power to take one of you as far as London, for I am going there early in June, for a week; and as Dawson does not object to the barouche-box, there will be very good room for one of you—and, indeed, if the weather should happen to be cool, I should not object to taking you both, as you are neither of you large.”"]],
@@ -1692,6 +1824,7 @@ const text: BookText = {
     ],
   },
   s141: {
+    ask: { question: "What does Elizabeth now accept about Mr. Bingley’s love for Jane?", expected: "It was sincere.", proofLineId: "c37.p17.l2" },
     text: [
       ["c37.p17", ["Anxiety on Jane’s behalf was another prevailing concern; and Mr. Darcy’s explanation, by restoring Bingley to all her former good opinion, heightened the sense of what Jane had lost.", "His affection was proved to have been sincere, and his conduct cleared of all blame, unless any could attach to the implicitness of his confidence in his friend.", "How grievous then was the thought that, of a situation so desirable in every respect, so replete with advantage, so promising for happiness, Jane had been deprived, by the folly and indecorum of her own family!"]],
       ["c37.p18", ["When to these recollections was added the development of Wickham’s character, it may be easily believed that the happy spirits which had seldom been depressed before were now so much affected as to make it almost impossible for her to appear tolerably cheerful."]],
@@ -1700,6 +1833,7 @@ const text: BookText = {
     ],
   },
   s142: {
+    ask: { question: "What does Mr. Collins most warmly wish Elizabeth before she leaves?", expected: "A marriage as happy as his own.", proofLineId: "c38.p6.l4" },
     text: [
       ["c38.p1", ["On Saturday morning Elizabeth and Mr. Collins met for breakfast a few minutes before the others appeared; and he took the opportunity of paying the parting civilities which he deemed indispensably necessary."]],
       ["c38.p2", ["“I know not, Miss Elizabeth,” said he, “whether Mrs. Collins has yet expressed her sense of your kindness in coming to us; but I am very certain you will not leave the house without receiving her thanks for it.", "The favour of your company has been much felt, I assure you.", "We know how little there is to tempt anyone to our humble abode.", "Our plain manner of living, our small rooms, and few domestics, and the little we see of the world, must make Hunsford extremely dull to a young lady like yourself; but I hope you will believe us grateful for the condescension, and that we have done everything in our power to prevent you spending your time unpleasantly.”"]],
@@ -1710,6 +1844,7 @@ const text: BookText = {
     ],
   },
   s143: {
+    ask: { question: "What big news can Elizabeth hardly wait to tell Jane?", expected: "That Mr. Darcy proposed to her.", proofLineId: "c38.p17.l1" },
     text: [
       ["c38.p7", ["Elizabeth could safely say that it was a great happiness where that was the case, and with equal sincerity could add, that she firmly believed and rejoiced in his domestic comforts.", "She was not sorry, however, to have the recital of them interrupted by the entrance of the lady from whom they sprang.", "Poor Charlotte! it was melancholy to leave her to such society!", "But she had chosen it with her eyes open; and though evidently regretting that her visitors were to go, she did not seem to ask for compassion.", "Her home and her housekeeping, her parish and her poultry, and all their dependent concerns, had not yet lost their charms."]],
       ["c38.p8", ["At length the chaise arrived, the trunks were fastened on, the parcels placed within, and it was pronounced to be ready.", "After an affectionate parting between the friends, Elizabeth was attended to the carriage by Mr. Collins; and as they walked down the garden, he was commissioning her with his best respects to all her family, not forgetting his thanks for the kindness he had received at Longbourn in the winter, and his compliments to Mr. and Mrs. Gardiner, though unknown.", "He then handed her in, Maria followed, and the door was on the point of being closed, when he suddenly reminded them, with some consternation, that they had hitherto forgotten to leave any message for the ladies of Rosings."]],
@@ -1725,6 +1860,7 @@ const text: BookText = {
     ],
   },
   s144: {
+    ask: { question: "What is Lydia’s big news about Mr. Wickham?", expected: "There is no danger now of him marrying Miss King.", proofLineId: "c39.p10.l8" },
     text: [
       ["c39.p1", ["It was the second week in May, in which the three young ladies set out together from Gracechurch Street for the town of—, in Hertfordshire; and, as they drew near the appointed inn where Mr. Bennet’s carriage was to meet them, they quickly perceived, in token of the coachman’s punctuality, both Kitty and Lydia looking out of a dining-room upstairs.", "These two girls had been above an hour in the place, happily employed in visiting an opposite milliner, watching the sentinel on guard, and dressing a salad and cucumber."]],
       ["c39.p2", ["After welcoming their sisters, they triumphantly displayed a table set out with such cold meat as an inn larder usually affords, exclaiming, “Is not this nice? is not this an agreeable surprise?”"]],
@@ -1739,6 +1875,7 @@ const text: BookText = {
     ],
   },
   s145: {
+    ask: { question: "What shocks Elizabeth when Lydia speaks so rudely of Miss King?", expected: "She had once felt much the same way herself.", proofLineId: "c39.p15.l1" },
     text: [
       ["c39.p11", ["“And Mary King is safe!” added Elizabeth; “safe from a connection imprudent as to fortune.”"]],
       ["c39.p12", ["“She is a great fool for going away, if she liked him.”"]],
@@ -1750,6 +1887,7 @@ const text: BookText = {
     ],
   },
   s146: {
+    ask: { question: "Who does Elizabeth dread seeing again, now she is back home?", expected: "Mr. Wickham.", proofLineId: "c39.p25.l4" },
     text: [
       ["c39.p18", ["With such kind of histories of their parties and good jokes did Lydia, assisted by Kitty’s hints and additions, endeavour to amuse her companions all the way to Longbourn.", "Elizabeth listened as little as she could, but there was no escaping the frequent mention of Wickham’s name."]],
       ["c39.p19", ["Their reception at home was most kind.", "Mrs. Bennet rejoiced to see Jane in undiminished beauty; and more than once during dinner did Mr. Bennet say voluntarily to Elizabeth,—"]],
@@ -1763,6 +1901,7 @@ const text: BookText = {
     ],
   },
   s147: {
+    ask: { question: "On hearing about Mr. Darcy and Mr. Wickham, what does Jane try to do?", expected: "Clear one of them without blaming the other.", proofLineId: "c40.p9.l4" },
     text: [
       ["c40.p1", ["Elizabeth’s impatience to acquaint Jane with what had happened could no longer be overcome; and at length resolving to suppress every particular in which her sister was concerned, and preparing her to be surprised, she related to her the next morning the chief of the scene between Mr. Darcy and herself."]],
       ["c40.p2", ["Miss Bennet’s astonishment was soon lessened by the strong sisterly partiality which made any admiration of Elizabeth appear perfectly natural; and all surprise was shortly lost in other feelings.", "She was sorry that Mr. Darcy should have delivered his sentiments in a manner so little suited to recommend them; but still more was she grieved for the unhappiness which her sister’s refusal must have given him."]],
@@ -1780,6 +1919,7 @@ const text: BookText = {
     ],
   },
   s148: {
+    ask: { question: "What does Elizabeth decide about telling people what Mr. Wickham is really like?", expected: "She will say nothing about it for now.", proofLineId: "c40.p23.l8" },
     text: [
       ["c40.p14", ["“Poor Wickham! there is such an expression of goodness in his countenance! such an openness and gentleness in his manner.”"]],
       ["c40.p15", ["“There certainly was some great mismanagement in the education of those two young men.", "One has got all the goodness, and the other all the appearance of it.”"]],
@@ -1796,6 +1936,7 @@ const text: BookText = {
     ],
   },
   s149: {
+    ask: { question: "What does Elizabeth see about Jane’s heart once they are home?", expected: "Jane still loves Mr. Bingley.", proofLineId: "c40.p26.l3" },
     text: [
       ["c40.p26", ["She was now, on being settled at home, at leisure to observe the real state of her sister’s spirits.", "Jane was not happy.", "She still cherished a very tender affection for Bingley.", "Having never even fancied herself in love before, her regard had all the warmth of first attachment, and from her age and disposition, greater steadiness than first attachments often boast; and so fervently did she value his remembrance, and prefer him to every other man, that all her good sense, and all her attention to the feelings of her friends, were requisite to check the indulgence of those regrets which must have been injurious to her own health and their tranquillity."]],
       ["c40.p27", ["“Well, Lizzy,” said Mrs. Bennet, one day, “what is your opinion now of this sad business of Jane’s?", "For my part, I am determined never to speak of it again to anybody.", "I told my sister Philips so the other day.", "But I cannot find out that Jane saw anything of him in London.", "Well, he is a very undeserving young man—and I do not suppose there is the least chance in the world of her ever getting him now.", "There is no talk of his coming to Netherfield again in the summer; and I have inquired of everybody, too, who is likely to know.”"]],
@@ -1810,6 +1951,7 @@ const text: BookText = {
     ],
   },
   s150: {
+    ask: { question: "What suddenly cheers Lydia up as the regiment gets ready to leave?", expected: "Mrs. Forster invites her to come to Brighton.", proofLineId: "c41.p11.l1" },
     text: [
       ["c41.p1", ["The first week of their return was soon gone.", "The second began.", "It was the last of the regiment’s stay in Meryton, and all the young ladies in the neighbourhood were drooping apace.", "The dejection was almost universal.", "The elder Miss Bennets alone were still able to eat, drink, and sleep, and pursue the usual course of their employments.", "Very frequently were they reproached for this insensibility by Kitty and Lydia, whose own misery was extreme, and who could not comprehend such hard-heartedness in any of the family."]],
       ["c41.p2", ["“Good Heaven!", "What is to become of us?", "What are we to do?” would they often exclaim in the bitterness of woe.", "“How can you be smiling so, Lizzy?”"]],
@@ -1826,6 +1968,7 @@ const text: BookText = {
     ],
   },
   s151: {
+    ask: { question: "What does Elizabeth secretly advise her father to do?", expected: "Not to let Lydia go to Brighton.", proofLineId: "c41.p14.l2" },
     text: [
       ["c41.p13", ["“I cannot see why Mrs. Forster should not ask me as well as Lydia,” said she, “though I am not her particular friend.", "I have just as much right to be asked as she has, and more too, for I am two years older.”"]],
       ["c41.p14", ["In vain did Elizabeth attempt to make her reasonable, and Jane to make her resigned.", "As for Elizabeth herself, this invitation was so far from exciting in her the same feelings as in her mother and Lydia, that she considered it as the death-warrant of all possibility of common sense for the latter; and detestable as such a step must make her, were it known, she could not help secretly advising her father not to let her go.", "She represented to him all the improprieties of Lydia’s general behaviour, the little advantage she could derive from the friendship of such a woman as Mrs. Forster, and the probability of her being yet more imprudent with such a companion at Brighton, where the temptations must be greater than at home.", "He heard her attentively, and then said,—"]],
@@ -1836,6 +1979,7 @@ const text: BookText = {
     ],
   },
   s152: {
+    ask: { question: "What does Mr. Bennet hope going to Brighton will teach Lydia?", expected: "How unimportant she really is.", proofLineId: "c41.p20.l8" },
     text: [
       ["c41.p19", ["Mr. Bennet saw that her whole heart was in the subject; and, affectionately taking her hand, said, in reply,—"]],
       ["c41.p20", ["“Do not make yourself uneasy, my love.", "Wherever you and Jane are known, you must be respected and valued; and you will not appear to less advantage for having a couple of—or I may say, three—very silly sisters.", "We shall have no peace at Longbourn if Lydia does not go to Brighton.", "Let her go, then.", "Colonel Forster is a sensible man, and will keep her out of any real mischief; and she is luckily too poor to be an object of prey to anybody.", "At Brighton she will be of less importance even as a common flirt than she has been here.", "The officers will find women better worth their notice.", "Let us hope, therefore, that her being there may teach her her own insignificance.", "At any rate, she cannot grow many degrees worse, without authorizing us to lock her up for the rest of her life.”"]],
@@ -1846,6 +1990,7 @@ const text: BookText = {
     ],
   },
   s153: {
+    ask: { question: "What does Elizabeth choose to mention to Mr. Wickham at their last dinner?", expected: "That Mr. Darcy and Colonel Fitzwilliam had spent three weeks at Rosings.", proofLineId: "c41.p26.l1" },
     text: [
       ["c41.p25", ["Elizabeth was now to see Mr. Wickham for the last time.", "Having been frequently in company with him since her return, agitation was pretty well over; the agitations of former partiality entirely so.", "She had even learnt to detect, in the very gentleness which had first delighted her, an affectation and a sameness to disgust and weary.", "In his present behaviour to herself, moreover, she had a fresh source of displeasure; for the inclination he soon testified of renewing those attentions which had marked the early part of their acquaintance could only serve, after what had since passed, to provoke her.", "She lost all concern for him in finding herself thus selected as the object of such idle and frivolous gallantry; and while she steadily repressed it, could not but feel the reproof contained in his believing, that however long, and for whatever cause, his attentions had been withdrawn, her vanity would be gratified, and her preference secured, at any time, by their renewal."]],
       ["c41.p26", ["On the very last day of the regiment’s remaining in Meryton, he dined, with others of the officers, at Longbourn; and so little was Elizabeth disposed to part from him in good-humour, that, on his making some inquiry as to the manner in which her time had passed at Hunsford, she mentioned Colonel Fitzwilliam’s and Mr. Darcy’s having both spent three weeks at Rosings, and asked him if he were acquainted with the former."]],
@@ -1861,6 +2006,7 @@ const text: BookText = {
     ],
   },
   s154: {
+    ask: { question: "When Elizabeth says Mr. Darcy improved on acquaintance, what does she mean?", expected: "Not that he has changed, but that she understands him better.", proofLineId: "c41.p36.l1" },
     text: [
       ["c41.p36", ["“When I said that he improved on acquaintance, I did not mean that either his mind or manners were in a state of improvement; but that, from knowing him better, his disposition was better understood.”"]],
       ["c41.p37", ["Wickham’s alarm now appeared in a heightened complexion and agitated look; for a few minutes he was silent; till, shaking off his embarrassment, he turned to her again, and said in the gentlest of accents,—"]],
@@ -1870,6 +2016,7 @@ const text: BookText = {
     ],
   },
   s155: {
+    ask: { question: "What does Mr. Bennet do to his wife that pains Elizabeth?", expected: "He makes her own children look down on her.", proofLineId: "c42.p2.l2" },
     text: [
       ["c42.p1", ["Had Elizabeth’s opinion been all drawn from her own family, she could not have formed a very pleasing picture of conjugal felicity or domestic comfort.", "Her father, captivated by youth and beauty, and that appearance of good-humour which youth and beauty generally give, had married a woman whose weak understanding and illiberal mind had very early in their marriage put an end to all real affection for her.", "Respect, esteem, and confidence had vanished for ever; and all his views of domestic happiness were overthrown.", "But Mr. Bennet was not of a disposition to seek comfort for the disappointment which his own imprudence had brought on in any of those pleasures which too often console the unfortunate for their folly or their vice.", "He was fond of the country and of books; and from these tastes had arisen his principal enjoyments.", "To his wife he was very little otherwise indebted than as her ignorance and folly had contributed to his amusement.", "This is not the sort of happiness which a man would in general wish to owe to his wife; but where other powers of entertainment are wanting, the true philosopher will derive benefit from such as are given."]],
       ["c42.p2", ["Elizabeth, however, had never been blind to the impropriety of her father’s behaviour as a husband.", "She had always seen it with pain; but respecting his abilities, and grateful for his affectionate treatment of herself, she endeavoured to forget what she could not overlook, and to banish from her thoughts that continual breach of conjugal obligation and decorum which, in exposing his wife to the contempt of her own children, was so highly reprehensible.", "But she had never felt so strongly as now the disadvantages which must attend the children of so unsuitable a marriage, nor ever been so fully aware of the evils arising from so ill-judged a direction of talents—talents which, rightly used, might at least have preserved the respectability of his daughters, even if incapable of enlarging the mind of his wife."]],
@@ -1877,6 +2024,7 @@ const text: BookText = {
     ],
   },
   s156: {
+    ask: { question: "What must Elizabeth and the Gardiners give up because of Mr. Gardiner’s business?", expected: "Their tour to the Lakes.", proofLineId: "c42.p7.l2" },
     text: [
       ["c42.p4", ["“But it is fortunate,” thought she, “that I have something to wish for.", "Were the whole arrangement complete, my disappointment would be certain.", "But here, by carrying with me one ceaseless source of regret in my sister’s absence, I may reasonably hope to have all my expectations of pleasure realized.", "A scheme of which every part promises delight can never be successful; and general disappointment is only warded off by the defence of some little peculiar vexation.”"]],
       ["c42.p5", ["When Lydia went away she promised to write very often and very minutely to her mother and Kitty; but her letters were always long expected, and always very short.", "Those to her mother contained little else than that they were just returned from the library, where such and such officers had attended them, and where she had seen such beautiful ornaments as made her quite wild; that she had a new gown, or a new parasol, which she would have described more fully, but was obliged to leave off in a violent hurry, as Mrs. Forster called her, and they were going to the camp; and from her correspondence with her sister there was still less to be learnt, for her letters to Kitty, though rather longer, were much too full of lines under the words to be made public."]],
@@ -1885,6 +2033,7 @@ const text: BookText = {
     ],
   },
   s157: {
+    ask: { question: "What does the very word Derbyshire make Elizabeth think of?", expected: "Pemberley and Mr. Darcy.", proofLineId: "c42.p9.l2" },
     text: [
       ["c42.p8", ["Elizabeth was excessively disappointed: she had set her heart on seeing the Lakes; and still thought there might have been time enough.", "But it was her business to be satisfied—and certainly her temper to be happy; and all was soon right again."]],
       ["c42.p9", ["With the mention of Derbyshire, there were many ideas connected.", "It was impossible for her to see the word without thinking of Pemberley and its owner.", "“But surely,” said she, “I may enter his county with impunity, and rob it of a few petrified spars, without his perceiving me.”"]],
@@ -1895,6 +2044,7 @@ const text: BookText = {
     ],
   },
   s158: {
+    ask: { question: "What is Elizabeth most anxious to learn from the chambermaid?", expected: "Whether the family are at Pemberley for the summer.", proofLineId: "c42.p17.l1" },
     text: [
       ["c42.p14", ["Elizabeth was distressed.", "She felt that she had no business at Pemberley, and was obliged to assume a disinclination for seeing it.", "She must own that she was tired of great houses: after going over so many, she really had no pleasure in fine carpets or satin curtains."]],
       ["c42.p15", ["Mrs. Gardiner abused her stupidity.", "“If it were merely a fine house richly furnished,” said she, “I should not care about it myself; but the grounds are delightful.", "They have some of the finest woods in the country.”"]],
@@ -1904,6 +2054,7 @@ const text: BookText = {
     ],
   },
   s159: {
+    ask: { question: "What thought comes to Elizabeth as they all admire Pemberley from outside?", expected: "That to be its mistress might be something.", proofLineId: "c43.p3.l7" },
     text: [
       ["c43.p1", ["Elizabeth, as they drove along, watched for the first appearance of Pemberley Woods with some perturbation; and when at length they turned in at the lodge, her spirits were in a high flutter."]],
       ["c43.p2", ["The park was very large, and contained great variety of ground.", "They entered it in one of its lowest points, and drove for some time through a beautiful wood stretching over a wide extent."]],
@@ -1913,6 +2064,7 @@ const text: BookText = {
     ],
   },
   s160: {
+    ask: { question: "What thought stops Elizabeth feeling sorry she is not mistress of Pemberley?", expected: "As its mistress, she could not have invited her aunt and uncle.", proofLineId: "c43.p6.l4" },
     text: [
       ["c43.p6", ["“And of this place,” thought she, “I might have been mistress!", "With these rooms I might have now been familiarly acquainted!", "Instead of viewing them as a stranger, I might have rejoiced in them as my own, and welcomed to them as visitors my uncle and aunt.", "But, no,” recollecting herself, “that could never be; my uncle and aunt would have been lost to me; I should not have been allowed to invite them.”"]],
       ["c43.p7", ["This was a lucky recollection—it saved her from something like regret."]],
@@ -1933,6 +2085,7 @@ const text: BookText = {
     ],
   },
   s161: {
+    ask: { question: "What does Mrs. Reynolds say about Mr. Darcy’s temper that astonishes Elizabeth?", expected: "That he is good-tempered and has never given her a cross word.", proofLineId: "c43.p30.l2" },
     text: [
       ["c43.p22", ["“Oh, yes—the handsomest young lady that ever was seen; and so accomplished!", "She plays and sings all day long.", "In the next room is a new instrument just come down for her—a present from my master: she comes here to-morrow with him.”"]],
       ["c43.p23", ["Mr. Gardiner, whose manners were easy and pleasant, encouraged her communicativeness by his questions and remarks: Mrs. Reynolds, either from pride or attachment, had evidently great pleasure in talking of her master and his sister."]],
@@ -1953,6 +2106,7 @@ const text: BookText = {
     ],
   },
   s162: {
+    ask: { question: "How do Elizabeth’s feelings change as she stands before Mr. Darcy’s picture?", expected: "She feels more gently towards him than ever before.", proofLineId: "c43.p48.l1" },
     text: [
       ["c43.p38", ["“He is the best landlord, and the best master,” said she, “that ever lived.", "Not like the wild young men now-a-days, who think of nothing but themselves.", "There is not one of his tenants or servants but what will give him a good name.", "Some people call him proud; but I am sure I never saw anything of it.", "To my fancy, it is only because he does not rattle away like other young men.”"]],
       ["c43.p39", ["“In what an amiable light does this place him!” thought Elizabeth."]],
@@ -1968,6 +2122,7 @@ const text: BookText = {
     ],
   },
   s163: {
+    ask: { question: "After running into Mr. Darcy, what does Elizabeth think about having come?", expected: "That coming was a dreadful mistake.", proofLineId: "c43.p54.l3" },
     text: [
       ["c43.p49", ["When all of the house that was open to general inspection had been seen, they returned down stairs; and, taking leave of the housekeeper, were consigned over to the gardener, who met them at the hall door."]],
       ["c43.p50", ["As they walked across the lawn towards the river, Elizabeth turned back to look again; her uncle and aunt stopped also; and while the former was conjecturing as to the date of the building, the owner of it himself suddenly came forward from the road which led behind it to the stables."]],
@@ -1978,6 +2133,7 @@ const text: BookText = {
     ],
   },
   s164: {
+    ask: { question: "Why does Elizabeth stop short while praising Pemberley to Mr. Darcy?", expected: "She fears he might take her praise the wrong way.", proofLineId: "c43.p57.l13" },
     text: [
       ["c43.p55", ["They had now entered a beautiful walk by the side of the water, and every step was bringing forward a nobler fall of ground, or a finer reach of the woods to which they were approaching: but it was some time before Elizabeth was sensible of any of it; and, though she answered mechanically to the repeated appeals of her uncle and aunt, and seemed to direct her eyes to such objects as they pointed out, she distinguished no part of the scene.", "Her thoughts were all fixed on that one spot of Pemberley House, whichever it might be, where Mr. Darcy then was.", "She longed to know what at that moment was passing in his mind; in what manner he thought of her, and whether, in defiance of everything, she was still dear to him.", "Perhaps he had been civil only because he felt himself at ease; yet there had been that in his voice, which was not like ease.", "Whether he had felt more of pain or of pleasure in seeing her, she could not tell, but he certainly had not seen her with composure."]],
       ["c43.p56", ["At length, however, the remarks of her companions on her absence of mind roused her, and she felt the necessity of appearing more like herself."]],
@@ -1985,6 +2141,7 @@ const text: BookText = {
     ],
   },
   s165: {
+    ask: { question: "What does Mr. Darcy do once he learns who the Gardiners are?", expected: "He stays, walks back with them and talks to Mr. Gardiner.", proofLineId: "c43.p59.l2" },
     text: [
       ["c43.p58", ["Mrs. Gardiner was standing a little behind; and on her pausing, he asked her if she would do him the honour of introducing him to her friends.", "This was a stroke of civility for which she was quite unprepared; and she could hardly suppress a smile at his being now seeking the acquaintance of some of those very people, against whom his pride had revolted, in his offer to herself.", "“What will be his surprise,” thought she, “when he knows who they are!", "He takes them now for people of fashion.”"]],
       ["c43.p59", ["The introduction, however, was immediately made; and as she named their relationship to herself, she stole a sly look at him, to see how he bore it; and was not without the expectation of his decamping as fast as he could from such disgraceful companions.", "That he was surprised by the connection was evident: he sustained it, however, with fortitude: and, so far from going away, turned back with them, and entered into conversation with Mr. Gardiner.", "Elizabeth could not but be pleased, could not but triumph.", "It was consoling that he should know she had some relations for whom there was no need to blush.", "She listened most attentively to all that passed between them, and gloried in every expression, every sentence of her uncle, which marked his intelligence, his taste, or his good manners."]],
@@ -1993,6 +2150,7 @@ const text: BookText = {
     ],
   },
   s166: {
+    ask: { question: "What favour does Mr. Darcy ask of Elizabeth as they walk?", expected: "To let him introduce his sister to her.", proofLineId: "c43.p63.l2" },
     text: [
       ["c43.p62", ["Elizabeth answered only by a slight bow.", "Her thoughts were instantly driven back to the time when Mr. Bingley’s name had been last mentioned between them; and if she might judge from his complexion, his mind was not very differently engaged."]],
       ["c43.p63", ["“There is also one other person in the party,” he continued after a pause, “who more particularly wishes to be known to you.", "Will you allow me, or do I ask too much, to introduce my sister to your acquaintance during your stay at Lambton?”"]],
@@ -2007,6 +2165,7 @@ const text: BookText = {
     ],
   },
   s167: {
+    ask: { question: "How does Elizabeth stick up for Mr. Darcy to her aunt and uncle?", expected: "She says there is another side to how he treated Mr. Wickham.", proofLineId: "c43.p77.l1" },
     text: [
       ["c43.p72", ["“To be sure, Lizzy,” said her aunt, “he is not so handsome as Wickham; or rather he has not Wickham’s countenance, for his features are perfectly good.", "But how came you to tell us that he was so disagreeable?”"]],
       ["c43.p73", ["Elizabeth excused herself as well as she could: said that she had liked him better when they met in Kent than before, and that she had never seen him so pleasant as this morning."]],
@@ -2019,6 +2178,7 @@ const text: BookText = {
     ],
   },
   s168: {
+    ask: { question: "What is Miss Darcy really like, as Elizabeth soon discovers?", expected: "Very shy, not proud.", proofLineId: "c44.p3.l3" },
     text: [
       ["c44.p1", ["Elizabeth had settled it that Mr. Darcy would bring his sister to visit her the very day after her reaching Pemberley; and was, consequently, resolved not to be out of sight of the inn the whole of that morning.", "But her conclusion was false; for on the very morning after their own arrival at Lambton these visitors came.", "They had been walking about the place with some of their new friends, and were just returned to the inn to dress themselves for dining with the same family, when the sound of a carriage drew them to a window, and they saw a gentleman and lady in a curricle driving up the street.", "Elizabeth, immediately recognizing the livery, guessed what it meant, and imparted no small degree of surprise to her relations, by acquainting them with the honour which she expected.", "Her uncle and aunt were all amazement; and the embarrassment of her manner as she spoke, joined to the circumstance itself, and many of the circumstances of the preceding day, opened to them a new idea on the business.", "Nothing had ever suggested it before, but they now felt that there was no other way of accounting for such attentions from such a quarter than by supposing a partiality for their niece.", "While these newly-born notions were passing in their heads, the perturbation of Elizabeth’s feelings was every moment increasing.", "She was quite amazed at her own discomposure; but, amongst other causes of disquiet, she dreaded lest the partiality of the brother should have said too much in her favour; and, more than commonly anxious to please, she naturally suspected that every power of pleasing would fail her."]],
       ["c44.p2", ["She retreated from the window, fearful of being seen; and as she walked up and down the room, endeavouring to compose herself, saw such looks of inquiring surprise in her uncle and aunt as made everything worse."]],
@@ -2027,6 +2187,7 @@ const text: BookText = {
     ],
   },
   s169: {
+    ask: { question: "What does Elizabeth see between Mr. Bingley and Miss Darcy?", expected: "No sign of any special liking on either side.", proofLineId: "c44.p8.l4" },
     text: [
       ["c44.p5", ["They had not been long together before Darcy told her that Bingley was also coming to wait on her; and she had barely time to express her satisfaction, and prepare for such a visitor, when Bingley’s quick step was heard on the stairs, and in a moment he entered the room.", "All Elizabeth’s anger against him had been long done away; but had she still felt any, it could hardly have stood its ground against the unaffected cordiality with which he expressed himself on seeing her again.", "He inquired in a friendly, though general, way, after her family, and looked and spoke with the same good-humoured ease that he had ever done."]],
       ["c44.p6", ["To Mr. and Mrs. Gardiner he was scarcely a less interesting personage than to herself.", "They had long wished to see him.", "The whole party before them, indeed, excited a lively attention.", "The suspicions which had just arisen of Mr. Darcy and their niece, directed their observation towards each with an earnest, though guarded, inquiry; and they soon drew from those inquiries the full conviction that one of them at least knew what it was to love.", "Of the lady’s sensations they remained a little in doubt; but that the gentleman was overflowing with admiration was evident enough."]],
@@ -2035,6 +2196,7 @@ const text: BookText = {
     ],
   },
   s170: {
+    ask: { question: "What do Mr. Darcy and his sister invite Elizabeth and the Gardiners to?", expected: "Dinner at Pemberley.", proofLineId: "c44.p11.l1" },
     text: [
       ["c44.p9", ["Elizabeth was pleased to find his memory so exact; and he afterwards took occasion to ask her, when unattended to by any of the rest, whether all her sisters were at Longbourn.", "There was not much in the question, nor in the preceding remark; but there was a look and a manner which gave them meaning."]],
       ["c44.p10", ["It was not often that she could turn her eyes on Mr. Darcy himself; but whenever she did catch a glimpse she saw an expression of general complaisance, and in all that he said, she heard an accent so far removed from hauteur or disdain of his companions, as convinced her that the improvement of manners which she had yesterday witnessed, however temporary its existence might prove, had at least outlived one day.", "When she saw him thus seeking the acquaintance, and courting the good opinion of people with whom any intercourse a few months ago would have been a disgrace; when she saw him thus civil, not only to herself, but to the very relations whom he had openly disdained, and recollected their last lively scene in Hunsford Parsonage, the difference, the change was so great, and struck so forcibly on her mind, that she could hardly restrain her astonishment from being visible.", "Never, even in the company of his dear friends at Netherfield, or his dignified relations at Rosings, had she seen him so desirous to please, so free from self-consequence or unbending reserve, as now, when no importance could result from the success of his endeavours, and when even the acquaintance of those to whom his attentions were addressed, would draw down the ridicule and censure of the ladies both of Netherfield and Rosings."]],
@@ -2043,6 +2205,7 @@ const text: BookText = {
     ],
   },
   s171: {
+    ask: { question: "What do the Gardiners learn Mr. Wickham left behind him in Derbyshire?", expected: "Many debts, which Mr. Darcy later paid.", proofLineId: "c44.p15.l1" },
     text: [
       ["c44.p13", ["But she had no reason to fear Mr. and Mrs. Gardiner’s curiosity; it was not their wish to force her communication.", "It was evident that she was much better acquainted with Mr. Darcy than they had before any idea of; it was evident that he was very much in love with her.", "They saw much to interest, but nothing to justify inquiry."]],
       ["c44.p14", ["Of Mr. Darcy it was now a matter of anxiety to think well; and, as far as their acquaintance reached, there was no fault to find.", "They could not be untouched by his politeness; and had they drawn his character from their own feelings and his servant’s report, without any reference to any other account, the circle in Hertfordshire to which he was known would not have recognized it for Mr. Darcy.", "There was now an interest, however, in believing the housekeeper; and they soon became sensible that the authority of a servant, who had known him since he was four years old, and whose own manners indicated respectability, was not to be hastily rejected.", "Neither had anything occurred in the intelligence of their Lambton friends that could materially lessen its weight.", "They had nothing to accuse him of but pride; pride he probably had, and if not, it would certainly be imputed by the inhabitants of a small market town where the family did not visit.", "It was acknowledged, however, that he was a liberal man, and did much good among the poor."]],
@@ -2050,6 +2213,7 @@ const text: BookText = {
     ],
   },
   s172: {
+    ask: { question: "As Elizabeth lies awake, what feeling for Mr. Darcy counts above all?", expected: "Gratitude.", proofLineId: "c44.p16.l6" },
     text: [
       ["c44.p16", ["As for Elizabeth, her thoughts were at Pemberley this evening more than the last; and the evening, though as it passed it seemed long, was not long enough to determine her feelings towards one in that mansion; and she lay awake two whole hours, endeavouring to make them out.", "She certainly did not hate him.", "No; hatred had vanished long ago, and she had almost as long been ashamed of ever feeling a dislike against him, that could be so called.", "The respect created by the conviction of his valuable qualities, though at first unwillingly admitted, had for some time ceased to be repugnant to her feelings; and it was now heightened into somewhat of a friendlier nature by the testimony so highly in his favour, and bringing forward his disposition in so amiable a light, which yesterday had produced.", "But above all, above respect and esteem, there was a motive within her of good-will which could not be overlooked.", "It was gratitude;—gratitude, not merely for having once loved her, but for loving her still well enough to forgive all the petulance and acrimony of her manner in rejecting him, and all the unjust accusations accompanying her rejection.", "He who, she had been persuaded, would avoid her as his greatest enemy, seemed, on this accidental meeting, most eager to preserve the acquaintance; and without any indelicate display of regard, or any peculiarity of manner, where their two selves only were concerned, was soliciting the good opinion of her friends, and bent on making her known to his sister.", "Such a change in a man of so much pride excited not only astonishment but gratitude—for to love, ardent love, it must be attributed; and, as such, its impression on her was of a sort to be encouraged, as by no means unpleasing, though it could not be exactly defined.", "She respected, she esteemed, she was grateful to him, she felt a real interest in his welfare; and she only wanted to know how far she wished that welfare to depend upon herself, and how far it would be for the happiness of both that she should employ the power, which her fancy told her she still possessed, of bringing on the renewal of his addresses."]],
       ["c44.p17", ["It had been settled in the evening, between the aunt and niece, that such a striking civility as Miss Darcy’s, in coming to them on the very day of her arrival at Pemberley—for she had reached it only to a late breakfast—ought to be imitated, though it could not be equalled, by some exertion of politeness on their side; and, consequently, that it would be highly expedient to wait on her at Pemberley the following morning.", "They were, therefore, to go.", "Elizabeth was pleased; though when she asked herself the reason, she had very little to say in reply."]],
@@ -2057,6 +2221,7 @@ const text: BookText = {
     ],
   },
   s173: {
+    ask: { question: "What does Elizabeth soon notice Miss Bingley doing at Pemberley?", expected: "Watching her closely.", proofLineId: "c45.p5.l1" },
     text: [
       ["c45.p1", ["Convinced as Elizabeth now was that Miss Bingley’s dislike of her had originated in jealousy, she could not help feeling how very unwelcome her appearance at Pemberley must be to her, and was curious to know with how much civility on that lady’s side the acquaintance would now be renewed."]],
       ["c45.p2", ["On reaching the house, they were shown through the hall into the saloon, whose northern aspect rendered it delightful for summer.", "Its windows, opening to the ground, admitted a most refreshing view of the high woody hills behind the house, and of the beautiful oaks and Spanish chestnuts which were scattered over the intermediate lawn."]],
@@ -2066,6 +2231,7 @@ const text: BookText = {
     ],
   },
   s174: {
+    ask: { question: "What does Miss Bingley ask about aloud to unsettle Elizabeth?", expected: "Whether the militia have left Meryton.", proofLineId: "c45.p9.l1" },
     text: [
       ["c45.p6", ["The next variation which their visit afforded was produced by the entrance of servants with cold meat, cake, and a variety of all the finest fruits in season; but this did not take place till after many a significant look and smile from Mrs. Annesley to Miss Darcy had been given, to remind her of her post.", "There was now employment for the whole party; for though they could not all talk, they could all eat; and the beautiful pyramids of grapes, nectarines, and peaches, soon collected them round the table."]],
       ["c45.p7", ["While thus engaged, Elizabeth had a fair opportunity of deciding whether she most feared or wished for the appearance of Mr. Darcy, by the feelings which prevailed on his entering the room; and then, though but a moment before she had believed her wishes to predominate, she began to regret that he came."]],
@@ -2075,6 +2241,7 @@ const text: BookText = {
     ],
   },
   s175: {
+    ask: { question: "What does Mr. Darcy at last say when Miss Bingley attacks Elizabeth’s looks?", expected: "That he has long thought her one of the handsomest women he knows.", proofLineId: "c45.p18.l1" },
     text: [
       ["c45.p11", ["Elizabeth’s collected behaviour, however, soon quieted his emotion; and as Miss Bingley, vexed and disappointed, dared not approach nearer to Wickham, Georgiana also recovered in time, though not enough to be able to speak any more.", "Her brother, whose eye she feared to meet, scarcely recollected her interest in the affair; and the very circumstance which had been designed to turn his thoughts from Elizabeth, seemed to have fixed them on her more and more cheerfully."]],
       ["c45.p12", ["Their visit did not continue long after the question and answer above mentioned; and while Mr. Darcy was attending them to their carriage, Miss Bingley was venting her feelings in criticisms on Elizabeth’s person, behaviour, and dress.", "But Georgiana would not join her.", "Her brother’s recommendation was enough to insure her favour: his judgment could not err; and he had spoken in such terms of Elizabeth, as to leave Georgiana without the power of finding her otherwise than lovely and amiable.", "When Darcy returned to the saloon, Miss Bingley could not help repeating to him some part of what she had been saying to his sister."]],
@@ -2089,6 +2256,7 @@ const text: BookText = {
     ],
   },
   s176: {
+    ask: { question: "What does Jane write that Lydia has done?", expected: "Run off to Scotland with Mr. Wickham.", proofLineId: "c46.p3.l3" },
     text: [
       ["c46.p1", ["Elizabeth had been a good deal disappointed in not finding a letter from Jane on their first arrival at Lambton; and this disappointment had been renewed on each of the mornings that had now been spent there; but on the third her repining was over, and her sister justified, by the receipt of two letters from her at once, on one of which was marked that it had been mis-sent elsewhere.", "Elizabeth was not surprised at it, as Jane had written the direction remarkably ill."]],
       ["c46.p2", ["They had just been preparing to walk as the letters came in; and her uncle and aunt, leaving her to enjoy them in quiet, set off by themselves.", "The one mis-sent must be first attended to; it had been written five days ago.", "The beginning contained an account of all their little parties and engagements, with such news as the country afforded; but the latter half, which was dated a day later, and written in evident agitation, gave more important intelligence.", "It was to this effect:—"]],
@@ -2097,11 +2265,13 @@ const text: BookText = {
     ],
   },
   s177: {
+    ask: { question: "What new fear about Lydia does Jane’s second letter bring?", expected: "That she and Mr. Wickham have not gone to Scotland to marry.", proofLineId: "c46.p5.l3" },
     text: [
       ["c46.p5", ["“By this time, my dearest sister, you have received my hurried letter; I wish this may be more intelligible, but though not confined for time, my head is so bewildered that I cannot answer for being coherent.", "Dearest Lizzy, I hardly know what I would write, but I have bad news for you, and it cannot be delayed.", "Imprudent as a marriage between Mr. Wickham and our poor Lydia would be, we are now anxious to be assured it has taken place, for there is but too much reason to fear they are not gone to Scotland.", "Colonel Forster came yesterday, having left Brighton the day before, not many hours after the express.", "Though Lydia’s short letter to Mrs. F. gave them to understand that they were going to Gretna Green, something was dropped by Denny expressing his belief that W. never intended to go there, or to marry Lydia at all, which was repeated to Colonel F., who, instantly taking the alarm, set off from B., intending to trace their route.", "He did trace them easily to Clapham, but no farther; for on entering that place, they removed into a hackney-coach, and dismissed the chaise that brought them from Epsom.", "All that is known after this is, that they were seen to continue the London road.", "I know not what to think.", "After making every possible inquiry on that side of London, Colonel F. came on into Hertfordshire, anxiously renewing them at all the turnpikes, and at the inns in Barnet and Hatfield, but without any success,—no such people had been seen to pass through.", "With the kindest concern he came on to Longbourn, and broke his apprehensions to us in a manner most creditable to his heart.", "I am sincerely grieved for him and Mrs. F.; but no one can throw any blame on them.", "Our distress, my dear Lizzy, is very great.", "My father and mother believe the worst, but I cannot think so ill of him.", "Many circumstances might make it more eligible for them to be married privately in town than to pursue their first plan; and even if he could form such a design against a young woman of Lydia’s connections, which is not likely, can I suppose her so lost to everything?", "Impossible!", "I grieve to find, however, that Colonel F. is not disposed to depend upon their marriage: he shook his head when I expressed my hopes, and said he feared W. was not a man to be trusted.", "My poor mother is really ill, and keeps her room.", "Could she exert herself, it would be better, but this is not to be expected; and as to my father, I never in my life saw him so affected.", "Poor Kitty has anger for having concealed their attachment; but as it was a matter of confidence, one cannot wonder.", "I am truly glad, dearest Lizzy, that you have been spared something of these distressing scenes; but now, as the first shock is over, shall I own that I long for your return?", "I am not so selfish, however, as to press for it, if inconvenient.", "Adieu!", "I take up my pen again to do, what I have just told you I would not; but circumstances are such, that I cannot help earnestly begging you all to come here as soon as possible.", "I know my dear uncle and aunt so well, that I am not afraid of requesting it, though I have still something more to ask of the former.", "My father is going to London with Colonel Forster instantly, to try to discover her.", "What he means to do, I am sure I know not; but his excessive distress will not allow him to pursue any measure in the best and safest way, and Colonel Forster is obliged to be at Brighton again to-morrow evening.", "In such an exigence my uncle’s advice and assistance would be everything in the world; he will immediately comprehend what I must feel, and I rely upon his goodness.”"]],
     ],
   },
   s178: {
+    ask: { question: "What does Elizabeth wish she had done about Mr. Wickham?", expected: "Told her family some of what she had learnt about him.", proofLineId: "c46.p14.l3" },
     text: [
       ["c46.p6", ["“Oh! where, where is my uncle?” cried Elizabeth, darting from her seat as she finished the letter, in eagerness to follow him, without losing a moment of the time so precious; but as she reached the door, it was opened by a servant, and Mr. Darcy appeared.", "Her pale face and impetuous manner made him start, and before he could recover himself enough to speak, she, in whose mind every idea was superseded by Lydia’s situation, hastily exclaimed, “I beg your pardon, but I must leave you.", "I must find Mr. Gardiner this moment on business that cannot be delayed; I have not an instant to lose.”"]],
       ["c46.p7", ["“Good God! what is the matter?” cried he, with more feeling than politeness; then recollecting himself, “I will not detain you a minute; but let me, or let the servant, go after Mr. and Mrs. Gardiner.", "You are not well enough; you cannot go yourself.”"]],
@@ -2114,6 +2284,7 @@ const text: BookText = {
     ],
   },
   s179: {
+    ask: { question: "As Mr. Darcy paces in gloom, what does Elizabeth realise about her feelings?", expected: "That she could have loved him.", proofLineId: "c46.p21.l6" },
     text: [
       ["c46.p15", ["“I am grieved, indeed,” cried Darcy: “grieved—shocked.", "But is it certain, absolutely certain?”"]],
       ["c46.p16", ["“Oh, yes!", "They left Brighton together on Sunday night, and were traced almost to London, but not beyond: they are certainly not gone to Scotland.”"]],
@@ -2128,6 +2299,7 @@ const text: BookText = {
     ],
   },
   s180: {
+    ask: { question: "What does Elizabeth doubt about herself and Mr. Darcy as he leaves?", expected: "That they will ever be so friendly again.", proofLineId: "c46.p26.l1" },
     text: [
       ["c46.p25", ["He readily assured her of his secrecy, again expressed his sorrow for her distress, wished it a happier conclusion than there was at present reason to hope, and, leaving his compliments for her relations, with only one serious parting look, went away."]],
       ["c46.p26", ["As he quitted the room, Elizabeth felt how improbable it was that they should ever see each other again on such terms of cordiality as had marked their several meetings in Derbyshire; and as she threw a retrospective glance over the whole of their acquaintance, so full of contradictions and varieties, sighed at the perverseness of those feelings which would now have promoted its continuance, and would formerly have rejoiced in its termination."]],
@@ -2136,6 +2308,7 @@ const text: BookText = {
     ],
   },
   s181: {
+    ask: { question: "How does Mr. Gardiner respond once he has heard Jane’s letters?", expected: "He readily promises all the help he can give.", proofLineId: "c46.p29.l4" },
     text: [
       ["c46.p29", ["She was wild to be at home—to hear, to see, to be upon the spot to share with Jane in the cares that must now fall wholly upon her, in a family so deranged; a father absent, a mother incapable of exertion, and requiring constant attendance; and though almost persuaded that nothing could be done for Lydia, her uncle’s interference seemed of the utmost importance, and till he entered the room the misery of her impatience was severe.", "Mr. and Mrs. Gardiner had hurried back in alarm, supposing, by the servant’s account, that their niece was taken suddenly ill; but satisfying them instantly on that head, she eagerly communicated the cause of their summons, reading the two letters aloud, and dwelling on the postscript of the last with trembling energy.", "Though Lydia had never been a favourite with them, Mr. and Mrs. Gardiner could not but be deeply affected.", "Not Lydia only, but all were concerned in it; and after the first exclamations of surprise and horror, Mr. Gardiner readily promised every assistance in his power.", "Elizabeth, though expecting no less, thanked him with tears of gratitude; and all three being actuated by one spirit, everything relating to their journey was speedily settled.", "They were to be off as soon as possible.", "“But what is to be done about Pemberley?” cried Mrs. Gardiner.", "“John told us Mr. Darcy was here when you sent for us;—was it so?”"]],
       ["c46.p30", ["“Yes; and I told him we should not be able to keep our engagement.", "That is all settled.”"]],
@@ -2144,6 +2317,7 @@ const text: BookText = {
     ],
   },
   s182: {
+    ask: { question: "What kind of woman does Elizabeth say Mr. Wickham will never marry?", expected: "One without money.", proofLineId: "c47.p8.l6" },
     text: [
       ["c47.p1", ["“I have been thinking it over again, Elizabeth,” said her uncle, as they drove from the town; “and really, upon serious consideration, I am much more inclined than I was to judge as your eldest sister does of the matter.", "It appears to me so very unlikely that any young man should form such a design against a girl who is by no means unprotected or friendless, and who was actually staying in his Colonel’s family, that I am strongly inclined to hope the best.", "Could he expect that her friends would not step forward?", "Could he expect to be noticed again by the regiment, after such an affront to Colonel Forster?", "His temptation is not adequate to the risk.”"]],
       ["c47.p2", ["“Do you really think so?” cried Elizabeth, brightening up for a moment."]],
@@ -2156,6 +2330,7 @@ const text: BookText = {
     ],
   },
   s183: {
+    ask: { question: "Why did Elizabeth and Jane not tell people about Mr. Wickham?", expected: "It did not seem of any use to anyone.", proofLineId: "c47.p16.l4" },
     text: [
       ["c47.p9", ["“But can you think that Lydia is so lost to everything but love of him, as to consent to live with him on any other terms than marriage?”"]],
       ["c47.p10", ["“It does seem, and it is most shocking, indeed,” replied Elizabeth, with tears in her eyes, “that a sister’s sense of decency and virtue in such a point should admit of doubt.", "But, really, I know not what to say.", "Perhaps I am not doing her justice.", "But she is very young: she has never been taught to think on serious subjects; and for the last half year, nay, for a twelvemonth, she has been given up to nothing but amusement and vanity.", "She has been allowed to dispose of her time in the most idle and frivolous manner, and to adopt any opinions that came in her way.", "Since the—shire were first quartered in Meryton, nothing but love, flirtation, and officers, have been in her head.", "She has been doing everything in her power, by thinking and talking on the subject, to give greater—what shall I call it?—susceptibility to her feelings; which are naturally lively enough.", "And we all know that Wickham has every charm of person and address that can captivate a woman.”"]],
@@ -2168,6 +2343,7 @@ const text: BookText = {
     ],
   },
   s184: {
+    ask: { question: "What keeps Lydia on Elizabeth’s mind all the way home?", expected: "She blames herself.", proofLineId: "c47.p19.l3" },
     text: [
       ["c47.p17", ["“When they all removed to Brighton, therefore, you had no reason, I suppose, to believe them fond of each other?”"]],
       ["c47.p18", ["“Not the slightest.", "I can remember no symptom of affection on either side; and had anything of the kind been perceptible, you must be aware that ours is not a family on which it could be thrown away.", "When first he entered the corps, she was ready enough to admire him; but so we all were.", "Every girl in or near Meryton was out of her senses about him for the first two months: but he never distinguished her by any particular attention; and, consequently, after a moderate period of extravagant and wild admiration, her fancy for him gave way, and others of the regiment, who treated her with more distinction, again became her favourites.”"]],
@@ -2186,6 +2362,7 @@ const text: BookText = {
     ],
   },
   s185: {
+    ask: { question: "What is Mrs. Bennet afraid will happen when Mr. Bennet finds Mr. Wickham?", expected: "They will fight and Mr. Bennet will be killed.", proofLineId: "c47.p35.l6" },
     text: [
       ["c47.p31", ["“But you—how are you?” cried Elizabeth.", "“You look pale.", "How much you must have gone through!”"]],
       ["c47.p32", ["Her sister, however, assured her of her being perfectly well; and their conversation, which had been passing while Mr. and Mrs. Gardiner were engaged with their children, was now put an end to by the approach of the whole party.", "Jane ran to her uncle and aunt, and welcomed and thanked them both, with alternate smiles and tears."]],
@@ -2197,6 +2374,7 @@ const text: BookText = {
     ],
   },
   s186: {
+    ask: { question: "Even in her distress, what does Mrs. Bennet fuss about for Lydia?", expected: "Her wedding clothes.", proofLineId: "c47.p38.l3" },
     text: [
       ["c47.p38", ["“Oh, my dear brother,” replied Mrs. Bennet, “that is exactly what I could most wish for.", "And now do, when you get to town, find them out, wherever they may be; and if they are not married already, make them marry.", "And as for wedding clothes, do not let them wait for that, but tell Lydia she shall have as much money as she chooses to buy them, after they are married.", "And, above all things, keep Mr. Bennet from fighting.", "Tell him what a dreadful state I am in—that I am frightened out of my wits; and have such tremblings, such flutterings all over me, such spasms in my side, and pains in my head, and such beatings at my heart, that I can get no rest by night nor by day.", "And tell my dear Lydia not to give any directions about her clothes till she has seen me, for she does not know which are the best warehouses.", "Oh, brother, how kind you are!", "I know you will contrive it all.”"]],
       ["c47.p39", ["But Mr. Gardiner, though he assured her again of his earnest endeavours in the cause, could not avoid recommending moderation to her, as well in her hopes as her fears; and after talking with her in this manner till dinner was on table, they left her to vent all her feelings on the housekeeper, who attended in the absence of her daughters."]],
@@ -2207,6 +2385,7 @@ const text: BookText = {
     ],
   },
   s187: {
+    ask: { question: "What had Kitty known for weeks about Lydia and Mr. Wickham?", expected: "That they were in love.", proofLineId: "c47.p50.l5" },
     text: [
       ["c47.p44", ["Elizabeth lifted up her eyes in amazement, but was too much oppressed to make any reply.", "Mary, however, continued to console herself with such kind of moral extractions from the evil before them."]],
       ["c47.p45", ["In the afternoon, the two elder Miss Bennets were able to be for half an hour by themselves; and Elizabeth instantly availed herself of the opportunity of making any inquiries which Jane was equally eager to satisfy.", "After joining in general lamentations over the dreadful sequel of this event, which Elizabeth considered as all but certain, and Miss Bennet could not assert to be wholly impossible, the former continued the subject by saying, “But tell me all and everything about it which I have not already heard.", "Give me further particulars.", "What did Colonel Forster say?", "Had they no apprehension of anything before the elopement took place?", "They must have seen them together for ever.”"]],
@@ -2222,6 +2401,7 @@ const text: BookText = {
     ],
   },
   s188: {
+    ask: { question: "What one good thing does Elizabeth find in Lydia’s note?", expected: "Lydia at least really meant to get married.", proofLineId: "c47.p66.l3" },
     text: [
       ["c47.p55", ["“Oh, Jane, had we been less secret, had we told what we knew of him, this could not have happened!”"]],
       ["c47.p56", ["“Perhaps it would have been better,” replied her sister."]],
@@ -2241,6 +2421,7 @@ const text: BookText = {
     ],
   },
   s189: {
+    ask: { question: "How does Elizabeth feel about Lady Lucas calling to offer sympathy?", expected: "She wishes Lady Lucas had stayed at home.", proofLineId: "c47.p72.l1" },
     text: [
       ["c47.p70", ["“Your attendance upon her has been too much for you.", "You do not look well.", "Oh that I had been with you! you have had every care and anxiety upon yourself alone.”"]],
       ["c47.p71", ["“Mary and Kitty have been very kind, and would have shared in every fatigue, I am sure, but I did not think it right for either of them.", "Kitty is slight and delicate, and Mary studies so much that her hours of repose should not be broken in on.", "My aunt Philips came to Longbourn on Tuesday, after my father went away; and was so good as to stay till Thursday with me.", "She was of great use and comfort to us all, and Lady Lucas has been very kind: she walked here on Wednesday morning to condole with us, and offered her services, or any of her daughters, if they could be of use to us.”"]],
@@ -2250,6 +2431,7 @@ const text: BookText = {
     ],
   },
   s190: {
+    ask: { question: "What is everybody in Meryton now saying about Mr. Wickham?", expected: "That he is the wickedest young man in the world.", proofLineId: "c48.p4.l3" },
     text: [
       ["c48.p1", ["The whole party were in hopes of a letter from Mr. Bennet the next morning, but the post came in without bringing a single line from him.", "His family knew him to be, on all common occasions, a most negligent and dilatory correspondent; but at such a time they had hoped for exertion.", "They were forced to conclude, that he had no pleasing intelligence to send; but even of that they would have been glad to be certain.", "Mr. Gardiner had waited only for the letters before he set off."]],
       ["c48.p2", ["When he was gone, they were certain at least of receiving constant information of what was going on; and their uncle promised, at parting, to prevail on Mr. Bennet to return to Longbourn as soon as he could, to the great consolation of his sister, who considered it as the only security for her husband’s not being killed in a duel."]],
@@ -2259,6 +2441,7 @@ const text: BookText = {
     ],
   },
   s191: {
+    ask: { question: "What would have been better than Lydia’s disgrace, according to Mr. Collins?", expected: "Her death.", proofLineId: "c48.p12.l4" },
     text: [
       ["c48.p6", ["“I have written to Colonel Forster to desire him to find out, if possible, from some of the young man’s intimates in the regiment, whether Wickham has any relations or connections who would be likely to know in what part of the town he has now concealed himself.", "If there were anyone that one could apply to, with a probability of gaining such a clue as that, it might be of essential consequence.", "At present we have nothing to guide us.", "Colonel Forster will, I dare say, do everything in his power to satisfy us on this head.", "But, on second thoughts, perhaps Lizzy could tell us what relations he has now living better than any other person.”"]],
       ["c48.p7", ["Elizabeth was at no loss to understand from whence this deference for her authority proceeded; but it was not in her power to give any information of so satisfactory a nature as the compliment deserved."]],
@@ -2270,6 +2453,7 @@ const text: BookText = {
     ],
   },
   s192: {
+    ask: { question: "What does Mr. Collins advise Mr. Bennet to do about Lydia?", expected: "Cast her off for ever.", proofLineId: "c48.p12.l5" },
     text: [
       ["c48.p12", ["And it is the more to be lamented, because there is reason to suppose, as my dear Charlotte informs me, that this licentiousness of behaviour in your daughter has proceeded from a faulty degree of indulgence; though, at the same time, for the consolation of yourself and Mrs. Bennet, I am inclined to think that her own disposition must be naturally bad, or she could not be guilty of such an enormity, at so early an age.", "Howsoever that may be, you are grievously to be pitied; in which opinion I am not only joined by Mrs. Collins, but likewise by Lady Catherine and her daughter, to whom I have related the affair.", "They agree with me in apprehending that this false step in one daughter will be injurious to the fortunes of all the others: for who, as Lady Catherine herself condescendingly says, will connect themselves with such a family?", "And this consideration leads me, moreover, to reflect, with augmented satisfaction, on a certain event of last November; for had it been otherwise, I must have been involved in all your sorrow and disgrace.", "Let me advise you, then, my dear sir, to console yourself as much as possible, to throw off your unworthy child from your affection for ever, and leave her to reap the fruits of her own heinous offence."]],
       ["c48.p14", ["“I am, dear sir,” etc., etc."]],
@@ -2277,6 +2461,7 @@ const text: BookText = {
     ],
   },
   s193: {
+    ask: { question: "What does Mr. Bennet admit when Elizabeth says she is sorry for him?", expected: "That it was his own fault.", proofLineId: "c48.p22.l3" },
     text: [
       ["c48.p16", ["Mr. Gardiner added, in his letter, that they might expect to see their father at home on the following day, which was Saturday.", "Rendered spiritless by the ill success of all their endeavours, he had yielded to his brother-in-law’s entreaty that he would return to his family and leave it to him to do whatever occasion might suggest to be advisable for continuing their pursuit.", "When Mrs. Bennet was told of this, she did not express so much satisfaction as her children expected, considering what her anxiety for his life had been before."]],
       ["c48.p17", ["“What! is he coming home, and without poor Lydia?” she cried.", "“Sure he will not leave London before he has found them.", "Who is to fight Wickham, and make him marry her, if he comes away?”"]],
@@ -2288,6 +2473,7 @@ const text: BookText = {
     ],
   },
   s194: {
+    ask: { question: "Who does Mr. Bennet say may never enter his house again?", expected: "Any officer.", proofLineId: "c48.p33.l4" },
     text: [
       ["c48.p23", ["“You must not be too severe upon yourself,” replied Elizabeth."]],
       ["c48.p24", ["“You may well warn me against such an evil.", "Human nature is so prone to fall into it!", "No, Lizzy, let me once in my life feel how much I have been to blame.", "I am not afraid of being overpowered by the impression.", "It will pass away soon enough.”"]],
@@ -2305,6 +2491,7 @@ const text: BookText = {
     ],
   },
   s195: {
+    ask: { question: "What does Mr. Gardiner’s letter say he has managed to do?", expected: "Find Lydia and Mr. Wickham and see them both.", proofLineId: "c49.p16.l4" },
     text: [
       ["c49.p1", ["Two days after Mr. Bennet’s return, as Jane and Elizabeth were walking together in the shrubbery behind the house, they saw the housekeeper coming towards them, and concluding that she came to call them to their mother, went forward to meet her; but instead of the expected summons, when they approached her, she said to Miss Bennet, “I beg your pardon, madam, for interrupting you, but I was in hopes you might have got some good news from town, so I took the liberty of coming to ask.”"]],
       ["c49.p2", ["“What do you mean, Hill?", "We have heard nothing from town.”"]],
@@ -2325,6 +2512,7 @@ const text: BookText = {
     ],
   },
   s196: {
+    ask: { question: "What must Mr. Bennet promise so that Mr. Wickham will marry Lydia?", expected: "Her share of the family money and a hundred pounds a year.", proofLineId: "c49.p18.l3" },
     text: [
       ["c49.p17", ["“Then it is as I always hoped,” cried Jane: “they are married!”"]],
       ["c49.p18", ["Elizabeth read on: “I have seen them both.", "They are not married, nor can I find there was any intention of being so; but if you are willing to perform the engagements which I have ventured to make on your side, I hope it will not be long before they are.", "All that is required of you is, to assure to your daughter, by settlement, her equal share of the five thousand pounds, secured among your children after the decease of yourself and my sister; and, moreover, to enter into an engagement of allowing her, during your life, one hundred pounds per annum.", "These are conditions which, considering everything, I had no hesitation in complying with, as far as I thought myself privileged, for you.", "I shall send this by express, that no time may be lost in bringing me your answer.", "You will easily comprehend, from these particulars, that Mr. Wickham’s circumstances are not so hopeless as they are generally believed to be.", "The world has been deceived in that respect; and I am happy to say, there will be some little money, even when all his debts are discharged, to settle on my niece, in addition to her own fortune.", "If, as I conclude will be the case, you send me full powers to act in your name throughout the whole of this business, I will immediately give directions to Haggerston for preparing a proper settlement.", "There will not be the smallest occasion for your coming to town again; therefore stay quietly at Longbourn, and depend on my diligence and care.", "Send back your answer as soon as you can, and be careful to write explicitly.", "We have judged it best that my niece should be married from this house, of which I hope you will approve.", "She comes to us to-day.", "I shall write again as soon as anything more is determined on.", "Yours, etc."]],
@@ -2338,6 +2526,7 @@ const text: BookText = {
     ],
   },
   s197: {
+    ask: { question: "Why is Mr. Bennet sure Mr. Gardiner must have paid Mr. Wickham?", expected: "No sensible man would marry Lydia for so little.", proofLineId: "c49.p34.l1" },
     text: [
       ["c49.p26", ["“Let me write for you,” said Jane, “if you dislike the trouble yourself.”"]],
       ["c49.p27", ["“I dislike it very much,” he replied; “but it must be done.”"]],
@@ -2358,6 +2547,7 @@ const text: BookText = {
     ],
   },
   s198: {
+    ask: { question: "How does Mrs. Bennet take the news that Lydia will soon be married?", expected: "She is bursting with joy.", proofLineId: "c49.p48.l5" },
     text: [
       ["c49.p42", ["“We must endeavour to forget all that has passed on either side,” said Jane: “I hope and trust they will yet be happy.", "His consenting to marry her is a proof, I will believe, that he is come to a right way of thinking.", "Their mutual affection will steady them; and I flatter myself they will settle so quietly, and live in so rational a manner, as may in time make their past imprudence forgotten.”"]],
       ["c49.p43", ["“Their conduct has been such,” replied Elizabeth, “as neither you, nor I, nor anybody, can ever forget.", "It is useless to talk of it.”"]],
@@ -2371,6 +2561,7 @@ const text: BookText = {
     ],
   },
   s199: {
+    ask: { question: "What does Mrs. Bennet think of her brother helping with money?", expected: "It is only right, as he is Lydia’s uncle.", proofLineId: "c49.p52.l1" },
     text: [
       ["c49.p51", ["“For we must attribute this happy conclusion,” she added, “in a great measure to his kindness.", "We are persuaded that he has pledged himself to assist Mr. Wickham with money.”"]],
       ["c49.p52", ["“Well,” cried her mother, “it is all very right; who should do it but her own uncle?", "If he had not had a family of his own, I and my children must have had all his money, you know; and it is the first time we have ever had anything from him except a few presents.", "Well!", "I am so happy.", "In a short time, I shall have a daughter married.", "Mrs. Wickham!", "How well it sounds!", "And she was only sixteen last June.", "My dear Jane, I am in such a flutter, that I am sure I can’t write; so I will dictate, and you write for me.", "We will settle with your father about the money afterwards; but the things should be ordered immediately.”"]],
@@ -2380,6 +2571,7 @@ const text: BookText = {
     ],
   },
   s200: {
+    ask: { question: "What does Mr. Bennet wish more than ever that he had done?", expected: "Saved some money each year for his children and wife.", proofLineId: "c50.p1.l1" },
     text: [
       ["c50.p1", ["Mr. Bennet had very often wished, before this period of his life, that, instead of spending his whole income, he had laid by an annual sum, for the better provision of his children, and of his wife, if she survived him.", "He now wished it more than ever.", "Had he done his duty in that respect, Lydia need not have been indebted to her uncle for whatever of honour or credit could now be purchased for her.", "The satisfaction of prevailing on one of the most worthless young men in Great Britain to be her husband might then have rested in its proper place."]],
       ["c50.p2", ["He was seriously concerned that a cause of so little advantage to anyone should be forwarded at the sole expense of his brother-in-law; and he was determined, if possible, to find out the extent of his assistance, and to discharge the obligation as soon as he could."]],
@@ -2388,6 +2580,7 @@ const text: BookText = {
     ],
   },
   s201: {
+    ask: { question: "What does Mr. Bennet rule out for Lydia and her new husband?", expected: "Being received at Longbourn.", proofLineId: "c50.p9.l4" },
     text: [
       ["c50.p5", ["That it would be done with such trifling exertion on his side, too, was another very welcome surprise; for his chief wish at present was to have as little trouble in the business as possible.", "When the first transports of rage which had produced his activity in seeking her were over, he naturally returned to all his former indolence.", "His letter was soon despatched; for though dilatory in undertaking business, he was quick in its execution.", "He begged to know further particulars of what he was indebted to his brother; but was too angry with Lydia to send any message to her."]],
       ["c50.p6", ["The good news quickly spread through the house; and with proportionate speed through the neighbourhood.", "It was borne in the latter with decent philosophy.", "To be sure, it would have been more for the advantage of conversation, had Miss Lydia Bennet come upon the town; or, as the happiest alternative, been secluded from the world in some distant farm-house.", "But there was much to be talked of, in marrying her; and the good-natured wishes for her well-doing, which had proceeded before from all the spiteful old ladies in Meryton, lost but little of their spirit in this change of circumstances, because with such a husband her misery was considered certain."]],
@@ -2397,6 +2590,7 @@ const text: BookText = {
     ],
   },
   s202: {
+    ask: { question: "Why does Elizabeth think Mr. Darcy would never marry into her family now?", expected: "It will soon be closely tied to Mr. Wickham, whom he scorns.", proofLineId: "c50.p12.l4" },
     text: [
       ["c50.p10", ["A long dispute followed this declaration; but Mr. Bennet was firm: it soon led to another; and Mrs. Bennet found, with amazement and horror, that her husband would not advance a guinea to buy clothes for his daughter.", "He protested that she should receive from him no mark of affection whatever on the occasion.", "Mrs. Bennet could hardly comprehend it.", "That his anger could be carried to such a point of inconceivable resentment as to refuse his daughter a privilege, without which her marriage would scarcely seem valid, exceeded all that she could believe possible.", "She was more alive to the disgrace, which her want of new clothes must reflect on her daughter’s nuptials, than to any sense of shame at her eloping and living with Wickham a fortnight before they took place."]],
       ["c50.p11", ["Elizabeth was now most heartily sorry that she had, from the distress of the moment, been led to make Mr. Darcy acquainted with their fears for her sister; for since her marriage would so shortly give the proper termination to the elopement, they might hope to conceal its unfavourable beginning from all those who were not immediately on the spot."]],
@@ -2405,6 +2599,7 @@ const text: BookText = {
     ],
   },
   s203: {
+    ask: { question: "What does Elizabeth now begin to understand about Mr. Darcy?", expected: "He is exactly the man who would suit her best.", proofLineId: "c50.p15.l1" },
     text: [
       ["c50.p14", ["What a triumph for him, as she often thought, could he know that the proposals which she had proudly spurned only four months ago would now have been gladly and gratefully received!", "He was as generous, she doubted not, as the most generous of his sex.", "But while he was mortal, there must be a triumph."]],
       ["c50.p15", ["She began now to comprehend that he was exactly the man who, in disposition and talents, would most suit her.", "His understanding and temper, though unlike her own, would have answered all her wishes.", "It was an union that must have been to the advantage of both: by her ease and liveliness, his mind might have been softened, his manners improved; and from his judgment, information, and knowledge of the world, she must have received benefit of greater importance."]],
@@ -2415,6 +2610,7 @@ const text: BookText = {
     ],
   },
   s204: {
+    ask: { question: "Who talks Mr. Bennet into letting the newly married pair visit?", expected: "Jane and Elizabeth.", proofLineId: "c50.p23.l2" },
     text: [
       ["c50.p20", ["“E. GARDINER.”"]],
       ["c50.p21", ["Mr. Bennet and his daughters saw all the advantages of Wickham’s removal from the—shire, as clearly as Mr. Gardiner could do.", "But Mrs. Bennet was not so well pleased with it.", "Lydia’s being settled in the north, just when she had expected most pleasure and pride in her company, for she had by no means given up her plan of their residing in Hertfordshire, was a severe disappointment; and, besides, it was such a pity that Lydia should be taken from a regiment where she was acquainted with everybody, and had so many favourites."]],
@@ -2423,6 +2619,7 @@ const text: BookText = {
     ],
   },
   s205: {
+    ask: { question: "What is Lydia like when she comes home as a married woman?", expected: "The same as ever, wild and without shame.", proofLineId: "c51.p5.l2" },
     text: [
       ["c51.p1", ["Their sister’s wedding-day arrived; and Jane and Elizabeth felt for her probably more than she felt for herself.", "The carriage was sent to meet them at—, and they were to return in it by dinnertime.", "Their arrival was dreaded by the elder Miss Bennets—and Jane more especially, who gave Lydia the feelings which would have attended herself, had she been the culprit, and was wretched in the thought of what her sister must endure."]],
       ["c51.p2", ["They came.", "The family were assembled in the breakfast-room to receive them.", "Smiles decked the face of Mrs. Bennet, as the carriage drove up to the door; her husband looked impenetrably grave; her daughters, alarmed, anxious, uneasy."]],
@@ -2435,6 +2632,7 @@ const text: BookText = {
     ],
   },
   s206: {
+    ask: { question: "What does Lydia take from Jane as they go in to dinner?", expected: "Her place, because Lydia is now a married woman.", proofLineId: "c51.p12.l1" },
     text: [
       ["c51.p9", ["Her father lifted up his eyes, Jane was distressed, Elizabeth looked expressively at Lydia; but she, who never heard nor saw anything of which she chose to be insensible, gaily continued,—"]],
       ["c51.p10", ["“Oh, mamma, do the people hereabouts know I am married to-day?", "I was afraid they might not; and we overtook William Goulding in his curricle, so I was determined he should know it, and so I let down the side glass next to him, and took off my glove and let my hand just rest upon the window frame, so that he might see the ring, and then I bowed and smiled like anything.”"]],
@@ -2451,6 +2649,7 @@ const text: BookText = {
     ],
   },
   s207: {
+    ask: { question: "What does Elizabeth notice about the love between Mr. Wickham and Lydia?", expected: "He does not love her as much as she loves him.", proofLineId: "c51.p22.l1" },
     text: [
       ["c51.p21", ["No one but Mrs. Bennet regretted that their stay would be so short; and she made the most of the time by visiting about with her daughter, and having very frequent parties at home.", "These parties were acceptable to all; to avoid a family circle was even more desirable to such as did think than such as did not."]],
       ["c51.p22", ["Wickham’s affection for Lydia was just what Elizabeth had expected to find it; not equal to Lydia’s for him.", "She had scarcely needed her present observation to be satisfied, from the reason of things, that their elopement had been brought on by the strength of her love rather than by his; and she would have wondered why, without violently caring for her, he chose to elope with her at all, had she not felt certain that his flight was rendered necessary by distress of circumstances; and if that were the case, he was not the young man to resist an opportunity of having a companion."]],
@@ -2464,6 +2663,7 @@ const text: BookText = {
     ],
   },
   s208: {
+    ask: { question: "What does Lydia let slip that astonishes Elizabeth?", expected: "Mr. Darcy was at the wedding.", proofLineId: "c51.p37.l2" },
     text: [
       ["c51.p30", ["“Well, and so, just as the carriage came to the door, my uncle was called away upon business to that horrid man Mr. Stone.", "And then, you know, when once they get together, there is no end of it.", "Well, I was so frightened I did not know what to do, for my uncle was to give me away; and if we were beyond the hour we could not be married all day.", "But, luckily, he came back again in ten minutes’ time, and then we all set out.", "However, I recollected afterwards, that if he had been prevented going, the wedding need not be put off, for Mr. Darcy might have done as well.”"]],
       ["c51.p31", ["“Mr. Darcy!” repeated Elizabeth, in utter amazement."]],
@@ -2479,6 +2679,7 @@ const text: BookText = {
     ],
   },
   s209: {
+    ask: { question: "Why does Mr. Darcy say he felt bound to find Lydia?", expected: "He blamed himself that Mr. Wickham’s bad character was not known.", proofLineId: "c52.p4.l12" },
     text: [
       ["c52.p1", ["Elizabeth had the satisfaction of receiving an answer to her letter as soon as she possibly could.", "She was no sooner in possession of it, than hurrying into the little copse, where she was least likely to be interrupted, she sat down on one of the benches, and prepared to be happy; for the length of the letter convinced her that it did not contain a denial."]],
       ["c52.p2", ["“Gracechurch Street, Sept.", "6."]],
@@ -2487,16 +2688,19 @@ const text: BookText = {
     ],
   },
   s210: {
+    ask: { question: "What would Lydia not hear of when Mr. Darcy first saw her?", expected: "Leaving Mr. Wickham.", proofLineId: "c52.p4.l9" },
     text: [
       ["c52.p4", ["But it was two or three days before he could get from her what he wanted.", "She would not betray her trust, I suppose, without bribery and corruption, for she really did know where her friend was to be found.", "Wickham, indeed, had gone to her on their first arrival in London; and had she been able to receive them into her house, they would have taken up their abode with her.", "At length, however, our kind friend procured the wished-for direction.", "They were in— Street.", "He saw Wickham, and afterwards insisted on seeing Lydia.", "His first object with her, he acknowledged, had been to persuade her to quit her present disgraceful situation, and return to her friends as soon as they could be prevailed on to receive her, offering his assistance as far as it would go.", "But he found Lydia absolutely resolved on remaining where she was.", "She cared for none of her friends; she wanted no help of his; she would not hear of leaving Wickham.", "She was sure they should be married some time or other, and it did not much signify when.", "Since such were her feelings, it only remained, he thought, to secure and expedite a marriage, which, in his very first conversation with Wickham, he easily learnt had never been his design.", "He confessed himself obliged to leave the regiment on account of some debts of honour which were very pressing; and scrupled not to lay all the ill consequences of Lydia’s flight on her own folly alone.", "He meant to resign his commission immediately; and as to his future situation, he could conjecture very little about it.", "He must go somewhere, but he did not know where, and he knew he should have nothing to live on.", "Mr. Darcy asked why he did not marry your sister at once.", "Though Mr. Bennet was not imagined to be very rich, he would have been able to do something for him, and his situation must have been benefited by marriage.", "But he found, in reply to this question, that Wickham still cherished the hope of more effectually making his fortune by marriage, in some other country.", "Under such circumstances, however, he was not likely to be proof against the temptation of immediate relief.", "They met several times, for there was much to be discussed.", "Wickham, of course, wanted more than he could get; but at length was reduced to be reasonable.", "Everything being settled between them, Mr. Darcy’s next step was to make your uncle acquainted with it, and he first called in Gracechurch Street the evening before I came home."]],
     ],
   },
   s211: {
+    ask: { question: "What did Mr. Darcy stubbornly insist on in his talks with Mr. Gardiner?", expected: "Doing it all himself.", proofLineId: "c52.p4.l11" },
     text: [
       ["c52.p4", ["But Mr. Gardiner could not be seen; and Mr. Darcy found, on further inquiry, that your father was still with him, but would quit town the next morning.", "He did not judge your father to be a person whom he could so properly consult as your uncle, and therefore readily postponed seeing him till after the departure of the former.", "He did not leave his name, and till the next day it was only known that a gentleman had called on business.", "On Saturday he came again.", "Your father was gone, your uncle at home, and, as I said before, they had a great deal of talk together.", "They met again on Sunday, and then I saw him too.", "It was not all settled before Monday: as soon as it was, the express was sent off to Longbourn.", "But our visitor was very obstinate.", "I fancy, Lizzy, that obstinacy is the real defect of his character, after all.", "He has been accused of many faults at different times; but this is the true one.", "Nothing was to be done that he did not do himself; though I am sure (and I do not speak it to be thanked, therefore say nothing about it) your uncle would most readily have settled the whole.", "They battled it together for a long time, which was more than either the gentleman or lady concerned in it deserved.", "But at last your uncle was forced to yield, and instead of being allowed to be of use to his niece, was forced to put up with only having the probable credit of it, which went sorely against the grain; and I really believe your letter this morning gave him great pleasure, because it required an explanation that would rob him of his borrowed feathers, and give the praise where it was due.", "But, Lizzy, this must go no further than yourself, or Jane at most.", "You know pretty well, I suppose, what has been done for the young people.", "His debts are to be paid, amounting, I believe, to considerably more than a thousand pounds, another thousand in addition to her own settled upon her, and his commission purchased.", "The reason why all this was to be done by him alone, was such as I have given above.", "It was owing to him, to his reserve and want of proper consideration, that Wickham’s character had been so misunderstood, and consequently that he had been received and noticed as he was.", "Perhaps there was some truth in this; though I doubt whether his reserve, or anybody’s reserve can be answerable for the event."]],
     ],
   },
   s212: {
+    ask: { question: "What does Mrs. Gardiner at last dare to tell Elizabeth about Mr. Darcy?", expected: "How much she likes him.", proofLineId: "c52.p4.l12" },
     text: [
       ["c52.p4", ["But in spite of all this fine talking, my dear Lizzy, you may rest perfectly assured that your uncle would never have yielded, if we had not given him credit for another interest in the affair.", "When all this was resolved on, he returned again to his friends, who were still staying at Pemberley; but it was agreed that he should be in London once more when the wedding took place, and all money matters were then to receive the last finish.", "I believe I have now told you everything.", "It is a relation which you tell me is to give you great surprise; I hope at least it will not afford you any displeasure.", "Lydia came to us, and Wickham had constant admission to the house.", "He was exactly what he had been when I knew him in Hertfordshire; but I would not tell you how little I was satisfied with her behaviour while she stayed with us, if I had not perceived, by Jane’s letter last Wednesday, that her conduct on coming home was exactly of a piece with it, and therefore what I now tell you can give you no fresh pain.", "I talked to her repeatedly in the most serious manner, representing to her the wickedness of what she had done, and all the unhappiness she had brought on her family.", "If she heard me, it was by good luck, for I am sure she did not listen.", "I was sometimes quite provoked; but then I recollected my dear Elizabeth and Jane, and for their sakes had patience with her.", "Mr. Darcy was punctual in his return, and, as Lydia informed you, attended the wedding.", "He dined with us the next day, and was to leave town again on Wednesday or Thursday.", "Will you be very angry with me, my dear Lizzy, if I take this opportunity of saying (what I was never bold enough to say before) how much I like him?", "His behaviour to us has, in every respect, been as pleasing as when we were in Derbyshire.", "His understanding and opinions all please me; he wants nothing but a little more liveliness, and that, if he marry prudently, his wife may teach him.", "I thought him very sly; he hardly ever mentioned your name.", "But slyness seems the fashion.", "Pray forgive me, if I have been very presuming, or at least do not punish me so far as to exclude me from P. I shall never be quite happy till I have been all round the park.", "A low phaeton with a nice little pair of ponies would be the very thing.", "But I must write no more.", "The children have been wanting me this half hour."]],
       ["c52.p5", ["“Yours, very sincerely,"]],
@@ -2504,11 +2708,13 @@ const text: BookText = {
     ],
   },
   s213: {
+    ask: { question: "What does Elizabeth feel towards Mr. Darcy for getting the better of himself?", expected: "She is proud of him.", proofLineId: "c52.p7.l16" },
     text: [
       ["c52.p7", ["The contents of this letter threw Elizabeth into a flutter of spirits, in which it was difficult to determine whether pleasure or pain bore the greatest share.", "The vague and unsettled suspicions which uncertainty had produced, of what Mr. Darcy might have been doing to forward her sister’s match—which she had feared to encourage, as an exertion of goodness too great to be probable, and at the same time dreaded to be just, from the pain of obligation—were proved beyond their greatest extent to be true!", "He had followed them purposely to town, he had taken on himself all the trouble and mortification attendant on such a research; in which supplication had been necessary to a woman whom he must abominate and despise, and where he was reduced to meet, frequently meet, reason with, persuade, and finally bribe the man whom he always most wished to avoid, and whose very name it was punishment to him to pronounce.", "He had done all this for a girl whom he could neither regard nor esteem.", "Her heart did whisper that he had done it for her.", "But it was a hope shortly checked by other considerations; and she soon felt that even her vanity was insufficient, when required to depend on his affection for her, for a woman who had already refused him, as able to overcome a sentiment so natural as abhorrence against relationship with Wickham.", "Brother-in-law of Wickham!", "Every kind of pride must revolt from the connection.", "He had, to be sure, done much.", "She was ashamed to think how much.", "But he had given a reason for his interference, which asked no extraordinary stretch of belief.", "It was reasonable that he should feel he had been wrong; he had liberality, and he had the means of exercising it; and though she would not place herself as his principal inducement, she could perhaps believe, that remaining partiality for her might assist his endeavours in a cause where her peace of mind must be materially concerned.", "It was painful, exceedingly painful, to know that they were under obligations to a person who could never receive a return.", "They owed the restoration of Lydia, her character, everything to him.", "Oh, how heartily did she grieve over every ungracious sensation she had ever encouraged, every saucy speech she had ever directed towards him!", "For herself she was humbled; but she was proud of him,—proud that in a cause of compassion and honour he had been able to get the better of himself.", "She read over her aunt’s commendation of him again and again.", "It was hardly enough; but it pleased her.", "She was even sensible of some pleasure, though mixed with regret, on finding how steadfastly both she and her uncle had been persuaded that affection and confidence subsisted between Mr. Darcy and herself."]],
     ],
   },
   s214: {
+    ask: { question: "What does Elizabeth ask of Mr. Wickham as they reach the house?", expected: "That they do not quarrel about the past.", proofLineId: "c52.p38.l2" },
     text: [
       ["c52.p8", ["She was roused from her seat and her reflections, by someone’s approach; and, before she could strike into another path, she was overtaken by Wickham."]],
       ["c52.p9", ["“I am afraid I interrupt your solitary ramble, my dear sister?” said he, as he joined her."]],
@@ -2545,6 +2751,7 @@ const text: BookText = {
     ],
   },
   s215: {
+    ask: { question: "What news stirs Mrs. Bennet up again after Lydia has gone?", expected: "Mr. Bingley is coming back to Netherfield.", proofLineId: "c53.p14.l1" },
     text: [
       ["c53.p1", ["Mr. Wickham was so perfectly satisfied with this conversation, that he never again distressed himself, or provoked his dear sister Elizabeth, by introducing the subject of it; and she was pleased to find that she had said enough to keep him quiet."]],
       ["c53.p2", ["The day of his and Lydia’s departure soon came; and Mrs. Bennet was forced to submit to a separation, which, as her husband by no means entered into her scheme of their all going to Newcastle, was likely to continue at least a twelvemonth."]],
@@ -2563,6 +2770,7 @@ const text: BookText = {
     ],
   },
   s216: {
+    ask: { question: "Jane says the news is nothing to her, but what does Elizabeth notice?", expected: "It has unsettled Jane.", proofLineId: "c53.p20.l1" },
     text: [
       ["c53.p15", ["“You may depend on it,” replied the other, “for Mrs. Nichols was in Meryton last night: I saw her passing by, and went out myself on purpose to know the truth of it; and she told me that it was certainly true.", "He comes down on Thursday, at the latest, very likely on Wednesday.", "She was going to the butcher’s, she told me, on purpose to order in some meat on Wednesday, and she has got three couple of ducks just fit to be killed.”"]],
       ["c53.p16", ["Miss Bennet had not been able to hear of his coming without changing colour.", "It was many months since she had mentioned his name to Elizabeth; but now, as soon as they were alone together, she said,—"]],
@@ -2577,6 +2785,7 @@ const text: BookText = {
     ],
   },
   s217: {
+    ask: { question: "Who does Elizabeth spot from the window, riding up with Mr. Bingley?", expected: "Mr. Darcy.", proofLineId: "c53.p31.l2" },
     text: [
       ["c53.p25", ["“’Tis an etiquette I despise,” said he.", "“If he wants our society, let him seek it.", "He knows where we live.", "I will not spend my hours in running after my neighbours every time they go away and come back again.”"]],
       ["c53.p26", ["“Well, all I know is, that it will be abominably rude if you do not wait on him.", "But, however, that shan’t prevent my asking him to dine here, I am determined.", "We must have Mrs. Long and the Gouldings soon.", "That will make thirteen with ourselves, so there will be just room at table for him.”"]],
@@ -2592,6 +2801,7 @@ const text: BookText = {
     ],
   },
   s218: {
+    ask: { question: "What does Elizabeth decide to do before she lets herself hope?", expected: "See first how Mr. Darcy behaves.", proofLineId: "c53.p38.l1" },
     text: [
       ["c53.p36", ["Jane looked at Elizabeth with surprise and concern.", "She knew but little of their meeting in Derbyshire, and therefore felt for the awkwardness which must attend her sister, in seeing him almost for the first time after receiving his explanatory letter.", "Both sisters were uncomfortable enough.", "Each felt for the other, and of course for themselves; and their mother talked on of her dislike of Mr. Darcy, and her resolution to be civil to him only as Mr. Bingley’s friend, without being heard by either of them.", "But Elizabeth had sources of uneasiness which could not yet be suspected by Jane, to whom she had never yet had courage to show Mrs. Gardiner’s letter, or to relate her own change of sentiment towards him.", "To Jane, he could be only a man whose proposals she had refused, and whose merits she had undervalued; but to her own more extensive information, he was the person to whom the whole family were indebted for the first of benefits, and whom she regarded herself with an interest, if not quite so tender, at least as reasonable and just, as what Jane felt for Bingley.", "Her astonishment at his coming—at his coming to Netherfield, to Longbourn, and voluntarily seeking her again, was almost equal to what she had known on first witnessing his altered behaviour in Derbyshire."]],
       ["c53.p37", ["The colour which had been driven from her face returned for half a minute with an additional glow, and a smile of delight added lustre to her eyes, as she thought for that space of time that his affection and wishes must still be unshaken; but she would not be secure."]],
@@ -2601,6 +2811,7 @@ const text: BookText = {
     ],
   },
   s219: {
+    ask: { question: "How does Elizabeth feel when Mr. Darcy has so little to say?", expected: "Disappointed, and angry with herself for it.", proofLineId: "c53.p43.l6" },
     text: [
       ["c53.p41", ["Bingley she had likewise seen for an instant, and in that short period saw him looking both pleased and embarrassed.", "He was received by Mrs. Bennet with a degree of civility which made her two daughters ashamed, especially when contrasted with the cold and ceremonious politeness of her courtesy and address of his friend."]],
       ["c53.p42", ["Elizabeth particularly, who knew that her mother owed to the latter the preservation of her favourite daughter from irremediable infamy, was hurt and distressed to a most painful degree by a distinction so ill applied."]],
@@ -2615,6 +2826,7 @@ const text: BookText = {
     ],
   },
   s220: {
+    ask: { question: "What eases Elizabeth’s misery after her mother’s embarrassing talk?", expected: "Seeing Mr. Bingley admire Jane again.", proofLineId: "c53.p56.l1" },
     text: [
       ["c53.p51", ["“It is a delightful thing, to be sure, to have a daughter well married,” continued her mother; “but at the same time, Mr. Bingley, it is very hard to have her taken away from me.", "They are gone down to Newcastle, a place quite northward it seems, and there they are to stay, I do not know how long.", "His regiment is there; for I suppose you have heard of his leaving the—shire, and of his being gone into the Regulars.", "Thank heaven! he has some friends, though, perhaps, not so many as he deserves.”"]],
       ["c53.p52", ["Elizabeth, who knew this to be levelled at Mr. Darcy, was in such misery of shame that she could hardly keep her seat.", "It drew from her, however, the exertion of speaking, which nothing else had so effectually done before; and she asked Bingley whether he meant to make any stay in the country at present.", "A few weeks, he believed."]],
@@ -2629,6 +2841,7 @@ const text: BookText = {
     ],
   },
   s221: {
+    ask: { question: "What does Elizabeth warn Jane she is in great danger of doing?", expected: "Making Mr. Bingley as much in love with her as ever.", proofLineId: "c54.p9.l1" },
     text: [
       ["c54.p1", ["As soon as they were gone, Elizabeth walked out to recover her spirits; or, in other words, to dwell without interruption on those subjects which must deaden them more.", "Mr. Darcy’s behaviour astonished and vexed her."]],
       ["c54.p2", ["“Why, if he came only to be silent, grave, and indifferent,” said she, “did he come at all?”"]],
@@ -2646,6 +2859,7 @@ const text: BookText = {
     ],
   },
   s222: {
+    ask: { question: "What finally spoils Elizabeth’s hope that Mr. Darcy will join her?", expected: "Her mother takes him off to play whist.", proofLineId: "c54.p26.l1" },
     text: [
       ["c54.p14", ["She was in hopes that the evening would afford some opportunity of bringing them together; that the whole of the visit would not pass away without enabling them to enter into something more of conversation, than the mere ceremonious salutation attending his entrance.", "Anxious and uneasy, the period which passed in the drawing-room before the gentlemen came, was wearisome and dull to a degree that almost made her uncivil.", "She looked forward to their entrance as the point on which all her chance of pleasure for the evening must depend."]],
       ["c54.p15", ["“If he does not come to me, then,” said she, “I shall give him up for ever.”"]],
@@ -2663,6 +2877,7 @@ const text: BookText = {
     ],
   },
   s223: {
+    ask: { question: "What disappoints Mrs. Bennet the day after the dinner?", expected: "Mr. Bingley does not come back to propose.", proofLineId: "c54.p29.l1" },
     text: [
       ["c54.p27", ["Mrs. Bennet had designed to keep the two Netherfield gentlemen to supper; but their carriage was, unluckily, ordered before any of the others, and she had no opportunity of detaining them."]],
       ["c54.p28", ["“Well, girls,” said she, as soon as they were left to themselves, “what say you to the day?", "I think everything has passed off uncommonly well, I assure you.", "The dinner was as well dressed as any I ever saw.", "The venison was roasted to a turn—and everybody said, they never saw so fat a haunch.", "The soup was fifty times better than what we had at the Lucases’ last week; and even Mr. Darcy acknowledged that the partridges were remarkably well done; and I suppose he has two or three French cooks at least.", "And, my dear Jane, I never saw you look in greater beauty.", "Mrs. Long said so too, for I asked her whether you did not.", "And what do you think she said besides?", "‘Ah!", "Mrs. Bennet, we shall have her at Netherfield at last!’", "She did, indeed.", "I do think Mrs. Long is as good a creature as ever lived—and her nieces are very pretty behaved girls, and not at all handsome: I like them prodigiously.”"]],
@@ -2676,6 +2891,7 @@ const text: BookText = {
     ],
   },
   s224: {
+    ask: { question: "What does Jane silently beg Elizabeth not to do?", expected: "Give in to their mother’s scheming.", proofLineId: "c55.p13.l2" },
     text: [
       ["c55.p1", ["A few days after this visit, Mr. Bingley called again, and alone.", "His friend had left him that morning for London, but was to return home in ten days’ time.", "He sat with them above an hour, and was in remarkably good spirits.", "Mrs. Bennet invited him to dine with them; but, with many expressions of concern, he confessed himself engaged elsewhere."]],
       ["c55.p2", ["“Next time you call,” said she, “I hope we shall be more lucky.”"]],
@@ -2693,6 +2909,7 @@ const text: BookText = {
     ],
   },
   s225: {
+    ask: { question: "What does Elizabeth walk in on after finishing her letter?", expected: "Jane and Mr. Bingley deep in serious talk by the fireside.", proofLineId: "c55.p22.l2" },
     text: [
       ["c55.p14", ["“Lizzy, my dear, I want to speak with you.”"]],
       ["c55.p15", ["Elizabeth was forced to go."]],
@@ -2706,6 +2923,7 @@ const text: BookText = {
     ],
   },
   s226: {
+    ask: { question: "What does Jane tell Elizabeth she is, the moment Mr. Bingley leaves?", expected: "The happiest creature in the world.", proofLineId: "c55.p23.l1" },
     text: [
       ["c55.p23", ["Jane could have no reserves from Elizabeth, where confidence would give pleasure; and, instantly embracing her, acknowledged, with the liveliest emotion, that she was the happiest creature in the world."]],
       ["c55.p24", ["“’Tis too much!” she added, “by far too much.", "I do not deserve it.", "Oh, why is not everybody as happy?”"]],
@@ -2722,6 +2940,7 @@ const text: BookText = {
     ],
   },
   s227: {
+    ask: { question: "How does Mr. Bennet feel about the match Jane has made?", expected: "Very pleased that she will be so happily settled.", proofLineId: "c55.p38.l1" },
     text: [
       ["c55.p35", ["Not a word, however, passed his lips in allusion to it, till their visitor took his leave for the night; but as soon as he was gone, he turned to his daughter and said,—"]],
       ["c55.p36", ["“Jane, I congratulate you.", "You will be a very happy woman.”"]],
@@ -2736,6 +2955,7 @@ const text: BookText = {
     ],
   },
   s228: {
+    ask: { question: "What is Elizabeth pleased that Mr. Bingley has kept from Jane?", expected: "That Mr. Darcy had interfered.", proofLineId: "c55.p52.l1" },
     text: [
       ["c55.p45", ["“He has made me so happy,” said she, one evening, “by telling me that he was totally ignorant of my being in town last spring!", "I had not believed it possible.”"]],
       ["c55.p46", ["“I suspected as much,” replied Elizabeth.", "“But how did he account for it?”"]],
@@ -2752,6 +2972,7 @@ const text: BookText = {
     ],
   },
   s229: {
+    ask: { question: "Who arrives at Longbourn one morning and astonishes them all?", expected: "Lady Catherine de Bourgh.", proofLineId: "c56.p1.l6" },
     text: [
       ["c56.p1", ["One morning, about a week after Bingley’s engagement with Jane had been formed, as he and the females of the family were sitting together in the dining-room, their attention was suddenly drawn to the window by the sound of a carriage; and they perceived a chaise and four driving up the lawn.", "It was too early in the morning for visitors; and besides, the equipage did not answer to that of any of their neighbours.", "The horses were post; and neither the carriage, nor the livery of the servant who preceded it, were familiar to them.", "As it was certain, however, that somebody was coming, Bingley instantly prevailed on Miss Bennet to avoid the confinement of such an intrusion, and walk away with him into the shrubbery.", "They both set off; and the conjectures of the remaining three continued, though with little satisfaction, till the door was thrown open, and their visitor entered.", "It was Lady Catherine de Bourgh."]],
       ["c56.p2", ["They were of course all intending to be surprised: but their astonishment was beyond their expectation; and on the part of Mrs. Bennet and Kitty, though she was perfectly unknown to them, even inferior to what Elizabeth felt."]],
@@ -2768,6 +2989,7 @@ const text: BookText = {
     ],
   },
   s230: {
+    ask: { question: "What rumour has brought Lady Catherine all the way to Longbourn?", expected: "That Elizabeth will soon marry Mr. Darcy.", proofLineId: "c56.p26.l5" },
     text: [
       ["c56.p13", ["“May I take the liberty of asking your Ladyship whether you left Mr. and Mrs. Collins well?”"]],
       ["c56.p14", ["“Yes, very well.", "I saw them the night before last.”"]],
@@ -2786,6 +3008,7 @@ const text: BookText = {
     ],
   },
   s231: {
+    ask: { question: "What reason does Lady Catherine give that Mr. Darcy cannot marry Elizabeth?", expected: "He is engaged to her daughter.", proofLineId: "c56.p40.l4" },
     text: [
       ["c56.p27", ["“If you believed it impossible to be true,” said Elizabeth, colouring with astonishment and disdain, “I wonder you took the trouble of coming so far.", "What could your Ladyship propose by it?”"]],
       ["c56.p28", ["“At once to insist upon having such a report universally contradicted.”"]],
@@ -2807,6 +3030,7 @@ const text: BookText = {
     ],
   },
   s232: {
+    ask: { question: "Why does Elizabeth say she would not be marrying above herself?", expected: "He is a gentleman and she is a gentleman’s daughter.", proofLineId: "c56.p50.l2" },
     text: [
       ["c56.p44", ["“Yes; and I had heard it before.", "But what is that to me?", "If there is no other objection to my marrying your nephew, I shall certainly not be kept from it by knowing that his mother and aunt wished him to marry Miss de Bourgh.", "You both did as much as you could in planning the marriage.", "Its completion depended on others.", "If Mr. Darcy is neither by honour nor inclination confined to his cousin, why is not he to make another choice?", "And if I am that choice, why may not I accept him?”"]],
       ["c56.p45", ["“Because honour, decorum, prudence—nay, interest—forbid it.", "Yes, Miss Bennet, interest; for do not expect to be noticed by his family or friends, if you wilfully act against the inclinations of all.", "You will be censured, slighted, and despised, by everyone connected with him.", "Your alliance will be a disgrace; your name will never even be mentioned by any of us.”"]],
@@ -2818,6 +3042,7 @@ const text: BookText = {
     ],
   },
   s233: {
+    ask: { question: "What promise about Mr. Darcy does Elizabeth refuse to give Lady Catherine?", expected: "Never to get engaged to him.", proofLineId: "c56.p57.l1" },
     text: [
       ["c56.p51", ["“True.", "You are a gentleman’s daughter.", "But what was your mother?", "Who are your uncles and aunts?", "Do not imagine me ignorant of their condition.”"]],
       ["c56.p52", ["“Whatever my connections may be,” said Elizabeth, “if your nephew does not object to them, they can be nothing to you.”"]],
@@ -2834,6 +3059,7 @@ const text: BookText = {
     ],
   },
   s234: {
+    ask: { question: "What does Elizabeth say she is determined to do, whatever Lady Catherine thinks?", expected: "Act in the way that will make her happy.", proofLineId: "c56.p67.l2" },
     text: [
       ["c56.p63", ["And she rose as she spoke.", "Lady Catherine rose also, and they turned back.", "Her Ladyship was highly incensed."]],
       ["c56.p64", ["“You have no regard, then, for the honour and credit of my nephew!", "Unfeeling, selfish girl!", "Do you not consider that a connection with you must disgrace him in the eyes of everybody?”"]],
@@ -2852,6 +3078,7 @@ const text: BookText = {
     ],
   },
   s235: {
+    ask: { question: "What does Elizabeth fear Lady Catherine means to do next?", expected: "Go to Mr. Darcy and talk him out of marrying her.", proofLineId: "c57.p2.l2" },
     text: [
       ["c57.p1", ["The discomposure of spirits which this extraordinary visit threw Elizabeth into could not be easily overcome; nor could she for many hours learn to think of it less than incessantly.", "Lady Catherine, it appeared, had actually taken the trouble of this journey from Rosings for the sole purpose of breaking off her supposed engagement with Mr. Darcy.", "It was a rational scheme, to be sure! but from what the report of their engagement could originate, Elizabeth was at a loss to imagine; till she recollected that his being the intimate friend of Bingley, and her being the sister of Jane, was enough, at a time when the expectation of one wedding made everybody eager for another, to supply the idea.", "She had not herself forgotten to feel that the marriage of her sister must bring them more frequently together.", "And her neighbours at Lucas Lodge, therefore, (for through their communication with the Collinses, the report, she concluded, had reached Lady Catherine,) had only set that down as almost certain and immediate which she had looked forward to as possible at some future time."]],
       ["c57.p2", ["In revolving Lady Catherine’s expressions, however, she could not help feeling some uneasiness as to the possible consequence of her persisting in this interference.", "From what she had said of her resolution to prevent the marriage, it occurred to Elizabeth that she must meditate an application to her nephew; and how he might take a similar representation of the evils attached to a connection with her she dared not pronounce.", "She knew not the exact degree of his affection for his aunt, or his dependence on her judgment, but it was natural to suppose that he thought much higher of her Ladyship than she could do; and it was certain, that in enumerating the miseries of a marriage with one whose immediate connections were so unequal to his own, his aunt would address him on his weakest side.", "With his notions of dignity, he would probably feel that the arguments, which to Elizabeth had appeared weak and ridiculous, contained much good sense and solid reasoning."]],
@@ -2861,6 +3088,7 @@ const text: BookText = {
     ],
   },
   s236: {
+    ask: { question: "Why does Mr. Bennet find the gossip about Mr. Darcy so absurd?", expected: "He thinks Mr. Darcy has probably never even looked at Elizabeth.", proofLineId: "c57.p14.l15" },
     text: [
       ["c57.p6", ["The next morning, as she was going down stairs, she was met by her father, who came out of his library with a letter in his hand."]],
       ["c57.p7", ["“Lizzy,” said he, “I was going to look for you: come into my room.”"]],
@@ -2874,6 +3102,7 @@ const text: BookText = {
     ],
   },
   s237: {
+    ask: { question: "While she laughs along with her father, what would Elizabeth rather do?", expected: "Cry.", proofLineId: "c57.p21.l3" },
     text: [
       ["c57.p15", ["Elizabeth tried to join in her father’s pleasantry, but could only force one most reluctant smile.", "Never had his wit been directed in a manner so little agreeable to her."]],
       ["c57.p16", ["“Are you not diverted?”"]],
@@ -2885,6 +3114,7 @@ const text: BookText = {
     ],
   },
   s238: {
+    ask: { question: "Who does Mr. Darcy say he was thinking of when he helped Lydia?", expected: "Only Elizabeth.", proofLineId: "c58.p6.l4" },
     text: [
       ["c58.p1", ["Instead of receiving any such letter of excuse from his friend, as Elizabeth half expected Mr. Bingley to do, he was able to bring Darcy with him to Longbourn before many days had passed after Lady Catherine’s visit.", "The gentlemen arrived early; and, before Mrs. Bennet had time to tell him of their having seen his aunt, of which her daughter sat in momentary dread, Bingley, who wanted to be alone with Jane, proposed their all walking out.", "It was agreed to.", "Mrs. Bennet was not in the habit of walking, Mary could never spare time, but the remaining five set off together.", "Bingley and Jane, however, soon allowed the others to outstrip them.", "They lagged behind, while Elizabeth, Kitty, and Darcy were to entertain each other.", "Very little was said by either; Kitty was too much afraid of him to talk; Elizabeth was secretly forming a desperate resolution; and, perhaps, he might be doing the same."]],
       ["c58.p2", ["They walked towards the Lucases’, because Kitty wished to call upon Maria; and as Elizabeth saw no occasion for making it a general concern, when Kitty left them she went boldly on with him alone.", "Now was the moment for her resolution to be executed; and while her courage was high, she immediately said,—"]],
@@ -2895,6 +3125,7 @@ const text: BookText = {
     ],
   },
   s239: {
+    ask: { question: "How does Elizabeth reply when Mr. Darcy asks about her feelings now?", expected: "That they have changed and she welcomes his love.", proofLineId: "c58.p8.l1" },
     text: [
       ["c58.p7", ["Elizabeth was too much embarrassed to say a word.", "After a short pause, her companion added, “You are too generous to trifle with me.", "If your feelings are still what they were last April, tell me so at once.", "My affections and wishes are unchanged; but one word from you will silence me on this subject for ever.”"]],
       ["c58.p8", ["Elizabeth, feeling all the more than common awkwardness and anxiety of his situation, now forced herself to speak; and immediately, though not very fluently, gave him to understand that her sentiments had undergone so material a change since the period to which he alluded, as to make her receive with gratitude and pleasure his present assurances.", "The happiness which this reply produced was such as he had probably never felt before; and he expressed himself on the occasion as sensibly and as warmly as a man violently in love can be supposed to do.", "Had Elizabeth been able to encounter his eyes, she might have seen how well the expression of heartfelt delight diffused over his face became him: but though she could not look she could listen; and he told her of feelings which, in proving of what importance she was to him, made his affection every moment more valuable."]],
@@ -2905,6 +3136,7 @@ const text: BookText = {
     ],
   },
   s240: {
+    ask: { question: "Which rebuke of Elizabeth’s has Mr. Darcy never been able to forget?", expected: "That he had not behaved like a gentleman.", proofLineId: "c58.p14.l3" },
     text: [
       ["c58.p13", ["“We will not quarrel for the greater share of blame annexed to that evening,” said Elizabeth.", "“The conduct of neither, if strictly examined, will be irreproachable; but since then we have both, I hope, improved in civility.”"]],
       ["c58.p14", ["“I cannot be so easily reconciled to myself.", "The recollection of what I then said, of my conduct, my manners, my expressions during the whole of it, is now, and has been many months, inexpressibly painful to me.", "Your reproof, so well applied, I shall never forget: ‘Had you behaved in a more gentlemanlike manner.’", "Those were your words.", "You know not, you can scarcely conceive, how they have tortured me; though it was some time, I confess, before I was reasonable enough to allow their justice.”"]],
@@ -2920,6 +3152,7 @@ const text: BookText = {
     ],
   },
   s241: {
+    ask: { question: "What fault does Mr. Darcy confess he has had all his life?", expected: "Being selfish.", proofLineId: "c58.p24.l5" },
     text: [
       ["c58.p24", ["“I cannot give you credit for any philosophy of the kind.", "Your retrospections must be so totally void of reproach, that the contentment arising from them is not of philosophy, but, what is much better, of ignorance.", "But with me, it is not so.", "Painful recollections will intrude, which cannot, which ought not to be repelled.", "I have been a selfish being all my life, in practice, though not in principle.", "As a child I was taught what was right, but I was not taught to correct my temper.", "I was given good principles, but left to follow them in pride and conceit.", "Unfortunately an only son (for many years an only child), I was spoiled by my parents, who, though good themselves, (my father particularly, all that was benevolent and amiable,) allowed, encouraged, almost taught me to be selfish and overbearing, to care for none beyond my own family circle, to think meanly of all the rest of the world, to wish at least to think meanly of their sense and worth compared with my own.", "Such I was, from eight to eight-and-twenty; and such I might still have been but for you, dearest, loveliest Elizabeth!", "What do I not owe you!", "You taught me a lesson, hard indeed at first, but most advantageous.", "By you, I was properly humbled.", "I came to you without a doubt of my reception.", "You showed me how insufficient were all my pretensions to please a woman worthy of being pleased.”"]],
       ["c58.p25", ["“Had you then persuaded yourself that I should?”"]],
@@ -2933,6 +3166,7 @@ const text: BookText = {
     ],
   },
   s242: {
+    ask: { question: "What mistake about Jane does Mr. Darcy say he admitted to Mr. Bingley?", expected: "Thinking Jane did not care for Mr. Bingley.", proofLineId: "c58.p40.l5" },
     text: [
       ["c58.p33", ["He then told her of Georgiana’s delight in her acquaintance, and of her disappointment at its sudden interruption; which naturally leading to the cause of that interruption, she soon learnt that his resolution of following her from Derbyshire in quest of her sister had been formed before he quitted the inn, and that his gravity and thoughtfulness there had arisen from no other struggles than what such a purpose must comprehend."]],
       ["c58.p34", ["She expressed her gratitude again, but it was too painful a subject to each to be dwelt on farther."]],
@@ -2951,6 +3185,7 @@ const text: BookText = {
     ],
   },
   s243: {
+    ask: { question: "How does Jane react when Elizabeth first says she is engaged?", expected: "She thinks Elizabeth must be joking.", proofLineId: "c59.p4.l1" },
     text: [
       ["c59.p1", ["“My dear Lizzy, where can you have been walking to?” was a question which Elizabeth received from Jane as soon as she entered the room, and from all the others when they sat down to table.", "She had only to say in reply, that they had wandered about till she was beyond her own knowledge.", "She coloured as she spoke; but neither that, nor anything else, awakened a suspicion of the truth."]],
       ["c59.p2", ["The evening passed quietly, unmarked by anything extraordinary.", "The acknowledged lovers talked and laughed; the unacknowledged were silent.", "Darcy was not of a disposition in which happiness overflows in mirth; and Elizabeth, agitated and confused, rather knew that she was happy than felt herself to be so; for, besides the immediate embarrassment, there were other evils before her.", "She anticipated what would be felt in the family when her situation became known: she was aware that no one liked him but Jane; and even feared that with the others it was a dislike which not all his fortune and consequence might do away."]],
@@ -2966,6 +3201,7 @@ const text: BookText = {
     ],
   },
   s244: {
+    ask: { question: "What does Elizabeth have to convince Jane of before Jane is content?", expected: "That she really does love Mr. Darcy.", proofLineId: "c59.p17.l1" },
     text: [
       ["c59.p12", ["“Oh, yes!", "You will only think I feel more than I ought to do when I tell you all.”"]],
       ["c59.p13", ["“What do you mean?”"]],
@@ -2982,6 +3218,7 @@ const text: BookText = {
     ],
   },
   s245: {
+    ask: { question: "Why does Mr. Bennet think Elizabeth is mad to accept Mr. Darcy?", expected: "He thought she had always hated him.", proofLineId: "c59.p29.l4" },
     text: [
       ["c59.p24", ["“It may do very well for the others,” replied Mr. Bingley; “but I am sure it will be too much for Kitty.", "Won’t it, Kitty?”"]],
       ["c59.p25", ["Kitty owned that she had rather stay at home.", "Darcy professed a great curiosity to see the view from the Mount, and Elizabeth silently consented.", "As she went upstairs to get ready, Mrs. Bennet followed her, saying,—"]],
@@ -2993,6 +3230,7 @@ const text: BookText = {
     ],
   },
   s246: {
+    ask: { question: "What grief does Mr. Bennet beg Elizabeth to spare him?", expected: "Seeing her unable to respect her husband.", proofLineId: "c59.p35.l9" },
     text: [
       ["c59.p31", ["“Or, in other words, you are determined to have him.", "He is rich, to be sure, and you may have more fine clothes and fine carriages than Jane.", "But will they make you happy?”"]],
       ["c59.p32", ["“Have you any other objection,” said Elizabeth, “than your belief of my indifference?”"]],
@@ -3006,6 +3244,7 @@ const text: BookText = {
     ],
   },
   s247: {
+    ask: { question: "What is Mrs. Bennet’s very first reaction to Elizabeth’s news?", expected: "She sits quite still and cannot say a word.", proofLineId: "c59.p42.l2" },
     text: [
       ["c59.p40", ["He then recollected her embarrassment a few days before on his reading Mr. Collins’s letter; and after laughing at her some time, allowed her at last to go, saying, as she quitted the room, “If any young men come for Mary or Kitty, send them in, for I am quite at leisure.”"]],
       ["c59.p41", ["Elizabeth’s mind was now relieved from a very heavy weight; and, after half an hour’s quiet reflection in her own room, she was able to join the others with tolerable composure.", "Everything was too recent for gaiety, but the evening passed tranquilly away; there was no longer anything material to be dreaded, and the comfort of ease and familiarity would come in time."]],
@@ -3019,6 +3258,7 @@ const text: BookText = {
     ],
   },
   s248: {
+    ask: { question: "What does Mr. Darcy say he admired Elizabeth for?", expected: "The liveliness of her mind.", proofLineId: "c60.p4.l1" },
     text: [
       ["c60.p1", ["Elizabeth’s spirits soon rising to playfulness again, she wanted Mr. Darcy to account for his having ever fallen in love with her.", "“How could you begin?” said she.", "“I can comprehend your going on charmingly, when you had once made a beginning; but what could set you off in the first place?”"]],
       ["c60.p2", ["“I cannot fix on the hour, or the spot, or the look, or the words, which laid the foundation.", "It is too long ago.", "I was in the middle before I knew that I had begun.”"]],
@@ -3036,6 +3276,7 @@ const text: BookText = {
     ],
   },
   s249: {
+    ask: { question: "What does Mr. Darcy say was his real reason for coming to Netherfield?", expected: "To see Elizabeth and judge if she might ever love him.", proofLineId: "c60.p16.l1" },
     text: [
       ["c60.p14", ["“You need not distress yourself.", "The moral will be perfectly fair.", "Lady Catherine’s unjustifiable endeavours to separate us were the means of removing all my doubts.", "I am not indebted for my present happiness to your eager desire of expressing your gratitude.", "I was not in a humour to wait for an opening of yours.", "My aunt’s intelligence had given me hope, and I was determined at once to know everything.”"]],
       ["c60.p15", ["“Lady Catherine has been of infinite use, which ought to make her happy, for she loves to be of use.", "But tell me, what did you come down to Netherfield for?", "Was it merely to ride to Longbourn and be embarrassed? or had you intended any more serious consequences?”"]],
@@ -3048,6 +3289,7 @@ const text: BookText = {
     ],
   },
   s250: {
+    ask: { question: "Why do the Collinses suddenly come to stay at Lucas Lodge?", expected: "Lady Catherine is so angry that Charlotte wants to get away.", proofLineId: "c60.p28.l3" },
     text: [
       ["c60.p22", ["Mr. Darcy’s letter to Lady Catherine was in a different style, and still different from either was what Mr. Bennet sent to Mr. Collins, in return for his last."]],
       ["c60.p23", ["“Dear Sir,"]],
@@ -3060,6 +3302,7 @@ const text: BookText = {
     ],
   },
   s251: {
+    ask: { question: "Why do Mr. Bingley and Jane not stay on at Netherfield?", expected: "It is too close to her mother and the Meryton relations.", proofLineId: "c61.p3.l2" },
     text: [
       ["c61.p1", ["Happy for all her maternal feelings was the day on which Mrs. Bennet got rid of her two most deserving daughters.", "With what delighted pride she afterwards visited Mrs. Bingley, and talked of Mrs. Darcy, may be guessed.", "I wish I could say, for the sake of her family, that the accomplishment of her earnest desire in the establishment of so many of her children produced so happy an effect as to make her a sensible, amiable, well-informed woman for the rest of her life; though, perhaps, it was lucky for her husband, who might not have relished domestic felicity in so unusual a form, that she still was occasionally nervous and invariably silly."]],
       ["c61.p2", ["Mr. Bennet missed his second daughter exceedingly; his affection for her drew him oftener from home than anything else could do.", "He delighted in going to Pemberley, especially when he was least expected."]],
@@ -3069,6 +3312,7 @@ const text: BookText = {
     ],
   },
   s252: {
+    ask: { question: "How does Elizabeth often help Lydia and Mr. Wickham out herself?", expected: "She sends them money saved from her own spending.", proofLineId: "c61.p10.l2" },
     text: [
       ["c61.p6", ["As for Wickham and Lydia, their characters suffered no revolution from the marriage of her sisters.", "He bore with philosophy the conviction that Elizabeth must now become acquainted with whatever of his ingratitude and falsehood had before been unknown to her; and, in spite of everything, was not wholly without hope that Darcy might yet be prevailed on to make his fortune.", "The congratulatory letter which Elizabeth received from Lydia on her marriage explained to her that, by his wife at least, if not by himself, such a hope was cherished.", "The letter was to this effect:—"]],
       ["c61.p7", ["“My dear Lizzy,"]],
@@ -3078,6 +3322,7 @@ const text: BookText = {
     ],
   },
   s253: {
+    ask: { question: "Why are Mr. Darcy and Elizabeth always so grateful to the Gardiners?", expected: "By taking Elizabeth to Derbyshire, they brought the two together.", proofLineId: "c61.p14.l2" },
     text: [
       ["c61.p11", ["Miss Bingley was very deeply mortified by Darcy’s marriage; but as she thought it advisable to retain the right of visiting at Pemberley, she dropped all her resentment; was fonder than ever of Georgiana, almost as attentive to Darcy as heretofore, and paid off every arrear of civility to Elizabeth."]],
       ["c61.p12", ["Pemberley was now Georgiana’s home; and the attachment of the sisters was exactly what Darcy had hoped to see.", "They were able to love each other, even as well as they intended.", "Georgiana had the highest opinion in the world of Elizabeth; though at first she often listened with an astonishment bordering on alarm at her lively, sportive manner of talking to her brother.", "He, who had always inspired in herself a respect which almost overcame her affection, she now saw the object of open pleasantry.", "Her mind received knowledge which had never before fallen in her way.", "By Elizabeth’s instructions she began to comprehend that a woman may take liberties with her husband, which a brother will not always allow in a sister more than ten years younger than himself."]],
