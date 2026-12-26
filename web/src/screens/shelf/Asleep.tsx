@@ -30,8 +30,8 @@ export default function Asleep({ books, onChoose }: { books?: Book[]; onChoose?:
       <p>
         <Bead state="idle" size={16} />
         <span>{say(fullest.length
-          ? 'Every book opens, to its last page. Sarvam cannot answer just now, so its voice, its translations and its checks will come later. Good to begin with today:'
-          : 'Your page is here as you left it. Sarvam cannot answer just now, so its voice, its translations and its checks will come later.')}</span>
+          ? 'Every book opens, to its last page. Only Sarvam cannot answer just now. Good to begin with today:'
+          : 'Sarvam cannot answer just now, but you can read on.')}</span>
       </p>
       {fullest.length > 0 && (
         <div className="asleep-books">

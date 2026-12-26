@@ -72,7 +72,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
   const kindsHere = kinds.filter((k) => books.some((b) => b.kind === k.kind))
 
   return (
-    <main className="shelf" data-opening={opening || undefined}>
+    <main className="shelf" data-opening={opening || undefined} data-asleep={(asleep && !brought) || undefined}>
       <Land ref={land} kind={book.kind} done={finished[book.id] ? 1 : howFar(book, progress[book.id])} className="shelf-land" />
       <Strand ref={strand} books={books} focus={focus} opening={opening} finished={finished} knots={knots} onFocus={setFocus} onOpen={open} onTravel={(at) => land.current?.travelTo(at * 0.8)} />
 

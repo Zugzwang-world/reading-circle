@@ -25,6 +25,19 @@
 .shelf-hook { font-size: var(--step-2); font-weight: 640; font-stretch: 88%; line-height: 1.12; min-height: 2.24em; display: grid; align-content: center; text-wrap: balance; }
 .shelf-chosen > button { min-width: min(100%, 300px); }
 
+/* The big button is on the first screen, whatever stands above the books. On a low phone it stays under the thumb. */
+@media (max-width: 899px) {
+  .shelf[data-asleep] { --strand-book: min(46vw, 22.5svh, 250px); }
+  .shelf[data-asleep] .shelf-hook { min-height: 1.12em; }
+}
+@media (max-width: 899px) and (max-height: 650px) { .shelf { --strand-book: min(48vw, 24.5svh, 250px); } .shelf[data-asleep] { --strand-book: min(44vw, 20svh, 250px); } .shelf-hook { min-height: 1.12em; } }
+@media (max-width: 899px) and (max-height: 600px) {
+  .shelf, .shelf[data-asleep] { --strand-book: min(46vw, 23svh, 250px); overflow: clip; grid-template-rows: auto auto minmax(calc(var(--strand-book) * 1.4 + 116px), 1fr) 62px auto auto; }
+  .shelf > * { grid-column: 1; }
+  .shelf-hook { display: none; }
+  .shelf-chosen { grid-area: 1 / 1 / 5 / 2; align-self: end; position: sticky; bottom: calc(var(--safe-b) + 10px); z-index: 3; }
+}
+
 .shelf-kinds { grid-row: 5; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 8px 20px 0 26px; z-index: 2; }
 .shelf-kinds button { min-height: var(--tap); display: flex; align-items: center; gap: 13px; padding: 0 6px; background: none; border: 0; text-align: left; color: var(--soft); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .shelf-kinds button:active i { transform: scale(.8); transition-duration: 60ms; }
@@ -83,6 +96,21 @@
   .pickup-line[data-long] { font-size: clamp(1.25rem, 1.75vw, 1.7rem); }
   .pickup-own { grid-template-columns: 110px minmax(0, 1fr); gap: 24px; padding-right: 24px; }
   .pickup-own__title { -webkit-line-clamp: 4; font-size: clamp(1.5rem, 2.35vw, 2.3rem); }
+}
+
+/* a low laptop: the same again, a little closer together */
+@media (min-width: 900px) and (max-height: 790px) {
+  .shelf { min-height: 100dvh; grid-template-rows: 66px minmax(150px, 1fr) auto 104px; }
+  .shelf-words { padding-top: 38px; }
+  .shelf-kinds { padding-top: 12px; }
+  .shelf-kinds button { min-height: 42px; }
+  .pickup { gap: 8px; }
+  .pickup-line { -webkit-line-clamp: 3; }
+  .shelf-chosen { padding-bottom: 20px; }
+}
+@media (min-width: 900px) and (max-height: 700px) {
+  .shelf { --strand-book: min(25.5vw, 33dvh, 440px); }
+  .shelf-words h1:not(.sr-only) { font-size: clamp(2.6rem, 3.6vw, 4rem); }
 }
 
 @media (min-width: 900px) and (max-width: 1199px) {
