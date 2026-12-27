@@ -5,6 +5,7 @@ import type { Book } from '../engine/types'
 import { books as allBooks } from '../books'
 import { useReader } from '../engine/store'
 import { useConnected } from '../offline/useConnected'
+import { perhapsNewer } from '../offline/try-again'
 import { go, routes } from '../engine/router'
 import { Bead } from '../thread'
 import { Button, LanguagePicker } from '../ui/parts'
@@ -41,6 +42,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
   const ownBooks = useReader((s) => s.ownBooks)
   const [opening] = useState(() => !seenOpening())
   useEffect(markSeen, [])
+  useEffect(() => { if (lost) void perhapsNewer() }, [lost])
   useEffect(() => { void import('./BookDoor'); void import('./ReadingRoom') }, []) // ready before the first tap, so the book never waits
 
   const current = currentBook({ lastPlace, finished, progress })

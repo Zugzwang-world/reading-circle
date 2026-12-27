@@ -77,8 +77,8 @@
   .door-cover { left: 50%; }
   .door-about { z-index: 5; grid-area: 1 / 1; padding: 46px 48px 0 50px; min-height: 0; overflow: auto; scrollbar-width: thin; }
   .door[data-open] :is(.door-about, .door-credit) { transition: opacity 500ms var(--ease-out) 620ms; }
-  .door-about h1 { font-size: clamp(2.9rem, 5.4vw, 5.4rem); }
-  .door-about h1[data-long] { font-size: clamp(2.4rem, 3.9vw, 4rem); }
+  .door-about h1 { font-size: clamp(2.4rem, min(5.4vw, 8.4dvh), 5.4rem); }
+  .door-about h1[data-long] { font-size: clamp(2rem, min(3.9vw, 6.4dvh), 4rem); }
   .door-about, .door-credit { transform: translateZ(2px); }
   .door-blurb { margin-top: 22px; font-size: clamp(1.1rem, 1.55vw, 1.45rem); }
   .door-credit { grid-area: 2 / 1; z-index: 5; padding: 14px 48px 40px 50px; }

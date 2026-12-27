@@ -4,8 +4,9 @@ import { useSyncExternalStore } from 'react'
 import { getSection, getBook } from '../books'
 import { hasText } from '../books/long/load'
 import { languages } from './languages'
+import { fromAddress, toAddress } from './letters'
 import { numberedLines, type NumberedLine } from './lines'
-import type { Book, LangCode, Section } from './types'
+import type { Book, LangCode, Section, SectionProgress } from './types'
 
 export const MOST_WORDS = 400 // letters in a note: as much as the voice reads aloud in one go
 export const MOST_NAME = 24
@@ -25,8 +26,11 @@ export type Note = {
   day: number // the day it was written, counted from 1 January 1970
   dye: Dye
 }
-export type Arrived = Note & { id: string; at: number; openedAt?: number; carried?: Partial<Record<LangCode, string>> }
-export type Sent = Note & { id: string; at: number }
+// circle: which circle the writer left it for. A note without one was for a single person, and is never passed on.
+export type Arrived = Note & { id: string; at: number; circle?: string; openedAt?: number; carried?: Partial<Record<LangCode, string>> }
+export type Sent = Note & { id: string; at: number; circle?: string }
+/** People who read together and pass each other's notes on (circle.ts). */
+export type Circle = { id: string; name: string; books: string[] }
 
 // ---- the words themselves ----
 
@@ -57,50 +61,54 @@ export const dayOf = (note: Note) => { const d = new Date(note.day * 86_400_000)
 
 export function pack(n: Note): string {
   const list = [1, n.bookId, n.sectionId, n.lineId, n.from, n.lang, n.to ?? '', n.words, n.day, dyes.indexOf(n.dye)]
-  let bytes = ''
-  for (const b of new TextEncoder().encode(JSON.stringify(list))) bytes += String.fromCharCode(b)
-  return btoa(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+  return toAddress(new TextEncoder().encode(JSON.stringify(list)))
 }
 
-export type Opened = { note: Note; id: string } | { problem: 'broken' | 'no-book' | 'no-line' }
+type Problem = { problem: 'broken' | 'no-book' | 'no-line' }
+export type Opened = { note: Note; id: string } | Problem
 export function unpack(packed: string): Opened {
   const broken = { problem: 'broken' } as const
   if (!packed || packed.length > LONGEST_LINK || !/^[A-Za-z0-9_-]+$/.test(packed)) return broken
   let list: unknown
   try {
-    const bytes = Uint8Array.from(atob(packed.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
-    list = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+    list = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromAddress(packed)))
   } catch { return broken }
   if (!Array.isArray(list) || list.length !== 10 || list[0] !== 1) return broken
   const [, bookId, sectionId, lineId, from, lang, to, words, day, dye] = list as unknown[]
-  if (![bookId, sectionId, lineId, from, lang, to, words].every((t) => typeof t === 'string')) return broken
+  return checked({ bookId, sectionId, lineId, from, lang, to, words, day, dye })
+}
+
+/** Everything a link says about a note is looked at here before it is used. */
+export function checked(n: Record<keyof Note, unknown>): Opened {
+  const broken = { problem: 'broken' } as const
+  if (![n.bookId, n.sectionId, n.lineId, n.from, n.lang, n.to, n.words].every((t) => typeof t === 'string')) return broken
   const known = (code: unknown) => languages.find((l) => l.code === code)?.code
-  const written = known(lang)
-  const text = cleanWords(words as string)
+  const written = known(n.lang)
+  const text = cleanWords(n.words as string)
   if (!written || !text) return broken
-  if (!getBook(bookId as string)) return { problem: 'no-book' }
-  const place = getSection(bookId as string, sectionId as string)
-  if (!place || !numberedLines(place.section).some((l) => l.id === lineId)) return { problem: 'no-line' }
+  if (!getBook(n.bookId as string)) return { problem: 'no-book' }
+  const place = getSection(n.bookId as string, n.sectionId as string)
+  if (!place || !numberedLines(place.section).some((l) => l.id === n.lineId)) return { problem: 'no-line' }
   const note: Note = {
-    bookId: place.book.id, sectionId: place.section.id, lineId: lineId as string,
-    from: cleanName(from as string), lang: written, to: known(to) ?? null, words: text,
-    day: Number.isInteger(day) && (day as number) > 20_000 && (day as number) <= today() + 1 ? (day as number) : today(),
-    dye: dyes[Number.isInteger(dye) ? (dye as number) : 0] ?? dyes[0],
+    bookId: place.book.id, sectionId: place.section.id, lineId: n.lineId as string,
+    from: cleanName(n.from as string), lang: written, to: known(n.to) ?? null, words: text,
+    day: Number.isInteger(n.day) && (n.day as number) > 20_000 && (n.day as number) <= today() + 1 ? (n.day as number) : today(),
+    dye: dyeAt(n.dye),
   }
   return { note, id: idOf(note) }
 }
+export const dyeAt = (nth: unknown): Dye => dyes[Number.isInteger(nth) ? (nth as number) : 0] ?? dyes[0]
 
 // Which book a link's note is tied in, so that its words can be fetched before the note is opened.
 export function bookOfPacked(packed: string): string | undefined {
   try {
-    const bytes = Uint8Array.from(atob(packed.slice(0, LONGEST_LINK).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
-    const list: unknown = JSON.parse(new TextDecoder().decode(bytes))
+    const list: unknown = JSON.parse(new TextDecoder().decode(fromAddress(packed.slice(0, LONGEST_LINK))))
     return Array.isArray(list) && typeof list[1] === 'string' ? list[1] : undefined
   } catch { return undefined }
 }
 
 // The same link opened twice is the same note.
-function idOf(note: Note): string {
+export function idOf(note: Note): string {
   let a = 5381
   for (const c of pack(note)) a = ((a * 33) ^ c.charCodeAt(0)) >>> 0
   return a.toString(36) + note.words.length.toString(36)
@@ -113,11 +121,23 @@ export function whereIs(note: Note): { book: Book; section: Section; line: Numbe
   return { book, section, line: numberedLines(section).find((l) => l.id === note.lineId)! }
 }
 
+/** Whether this reader has already read the line a note is tied to. Until then the note stays shut. */
+export function hasPassed(note: Note, progress: Record<string, SectionProgress> | undefined): boolean {
+  const lines = numberedLines(whereIs(note).section)
+  const nth = (lineId?: string) => lines.findIndex((l) => l.id === lineId)
+  // Whoever tied a note of their own to this line, or to a later one, has read it.
+  if (getTogether().sent.some((mine) => mine.bookId === note.bookId && mine.sectionId === note.sectionId && nth(mine.lineId) >= nth(note.lineId))) return true
+  const here = progress?.[note.sectionId]
+  if (!here) return false
+  if (here.stage !== 'read' || here.doneAt) return true
+  return nth(here.lineId) >= nth(note.lineId)
+}
+
 // ---- what this device keeps ----
 
-type Kept = { v: 1; name: string; dye: Dye; arrived: Arrived[]; sent: Sent[] }
+export type Kept = { v: 1; name: string; dye: Dye; arrived: Arrived[]; sent: Sent[]; circles: Circle[] }
 const KEY = 'reading-circle:together:v1'
-const fresh = (): Kept => ({ v: 1, name: '', dye: dyes[Math.floor(Math.random() * dyes.length)], arrived: [], sent: [] })
+const fresh = (): Kept => ({ v: 1, name: '', dye: dyes[Math.floor(Math.random() * dyes.length)], arrived: [], sent: [], circles: [] })
 
 function load(): Kept {
   try {
@@ -135,7 +155,7 @@ function load(): Kept {
 let kept = load()
 const listeners = new Set<() => void>()
 const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l))
-function change(next: Partial<Kept>) {
+export function change(next: Partial<Kept>) {
   kept = { ...kept, ...next }
   try { localStorage.setItem(KEY, JSON.stringify(kept)) } catch { /* private mode: keep going in memory */ }
   listeners.forEach((l) => l())
@@ -145,11 +165,19 @@ addEventListener('storage', (e) => { if (e.key === KEY) { kept = load(); listene
 export const getTogether = () => kept
 export const useTogether = <R,>(pick: (k: Kept) => R): R => useSyncExternalStore(subscribe, () => pick(kept))
 
+// The newest are kept. Notes for one person and notes for a circle are counted apart,
+// so that a link full of notes can never push out something meant for this reader alone.
+const MOST_ALONE = 60, MOST_IN_CIRCLES = 240
+export function newest<N extends Arrived | Sent>(notes: N[]): N[] {
+  const alone = notes.filter((n) => !n.circle).slice(-MOST_ALONE), shared = notes.filter((n) => n.circle).slice(-MOST_IN_CIRCLES)
+  return notes.filter((n) => (n.circle ? shared : alone).includes(n))
+}
+
 export function receive(note: Note, id: string): Arrived {
   const old = kept.arrived.find((n) => n.id === id)
   if (old) return old
-  const arrived = { ...note, id, at: Date.now() }
-  change({ arrived: [...kept.arrived, arrived].slice(-60) })
+  const arrived: Arrived = { ...note, id, at: Date.now() }
+  change({ arrived: newest([...kept.arrived, arrived]) })
   return arrived
 }
 const alter = (id: string, how: (n: Arrived) => Arrived) => change({ arrived: kept.arrived.map((n) => (n.id === id ? how(n) : n)) })
@@ -162,10 +190,12 @@ let wanted: string | null = null
 export const goingTo = () => wanted
 export const goTo = (id: string | null) => { wanted = id }
 
-/** Ties a note, remembers it, and gives back the link that carries it. */
-export function send(draft: Omit<Note, 'day'>): { note: Sent; link: string } {
+/** Ties a note and remembers it. Its link is made by linkTo, or by linkOf (circle.ts) when it is for a circle. */
+export function send(draft: Omit<Note, 'day'>, circle?: string): Sent {
   const note: Note = { ...draft, from: cleanName(draft.from), words: cleanWords(draft.words), day: today() }
-  const sent: Sent = { ...note, id: idOf(note), at: Date.now() }
-  change({ name: note.from, dye: note.dye, sent: [...kept.sent.filter((n) => n.id !== sent.id), sent].slice(-60) })
-  return { note: sent, link: linkTo(note) }
+  const id = idOf(note)
+  const old = kept.sent.find((n) => n.id === id)
+  const sent: Sent = { ...note, id, at: Date.now(), ...((circle ?? old?.circle) && { circle: circle ?? old?.circle }) }
+  change({ name: note.from, dye: note.dye, sent: newest([...kept.sent.filter((n) => n.id !== id), sent]) })
+  return sent
 }

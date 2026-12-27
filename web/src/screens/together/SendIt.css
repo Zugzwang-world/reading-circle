@@ -1,0 +1,11 @@
+.SendIt { display: grid; gap: 12px; margin-top: 26px; }
+.SendIt > .kit-main { min-height: 58px; }
+.SendIt p { opacity: .84; line-height: 1.45; }
+.SendIt-link { width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 1.5px dashed color-mix(in srgb, currentColor 50%, transparent); background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; font-size: .95rem; text-overflow: ellipsis; }
+.PassOn details { margin-top: 18px; }
+.PassOn summary { min-height: 48px; display: flex; align-items: center; gap: 12px; font-weight: 640; font-size: 1.08rem; cursor: pointer; list-style: none; }
+.PassOn summary::-webkit-details-marker { display: none; }
+.PassOn summary::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
+.PassOn details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.PassOn-staying { margin-top: 10px; line-height: 1.45; }
+.PassOn .SendIt { margin-top: 14px; }

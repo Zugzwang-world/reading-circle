@@ -2,9 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { languageOf } from '../../engine/languages'
-import { getReader, setLang, updateSection, useReader } from '../../engine/store'
-import { getTogether, goTo, receive, unpack, useTogether, whereIs, type Arrived } from '../../engine/together'
-import { numberedLines } from '../../engine/lines'
+import { getReader, setLang, useReader } from '../../engine/store'
+import { getTogether, hasPassed, receive, unpack, useTogether, whereIs, type Arrived } from '../../engine/together'
 import { go, rename, routes } from '../../engine/router'
 import { drawnIn, say, sayWith } from '../../engine/words'
 import { Knot, ThreadPath } from '../../thread'
@@ -12,6 +11,7 @@ import { Button, LanguagePicker } from '../../ui/parts'
 import { openSection, placeIn, startLabel } from '../shelf/place'
 import { Arriving } from './Arriving'
 import { Letter } from './Letter'
+import { visit } from './visit'
 import './Arrive.css'
 
 export default function Arrive({ packed }: { packed: string }) {
@@ -39,7 +39,7 @@ function Waiting({ note, id }: Extract<ReturnType<typeof unpack>, { id: string }
   const progress = useReader((s) => s.progress[note.bookId])
   const mine = useTogether((k) => k.sent.some((n) => n.id === id))
   const [asThem, setAsThem] = useState(false) // the writer opening their own link, to see what the other will see
-  const { book, section, line } = whereIs(note)
+  const { book, section } = whereIs(note)
   const place = placeIn(book, progress)
   const old = getTogether().arrived.find((n) => n.id === id)
   const [before] = useState<Arrived | undefined>(old) // read once: whether this very note was opened earlier
@@ -55,20 +55,12 @@ function Waiting({ note, id }: Extract<ReturnType<typeof unpack>, { id: string }
   useEffect(() => { if (!kept) receive(note, id) }, [kept, id])
 
   // Someone already past the line goes straight to it. Anyone else goes to their own place in the book.
-  const past = useMemo(() => {
-    const here = progress?.[section.id]
-    if (!here) return false
-    if (here.stage !== 'read' || here.doneAt) return true
-    const lines = numberedLines(section)
-    return lines.findIndex((l) => l.id === here.lineId) >= lines.findIndex((l) => l.id === line.id)
-  }, [progress, section, line.id])
+  const past = useMemo(() => hasPassed(note, progress), [note, progress])
   const ready = past || !!before?.openedAt
   const start = () => {
     rename('/') // the link leaves the address bar, so a screenshot or a shared page does not carry the note
     if (!ready) return openSection(book, place.section, place.allDone)
-    goTo(id)
-    updateSection(book.id, section.id, { stage: 'read', lineId: line.id })
-    go(`${routes.read(book.id, section.id)}?stage=read`)
+    visit(note, id)
   }
 
   const title = <span className="Arrive-book" lang={drawnIn(book.title, book.language)}>{say(book.title)}</span>

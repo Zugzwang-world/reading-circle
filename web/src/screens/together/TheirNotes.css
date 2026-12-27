@@ -1,0 +1,19 @@
+/* The row on the book's door: a thread as long as the book, with a knot for every note at the section it waits in. */
+.TheirNotes { flex: none; display: grid; gap: 2px; width: 100%; min-height: 56px; margin: 0 0 18px; padding: 10px 0 12px; border: 0; border-block: 1.5px dashed var(--cotton-line); background: none; color: var(--ink); text-align: left; line-height: 1.35; touch-action: manipulation; }
+.TheirNotes b { font-weight: 680; text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: 2.5px; text-underline-offset: 5px; }
+.TheirNotes span { color: var(--ink-soft); }
+.TheirNotes-thread { margin-bottom: 6px; overflow: visible; }
+.TheirNotes-thread line { stroke: var(--cotton-line); stroke-width: 2.5; }
+@media (hover: hover) { .TheirNotes:hover { background: color-mix(in srgb, var(--turmeric) 9%, transparent); } }
+
+.Together { display: grid; gap: 14px; }
+.Together section { display: grid; gap: 10px; padding-bottom: 18px; border-bottom: 1.5px dashed var(--cotton-line); }
+.Together p { line-height: 1.45; }
+.Together-name:focus { outline: none; }
+.Together-name { font-size: var(--step-1); font-weight: 720; overflow-wrap: anywhere; }
+.Together-how { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: how; }
+.Together-how li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; line-height: 1.45; counter-increment: how; }
+.Together-how li::before { content: counter(how); font-weight: 760; color: var(--turmeric-deep); font-variant-numeric: tabular-nums; }
+.Together-forget { display: grid; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--cotton-deep); }
+.Together-sample { padding-top: 12px; border-top: 1.5px dashed var(--cotton-line); }
+.Together-sample a { display: inline-block; padding: 6px 0; font-weight: 640; color: inherit; text-decoration-color: var(--turmeric); text-decoration-thickness: 2.5px; text-underline-offset: 5px; }

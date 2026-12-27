@@ -27,6 +27,7 @@ const Words = lazy(fetchWords)
 const OwnBook = lazy(fetchOwnBook)
 const HandsFree = lazy(() => import('./screens/HandsFree'))
 const Arrive = lazy(() => import('./screens/together/Arrive'))
+const CircleArrives = lazy(() => import('./screens/together/CircleArrives'))
 
 function Screen({ path }: { path: string[] }) {
   const [name, id = '', sectionId = ''] = path
@@ -48,6 +49,7 @@ function Screen({ path }: { path: string[] }) {
   if (name === 'words') return <Words />
   if (name === 'own') return <OwnBook id={id || 'new'} />
   if (name === 'note') return <Arrive key={id} packed={id} /> // a note someone sent, carried whole in the address
+  if (name === 'circle') return <CircleArrives key={sectionId} bookId={id} packed={sectionId} /> // the same for a whole circle's notes
   return <Shelf lost={path.length > 0} />
 }
 

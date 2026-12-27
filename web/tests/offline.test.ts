@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
 import { olderVersions } from '../src/offline/older-versions'
-import { tryAgain } from '../src/offline/try-again'
+import { perhapsNewer, tryAgain } from '../src/offline/try-again'
 
 const site = 'https://reading.test'
 type Sent = { url: string; method?: string; mode?: string }
@@ -65,18 +65,19 @@ test('two files of one name that are both in use both stay', () => {
   assert.deepEqual(olderVersions(both, both), [])
 })
 
-// Presses "Try again" in version A, and tells how the page was opened again, if it was.
-async function pressed(server: string | undefined, goesOn = false) {
+// Presses "Try again" in version A (or does something else there), and tells how the page was opened again, if it was.
+async function pressed(server: string | undefined, goesOn = false, press: () => Promise<void> = tryAgain, tried: Record<string, string> = {}) {
   const done: string[] = []
   const page = (name: string) => `<script src="/assets/index-${name}.js"></script>`
   const location = { href: `${site}/#/read/alice/s1`, reload: () => done.push('opened again'), replace: (to: string) => done.push(to) }
   const stand = {
+    sessionStorage: { getItem: (k: string) => tried[k] ?? null, setItem: (k: string, v: string) => { tried[k] = v } },
     location, document: { documentElement: { outerHTML: page('AAAAAAAA') } },
     fetch: async () => { if (goesOn) location.href = `${site}/#/`; if (!server) throw new TypeError('no connection'); return new Response(page(server)) },
   }
   const before = Object.keys(stand).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const)
   for (const [name, value] of Object.entries(stand)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true })
-  try { await tryAgain() } finally {
+  try { await press() } finally {
     for (const [name, was] of before) { if (was) Object.defineProperty(globalThis, name, was); else delete (globalThis as Record<string, unknown>)[name] }
   }
   return done
@@ -88,4 +89,12 @@ test('"Try again" asks for the newest page only when the server has a newer one,
 })
 test('someone who went back to the shelf meanwhile is left alone', async () => {
   assert.deepEqual(await pressed('AAAAAAAA', true), [])
+})
+
+test('an address this version does not know opens the newer one, once, and otherwise nothing moves', async () => {
+  const tried = {}
+  assert.deepEqual(await pressed('BBBBBBBB', false, perhapsNewer, tried), [`${site}/?newest=1#/read/alice/s1`])
+  assert.deepEqual(await pressed('BBBBBBBB', false, perhapsNewer, tried), [])
+  assert.deepEqual(await pressed('AAAAAAAA', false, perhapsNewer), [])
+  assert.deepEqual(await pressed(undefined, false, perhapsNewer), [])
 })

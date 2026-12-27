@@ -2,18 +2,22 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { languageOf, languages } from '../../engine/languages'
-import { cleanWords, dyes, getTogether, languageOfWords, MOST_NAME, MOST_WORDS, linkTo, send, whereIs, type Dye, type Note, type Sent } from '../../engine/together'
+import { circlesIn, SAMPLE, startCircle } from '../../engine/circle'
+import { cleanWords, getTogether, languageOfWords, MOST_NAME, MOST_WORDS, linkTo, send, useTogether, whereIs, type Dye, type Note, type Sent } from '../../engine/together'
 import type { LangCode } from '../../engine/types'
 import { say, wordsLang } from '../../engine/words'
 import { Knot, ThreadPath } from '../../thread'
 import { Button, Icon } from '../../ui/parts'
 import { play } from '../../ui/sound'
+import { DyePick } from './DyePick'
+import { ForWhom, type For } from './ForWhom'
 import { Letter } from './Letter'
+import { PassOn } from './PassOn'
 import { SayIt } from './SayIt'
 import { SendIt } from './SendIt'
 import './Leave.css'
 
-export type LeaveAt = Pick<Note, 'bookId' | 'sectionId' | 'lineId'> & { text?: string; answering?: { from: string; lang: LangCode }; again?: Sent } // again: a note already tied, to send its link once more
+export type LeaveAt = Pick<Note, 'bookId' | 'sectionId' | 'lineId'> & { text?: string; answering?: { from: string; lang: LangCode; circle?: string }; again?: Sent } // again: a note already tied, to send its link once more
 type Props = { at: LeaveAt; lang: LangCode; onClose: () => void }
 
 // What was typed and not yet tied, so closing by accident loses nothing while the app is open.
@@ -31,7 +35,12 @@ export function Leave({ at, lang, onClose }: Props) {
   const [picked, setPicked] = useState<LangCode | null>(null) // only when the writer corrects our guess
   const [to, setTo] = useState<LangCode | ''>(at.answering?.lang ?? '')
   const [step, setStep] = useState<'write' | 'fold' | 'tied'>(at.again ? 'tied' : 'write')
-  const [sent, setSent] = useState<{ link: string; note: Note } | null>(at.again ? { link: linkTo(at.again), note: at.again } : null)
+  const [sent, setSent] = useState<Sent | null>(at.again ?? null)
+  const kept = useTogether((k) => k.circles)
+  const circles = circlesIn(getTogether(), at.bookId).filter((c) => c.id !== SAMPLE)
+  // Only an answer to a circle's own note starts out as one for the circle. Anything else is for one person until the writer says otherwise.
+  const [whom, setWhom] = useState<For>(circles.some((c) => c.id === at.answering?.circle) ? { to: 'circle', id: at.answering!.circle! } : { to: 'one' })
+  const circle = kept.find((c) => c.id === sent?.circle)
   const written = picked ?? languageOfWords(text, lang)
   const dialog = useRef<HTMLDialogElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -61,7 +70,8 @@ export function Leave({ at, lang, onClose }: Props) {
   function fold() {
     if (!cleanWords(text)) return
     drafts.delete(place)
-    setSent(send({ bookId: at.bookId, sectionId: at.sectionId, lineId: at.lineId, from: name, lang: written, to: to || null, words: text, dye }))
+    const shared = whom.to === 'one' ? undefined : whom.to === 'circle' ? whom.id : startCircle(whom.name, at.bookId).id
+    setSent(send({ bookId: at.bookId, sectionId: at.sectionId, lineId: at.lineId, from: name, lang: written, to: shared ? null : to || null, words: text, dye }, shared))
     dialog.current?.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' })
     if (still) return setStep('tied')
     setStep('fold')
@@ -110,35 +120,37 @@ export function Leave({ at, lang, onClose }: Props) {
 
         {step === 'write' && (
           <div className="Leave-choices">
+            <ForWhom circles={circles} value={whom} onPick={setWhom} />
             <div className="Leave-tongues">
               <label>{say('You wrote in')}
                 <select value={written} onChange={(e) => setPicked(e.target.value as LangCode)}>{languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
               </label>
-              <label>{say('They read in')}
-                <select value={to} onChange={(e) => setTo(e.target.value as LangCode | '')}>
-                  <option value="">{say('I am not sure')}</option>
-                  {languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
-                </select>
-              </label>
-            </div>
-            <fieldset className="Leave-dyes">
-              <legend>{say('Your colour')}</legend>
-              {dyes.map((d) => (
-                <label key={d} data-dye={d}>
-                  <input type="radio" name={`${id}-dye`} checked={dye === d} onChange={() => setDye(d)} />
-                  <svg width="32" height="28" viewBox="-16 -14 32 28" aria-hidden="true"><Knot x={0} y={0} r={10} color="var(--theirs)" /></svg>
-                  <span className="sr-only">{say({ madder: 'Red', teal: 'Blue green', lac: 'Pink', leaf: 'Green' }[d])}</span>
+              {whom.to === 'one' && (
+                <label>{say('They read in')}
+                  <select value={to} onChange={(e) => setTo(e.target.value as LangCode | '')}>
+                    <option value="">{say('I am not sure')}</option>
+                    {languages.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+                  </select>
                 </label>
-              ))}
-            </fieldset>
+              )}
+            </div>
+            <DyePick dye={dye} onPick={setDye} />
             {childrens && <p className="Leave-small">{say('This is a note from you, grown-up to grown-up. Please leave the child’s name and words out of it.')}</p>}
             <Button className="Leave-go" onClick={fold} disabled={!cleanWords(text)}>{say('Fold it and tie it in')}</Button>
           </div>
         )}
         {step === 'tied' && sent && (
           <motion.div ref={after} tabIndex={-1} className="Leave-tied" initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
-            <p lang={wordsLang()}>{say('It opens when they reach this line, and not before.')}</p>
-            <SendIt note={sent.note} link={sent.link} title={say(book.title)} onDone={onClose} />
+            <p lang={wordsLang()}>{circle ? say('It opens for each of them when they reach this line, and not before.') : say('It opens when they reach this line, and not before.')}</p>
+            {circle
+              ? <PassOn circle={circle} book={book} done={say('Back to the book')} onDone={onClose} />
+              : <SendIt
+                  words={sent.from
+                    ? say('{name} left you a note at one line of {title}. It opens when you reach that line.', { name: sent.from, title: say(book.title) })
+                    : say('There is a note for you at one line of {title}. It opens when you reach that line.', { title: say(book.title) })}
+                  fine={say('Anyone who has this link can read the note. It travels inside the link itself, so no server keeps it. Sarvam sees the words only if they are translated or read aloud.')}
+                  link={linkTo(sent)} done={say('Back to the book')} onDone={onClose}
+                />}
           </motion.div>
         )}
       </motion.div>

@@ -18,13 +18,17 @@ export async function newerVersion(patience: number): Promise<string | undefined
 /** True when a newer version is there and is now being opened. False when something else went wrong, such as the connection. */
 export async function openNewerVersion(): Promise<boolean> {
   const there = await newerVersion(4000)
-  if (!there) return false
+  if (!there || !firstTry(there)) return false
+  location.reload()
+  return true
+}
+/** Each version is tried once, not for ever. */
+export function firstTry(version: string): boolean {
   try {
-    if (sessionStorage.getItem(TRIED) === there) return false // tried once already, so it is not tried for ever
-    sessionStorage.setItem(TRIED, there)
+    if (sessionStorage.getItem(TRIED) === version) return false
+    sessionStorage.setItem(TRIED, version)
+    return true
   } catch {
     return false
   }
-  location.reload()
-  return true
 }

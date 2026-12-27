@@ -1,15 +1,13 @@
-// The ways a tied note leaves this phone. The app sends nothing itself: the note is inside the link, and the reader passes it on.
+// The ways a link full of notes leaves this phone. The app sends nothing itself: the notes are inside the link, and the reader passes it on.
 import { useRef, useState } from 'react'
-import type { Note } from '../../engine/together'
 import { say } from '../../engine/words'
 import { Button, Icon } from '../../ui/parts'
+import './SendIt.css'
 
-export function SendIt({ note, link, title, onDone }: { note: Note; link: string; title: string; onDone: () => void }) {
+/** words: what goes with the link in the message. fine: who can read what is inside. */
+export function SendIt({ words, fine, link, done, onDone }: { words: string; fine: string; link: string; done: string; onDone: () => void }) {
   const [copied, setCopied] = useState(false)
   const field = useRef<HTMLInputElement>(null)
-  const words = note.from
-    ? say('{name} left you a note at one line of {title}. It opens when you reach that line.', { name: note.from, title })
-    : say('There is a note for you at one line of {title}. It opens when you reach that line.', { title })
   const canShare = typeof navigator.share === 'function'
   // On a phone this opens WhatsApp itself, so the link goes straight from this app to that one.
   const phone = matchMedia('(pointer: coarse)').matches
@@ -23,8 +21,8 @@ export function SendIt({ note, link, title, onDone }: { note: Note; link: string
       {phone && <a className={`kit-button ${canShare ? 'kit-quiet' : 'kit-main'}`} href={`whatsapp://send?text=${encodeURIComponent(`${words}\n${link}`)}`}>{say('Send on WhatsApp')}</a>}
       <Button tone={canShare || phone ? 'quiet' : 'main'} onClick={() => void copy()}><Icon name={copied ? 'check' : 'note'} />{copied ? say('Copied') : say('Copy the link')}</Button>
       <input ref={field} className="SendIt-link" readOnly value={link} aria-label={say('The link')} onFocus={(e) => e.target.select()} />
-      <p>{say('Anyone who has this link can read the note. It travels inside the link itself, so no server keeps it. Sarvam sees the words only if they are translated or read aloud.')}</p>
-      <Button tone="ghost" onClick={onDone}>{say('Back to the book')}</Button>
+      <p>{fine}</p>
+      <Button tone="ghost" onClick={onDone}>{done}</Button>
     </div>
   )
 }

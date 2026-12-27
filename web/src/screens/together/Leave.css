@@ -27,22 +27,11 @@
 .Leave-tongues { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .Leave-tongues label { display: grid; gap: 4px; color: var(--indigo-100); font-size: .98rem; }
 .Leave-tongues select { width: 100%; min-height: 48px; padding: 0 10px; border: 0; border-bottom: 1.5px dashed var(--indigo-300); border-radius: 0; background: var(--indigo-800); color: var(--cotton); font-size: 1.08rem; font-weight: 600; }
-.Leave-dyes { display: flex; align-items: center; margin: 0; padding: 0; border: 0; }
-.Leave-dyes legend { float: left; margin-right: 10px; padding: 0; color: var(--indigo-100); }
-.Leave-dyes label { position: relative; display: grid; place-items: center; width: 52px; height: 48px; border-radius: 12px; cursor: pointer; }
-.Leave-dyes label:has(:checked) { background: var(--cotton); }
-.Leave-dyes label:has(:focus-visible) { outline: 3px solid var(--turmeric); outline-offset: 2px; }
-.Leave-dyes input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.Leave-dyes svg { overflow: visible; }
 .Leave-small { color: var(--indigo-100); line-height: 1.45; }
 .Leave-go { min-height: 58px; font-size: 1.15rem; }
 
 .Leave-tied { outline: none; }
 .Leave-tied > p { font-size: var(--step-2); font-weight: 560; line-height: 1.25; max-width: 24ch; text-wrap: balance; }
-.SendIt { display: grid; gap: 12px; margin-top: 26px; }
-.SendIt > .kit-main { min-height: 58px; }
-.SendIt p { color: var(--indigo-100); line-height: 1.45; }
-.SendIt-link { width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 1.5px dashed var(--indigo-300); background: var(--indigo-800); color: var(--indigo-100); font-size: .95rem; text-overflow: ellipsis; }
 @media (min-width: 760px) {
   .Leave { overflow-x: clip; }
   .Leave-room { padding-top: clamp(24px, 8vh, 90px); }

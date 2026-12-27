@@ -8,6 +8,7 @@ import { showTrace } from '../../engine/trace'
 import type { LangCode } from '../../engine/types'
 import { say } from '../../engine/words'
 import { ThreadPath } from '../../thread'
+import { inOurWords } from './sample'
 import { play } from '../../ui/sound'
 import './TwoTongues.css'
 
@@ -42,7 +43,7 @@ export function TwoTongues({ note, lang, ready, onShown }: Props) {
   const before = note.carried?.[lang]
   const known = useRef(!!before && !!note.openedAt) // opened again later: both versions are here already, so nothing waits
   const [carried, setCarried] = useState(before)
-  const [unsure, setUnsure] = useState(false)
+  const [by, setBy] = useState<'sarvam' | 'unsure' | 'us'>('sarvam') // whose version this is, and whether it passed the check
   const [failed, setFailed] = useState(false)
   const [tries, setTries] = useState(0)
   const [read, setRead] = useState(known.current) // the first version has had its time on the screen
@@ -52,7 +53,11 @@ export function TwoTongues({ note, lang, ready, onShown }: Props) {
     if (same || carried) return
     let gone = false
     setFailed(false)
-    carry(note, lang).then((c) => { if (!gone) { setCarried(c.text); setUnsure(c.unsure) } }, () => { if (!gone) setFailed(true) })
+    carry(note, lang).then((c) => { if (!gone) { setCarried(c.text); setBy(c.unsure ? 'unsure' : 'sarvam') } }, () => {
+      if (gone) return
+      const own = inOurWords(note.id, lang)
+      if (own) { setCarried(own); setBy('us') } else setFailed(true)
+    })
     return () => { gone = true }
   }, [same, note.id, lang, tries])
 
@@ -100,7 +105,7 @@ export function TwoTongues({ note, lang, ready, onShown }: Props) {
           </svg>
           <button type="button" lang={lang} style={faceOf(lang)} disabled={!carried} aria-pressed={side === 'mine'} onClick={() => setSide('mine')}>{languageOf(lang).name}</button>
           <p role="status">
-            {failed ? say('It could not be carried over just now.') : over ? (unsure ? say('An AI translation, and it may have the meaning wrong. Their own words are the ones to trust.') : say('Translated by AI, by Sarvam. Tap {language} for their own words.', { language: languageOf(note.lang).name })) : say('On its way into your language')}
+            {failed ? say('It could not be carried over just now.') : over ? (by === 'us' ? say('Sarvam cannot carry it over just now, so we wrote this version ourselves.') : by === 'unsure' ? say('An AI translation, and it may have the meaning wrong. Their own words are the ones to trust.') : say('Translated by AI, by Sarvam. Tap {language} for their own words.', { language: languageOf(note.lang).name })) : say('On its way into your language')}
             {failed && <button type="button" className="TwoTongues-again" onClick={() => setTries((n) => n + 1)}>{say('Try again')}</button>}
           </p>
         </motion.div>

@@ -16,6 +16,7 @@ import { carrying, land, letGo } from './shelf/handoff'
 import { growPage } from './shelf/room'
 import { kindOf } from './shelf/kinds'
 import { openSection, placeIn, startLabel } from './shelf/place'
+import { TheirNotes } from './together/TheirNotes'
 import './BookDoor.css'
 import { dayInWords, drawnIn, say, sayWith } from '../engine/words'
 
@@ -57,7 +58,7 @@ export default function BookDoor({ book }: { book: Book }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) go(routes.shelf)
+      if (e.key === 'Escape' && !document.querySelector('[role=dialog], dialog[open]')) go(routes.shelf)
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
@@ -100,6 +101,7 @@ export default function BookDoor({ book }: { book: Book }) {
                 <ul>{kept.slice(-4).map((t) => <li key={t.id} lang={t.lang}>{t.text}</li>)}</ul>
               </section>
             )}
+            <TheirNotes book={book} />
             <section className="door-sections">
               <h2>{chapters ? say('{n} chapters, about {hours} hours', { n: chapters, hours: Math.round(minutes / 60) }) : say(book.sections.length === 1 ? 'One short section, {minutes} minutes in all' : '{n} short sections, {minutes} minutes in all', { n: book.sections.length, minutes })}</h2>
               {chapters
