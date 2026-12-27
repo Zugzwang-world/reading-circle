@@ -4,17 +4,27 @@
 export const nameIn = (html: string) => html.match(/\/assets\/index-[\w-]+\.js/)?.[0]
 const TRIED = 'reading-circle:opened-version'
 
+/** The name of a newer version, when the server has one. Nothing when it has not, or does not answer within the time given. */
+export async function newerVersion(patience: number): Promise<string | undefined> {
+  try {
+    const page = await fetch('/', { cache: 'no-store', signal: AbortSignal.timeout(patience) })
+    const there = page.ok ? nameIn(await page.text()) : undefined
+    return there === nameIn(document.documentElement.outerHTML) ? undefined : there
+  } catch {
+    return undefined
+  }
+}
+
 /** True when a newer version is there and is now being opened. False when something else went wrong, such as the connection. */
 export async function openNewerVersion(): Promise<boolean> {
+  const there = await newerVersion(4000)
+  if (!there) return false
   try {
-    const page = await fetch('/', { cache: 'no-store', signal: AbortSignal.timeout(4000) })
-    const there = page.ok ? nameIn(await page.text()) : undefined
-    if (!there || there === nameIn(document.documentElement.outerHTML)) return false
     if (sessionStorage.getItem(TRIED) === there) return false // tried once already, so it is not tried for ever
     sessionStorage.setItem(TRIED, there)
-    location.reload()
-    return true
   } catch {
     return false
   }
+  location.reload()
+  return true
 }

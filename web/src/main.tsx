@@ -15,7 +15,9 @@ import '@fontsource-variable/literata/wght-italic.css'
 import './ui/tokens.css'
 import './ui/base.css'
 import App from './App'
+import { tidyAddress } from './offline/try-again'
 
+tidyAddress()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
