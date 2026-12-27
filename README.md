@@ -2,6 +2,8 @@
 
 Pick any book. A companion stays with you from the first page to the last, gets you to say something about it, and starts you on the next one.
 
+![Five screens of the app hung on one yellow thread: the shelf with the Bhagavad Gita in front; a verse of the Gita whose stressed words have grown, above Shankara's reading of it from the 8th century; a leaf making sugar while the sun is dragged by hand; two shadow puppets under the question whose side you are on; and a drawn tiger that got up and walks](web/pictures/five-screens.webp)
+
 **Open it: https://reading-circle-rose.vercel.app** Nothing to install and no account. It changes as we build. When Sarvam cannot answer, the shelf says so, you are asked to type instead of speak, and every book still opens to its last page.
 
 Built on Sarvam's Indian-language models for Sarvam's Year-End Hackathon 2026, track **Read More Books**. Work in progress, built in public from 25 December 2026. The name may change.
