@@ -1,6 +1,6 @@
 // Who is on the stage, and what the steer asks of it.
 import type { Book, Character, Section } from '../../engine/types'
-import { dress, type Look } from './wardrobe'
+import { dress, type Look } from './wardrobe.js'
 
 export type Actor = { id: string; name: string; called?: string[]; look: Look }
 
