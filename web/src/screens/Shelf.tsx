@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import type { Book } from '../engine/types'
 import { books as allBooks } from '../books'
 import { useReader } from '../engine/store'
+import { useConnected } from '../offline/useConnected'
 import { go, routes } from '../engine/router'
 import { Bead } from '../thread'
 import { Button, LanguagePicker } from '../ui/parts'
@@ -12,6 +13,7 @@ import Strand from './shelf/Strand'
 import type { StrandHandle } from './shelf/Strand'
 import PickUp from './shelf/PickUp'
 import Asleep, { useAsleep } from './shelf/Asleep'
+import CutOff from './shelf/CutOff'
 import PickUpOwn from './shelf/PickUpOwn'
 import Land, { type LandHandle } from '../land/Land'
 import { howFar } from '../land/how-far'
@@ -49,7 +51,8 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
     return Math.max(0, at)
   })
   const book = books[focus]
-  const asleep = useAsleep()
+  const cutOff = !useConnected()
+  const asleep = useAsleep() && !cutOff
   useEffect(() => { lastFocus = book.id }, [book.id])
   const strand = useRef<StrandHandle>(null)
   const land = useRef<LandHandle>(null)
@@ -72,7 +75,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
   const kindsHere = kinds.filter((k) => books.some((b) => b.kind === k.kind))
 
   return (
-    <main className="shelf" data-opening={opening || undefined} data-asleep={(asleep && !brought) || undefined}>
+    <main className="shelf" data-opening={opening || undefined} data-asleep={((asleep || cutOff) && !brought) || undefined}>
       <Land ref={land} kind={book.kind} done={finished[book.id] ? 1 : howFar(book, progress[book.id])} className="shelf-land" />
       <Strand ref={strand} books={books} focus={focus} opening={opening} finished={finished} knots={knots} onFocus={setFocus} onOpen={open} onTravel={(at) => land.current?.travelTo(at * 0.8)} />
 
@@ -93,12 +96,12 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
           <>
             <h1 className="sr-only">{say('Pick up the thread')}</h1>
             <PickUp book={current} place={currentPlace} onPickUp={pickUp} />
-            {asleep && <Asleep />}
+            {cutOff ? <CutOff midway /> : asleep && <Asleep />}
           </>
         ) : (
           <>
             <h1>{say('Pick any book.')}</h1>
-            {asleep
+            {cutOff ? <CutOff /> : asleep
               ? <Asleep books={books} onChoose={(at) => { strand.current?.glideTo(at); play('pluck') }} />
               : <p className="shelf-promise"><Bead state="idle" size={16} /><span>{say('Read or listen in English or ten Indian languages, say something back out loud, and see something new.')}</span></p>}
           </>

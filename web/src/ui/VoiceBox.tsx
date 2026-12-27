@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import { languageOf } from '../engine/languages'
 import { showTrace } from '../engine/trace'
 import type { Book, LangCode, Section } from '../engine/types'
+import { useConnected } from '../offline/useConnected'
 import { Bead } from '../thread'
 import { startRecording, voiceSupport, type Recording } from '../audio/recorder'
 import { canHearLive, nothingSaid, openLive, type Live, type Said } from '../audio/live'
@@ -43,7 +44,8 @@ function micTrouble(err: unknown): string {
 export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = false, also, onSubmit }: VoiceBoxProps) {
   const support = voiceSupport()
   const forChildren = book?.kind === 'children' // a child's voice is never recorded
-  const voice = support === 'yes' && !forChildren
+  const connected = useConnected() // without one, nobody can write down what was said
+  const voice = support === 'yes' && !forChildren && connected
   const [phase, setPhase] = useState<Phase>(voice ? 'ready' : 'words')
   const [text, setText] = useState('')
   const [by, setBy] = useState<'voice' | 'typing'>('typing')
@@ -68,6 +70,9 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     // Leaving the screen must never leave the microphone open.
     return () => { alive.current = false; recording.current?.cancel(); live.current?.drop() }
   }, [])
+
+  // The connection went while the box was waiting to be spoken to. A recording that is already made stays, to be sent later.
+  useEffect(() => { if (!voice && phase === 'ready' && !unsent) setPhase('words') }, [voice, phase, unsent])
 
   useEffect(() => {
     if (phase !== 'recording') return
@@ -254,6 +259,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
             {also}
           </div>
           {!forChildren && support === 'insecure' && <p className="VoiceBox-note">{say('Voice needs a secure page, so this one takes typing only.')}</p>}
+          {!forChildren && !connected && <p className="VoiceBox-note">{say('No connection just now, so nothing you say aloud can be written down. You can type.')}</p>}
         </form>
       )}
     </section>

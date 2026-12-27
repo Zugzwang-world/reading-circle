@@ -10,5 +10,5 @@ export function later<P extends object>(load: () => Promise<{ default: Component
     const [Now] = useState<ComponentType<P>>(() => here ?? Waiting) // chosen once, so a screen is never drawn anew half way
     return <Now {...props} />
   }
-  return Object.assign(Later, { fetchAhead: () => { void fetchIt().catch(() => {}) } })
+  return Object.assign(Later, { fetchAhead: () => fetchIt().then(() => {}, () => {}) })
 }

@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { DAY, moveClockOneDay, toLine } from '../../engine/notices'
 import { go, routes } from '../../engine/router'
 import { getReader, setSetting, startOver, useReader } from '../../engine/store'
+import { forgetPages } from '../../offline/pages'
 import { broughtBook, currentBook } from '../../engine/left-off'
 import { forgetOffers } from '../../engine/next-book'
 import { getSection } from '../../books'
@@ -66,7 +67,7 @@ export default function Care({ knots }: { knots: AnyKnot[] }) {
           <p>{say('This deletes everything you said, the words you kept, your places and your finished cloths from this device. It cannot be undone.')}</p>
           <div className="care-actions">
             <Button tone="main" onClick={() => setAsking(false)}>{say('Keep my thread')}</Button>
-            <Button tone="quiet" onClick={() => { cancelReminder(); startOver(); forgetOffers(); setAsking(false); go(routes.shelf) }}>{say('Delete everything')}</Button>
+            <Button tone="quiet" onClick={() => { cancelReminder(); startOver(); forgetOffers(); forgetPages(); setAsking(false); go(routes.shelf) }}>{say('Delete everything')}</Button>
           </div>
         </div>
       </Sheet>

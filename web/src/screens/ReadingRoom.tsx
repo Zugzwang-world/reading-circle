@@ -68,7 +68,7 @@ export default function ReadingRoom({ book, section }: { book: Book; section: Se
   }, [book, section, lang, stage])
   useCarriedThread('stage', stage)
   useEffect(() => { scrollTo({ top: 0 }) }, [section.id])
-  useEffect(() => moments[book.kind].fetchAhead(), [book.kind]) // the moment is ready before the reader gets to it
+  useEffect(() => { void moments[book.kind].fetchAhead() }, [book.kind]) // the moment is ready before the reader gets to it
 
   const Now: StageComponent = { read: Read, say: Say, see: moments[book.kind], keep: Keep, done: Done }[stage]
   const onDone = () => {

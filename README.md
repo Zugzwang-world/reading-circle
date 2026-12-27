@@ -35,6 +35,7 @@ Reading something the app does not hold? Bring your own copy. The app says it ha
 - **Listening on.** Tap once and a section is read to you, line by line. Switch on "Keep reading to me" and the voice goes on from section to section. There is a sleep timer, four speeds, play and pause on the lock screen, and next time it starts at the line where it stopped. Sections you only heard wait for your words, and the app says how many. If the voice fails, it stops and says so: it never turns pages in silence. Not yet tried on a real phone.
 - **Hands-free.** The phone reads a section to you, asks its question, listens until you stop talking, and answers aloud. Scripture is never marked there either, and a children's story never opens the microphone. If the voice or the microphone fails, it says why, and a second try starts where it stopped.
 - **A hard word.** Tap a word on the page and Sarvam says, in your language, what it means in that very line, or what the whole expression means when the word belongs to one. Prism compares the meaning with the line, and when two tries do not pass, the app says it is not sure. Keep a word and it meets you again at the end of the section, and then on another day: the next one, and after that 3, 7 and 21 days on, inside the line where you found it. You say what it means, see the meaning you kept, and decide for yourself whether you had it. The app remembers only when to ask again, not what you answered. Not in scripture, where the words are left to you. So far we have tried it on only ten hard words.
+- **Without a connection.** Open the app once, give it a few seconds, and it opens again on a train: the fifteen shorter books to their last page, and each of the eight longer ones once you have opened it there. You are asked a question that was written with the book (scripture has none), your answer is kept, and you compare it with the line yourself. A page you have already read in your language is still in your language. The voice, the marking and everything else Sarvam does wait for the connection. Tried in test browsers, not yet on a real phone.
 - **English or Hindi.** The app itself speaks both, and the pages and the voice go into 11 languages. The Hindi has not been read through by a native reader yet.
 
 ## The thread
@@ -83,7 +84,7 @@ The key stays in the server process and never reaches the browser. Without a key
 
 Replies that are the same for every reader, such as a translated page, its voice or a question about it, are kept in `web/.replies` on your own computer, so no page is paid for twice. What a reader says or writes is never kept there. The server prints about what each call cost (`web/lib/cost.ts`), and `web/.replies/spent.log` adds it up.
 
-While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. `npm test` checks the shelf, the marking, the translated pages, a book you bring, being read to, the daily limit and what we promise about your words, against a stand-in for Sarvam: it needs no key and costs nothing, and says nothing about how good Sarvam's answers are. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
+While changing it, use `npm run dev` (http://localhost:5173), which runs the page and its functions together. `npm run build` checks the types and builds the page. `npm test` checks the shelf, the marking, the translated pages, a book you bring, being read to, opening without a connection, the daily limit and what we promise about your words, against a stand-in for Sarvam: it needs no key and costs nothing, and says nothing about how good Sarvam's answers are. With `npm run dev` running, `node scripts/check-api.ts` and `node scripts/check-moments.ts` call each function once and print how long it took.
 
 ### Online
 
@@ -100,6 +101,7 @@ The page online is open to anyone, so it has a purse. All visitors together can 
 | `web/src/moments` | The special moment for each kind of book |
 | `web/src/land` | The land outside the window: its light, and the WebGL shader that draws it as cloth, with no picture to load |
 | `web/src/listening` | The voice that reads to you: it lives outside the page, so it can go on when a section ends |
+| `web/src/offline`, `web/public/sw.js` | Opening without a connection: the page keeps its own files, and a small worker hands them back when the network cannot |
 | `web/src/handsfree` | The hands-free mode: what it says, when it listens, and the few words it obeys |
 | `web/src/thread`, `web/src/ui` | The thread, the woven cloths, buttons, sounds, notices |
 | `web/api`, `web/lib` | One small function per thing Sarvam does, and the shared call to Sarvam |
@@ -111,6 +113,7 @@ The page online is open to anyone, so it has a purse. All visitors together can 
 Everything you say, keep and finish is stored in your browser only. There is no account and no database. Your answers and recordings go to Sarvam's API to be understood, and the app does not store them anywhere else. While you speak, the sound goes there as you say it, so your words can appear on the screen. In a children's book the microphone is never opened.
 
 - A child's drawing is never sent and never stored.
+- So that it opens without a connection, the app also keeps its own files in your browser, and the pages of a book you have read in another language. "Start over" in My thread deletes those pages with everything you said.
 - To share the day's budget fairly, the page online counts what each visitor has used: a scrambled form of the internet address, new each day, beside a sum in rupees. It is forgotten after two days. Nothing about what you read or said is in it. Vercel, which hosts the page, keeps its usual request logs.
 - A note for someone travels inside the link itself, so whoever has the link can read it and no server keeps it. Sarvam sees its words only when it is translated or read aloud.
 - A photo of your notes goes to Sarvam to be read. We keep no copy. Sarvam's documentation says its own service may hold an upload for up to 45 days.

@@ -1,6 +1,7 @@
 // The one place the browser talks to the server. Each call returns typed data or throws a plain sentence.
 import type * as T from './api-types'
 import type { LangCode } from './types'
+import { pageOrKept } from '../offline/pages'
 
 // When each step's request left and when its reply was in hand. A total is built from these and not by adding the
 // steps up, because calls that ran side by side on the server were only waited for once.
@@ -54,7 +55,7 @@ function translate(book: string, section: string, lang: LangCode): Promise<T.Tra
   const key = `${book}/${section}/${lang}`
   const had = pages.get(key)
   if (had) return had.then((page) => ({ ...page, trace: [] }))
-  const asked = get<T.TranslateReply>('translate', { book, section, lang })
+  const asked = pageOrKept(book, section, lang, () => get<T.TranslateReply>('translate', { book, section, lang }))
   pages.set(key, asked)
   asked.catch(() => pages.delete(key)) // one that failed may be asked for again
   return asked

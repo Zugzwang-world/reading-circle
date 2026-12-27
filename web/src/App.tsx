@@ -1,10 +1,13 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, preloadFeatures } from 'motion/react'
 import { getBook, getSection } from './books'
 import { useRoute } from './engine/router'
 import { useReader } from './engine/store'
 import { useBookWords, wordsLang } from './engine/words'
 import { ThreadLayer, useCarriedThread } from './thread'
+import { moments } from './moments'
+import { keepTheApp } from './offline/keep'
+import { fetchLetters } from './offline/letters'
 import NoticeLayer from './ui/NoticeLayer'
 import TracePanel from './ui/TracePanel'
 import Shelf from './screens/Shelf'
@@ -16,9 +19,12 @@ import './ui/words.css'
 
 const BookDoor = later(() => import('./screens/BookDoor'))
 const ReadingRoom = later(() => import('./screens/ReadingRoom'))
-const MyThread = lazy(() => import('./screens/MyThread'))
-const Words = lazy(() => import('./screens/Words'))
-const OwnBook = lazy(() => import('./screens/OwnBook'))
+const fetchThread = () => import('./screens/MyThread')
+const fetchWords = () => import('./screens/Words')
+const fetchOwnBook = () => import('./screens/OwnBook')
+const MyThread = lazy(fetchThread)
+const Words = lazy(fetchWords)
+const OwnBook = lazy(fetchOwnBook)
 const HandsFree = lazy(() => import('./screens/HandsFree'))
 const Arrive = lazy(() => import('./screens/together/Arrive'))
 
@@ -50,9 +56,11 @@ export default function App() {
   useCarriedThread('screen', path.join('/'))
   // The next two screens are fetched while this one is looked at, so the first tap has nothing to wait for.
   useEffect(() => {
-    const soon = setTimeout(() => { BookDoor.fetchAhead(); ReadingRoom.fetchAhead() }, 600)
+    const soon = setTimeout(() => { void BookDoor.fetchAhead(); void ReadingRoom.fetchAhead() }, 600)
     return () => clearTimeout(soon)
   }, [])
+  // What can be used without a connection is fetched once the first screen has settled. Hands-free is all voice, so it is not.
+  useEffect(() => keepTheApp([fetchThread, fetchWords, fetchOwnBook, preloadFeatures, fetchLetters, ...Object.values(moments).map((m) => m.fetchAhead)]), [])
   // Reading the language here draws every screen again when it changes, so all the words change together.
   const lang = useReader((s) => s.lang)
   useBookWords() // the books' titles and verses in that language, once they have been fetched
