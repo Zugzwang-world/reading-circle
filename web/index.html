@@ -15,12 +15,56 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <!-- Paint the page colour before any script runs, so it is never blank. -->
-    <style>html,body{margin:0;background:#14183a;color:#f5f3ec;font-family:system-ui,sans-serif}</style>
+    <!-- Paint the page before the app arrives, so it is never blank. A quick opening never sees the thread: it waits a moment. -->
+    <style>
+      html,body{margin:0;background:#14183a;color:#f5f3ec;font-family:system-ui,sans-serif}
+      #opening{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center;opacity:0;animation:arrive .5s 1.2s forwards}
+      #opening svg{width:min(260px,70vw);overflow:visible}
+      #opening path{fill:none;stroke:#f2b01e;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 3.4s 1.2s ease-in-out infinite}
+      #opening p{max-width:21em;margin:0;font-size:1.12rem;line-height:1.5}
+      #opening .meanwhile{color:#c3c7e4;font-size:1rem}
+      #opening button{min-height:52px;padding:0 26px;border:0;border-radius:14px;background:#f2b01e;color:#14183a;font:600 1.1rem system-ui,sans-serif;cursor:pointer}
+      [data-opening=en] #opening [lang=hi],[data-opening=hi] #opening [lang=en],html:not([data-lost]) :is(.lost,.stuck,#opening button),[data-lost] .coming,[data-lost=here] .lost,[data-lost='on the way'] .stuck{display:none}
+      [data-lost] #opening path{animation:none;stroke-dasharray:.34 .32;stroke-dashoffset:0}
+      @keyframes arrive{to{opacity:1}}
+      @keyframes draw{60%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+      @media (prefers-reduced-motion:reduce){#opening path{animation:none;stroke-dashoffset:0}}
+    </style>
+    <script>
+      // The app may not arrive: a connection that drops, or a new version put online in that very second.
+      // Then this page tries once more by itself, and after that it says so, instead of staying empty.
+      (function () {
+        var page = document.documentElement, TRIED = 'reading-circle:arrived-late', lang
+        try { lang = JSON.parse(localStorage.getItem('reading-circle:v1')).lang } catch (e) {}
+        page.dataset.opening = (lang || navigator.language || '').indexOf('hi') === 0 ? 'hi' : 'en'
+        function again() { location.reload() }
+        addEventListener('error', function (e) {
+          var missing = e.target.tagName === 'SCRIPT' || e.target.rel === 'stylesheet', last = 0
+          if (e.target !== window && !missing) return
+          if (missing && navigator.onLine) {
+            try { last = +sessionStorage.getItem(TRIED); sessionStorage.setItem(TRIED, Date.now()) } catch (e) { last = Date.now() }
+            if (Date.now() - last > 60000) return setTimeout(again, 1500)
+          }
+          if (!document.getElementById('opening')) return // the app is open, and looks after itself
+          page.dataset.lost = missing ? 'on the way' : 'here'
+          addEventListener('online', again)
+        }, true)
+      })()
+    </script>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript>Reading Circle needs JavaScript to open its books.</noscript>
+    <div id="root">
+      <div id="opening" role="status">
+        <svg viewBox="0 0 260 44" aria-hidden="true"><path pathLength="1" d="M4 22C52 4 84 42 130 22S208 4 256 22" /></svg>
+        <p class="coming"><span lang="en">On its way. A slow connection takes longer the first time.</span><span lang="hi">आ रहा है। धीमे इंटरनेट पर पहली बार थोड़ा ज़्यादा समय लगता है।</span></p>
+        <!-- Safari paints nothing before the app has come, unless there are about two hundred letters to show. So these say something worth reading. -->
+        <p class="coming meanwhile"><span lang="en">When it opens: pick a book, read a few lines, and answer one question in your own words. Your place is kept on this device, so you can stop whenever you like and pick up the thread at the same line.</span><span lang="hi">खुलने पर: एक किताब चुनिए, कुछ पंक्तियाँ पढ़िए, और एक सवाल का जवाब अपने शब्दों में दीजिए। आप कहाँ तक पहुँचे, यह इसी डिवाइस पर याद रहता है, इसलिए जब चाहें रुकिए और उसी पंक्ति से फिर शुरू कीजिए।</span></p>
+        <p class="lost"><span lang="en">The app did not arrive in one piece. The connection may have dropped. What you have read and written here is safe.</span><span lang="hi">ऐप पूरा नहीं पहुँचा। शायद बीच में इंटरनेट चला गया। जो आपने यहाँ पढ़ा और लिखा है, वह सुरक्षित है।</span></p>
+        <p class="stuck"><span lang="en">The app could not start here. Try again, or open it in another browser.</span><span lang="hi">ऐप यहाँ खुल नहीं पाया। फिर कोशिश करें, या किसी दूसरे ब्राउज़र में खोलें।</span></p>
+        <button type="button" onclick="location.reload()"><span lang="en">Try again</span><span lang="hi">फिर कोशिश करें</span></button>
+      </div>
+    </div>
+    <noscript><style>#opening{display:none}</style>Reading Circle needs JavaScript to open its books.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
