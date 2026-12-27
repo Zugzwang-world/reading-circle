@@ -1,20 +1,8 @@
 // Said on the shelf while Sarvam cannot answer, so that nobody finds out by tapping something that does not work.
-import { useEffect, useState } from 'react'
-import { api } from '../../engine/api'
 import type { Book } from '../../engine/types'
 import { say } from '../../engine/words'
 import { Bead } from '../../thread'
 import './Asleep.css'
-
-export function useAsleep(): boolean {
-  const [asleep, setAsleep] = useState(false)
-  useEffect(() => {
-    let here = true
-    api.awake().then(({ awake }) => { if (here) setAsleep(!awake) }, () => {}) // no word from the server is no reason to alarm anyone
-    return () => { here = false }
-  }, [])
-  return asleep
-}
 
 // Two that lose the least: a picture to run by hand, and a drawing that walks.
 const FULLEST = [

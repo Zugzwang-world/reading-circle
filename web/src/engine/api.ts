@@ -1,4 +1,5 @@
 // The one place the browser talks to the server. Each call returns typed data or throws a plain sentence.
+import { noteOut } from './awake'
 import type * as T from './api-types'
 import type { LangCode } from './types'
 import { pageOrKept } from '../offline/pages'
@@ -21,6 +22,7 @@ function noteWait(steps: T.TraceStep[], from: number, headers: Headers) {
 
 async function read<R>(res: Response): Promise<R> {
   const body = await res.json().catch(() => ({}))
+  if (body.out === true) noteOut()
   if (!res.ok) throw new Error(body.error || `The server answered ${res.status}`)
   return body as R
 }
@@ -75,7 +77,6 @@ export const api = {
   lean: (r: T.LeanRequest) => post<T.LeanReply>('lean', r),
   diagram: (r: T.DiagramRequest) => post<T.DiagramReply>('diagram', r),
   continueStory: (r: T.ContinueRequest) => post<T.ContinueReply>('continue', r),
-  awake: () => get<{ awake: boolean }>('awake', {}),
   steers: (book: string, section: string, lang: LangCode) => get<T.SteersReply>('steers', { book, section, lang }),
   word: (book: string, section: string, line: string, at: number, lang: LangCode) => get<T.WordReply>('word', { book, section, line, at: String(at), lang }),
   gloss: (r: T.GlossRequest) => post<T.GlossReply>('gloss', r),

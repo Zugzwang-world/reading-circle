@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { wordsIn } from '../../audio/words'
 import { languageOf } from '../../engine/languages'
+import { useSarvam } from '../../engine/awake'
 import { showTrace } from '../../engine/trace'
 import type { Book, LangCode, Line, Section } from '../../engine/types'
 import { startRecording, voiceSupport, type Recording } from '../../audio/recorder'
@@ -25,6 +26,7 @@ export function SayItAloud({ book, section, lang, line, onKeep }: { book: Book; 
   const [tied, setTied] = useState(0) // how many words the thread has reached
   const recording = useRef<Recording | null>(null)
   const alive = useRef(true)
+  const sarvam = useSarvam()
   const font = { fontFamily: `'${languageOf(book.language).font}', var(--ui)` }
   const language = say(languageOf(book.language).english)
 
@@ -110,7 +112,8 @@ export function SayItAloud({ book, section, lang, line, onKeep }: { book: Book; 
         )}
         {trouble && <p className="language-verdict">{trouble}</p>}
       </div>
-      {voiceSupport() !== 'yes' ? <p className="language-verdict">{say('This page cannot use a microphone here. You can still say it out loud to yourself.')}</p>
+      {!sarvam && phase === 'ready' ? <p className="language-verdict">{say('Sarvam cannot listen just now. You can still say it out loud to yourself.')}</p>
+        : voiceSupport() !== 'yes' ? <p className="language-verdict">{say('This page cannot use a microphone here. You can still say it out loud to yourself.')}</p>
         : phase === 'heard' ? (
           <div className="language-aloud-ways">
             <Button onClick={() => onKeep(heard!.text)}>{say('Keep it')}</Button>

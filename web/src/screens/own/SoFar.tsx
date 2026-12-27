@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useSpeech } from '../../audio/useSpeech'
 import { languageOf } from '../../engine/languages'
+import { useSarvam } from '../../engine/awake'
 import { useReader, type OwnBook } from '../../engine/store'
 import type { LangCode, Thought } from '../../engine/types'
 import { chapterInWords, say } from '../../engine/words'
@@ -13,6 +14,7 @@ export default function SoFar({ book, thoughts }: { book: OwnBook; thoughts: Tho
   const readerLang = useReader((s) => s.lang)
   const [open, setOpen] = useState(false)
   const speech = useSpeech()
+  const sarvam = useSarvam()
   const inOrder = [...thoughts].sort((a, b) => a.at - b.at)
   const tellings = inOrder.filter((t) => t.kind === 'note')
   // A book kept from before can hold a sentence that is not tied to the thread. It is still the last thing they said.
@@ -42,9 +44,11 @@ export default function SoFar({ book, thoughts }: { book: OwnBook; thoughts: Tho
               <p lang={t.lang} style={fontOf(t.lang)}>{t.text}</p>
             </div>
           ))}
-          <Button tone="quiet" onClick={() => (busy ? speech.stop() : read(0))}>
-            <Icon name={busy ? 'stop' : 'sound'} />{say({ idle: 'Hear it', loading: 'Getting the voice', speaking: 'Stop', failed: 'Try the voice again' }[speech.state])}<AIVoice on={speech.state === 'speaking'} />
-          </Button>
+          {sarvam && (
+            <Button tone="quiet" onClick={() => (busy ? speech.stop() : read(0))}>
+              <Icon name={busy ? 'stop' : 'sound'} />{say({ idle: 'Hear it', loading: 'Getting the voice', speaking: 'Stop', failed: 'Try the voice again' }[speech.state])}<AIVoice on={speech.state === 'speaking'} />
+            </Button>
+          )}
         </section>
       )}
       {quoted ? <Quote label={say('Last time you said')} text={last.text} lang={last.lang} action={toggle} whole={open} /> : <div className="own-quote">{toggle}</div>}

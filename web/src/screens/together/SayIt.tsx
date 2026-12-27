@@ -1,6 +1,7 @@
 // Speak the note instead of typing it. Saaras writes it down, and the writer still sees and can change every word.
 import { useEffect, useRef, useState } from 'react'
 import { wordsIn } from '../../audio/words'
+import { useSarvam } from '../../engine/awake'
 import { showTrace } from '../../engine/trace'
 import type { LangCode } from '../../engine/types'
 import { say } from '../../engine/words'
@@ -14,8 +15,9 @@ export function SayIt({ lang, onHeard }: { lang: LangCode; onHeard: (text: strin
   const [trouble, setTrouble] = useState('')
   const recording = useRef<Recording | null>(null)
   const alive = useRef(true)
+  const sarvam = useSarvam()
   useEffect(() => { alive.current = true; return () => { alive.current = false; recording.current?.cancel() } }, [])
-  if (voiceSupport() !== 'yes') return null
+  if (voiceSupport() !== 'yes' || (!sarvam && state === 'ready')) return null
 
   async function begin() {
     setTrouble('')

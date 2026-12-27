@@ -9,6 +9,8 @@ export const hindi: Record<string, string> = {
   'The book in the middle': 'बीच वाली किताब',
   'Every book opens, to its last page. Only Sarvam cannot answer just now. Good to begin with today:': 'हर किताब आख़िरी पन्ने तक खुलती है। बस Sarvam अभी जवाब नहीं दे पा रहा। आज यहाँ से शुरू करना अच्छा रहेगा:',
   'No connection just now, so nothing you say aloud can be written down. You can type.': 'अभी इंटरनेट नहीं है, इसलिए बोली हुई बात लिखी नहीं जा सकती। आप टाइप कर सकते हैं।',
+  'Sarvam cannot write down what you say just now. You can type.': 'Sarvam अभी आपकी बोली हुई बात लिख नहीं पा रहा। आप टाइप कर सकते हैं।',
+  'Sarvam cannot listen just now. You can still say it out loud to yourself.': 'Sarvam अभी सुन नहीं पा रहा। आप फिर भी इसे ज़ोर से बोल सकते हैं, बस अपने लिए।',
   'No connection just now, but you can read on.': 'अभी इंटरनेट नहीं है, पर आप आगे पढ़ सकते हैं।',
   'No connection just now. The shorter books still open, and so does any long one you have opened here before.': 'अभी इंटरनेट नहीं है। छोटी किताबें फिर भी खुलती हैं, और वे लंबी किताबें भी जो आप यहाँ पहले खोल चुके हैं।',
   'Sarvam cannot answer just now, but you can read on.': 'Sarvam अभी जवाब नहीं दे पा रहा, पर आप आगे पढ़ सकते हैं।',

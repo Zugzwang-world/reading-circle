@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useSpeech } from '../../audio/useSpeech'
 import { dayOf, markOpened, type Arrived } from '../../engine/together'
+import { useSarvam } from '../../engine/awake'
 import type { LangCode } from '../../engine/types'
 import { dayInWords, say } from '../../engine/words'
 import type { Places } from '../../stages/read/usePlaces'
@@ -22,6 +23,7 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
   const [step, setStep] = useState<'thread' | 'cloth' | 'words' | 'away'>(still ? 'words' : 'thread')
   const [shown, setShown] = useState<Shown>({ text: note.words, lang: note.lang })
   const voice = useSpeech()
+  const sarvam = useSarvam()
   const box = useRef<HTMLDivElement>(null)
   const who = note.from
 
@@ -87,7 +89,7 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
             <motion.div className="Opening-foot" initial={false} animate={{ opacity: step === 'words' ? 1 : 0 }} transition={{ delay: still ? 0 : 0.7, duration: 0.4 }}>
               <p className="Opening-from">{who && <b>{who}</b>}<span>{dayInWords(dayOf(note))}</span></p>
               <div className="Opening-row">
-                <button type="button" onClick={() => (speaking ? voice.stop() : void voice.say(shown.text, shown.lang))}><Icon name={speaking ? 'stop' : 'sound'} size={22} />{speaking ? say('Stop') : say('Hear it')}<AIVoice on={speaking} /></button>
+                {sarvam && <button type="button" onClick={() => (speaking ? voice.stop() : void voice.say(shown.text, shown.lang))}><Icon name={speaking ? 'stop' : 'sound'} size={22} />{speaking ? say('Stop') : say('Hear it')}<AIVoice on={speaking} /></button>}
                 <button type="button" onClick={onAnswer}><Icon name="pen" size={22} />{say('Answer')}</button>
               </div>
               <p className="Opening-voice" role="status">

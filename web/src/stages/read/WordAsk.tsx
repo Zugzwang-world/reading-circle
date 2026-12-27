@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useSpeech } from '../../audio/useSpeech'
 import { languageOf } from '../../engine/languages'
+import { useSarvam } from '../../engine/awake'
 import { api } from '../../engine/api'
 import type { WordReply } from '../../engine/api-types'
 import { keepWord, removeWord, sameWord, useReader } from '../../engine/store'
@@ -41,6 +42,7 @@ export function WordAsk({ book, sectionId, lineId, at, word, lang, reading, onPh
   const box = useRef<HTMLDivElement>(null)
   const turn = useRef(0)
   const voice = useSpeech()
+  const sarvam = useSarvam()
   const kept = useReader((s) => s.words.find((w) => w.lang === lang && sameWord(w, { bookId: book.id, sectionId, lineId, phrase })))
 
   // What they were pressing is replaced by the answer. The keyboard's place goes with it instead of falling off the page.
@@ -106,9 +108,11 @@ export function WordAsk({ book, sectionId, lineId, at, word, lang, reading, onPh
               <div className="read-ask-arrived">
                 <p className="read-ask-means" lang={lang} style={faceOf(lang)}>{reply.means}</p>
                 <div className="read-ask-row">
-                  <Button type="button" tone="quiet" onClick={() => { if (hearing) return voice.stop(); onHear(); void voice.say(reply.means, lang) }}>
-                    <span><Icon name={hearing ? 'stop' : 'sound'} size={20} />{say({ idle: 'Hear it', loading: 'Getting the voice', speaking: 'Stop', failed: 'Try the voice again' }[voice.state])}</span><AIVoice on={hearing} />
-                  </Button>
+                  {sarvam && (
+                    <Button type="button" tone="quiet" onClick={() => { if (hearing) return voice.stop(); onHear(); void voice.say(reply.means, lang) }}>
+                      <span><Icon name={hearing ? 'stop' : 'sound'} size={20} />{say({ idle: 'Hear it', loading: 'Getting the voice', speaking: 'Stop', failed: 'Try the voice again' }[voice.state])}</span><AIVoice on={hearing} />
+                    </Button>
+                  )}
                   <Button type="button" tone={kept ? 'quiet' : 'main'} aria-pressed={!!kept} onClick={keep}>
                     <span><Icon name={kept ? 'check' : 'bookmark'} size={20} />{kept ? say('Kept') : say('Keep this word')}</span>
                   </Button>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { useSpeech } from '../../audio/useSpeech'
 import { follow, toLine } from '../../engine/notices'
+import { useSarvam } from '../../engine/awake'
 import { useReader, type KeptWord } from '../../engine/store'
 import { say } from '../../engine/words'
 import { placeOfWord } from '../../engine/words-place'
@@ -24,6 +25,7 @@ export default function Question({ word, had, takeFocus, onDecide }: Props) {
   const lang = useReader((s) => s.lang)
   const [answer, setAnswer] = useState<string>() // their words; '' when they asked to be shown
   const voice = useSpeech()
+  const sarvam = useSarvam()
   const heading = useRef<HTMLHeadingElement>(null)
   const both = useRef<HTMLDivElement>(null)
   const shown = answer !== undefined
@@ -52,9 +54,11 @@ export default function Question({ word, had, takeFocus, onDecide }: Props) {
         <figcaption>
           <cite>{say(book.title)}</cite>
           <Button type="button" tone="ghost" onClick={() => follow(toLine(book.id, section.id, line.id))}>{say('Open this page')}</Button>
-          <Button type="button" tone="ghost" onClick={() => (hearing ? voice.stop() : void voice.say(word.phrase, book.language))} disabled={voice.state === 'loading'}>
-            <Icon name={hearing ? 'stop' : 'sound'} size={20} />{say({ idle: 'Hear the word', loading: 'Getting the voice', speaking: 'Stop', failed: 'Try the voice again' }[voice.state])}<AIVoice on={hearing} />
-          </Button>
+          {sarvam && (
+            <Button type="button" tone="ghost" onClick={() => (hearing ? voice.stop() : void voice.say(word.phrase, book.language))} disabled={voice.state === 'loading'}>
+              <Icon name={hearing ? 'stop' : 'sound'} size={20} />{say({ idle: 'Hear the word', loading: 'Getting the voice', speaking: 'Stop', failed: 'Try the voice again' }[voice.state])}<AIVoice on={hearing} />
+            </Button>
+          )}
         </figcaption>
       </figure>
 

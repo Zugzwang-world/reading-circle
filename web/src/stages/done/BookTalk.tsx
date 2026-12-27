@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'motion/react'
 import { languageOf } from '../../engine/languages'
+import { useSarvam } from '../../engine/awake'
 import { showTrace } from '../../engine/trace'
 import { say } from '../../engine/words'
 import type { LangCode } from '../../engine/types'
@@ -28,6 +29,7 @@ export default function BookTalk({ source, lang, show, onOver, onSkip }: Props) 
   const [lost, setLost] = useState(false) // Sarvam could not be reached
   const [aloud, setAloud] = useState(false) // once they ask to hear one, the next ones are read out too
   const speech = useSpeech()
+  const sarvam = useSarvam()
   const box = useRef<HTMLElement>(null)
   const here = useRef<HTMLLIElement>(null)
   const alive = useRef(true)
@@ -137,7 +139,7 @@ export default function BookTalk({ source, lang, show, onOver, onSkip }: Props) 
                   </div>
                 )}
                 {p.reply && <Answer reply={p.reply} under={under} />}
-                {p.reply && now && (
+                {p.reply && now && sarvam && (
                   <div className="talk-hear">
                     <Button tone="ghost" onClick={() => hear(p.reply!)} disabled={speech.state === 'loading'}>
                       <Icon name={speech.state === 'speaking' ? 'stop' : 'sound'} />{say({ idle: 'Hear it', loading: 'Getting the voice', speaking: 'Stop', failed: 'Try the voice again' }[speech.state])}<AIVoice on={speech.state === 'speaking'} />

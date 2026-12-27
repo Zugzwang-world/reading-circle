@@ -1,6 +1,7 @@
 // One reader's words, with who said them, when, and where they can be checked.
 import { useEffect, useState } from 'react'
 import { api } from '../../engine/api'
+import { useSarvam } from '../../engine/awake'
 import { languageOf } from '../../engine/languages'
 import { showTrace } from '../../engine/trace'
 import type { LangCode, View } from '../../engine/types'
@@ -13,6 +14,7 @@ type Props = { view: View; from: LangCode; lang: LangCode; onTouch?: () => void 
 
 export default function ReaderWords({ view, from, lang, onTouch }: Props) {
   const speech = useSpeech()
+  const sarvam = useSarvam()
   const [carried, setCarried] = useState<string>()
   const [step, setStep] = useState<'original' | 'busy' | 'carried' | 'failed'>('original')
   useEffect(() => { setCarried(undefined); setStep('original'); speech.stop() }, [view.id, lang])
@@ -55,11 +57,13 @@ export default function ReaderWords({ view, from, lang, onTouch }: Props) {
       {inTheirs && <p className="reader-words-ours">{say('Translated into {language} by Sarvam', { language: say(theirs.english) })}</p>}
       <a href={view.source.url} target="_blank" rel="noreferrer" onClick={onTouch}>{view.source.name}</a>
       <div className="reader-words-actions">
-        <Button tone="quiet" onClick={hear} aria-busy={speech.state === 'loading'}>
-          <Icon name={speech.state === 'playing' ? 'stop' : 'sound'} />
-          {{ idle: say('Hear it'), loading: say('Getting the voice'), playing: say('Stop'), failed: say('Try the voice again') }[speech.state]}<AIVoice on={speech.state === 'playing'} />
-        </Button>
-        {lang !== from && (
+        {sarvam && (
+          <Button tone="quiet" onClick={hear} aria-busy={speech.state === 'loading'}>
+            <Icon name={speech.state === 'playing' ? 'stop' : 'sound'} />
+            {{ idle: say('Hear it'), loading: say('Getting the voice'), playing: say('Stop'), failed: say('Try the voice again') }[speech.state]}<AIVoice on={speech.state === 'playing'} />
+          </Button>
+        )}
+        {lang !== from && (sarvam || carried) && (
           <Button tone="quiet" onClick={carry} disabled={step === 'busy'}>
             <Icon name="language" />
             {step === 'busy' ? say('Translating') : step === 'failed' ? say('Try translating again') : inTheirs ? say('Back to {language}', { language: say(languageOf(from).english) }) : <span lang={lang} style={{ fontFamily: `'${theirs.font}', var(--ui)` }}>{theirs.name}</span>}

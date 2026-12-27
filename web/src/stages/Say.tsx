@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { api } from '../engine/api'
+import { useSarvam } from '../engine/awake'
 import type { QuestionReply } from '../engine/api-types'
 import { languageOf } from '../engine/languages'
 import type { StageProps } from '../engine/stage-types'
@@ -42,6 +43,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
   const [arrived, setArrived] = useState(false) // the thread has reached the line
   const lines = useLines(book, section, lang)
   const speech = useSpeech()
+  const sarvam = useSarvam()
   const root = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
@@ -207,9 +209,11 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
                 </div>
                 {hint && <p className="Say-hint" data-long={hint.shown.length > 110 || undefined} lang={hint.shownLang} style={readingFont(hint.shownLang)}>{hint.shown}<Meaning of={hint} /></p>}
                 <div className="Say-row">
-                  <Button tone="ghost" onClick={() => (speaking ? speech.stop() : void speech.say(question.question, question.lang ?? lang))} disabled={speech.state === 'loading'}>
-                    <Icon name={speaking ? 'stop' : 'sound'} />{speaking ? say('Stop') : speech.state === 'loading' ? say('Getting the voice') : speech.state === 'failed' ? say('Try the voice again') : say('Hear it')}<AIVoice on={speaking} />
-                  </Button>
+                  {sarvam && (
+                    <Button tone="ghost" onClick={() => (speaking ? speech.stop() : void speech.say(question.question, question.lang ?? lang))} disabled={speech.state === 'loading'}>
+                      <Icon name={speaking ? 'stop' : 'sound'} />{speaking ? say('Stop') : speech.state === 'loading' ? say('Getting the voice') : speech.state === 'failed' ? say('Try the voice again') : say('Hear it')}<AIVoice on={speaking} />
+                    </Button>
+                  )}
                   {!hint && <Button tone="ghost" onClick={showLine}>{say('Show me the line')}</Button>}
                 </div>
                 {/* The companion stops talking as soon as the reader starts to answer, so the microphone never hears it. */}

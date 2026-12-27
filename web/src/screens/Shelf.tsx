@@ -12,7 +12,8 @@ import { play } from '../ui/sound'
 import Strand from './shelf/Strand'
 import type { StrandHandle } from './shelf/Strand'
 import PickUp from './shelf/PickUp'
-import Asleep, { useAsleep } from './shelf/Asleep'
+import Asleep from './shelf/Asleep'
+import { useOut } from '../engine/awake'
 import CutOff from './shelf/CutOff'
 import PickUpOwn from './shelf/PickUpOwn'
 import Land, { type LandHandle } from '../land/Land'
@@ -52,7 +53,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
   })
   const book = books[focus]
   const cutOff = !useConnected()
-  const asleep = useAsleep() && !cutOff
+  const asleep = useOut() && !cutOff
   useEffect(() => { lastFocus = book.id }, [book.id])
   const strand = useRef<StrandHandle>(null)
   const land = useRef<LandHandle>(null)

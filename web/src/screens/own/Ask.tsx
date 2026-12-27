@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { api } from '../../engine/api'
 import type { OwnReply } from '../../engine/api-types'
+import { useSarvam } from '../../engine/awake'
 import { languageOf } from '../../engine/languages'
 import type { OwnBook } from '../../engine/store'
 import { showTrace } from '../../engine/trace'
@@ -24,6 +25,7 @@ export default function Ask({ book, lang, onAnswer, onSkip }: Props) {
   const turn = useRef(0) // only the latest request may answer
   const audio = useRef<HTMLAudioElement | null>(null)
   const still = useReducedMotion()
+  const sarvam = useSarvam()
 
   const ask = useCallback(async () => {
     const mine = ++turn.current
@@ -79,7 +81,7 @@ export default function Ask({ book, lang, onAnswer, onSkip }: Props) {
     <motion.div className="own-step" initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
       <h1 className="own-question" lang={asked.lang} style={font}>{asked.question}</h1>
       <div className="own-actions own-actions--small">
-        <Button tone="ghost" onClick={() => void hear()} disabled={speaking}><Icon name="sound" /> {speaking ? say('Reading it aloud') : say('Hear it')}<AIVoice on={speaking} /></Button>
+        {sarvam && <Button tone="ghost" onClick={() => void hear()} disabled={speaking}><Icon name="sound" /> {speaking ? say('Reading it aloud') : say('Hear it')}<AIVoice on={speaking} /></Button>}
         <Button tone="ghost" onClick={() => void ask()}><Icon name="undo" /> {say('Ask me something else')}</Button>
         <Button tone="ghost" onClick={onSkip}>{say('Go on without it')}</Button>
       </div>

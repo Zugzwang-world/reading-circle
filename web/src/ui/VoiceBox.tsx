@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import { languageOf } from '../engine/languages'
 import { showTrace } from '../engine/trace'
 import type { Book, LangCode, Section } from '../engine/types'
+import { isOut, useOut } from '../engine/awake'
 import { useConnected } from '../offline/useConnected'
 import { Bead } from '../thread'
 import { startRecording, voiceSupport, type Recording } from '../audio/recorder'
@@ -45,7 +46,8 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
   const support = voiceSupport()
   const forChildren = book?.kind === 'children' // a child's voice is never recorded
   const connected = useConnected() // without one, nobody can write down what was said
-  const voice = support === 'yes' && !forChildren && connected
+  const out = useOut()
+  const voice = support === 'yes' && !forChildren && connected && !out
   const [phase, setPhase] = useState<Phase>(voice ? 'ready' : 'words')
   const [text, setText] = useState('')
   const [by, setBy] = useState<'voice' | 'typing'>('typing')
@@ -71,7 +73,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     return () => { alive.current = false; recording.current?.cancel(); live.current?.drop() }
   }, [])
 
-  // The connection went while the box was waiting to be spoken to. A recording that is already made stays, to be sent later.
+  // The connection went, or Sarvam did, while the box was waiting to be spoken to. A recording that is already made stays, to be sent later.
   useEffect(() => { if (!voice && phase === 'ready' && !unsent) setPhase('words') }, [voice, phase, unsent])
 
   useEffect(() => {
@@ -128,6 +130,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
       requestAnimationFrame(() => send.current?.querySelector('button')?.focus({ preventScroll: true }))
     } catch {
       if (!alive.current) return
+      if (isOut()) return setPhase('words') // sending it again would not help, so the way on is typing, and the note there says why
       setTrouble(say('I could not write that down just now. Your recording is still here.'))
       setUnsent({ sound: blob, voice })
       setPhase('ready')
@@ -260,6 +263,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
           </div>
           {!forChildren && support === 'insecure' && <p className="VoiceBox-note">{say('Voice needs a secure page, so this one takes typing only.')}</p>}
           {!forChildren && !connected && <p className="VoiceBox-note">{say('No connection just now, so nothing you say aloud can be written down. You can type.')}</p>}
+          {!forChildren && support === 'yes' && connected && out && <p className="VoiceBox-note">{say('Sarvam cannot write down what you say just now. You can type.')}</p>}
         </form>
       )}
     </section>
