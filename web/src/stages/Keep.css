@@ -5,6 +5,12 @@
 .Keep-ask p { color: var(--indigo-100); font-size: var(--step-1); max-width: 32ch; }
 .Keep-box { margin-top: auto; }
 .Keep-skip { display: flex; justify-content: center; margin-top: 4px; }
+/* the keyboard is up: what was asked and the field share what can still be seen */
+.Keep[data-keyboard] { min-height: calc(min(var(--seen), 100dvh) + var(--slid, 0px)); padding-top: calc(14px + var(--safe-t) + var(--slid, 0px)); padding-bottom: 10px; gap: 12px; }
+.Keep[data-keyboard] .Keep-ask { gap: 6px; }
+.Keep[data-keyboard] .Keep-ask .bead, .Keep[data-keyboard] .Keep-skip { display: none; }
+.Keep[data-keyboard] .Keep-ask h1 { font-size: 1.6rem; line-height: 1.15; max-width: none; }
+.Keep[data-keyboard] .Keep-ask p { font-size: var(--step-0); max-width: 44ch; }
 
 .WordsOnThread { margin: 0 -24px; }
 .WordsOnThread svg { display: block; overflow: visible; }

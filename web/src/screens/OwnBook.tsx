@@ -60,7 +60,7 @@ function Reading({ book }: { book: Book }) {
 
   const step = ending ? (
     <div className="own-step">
-      <h1 className="own-named" data-long={book.title.length > 24 || undefined}>{inWords('One line to keep from {title}', { title: book.title })}</h1>
+      <h1 data-asked className="own-named" data-long={book.title.length > 24 || undefined}>{inWords('One line to keep from {title}', { title: book.title })}</h1>
       <p className="own-lead">{inWords('What stays with you, now that it is over?')}</p>
       <TellBox key="keep" lang={lang} label={inWords('Your line')} placeholder={inWords('One sentence is plenty')} cta={inWords('Keep it')} onSubmit={finish} />
     </div>
@@ -69,7 +69,7 @@ function Reading({ book }: { book: Book }) {
   ) : !told ? (
     <div className="own-step">
       <SoFar book={book} thoughts={thoughts} />
-      <h1 data-long={book.chapter.length > 24 || undefined}>{inWords('What happened in {chapter}?', { chapter: book.chapter })}</h1>
+      <h1 data-asked data-long={book.chapter.length > 24 || undefined}>{inWords('What happened in {chapter}?', { chapter: book.chapter })}</h1>
       {!before && <p className="own-lead">{inWords('I haven’t read your copy, so I’ll only ask about what you tell me.')}</p>}
       <TellBox key={`tell-${book.chapter}`} lang={lang} label={inWords('Tell it your way')} placeholder={inWords('Who was there, and what changed?')} cta={inWords('That’s what happened')} onSubmit={(text, by) => tell(text, by)} />
       <p className="own-write">{inWords('Wrote it down already?')} <Button tone="ghost" onClick={() => { setNotes(true); scrollTo({ top: 0 }) }}>{inWords('Photograph my notes')}</Button></p>

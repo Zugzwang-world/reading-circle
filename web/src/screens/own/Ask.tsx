@@ -79,7 +79,7 @@ export default function Ask({ book, lang, onAnswer, onSkip }: Props) {
   const font = asked.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(asked.lang).font}', var(--display)` }
   return (
     <motion.div className="own-step" initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
-      <h1 className="own-question" lang={asked.lang} style={font}>{asked.question}</h1>
+      <h1 data-asked className="own-question" lang={asked.lang} style={font}>{asked.question}</h1>
       <div className="own-actions own-actions--small">
         {sarvam && <Button tone="ghost" onClick={() => void hear()} disabled={speaking}><Icon name="sound" /> {speaking ? say('Reading it aloud') : say('Hear it')}<AIVoice on={speaking} /></Button>}
         <Button tone="ghost" onClick={() => void ask()}><Icon name="undo" /> {say('Ask me something else')}</Button>

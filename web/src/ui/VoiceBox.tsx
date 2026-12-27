@@ -12,6 +12,7 @@ import { startRecording, voiceSupport, type Recording } from '../audio/recorder'
 import { canHearLive, nothingSaid, openLive, type Live, type Said } from '../audio/live'
 import { wordsIn } from '../audio/words'
 import { LiveWords } from './LiveWords'
+import { scrollFor } from './aboveKeyboard'
 import { Button, Icon } from './parts'
 import VoiceString, { type StringHandle } from './VoiceString'
 import './VoiceBox.css'
@@ -93,21 +94,31 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     el.style.height = `${el.scrollHeight + 2}px`
   }, [text, phase])
 
-  // On a phone the keyboard covers the lower part of the page. Keep the field and its button above it.
+  // On a phone the keyboard covers the lower part of the page. Keep the field above it, and its button too, but never
+  // at the price of the question: whoever types has to see what they were asked.
   useEffect(() => {
     const seen = window.visualViewport
     if (phase !== 'words' || !seen) return
-    let frame = 0
-    const look = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        if (document.activeElement !== field.current || seen.scale > 1.05) return
-        const under = (send.current?.firstElementChild?.getBoundingClientRect().bottom ?? 0) + 12 - (seen.offsetTop + seen.height)
-        if (under > 0) scrollBy({ top: under })
+    let frame = 0, later = 0
+    const place = () => {
+      const box = field.current
+      if (!box || document.activeElement !== box || seen.scale > 1.05) return
+      const asked = document.querySelector('[data-asked]')?.getBoundingClientRect()
+      const by = scrollFor({
+        top: seen.offsetTop, bottom: seen.offsetTop + seen.height, asked: asked?.height ? asked.top : undefined,
+        field: box.getBoundingClientRect().bottom, button: send.current?.firstElementChild?.getBoundingClientRect().bottom ?? 0,
       })
+      if (by) scrollBy({ top: by })
     }
+    const look = () => {
+      stop()
+      frame = requestAnimationFrame(place)
+      later = window.setTimeout(place, 500) // again once the browser has done its own scrolling
+    }
+    const stop = () => { cancelAnimationFrame(frame); clearTimeout(later) }
     seen.addEventListener('resize', look)
-    return () => { cancelAnimationFrame(frame); seen.removeEventListener('resize', look) }
+    addEventListener('touchmove', stop, { passive: true }) // a reader who moves the page is not pulled back
+    return () => { stop(); seen.removeEventListener('resize', look); removeEventListener('touchmove', stop) }
   }, [phase])
 
   async function writeDown({ sound: blob, voice }: Unsent, early?: Live, stoppedAt = 0) {

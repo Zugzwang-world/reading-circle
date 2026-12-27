@@ -205,7 +205,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
               <motion.div key="asking" className="Say-asking" {...arriveUp}>
                 <div className="Say-question">
                   <Bead state={speaking ? 'speaking' : 'idle'} size={34} />
-                  <h1 lang={question.lang ?? lang} style={font} data-long={question.question.length > 95}>{question.question}</h1>
+                  <h1 data-asked lang={question.lang ?? lang} style={font} data-long={question.question.length > 95}>{question.question}</h1>
                 </div>
                 {hint && <p className="Say-hint" data-long={hint.shown.length > 110 || undefined} lang={hint.shownLang} style={readingFont(hint.shownLang)}>{hint.shown}<Meaning of={hint} /></p>}
                 <div className="Say-row">

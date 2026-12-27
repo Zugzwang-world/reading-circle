@@ -11,7 +11,7 @@
 .Say[data-step='asking'] .Say-talk { flex: 1; display: flex; }
 .Say[data-step='checking'] .Say-page { max-height: 42svh; overflow: hidden; }
 /* the keyboard is up: the question and the field share what can still be seen */
-.Say[data-keyboard] { min-height: var(--seen); padding-bottom: 10px; }
+.Say[data-keyboard] { min-height: calc(min(var(--seen), 100dvh) + var(--slid, 0px)); padding-top: calc(4px + var(--safe-t) + var(--slid, 0px)); padding-bottom: 10px; }
 .Say[data-keyboard] .Say-page, .Say[data-keyboard] .Say-asking > .Say-row { display: none; }
 .Say[data-keyboard] .Say-stage { gap: 0; }
 .Say[data-keyboard] .Say-question { gap: 0; }

@@ -62,7 +62,7 @@ export default function Question({ word, had, takeFocus, onDecide }: Props) {
         </figcaption>
       </figure>
 
-      <h1 ref={heading} tabIndex={-1}>{say('What does it mean here?')}</h1>
+      <h1 data-asked ref={heading} tabIndex={-1}>{say('What does it mean here?')}</h1>
 
       {!shown ? (
         // The voice stops as soon as they start to answer, so the microphone never hears it.

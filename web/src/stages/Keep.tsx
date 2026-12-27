@@ -13,6 +13,7 @@ import { Button, Icon } from '../ui/parts'
 import { play } from '../ui/sound'
 import { VoiceBox } from '../ui/VoiceBox'
 import ProofLines from './say/ProofLines'
+import { useKeyboard } from './say/useKeyboard'
 import { useLines } from './say/useLines'
 import WordsOnThread from './say/WordsOnThread'
 import './Say.css'
@@ -37,6 +38,8 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
   const alive = useRef(true)
   const after = useRef<HTMLDivElement>(null)
   const again = useRef<HTMLDivElement>(null)
+  const asking = useRef<HTMLElement>(null)
+  useKeyboard(asking)
   const still = useReducedMotion()
   const font = { fontFamily: `'${languageOf(lang).font}', var(--display)` }
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
@@ -80,10 +83,10 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
 
   if (!kept.length) {
     return (
-      <main className="Keep" data-step="asking">
+      <main className="Keep" data-step="asking" ref={asking}>
         <motion.div className="Keep-ask" {...rise}>
           <Bead state="idle" size={40} />
-          <h1>{say('What will you keep from this?')}</h1>
+          <h1 data-asked>{say('What will you keep from this?')}</h1>
           <p>{say('One line is enough. It is tied into your thread, on this device only.')}</p>
         </motion.div>
         <div className="Keep-box">
