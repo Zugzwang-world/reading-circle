@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import { api } from '../../engine/api'
+import { useSarvam } from '../../engine/awake'
 import { languageOf } from '../../engine/languages'
 import { numberedLines } from '../../engine/lines'
 import { DAY, goToLine } from '../../engine/notices'
@@ -28,6 +29,7 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
   const [recap, setRecap] = useState<Recap>({ state: 'loading' })
   const [lineText, setLineText] = useState({ text: line.text, lang: book.language })
   const voice = useSpokenText()
+  const sarvam = useSarvam()
   const size = useScreen()
 
   // The dialog keeps the page behind it out of reach until they are back on their line.
@@ -194,7 +196,7 @@ export default function Return({ place, away, onBack }: { place: Place; away: nu
               {recap.state === 'ready' && <p lang={lang} style={lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(lang).font}', var(--ui)` }}>{recap.text}</p>}
               {recap.state === 'failed' && <p lang={book.language}>{lead || say('You had just opened {section}.', { section: say(section.title) })}</p>}
             </motion.div>
-            {recap.state === 'ready' && (
+            {recap.state === 'ready' && sarvam && (
               <motion.div variants={rise}>
                 <button type="button" className="return-listen" onClick={() => (speaking ? voice.stop() : voice.speak(recap.text, lang))}>
                   <Icon name={speaking ? 'stop' : 'sound'} />

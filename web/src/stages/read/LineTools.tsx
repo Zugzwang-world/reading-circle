@@ -19,7 +19,7 @@ type Props = {
   number: number
   bookmarked: boolean
   notes: Thought[]
-  onListen: () => void
+  onListen?: () => void // not there when no voice can come
   onBookmark: () => void
   onNote: (text: string) => void
   onLeave: () => void // leave a note here for someone else
@@ -115,7 +115,7 @@ export function LineTools(p: Props) {
         </div>
       ) : (
         <div className="read-tools-row">
-          <button type="button" onClick={p.onListen}><Icon name="sound" size={22} />{say('Listen from here')}</button>
+          {p.onListen && <button type="button" onClick={p.onListen}><Icon name="sound" size={22} />{say('Listen from here')}</button>}
           <button type="button" aria-pressed={p.bookmarked} onClick={p.onBookmark}><Icon name="bookmark" size={22} />{p.bookmarked ? say('Marked') : say('Bookmark')}</button>
           <button type="button" onClick={() => setWriting(true)}><Icon name="note" size={22} />{say('Note')}</button>
           <button type="button" onClick={p.onLeave}><Icon name="share" size={22} />{say('For someone')}</button>

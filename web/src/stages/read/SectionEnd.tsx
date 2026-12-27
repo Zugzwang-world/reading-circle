@@ -17,7 +17,7 @@ function whatIsLeft(book: Book, section: Section) {
 
 // Scripture is never asked about and marked. There the reader gives their own reading, then meets other people's.
 export function whatIsNext(book: Book, section: Section) {
-  if (book.kind !== 'scripture') return { step: say('Say what you remember'), about: say('One question, by voice or by typing') }
+  if (book.kind !== 'scripture') return { step: say('Say what you remember'), about: say('One question, in your own words') }
   const others = section.moment?.views?.length ?? 0
   return {
     step: say('Say how you read it'),

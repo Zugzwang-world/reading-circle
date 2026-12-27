@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { StageProps } from '../engine/stage-types'
 import type { View } from '../engine/types'
 import { api } from '../engine/api'
+import { useSarvam } from '../engine/awake'
 import { addThought, useReader } from '../engine/store'
 import { showTrace } from '../engine/trace'
 import { nextSection } from '../books'
@@ -50,6 +51,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
   const [view, setView] = useState<View | null>(null)
   const [answer, setAnswer] = useState<Answer | null>(null) // to the side they took; null until they take one
   const voice = useReadAloud()
+  const sarvam = useSarvam()
   const turn = useRef(0) // a late reply to an earlier steer, or to a side they have moved on from, is ignored
 
   // Where nobody wrote choices for this section, Sarvam suggests some. Without them the reader's own idea still works.
@@ -266,9 +268,9 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
                 <Button onClick={keep} disabled={!written.text.trim()}>{say('Keep this page')}</Button>
               )}
               <div className="novel-tools">
-                <Button tone="quiet" onClick={() => (voice.state === 'off' || voice.state === 'failed' ? voice.play(written.text, lang) : voice.stop())}>
+                {sarvam && <Button tone="quiet" onClick={() => (voice.state === 'off' || voice.state === 'failed' ? voice.play(written.text, lang) : voice.stop())}>
                   <Icon name={voice.state === 'playing' ? 'stop' : 'play'} /> {{ off: say('Hear it'), loading: say('One moment'), playing: say('Stop'), failed: say('Try the voice again') }[voice.state]}<AIVoice on={voice.state === 'playing'} />
-                </Button>
+                </Button>}
                 {!kept && <Button tone="quiet" onClick={() => setEditing(!editing)}><Icon name={editing ? 'check' : 'pen'} /> {editing ? say('Done') : say('Change the words')}</Button>}
                 <Button tone="quiet" onClick={() => { voice.stop(); setPhase('next') }}><Icon name="undo" /> {say('Another turn')}</Button>
               </div>

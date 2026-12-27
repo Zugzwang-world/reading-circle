@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { api } from '../../engine/api'
+import { useSarvam } from '../../engine/awake'
 import { languageOf } from '../../engine/languages'
 import type { Book, LangCode, Line, Section } from '../../engine/types'
 import { AIVoice, Icon } from '../../ui/parts'
@@ -34,6 +35,7 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
   book: Book; section: Section; line: Line; lang: LangCode; gloss: Opened | null; waiting: boolean; from: number; still: boolean
 }) {
   const voice = useReadAloud()
+  const sarvam = useSarvam()
   const cloth = useRef<HTMLElement>(null)
   const [picked, setPicked] = useState<number | null>(null)
   const [link, setLink] = useState<Link | null>(null)
@@ -51,7 +53,7 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
   function choose(i: number) {
     setPicked(i); setSaying('word')
     play('pluck')
-    void voice.play(words[i].text, book.language)
+    if (sarvam) void voice.play(words[i].text, book.language)
   }
 
   // Measured once for each tap, and again whenever the cloth changes size.
@@ -92,11 +94,11 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
             )
           })}
         </p>
-        <button type="button" className="language-hear" onClick={hearLine}>
+        {sarvam && <button type="button" className="language-hear" onClick={hearLine}>
           <Icon name={lineVoice === 'playing' ? 'stop' : 'play'} />
           {{ off: say('Hear it in {language}', { language }), loading: say('One moment'), playing: say('Stop'), failed: say('The voice did not come. Try again') }[lineVoice]}
           <AIVoice on={voice.state === 'playing'} />
-        </button>
+        </button>}
       </section>
       {waiting && <div className="language-layers" aria-hidden><i /><i /></div>}
       {gloss && (
@@ -119,7 +121,7 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
           </Fold>
         }>
           <h2>{say('Word by word')}</h2>
-          <p className="language-hint">{say('Tap a stitched word to see it and hear it.')}</p>
+          <p className="language-hint">{sarvam ? say('Tap a stitched word to see it and hear it.') : say('Tap a stitched word to see what it means.')}</p>
           <WordByWord words={gloss.words} picked={picked} onPick={choose} bookLang={book.language} own={own} theirs={theirs} lang={lang} />
           {unsure > 0 && <p className="language-unsure">{unsure === 1 ? say('We are not sure of one word here.') : say('We are not sure of {n} words here.', { n: unsure })} {askThem}</p>}
           <h2 className="language-together">{say('All together')}</h2>
