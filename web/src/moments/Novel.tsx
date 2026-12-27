@@ -8,6 +8,7 @@ import { api } from '../engine/api'
 import { useSarvam } from '../engine/awake'
 import { addThought, useReader } from '../engine/store'
 import { showTrace } from '../engine/trace'
+import { isOut } from '../engine/awake'
 import { nextSection } from '../books'
 import { Bead } from '../thread'
 import { AIVoice, Button, Icon, Sheet } from '../ui/parts'
@@ -121,6 +122,7 @@ export default function Novel({ book, section, lang, onDone }: StageProps) {
     addThought({ bookId: book.id, sectionId: section.id, kind: 'view', text: sideText(who, text), lang, by })
     play('knot')
     setPhase('next')
+    if (isOut()) return // no answer can come, so no room is kept for one
     // The story goes on at once. The answer catches up with them there.
     setAnswer('coming')
     const mine = turn.current
