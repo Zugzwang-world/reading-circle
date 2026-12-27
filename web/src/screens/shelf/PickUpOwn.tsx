@@ -1,7 +1,7 @@
 // The book the reader brought, when it is the last thing they were in: its cloth, its name and the chapter.
 import type { OwnBook } from '../../engine/store'
 import { routes } from '../../engine/router'
-import { say } from '../../engine/words'
+import { chapterInWords, say } from '../../engine/words'
 import { play } from '../../ui/sound'
 import OwnCover from '../own/OwnCover'
 
@@ -12,7 +12,7 @@ export default function PickUpOwn({ book }: { book: OwnBook }) {
       <span>
         <span className="pickup-where">{say('The book you brought')}</span>
         <span className="pickup-own__title">{book.title}</span>
-        <span className="pickup-where">{book.chapter}</span>
+        <span className="pickup-where">{chapterInWords(book.chapter)}</span>
       </span>
     </a>
   )

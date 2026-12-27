@@ -10,12 +10,12 @@ import { pairFor } from './beside'
 import { chapterAfter, tidyChapter } from './own-books'
 import Quote from './Quote'
 import SoFar from './SoFar'
-import { say } from '../../engine/words'
+import { chapterInWords, say } from '../../engine/words'
 
 type Props = { book: OwnBook; thoughts: Thought[]; justTied: boolean; onNext: (chapter: string) => void; onEnd: () => void }
 
 export default function Where({ book, thoughts, justTied, onNext, onEnd }: Props) {
-  const [next, setNext] = useState(() => chapterAfter(book.chapter))
+  const [next, setNext] = useState(() => chapterInWords(chapterAfter(book.chapter)))
   const still = useReducedMotion()
   const last = book.said[book.said.length - 1]
   const submit = (e: FormEvent) => { e.preventDefault(); if (next.trim()) onNext(tidyChapter(next)) }

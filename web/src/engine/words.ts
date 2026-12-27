@@ -41,7 +41,14 @@ function find(english: string): string {
 }
 
 export const say = (english: string, fill: Record<string, string | number> = {}): string =>
-  find(english).replace(/\{(\w+)\}/g, (place, name: string) => String(fill[name] ?? place))
+  find(english).replace(/\{(\w+)\}/g, (place, name: string) => (name === 'chapter' ? chapterInWords(String(fill[name] ?? place)) : String(fill[name] ?? place)))
+
+/** A chapter of a brought book, as the reader reads it now. A number follows the app's language, a name stays as they typed it. */
+const chapterByNumber = /^(?:Chapter|अध्याय) (\d+)$/
+export const chapterInWords = (chapter: string): string => {
+  const at = chapterByNumber.exec(chapter)
+  return at ? find('Chapter {n}').replace('{n}', at[1]) : chapter
+}
 
 /** The same, when a place is filled with something drawn, such as a book's title in bold. */
 export const sayWith = (english: string, fill: Record<string, ReactNode>): ReactNode[] =>

@@ -3,7 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { languageOf } from '../../engine/languages'
 import type { Thought } from '../../engine/types'
 import { Knot, ThreadPath } from '../../thread'
-import { say } from '../../engine/words'
+import { chapterInWords, say } from '../../engine/words'
 
 const X = 14
 
@@ -58,7 +58,7 @@ export default function OwnThread({ thoughts }: { thoughts: Thought[] }) {
       <div ref={list} className="own-thread__list">
         {chapters.map((c, i) => (
           <div key={`${c.name}-${i}`} className="own-thread__chapter">
-            <h3>{c.name}</h3>
+            <h3>{chapterInWords(c.name)}</h3>
             {c.thoughts.map((t) => (
               <p key={t.id} data-knot data-kind-of={t.kind} lang={t.lang} style={t.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(t.lang).font}', var(--ui)` }}>{t.text}</p>
             ))}

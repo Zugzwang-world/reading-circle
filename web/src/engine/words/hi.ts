@@ -478,6 +478,7 @@ export const hindi: Record<string, string> = {
   'That knot is off your thread.': 'वह गाँठ आपके धागे से हट गई।',
   'Tie it back on': 'फिर से बाँध दें',
   'Nothing is tied to it yet': 'अभी इसमें कोई गाँठ नहीं है',
+  'Nothing you said is tied to it yet': 'आपकी कही कोई बात अभी इसमें नहीं बँधी है',
   'Read a few lines of any book and say one thing about them. That is the first knot, and it leads back to the line it came from.': 'किसी भी किताब की कुछ पंक्तियाँ पढ़िए और उन पर एक बात कहिए। वही पहली गाँठ होगी, और वह आपको उसी पंक्ति तक वापस ले जाएगी।',
   'Choose a book': 'किताब चुनें',
   'Finished on {day}': '{day} को पूरी हुई',

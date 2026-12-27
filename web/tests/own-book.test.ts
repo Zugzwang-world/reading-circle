@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { broughtBook } from '../src/engine/left-off'
-import { getReader, type OwnBook } from '../src/engine/store'
+import { getReader, setLang, type OwnBook } from '../src/engine/store'
 import type { Thought } from '../src/engine/types'
 import { besideOf, pairFor } from '../src/screens/own/beside'
-import { keepAndFinish, sayInTalk, say, addOwnBook, threadId } from '../src/screens/own/own-books'
+import { chapterInWords } from '../src/engine/words'
+import { chapterAfter, keepAndFinish, sayInTalk, say, addOwnBook, threadId, tidyChapter } from '../src/screens/own/own-books'
 import { ownTalk } from '../src/screens/own/ownTalk'
 import type { Answered } from '../src/stages/done/talk'
 
@@ -76,4 +77,18 @@ test('the same words said again in a talk are tied once', () => {
   for (const words of ['It stays', 'It stays ', 'It goes']) sayInTalk(now(), words, 'typing', 'en-IN')
   assert.equal(getReader().thoughts.filter((t) => t.bookId === threadId(id)).length, 2)
   assert.equal(now().said.length, 2)
+})
+
+test('a chapter stays the same one when the app changes its language', () => {
+  for (const typed of ['3', 'chapter 3', 'Chapter  3', 'अध्याय 3', '३', 'अध्याय ३']) assert.equal(tidyChapter(typed), 'Chapter 3', typed)
+  assert.equal(tidyChapter(' The Last  Lesson '), 'The Last Lesson')
+  assert.equal(chapterAfter(tidyChapter('१२')), 'Chapter 13')
+  const lang = getReader().lang
+  try {
+    setLang('hi-IN')
+    assert.equal(chapterInWords('Chapter 3'), 'अध्याय 3')
+    assert.equal(chapterInWords('The Last Lesson'), 'The Last Lesson')
+    setLang('en-IN')
+    assert.equal(chapterInWords('अध्याय 3'), 'Chapter 3') // one kept before today
+  } finally { setLang(lang) }
 })

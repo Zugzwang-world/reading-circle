@@ -5,7 +5,7 @@ import { useReader } from '../../engine/store'
 import { Button, Icon } from '../../ui/parts'
 import OwnCover from './OwnCover'
 import { addOwnBook, threadId, tidyChapter } from './own-books'
-import { say } from '../../engine/words'
+import { chapterInWords, say } from '../../engine/words'
 
 export default function Begin() {
   const brought = useReader((s) => s.ownBooks)
@@ -47,7 +47,7 @@ export default function Begin() {
                 <li key={b.id}>
                   <a href={`#${routes.own(b.id)}`}>
                     <OwnCover title={b.title} author="" />
-                    <span><b>{b.title}</b>{finished[threadId(b.id)] ? say('Finished') : b.chapter}</span>
+                    <span><b>{b.title}</b>{finished[threadId(b.id)] ? say('Finished') : chapterInWords(b.chapter)}</span>
                     <Icon name="arrow" />
                   </a>
                 </li>

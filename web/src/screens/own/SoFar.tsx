@@ -5,7 +5,7 @@ import { useSpeech } from '../../audio/useSpeech'
 import { languageOf } from '../../engine/languages'
 import { useReader, type OwnBook } from '../../engine/store'
 import type { LangCode, Thought } from '../../engine/types'
-import { say } from '../../engine/words'
+import { chapterInWords, say } from '../../engine/words'
 import { AIVoice, Button, Icon } from '../../ui/parts'
 import Quote from './Quote'
 
@@ -38,7 +38,7 @@ export default function SoFar({ book, thoughts }: { book: OwnBook; thoughts: Tho
           <h2>{say('The story so far, as you told it')}</h2>
           {tellings.map((t) => (
             <div key={t.id}>
-              <h3>{t.sectionId}</h3>
+              <h3>{chapterInWords(t.sectionId)}</h3>
               <p lang={t.lang} style={fontOf(t.lang)}>{t.text}</p>
             </div>
           ))}

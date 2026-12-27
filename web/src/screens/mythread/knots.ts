@@ -7,7 +7,7 @@ import { lineOf, toLine } from '../../engine/notices'
 import { routes } from '../../engine/router'
 import { OWN_KIND, threadId } from '../own/own-books'
 import { labelOf } from '../../stages/done/words'
-import { dayInWords, say } from '../../engine/words'
+import { chapterInWords, dayInWords, say } from '../../engine/words'
 
 export type SaidKnot = {
   type: 'said'; id: string; bookId: string; at: number; label: string; text: string; lang: LangCode
@@ -88,7 +88,7 @@ export function asText(knots: AnyKnot[], words: KeptWord[] = []): string {
     const ours = !!getBook(k.type === 'cloth' ? k.book.id : k.bookId)
     const words = (text: string) => (ours ? say(text) : text)
     if (k.type === 'cloth') return `${day}\n${say(k.book.part ? 'Read all that Reading Circle holds of {title} ({author})' : 'Finished {title} ({author})', { title: words(k.book.title), author: words(k.book.author) })}`
-    return [day, `${words(k.title)}${k.where ? `, ${words(k.where)}` : ''}`, `${say(k.label)}: ${k.text}`, k.line && say('The line: {line}', { line: k.line })].filter(Boolean).join('\n')
+    return [day, `${words(k.title)}${k.where ? `, ${words(chapterInWords(k.where))}` : ''}`, `${say(k.label)}: ${k.text}`, k.line && say('The line: {line}', { line: k.line })].filter(Boolean).join('\n')
   })
   const kept = words.map((w) => {
     const place = getSection(w.bookId, w.sectionId)

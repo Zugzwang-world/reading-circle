@@ -81,7 +81,8 @@ export default function EventCloth({ event, technical, film, plays }: Props) {
         const end = wide ? { x: b.x - b.r, y: b.y } : { x: b.x, y: b.y - b.r }
         return threadBetween(start, end, wide)
       })
-      setRoute({ paths, width: el.clientWidth, height: el.scrollHeight })
+      // Not scrollHeight: that counts the thread already drawn, so the cloth could grow but never get shorter again.
+      setRoute({ paths, width: el.clientWidth, height: el.offsetHeight })
     }
     // When filming nothing may run off the screen, so a long event is set a little smaller until it fits.
     const panel = el.closest<HTMLElement>('.trace[data-film]')

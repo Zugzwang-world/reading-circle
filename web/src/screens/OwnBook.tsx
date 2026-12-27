@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { routes } from '../engine/router'
 import { useReader, type OwnBook as Book } from '../engine/store'
-import { say as inWords } from '../engine/words'
+import { chapterInWords, say as inWords } from '../engine/words'
 import { play } from '../ui/sound'
 import { Button, Icon, LanguagePicker } from '../ui/parts'
 import Ask from './own/Ask'
@@ -88,7 +88,7 @@ function Reading({ book }: { book: Book }) {
       </header>
       <aside className="own-reading__book">
         <OwnCover title={book.title} author={book.author} />
-        <div className="own-reading__about"><b>{book.title}</b><span>{book.chapter}</span></div>
+        <div className="own-reading__about"><b>{book.title}</b><span>{chapterInWords(book.chapter)}</span></div>
       </aside>
       <section className="own-reading__now">{step}</section>
       <div className="own-reading__thread"><OwnThread thoughts={thoughts} /></div>

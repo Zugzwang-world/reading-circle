@@ -2,7 +2,6 @@
 // What a reader says is kept twice, for two uses: as a knot on their thread, and in `said`, which is all Sarvam is told.
 import { addThought, finishBook, getReader, now, ownThread, setReader, type OwnBook } from '../../engine/store'
 import type { LangCode, Thought } from '../../engine/types'
-import { say as inWords } from '../../engine/words'
 
 export const threadId = ownThread
 // The cover is woven from this family of cloth; the title decides the pattern.
@@ -35,11 +34,12 @@ export function keepAndFinish(book: OwnBook, text: string, by: Thought['by'], la
   finishBook(threadId(book.id))
 }
 
-// "3" and "chapter 3" both read as "Chapter 3". A chapter with a name keeps its name.
+// "3", "chapter 3", "अध्याय 3" and "३" are all kept as "Chapter 3", so a chapter stays the same one when the reader changes
+// the app's language. chapterInWords shows it in theirs. A chapter with a name keeps its name.
 export function tidyChapter(typed: string): string {
   const text = typed.trim().replace(/\s+/g, ' ')
-  const number = /^(?:chapter\s*)?(\d+)$/i.exec(text)
-  return number ? inWords('Chapter {n}', { n: number[1] }) : text
+  const number = /^(?:chapter\s*|अध्याय\s*)?([\d०-९]+)$/i.exec(text)
+  return number ? `Chapter ${number[1].replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966))}` : text
 }
 // The next chapter can only be guessed when this one has a number.
 export function chapterAfter(chapter: string): string {
