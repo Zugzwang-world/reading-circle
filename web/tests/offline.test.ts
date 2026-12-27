@@ -72,8 +72,8 @@ async function pressed(server: string | undefined, goesOn = false, press: () => 
   const location = { href: `${site}/#/read/alice/s1`, reload: () => done.push('opened again'), replace: (to: string) => done.push(to) }
   const stand = {
     sessionStorage: { getItem: (k: string) => tried[k] ?? null, setItem: (k: string, v: string) => { tried[k] = v } },
-    location, document: { documentElement: { outerHTML: page('AAAAAAAA') } },
-    fetch: async () => { if (goesOn) location.href = `${site}/#/`; if (!server) throw new TypeError('no connection'); return new Response(page(server)) },
+    location, document: { documentElement: { outerHTML: page('AAAAAAAA') }, querySelectorAll: () => [{ href: at('HandsFree-AAAAAAAA.js') }] },
+    fetch: async (url: string) => { if (String(url).startsWith(at(''))) done.push(`asked anew for ${url.slice(at('').length)}`); if (goesOn) location.href = `${site}/#/`; if (!server) throw new TypeError('no connection'); return new Response(page(server)) },
   }
   const before = Object.keys(stand).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const)
   for (const [name, value] of Object.entries(stand)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true })
@@ -84,8 +84,8 @@ async function pressed(server: string | undefined, goesOn = false, press: () => 
 }
 test('"Try again" asks for the newest page only when the server has a newer one, so nobody is held on an old version', async () => {
   assert.deepEqual(await pressed('BBBBBBBB'), [`${site}/?newest=1#/read/alice/s1`])
-  assert.deepEqual(await pressed('AAAAAAAA'), ['opened again'])
-  assert.deepEqual(await pressed(undefined), ['opened again'])
+  assert.deepEqual(await pressed('AAAAAAAA'), ['asked anew for HandsFree-AAAAAAAA.js', 'opened again'], 'a file that had not come is asked for past Safari’s memory first')
+  assert.deepEqual(await pressed(undefined), ['asked anew for HandsFree-AAAAAAAA.js', 'opened again'])
 })
 test('someone who went back to the shelf meanwhile is left alone', async () => {
   assert.deepEqual(await pressed('AAAAAAAA', true), [])

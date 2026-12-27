@@ -8,8 +8,15 @@ export async function tryAgain() {
   const asked = location.href
   const newer = await newerVersion(30_000)
   if (location.href !== asked) return // they have gone on to something else meanwhile
-  if (!newer) return location.reload()
+  if (!newer) { await fetchAnew(); return location.reload() }
   openNewest(asked)
+}
+// Safari remembers that a file asked for ahead did not come, and gives the same answer after a reload, also when the
+// connection is back. Asked for once more past its memory, the file is there. The other browsers forget by themselves.
+async function fetchAnew() {
+  const came = new Set((performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter((file) => file.decodedBodySize > 0).map((file) => file.name))
+  const ahead = [...document.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"]')].map((link) => link.href)
+  await Promise.all(ahead.filter((url) => !came.has(url)).map((url) => fetch(url, { cache: 'reload' }).catch(() => {})))
 }
 function openNewest(address: string) {
   const to = new URL(address)
