@@ -704,6 +704,7 @@ export const hindi: Record<string, string> = {
   'It could not be carried over just now.': 'अभी इसका अनुवाद नहीं हो पाया।',
   'Sarvam cannot carry it over just now, so we wrote this version ourselves.': 'Sarvam अभी इसका अनुवाद नहीं कर पा रहा, इसलिए यह रूप हमने ख़ुद लिखा है।',
   'Translated by Sarvam': 'अनुवाद Sarvam का है',
+  'These are their own words. Tap {language} for the translation.': 'ये उनके अपने शब्द हैं। अनुवाद के लिए {language} दबाएँ।',
   'Translated by AI, by Sarvam. Tap {language} for their own words.': 'अनुवाद Sarvam के AI का है। उनके अपने शब्दों के लिए {language} दबाएँ।',
   'An AI translation, and it may have the meaning wrong. Their own words are the ones to trust.': 'यह AI का अनुवाद है और इसमें मतलब ग़लत हो सकता है। भरोसा उनके अपने शब्दों पर करें।',
   'On its way into your language': 'आपकी भाषा में आ रही है',
@@ -1379,6 +1380,16 @@ export const hindi: Record<string, string> = {
   'the sentence is true to the passage': 'वाक्य पाठ के मुताबिक़ सही है',
   'gives your words back': 'आपकी बात आपको लौटाता है',
   'judges you': 'आपको परखता है',
+  // the bars of the check on the talk after a book, for each reply it was asked about
+  ...Object.fromEntries([['the reply', 'जवाब'], ['first reply', 'पहला जवाब'], ['second reply', 'दूसरा जवाब'], ['third reply', 'तीसरा जवाब']].flatMap(([nth, which]) => [
+    [`closest to you: ${nth}`, `आपकी बात के सबसे क़रीब: ${which}`],
+    ...[
+      ['strays from its line', 'अपनी पंक्ति से भटकता है'], ['puts words in your mouth', 'आपकी तरफ़ से वह कहता है जो आपने नहीं कहा'], ['tests you', 'आपकी परीक्षा लेता है'],
+      ['says what it means', 'बताता है कि इसका क्या मतलब है'], ['says what the book means', 'बताता है कि किताब का क्या मतलब है'], ['asks about the child', 'बच्चे के बारे में पूछता है'],
+      ['gives your words back', 'आपकी बात आपको लौटाता है'], ['judges you', 'आपको परखता है'],
+      ['takes up what you just said', 'आपकी अभी कही बात से जुड़ता है'], ['goes back to what you said before', 'आपकी पहले कही बात पर लौटता है'],
+    ].map(([what, said]) => [`${nth} ${what}`, `${which}: ${said}`]),
+  ])),
   'says what the text means': 'बताता है कि पाठ का क्या मतलब है',
   'goes past the section': 'इस हिस्से से आगे की बात करता है',
   'got the main point': 'मुख्य बात पकड़ी',

@@ -105,7 +105,7 @@ export function TwoTongues({ note, lang, ready, onShown }: Props) {
           </svg>
           <button type="button" lang={lang} style={faceOf(lang)} disabled={!carried} aria-pressed={side === 'mine'} onClick={() => setSide('mine')}>{languageOf(lang).name}</button>
           <p role="status">
-            {failed ? say('It could not be carried over just now.') : over ? (by === 'us' ? say('Sarvam cannot carry it over just now, so we wrote this version ourselves.') : by === 'unsure' ? say('An AI translation, and it may have the meaning wrong. Their own words are the ones to trust.') : say('Translated by AI, by Sarvam. Tap {language} for their own words.', { language: languageOf(note.lang).name })) : say('On its way into your language')}
+            {failed ? say('It could not be carried over just now.') : over ? (by === 'us' ? say('Sarvam cannot carry it over just now, so we wrote this version ourselves.') : by === 'unsure' ? say('An AI translation, and it may have the meaning wrong. Their own words are the ones to trust.') : side === 'theirs' ? say('These are their own words. Tap {language} for the translation.', { language: languageOf(lang).name }) : say('Translated by AI, by Sarvam. Tap {language} for their own words.', { language: languageOf(note.lang).name })) : say('On its way into your language')}
             {failed && <button type="button" className="TwoTongues-again" onClick={() => setTries((n) => n + 1)}>{say('Try again')}</button>}
           </p>
         </motion.div>
