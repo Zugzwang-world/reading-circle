@@ -43,6 +43,22 @@ Reading something the app does not hold? Bring your own copy. The app says it ha
 - **Without a connection.** Open the app once, give it a few seconds, and it opens again on a train: the fifteen shorter books to their last page, and each of the eight longer ones once you have opened it there. You are asked a question that was written with the book (scripture has none), your answer is kept, and you compare it with the line yourself. A page you have already read in your language is still in your language, and 19 lines of two Hindi stories open word by word in English, with a loop beside each to show which. The voice, the marking and everything else Sarvam does wait for the connection. On a connection that is there and hardly moves, the app opens with what it has kept after five seconds; a question still takes as long as the connection does, and a button lets you go on without it. The very first time there is nothing kept yet: the page then says at once that the app is on its way, and if a piece of it is lost, tries once more by itself and then says so. Tried in test browsers, not yet on a real phone.
 - **English or Hindi.** The app itself speaks both, and the pages and the voice go into 11 languages. The Hindi has not been read through by a native reader yet.
 
+## Built, and being tested
+
+Two more parts are written and in this repository. They are switched off in the live app, and stay off until each has run on Sarvam from start to finish. We have tried them so far with test replies and test sounds in place of Sarvam's, on phone and desktop sizes, not on a real phone.
+
+- **In your own voice.** Say a note out loud at a line. Dictate tidies it: the false starts fall away, and you can see every word it left out. If you say yes, Sarvam makes a copy of your voice, and your friend hears the note in their own language, said by you. Only a translation that Prism has compared with your words may be spoken like that, and it is always marked as an AI voice. The copy belongs to that note. It is deleted within 14 days, or as soon as you take it back or start over.
+- **The host.** If friends have left notes in a book, a host talks it over with you out loud when you finish. An agent of ours in Sarvam Cowork reads the book with your circle's notes and prepares three questions, beginning where two of you saw the same line differently. Then a voice made with Voice Agents asks them, listens and answers, for two minutes at most. It says that it is an AI, and is told never to say what the book means or who is right. What you said comes back as writing that you can put right, and leave at the line as a note for the others.
+
+| Sarvam product | What it is there for | Where | So far |
+| --- | --- | --- | --- |
+| **Dictate** | Turns what you say for a note into what you meant to say, and keeps the raw words beside it | `web/lib/tidy.ts`, `web/api/tidy.ts` | Not yet run on Sarvam |
+| **Voice cloning** (Content Studio) | Copies the writer's voice, with their yes, and says their note in any of 11 languages | `web/lib/voices.ts`, `web/api/voice.ts`, `web/api/voices-clean.ts` | Not yet run on Sarvam |
+| **Cowork** | Reads the finished book with the circle's notes and prepares the host's three questions. Every question is checked in code and by Prism | `web/lib/cowork.ts`, `web/api/host-ready.ts` | Our agent there prepared the questions for the sample circle on 28 December 2026. From the app it has not run yet |
+| **Voice Agents** | The host's side of the talk: hears you, thinks and speaks, straight between your browser and Sarvam | `web/api/host-open.ts`, `web/src/stages/done/host/liveTalk.ts` | Our agent is set up there. The talk has not run yet |
+
+To try them with your own keys: `VITE_NEW_PARTS=voice,host` when you build and for the functions, `SARVAM_API_KEY` for Dictate, voice cloning and Cowork, and `SARVAM_COWORK_AGENT`, `SARVAM_HOST_AGENT` and `SARVAM_VOICE_AGENTS_KEY` for the host.
+
 ## The thread
 
 In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follows you down the page, loops the line that proves an answer, and ties a knot when you say something. It goes slack when you drift off, and you pick it up when you come back. A finished book is a cloth woven from your own words.
@@ -112,7 +128,7 @@ The page online is open to anyone, so it has a purse. All visitors together can 
 | `web/src/thread`, `web/src/ui` | The thread, the woven cloths, buttons, sounds, notices |
 | `web/api`, `web/lib` | One small function per thing Sarvam does, and the shared call to Sarvam |
 
-**Stack:** React 19, Vite 8, TypeScript 7, Motion 15 for animation, `ws` for live speech, Vercel Functions for the server side and Vercel's Runtime Cache (`@vercel/functions`) for the day's count and the kept replies. Type: Anek (Ek Type) and Literata (TypeTogether), both under the SIL Open Font License.
+**Stack:** React 19, Vite 8, TypeScript 7, Motion 15 for animation, `ws` for live speech, `@sarvam/voice-agents-sdk` for the host's talk, Vercel Functions for the server side and Vercel's Runtime Cache (`@vercel/functions`) for the day's count and the kept replies. Type: Anek (Ek Type) and Literata (TypeTogether), both under the SIL Open Font License.
 
 ## What stays on your device
 
