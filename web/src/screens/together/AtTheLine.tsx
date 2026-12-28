@@ -6,6 +6,7 @@ import { say } from '../../engine/words'
 import type { Places } from '../../stages/read/usePlaces'
 import { Knot } from '../../thread'
 import { Sheet } from '../../ui/parts'
+import { nameShown } from './sample'
 import './NoteList.css'
 
 export const BELOW_BEAD = 18 // their knot sits just under the reader's own bead, so both can be seen
@@ -15,7 +16,7 @@ const dyeOf = (n: Sent) => `var(--${n.dye})`
 /** At the top of a section: that something waits, never where. */
 export function TheirWait({ notes }: { notes: Arrived[] }) {
   if (!notes.length) return null
-  const names = [...new Set(notes.map((n) => n.from).filter(Boolean))]
+  const names = [...new Set(notes.map((n) => nameShown(n.from)).filter(Boolean))]
   const words = notes.length > 1 ? say('{n} notes for you are tied in here. Each opens when you reach its line.', { n: notes.length })
     : names[0] ? say('A note from {name} is tied in here. It opens when you reach its line.', { name: names[0] })
     : say('A note for you is tied in here. It opens when you reach its line.')
@@ -56,7 +57,7 @@ export function TheirKnots({ notes, sent, places, x, onOpen, onAgain }: { notes:
         {groups.map((g) => {
           const [{ n, y, key, mine }] = g, reach = g.at(-1)!.y - y
           const words = g.length > 1 ? say('{n} notes are tied in here. See them', { n: g.length })
-            : mine ? say('The note you left here. Get its link again') : n.from ? say('Open the note from {name}', { name: n.from }) : say('Open the note left for you')
+            : mine ? say('The note you left here. Get its link again') : n.from ? say('Open the note from {name}', { name: nameShown(n.from) }) : say('Open the note left for you')
           return <button key={key} type="button" style={{ top: y + reach / 2, width: places.textLeft, height: 48 + reach }} onClick={() => (g.length > 1 ? setAmong(key) : openOne(g[0]))} aria-label={words} />
         })}
       </div>
@@ -66,7 +67,7 @@ export function TheirKnots({ notes, sent, places, x, onOpen, onAgain }: { notes:
             <li key={k.key}>
               <svg width="38" height="30" aria-hidden="true"><Knot x={19} y={15} r={9} tied={k.tied} color={dyeOf(k.n)} /></svg>
               <div>
-                <p className="NoteList-who"><b>{k.mine ? say('You') : k.n.from || say('Someone')}</b></p>
+                <p className="NoteList-who"><b>{k.mine ? say('You') : nameShown(k.n.from) || say('Someone')}</b></p>
                 {k.tied && <p className="NoteList-words" lang={k.n.lang} style={k.n.lang === 'en-IN' ? undefined : { fontFamily: `'${languageOf(k.n.lang).font}', var(--ui)` }}>{k.n.words}</p>}
               </div>
               <button type="button" onClick={() => { setAmong(null); openOne(k) }}>{k.mine ? say('Get its link') : say('Open it')}</button>
@@ -83,7 +84,7 @@ export function Missed({ note, onBack }: { note: Arrived; onBack: () => void }) 
     <div className="Missed" data-dye={note.dye} role="status">
       <button type="button" onClick={onBack}>
         <svg width="26" height="20" aria-hidden="true"><Knot x={13} y={10} r={8} tied={false} color="var(--cotton)" /></svg>
-        <span>{note.from ? say('{name} left you a note a little way back. Go to it', { name: note.from }) : say('There is a note for you a little way back. Go to it')}</span>
+        <span>{note.from ? say('{name} left you a note a little way back. Go to it', { name: nameShown(note.from) }) : say('There is a note for you a little way back. Go to it')}</span>
       </button>
     </div>
   )

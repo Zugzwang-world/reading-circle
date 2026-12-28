@@ -6,6 +6,7 @@ import { languageOf } from '../../engine/languages'
 import type { SectionProgress } from '../../engine/types'
 import { say } from '../../engine/words'
 import { Knot } from '../../thread'
+import { nameShown } from './sample'
 import './NoteList.css'
 
 export type Standing = 'mine' | 'opened' | 'ready' | 'shut'
@@ -26,7 +27,7 @@ export function NoteList({ notes, progress, onVisit }: Props) {
       {notes.map((n) => {
         const how = standing(n, progress)
         const open = how === 'mine' || how === 'opened'
-        const who = n.mine ? say('You') : n.from || say('Someone')
+        const who = n.mine ? say('You') : nameShown(n.from) || say('Someone')
         return (
           <li key={`${n.id} ${n.mine}`} data-how={how}>
             <svg width="38" height="30" aria-hidden="true"><Knot x={19} y={15} r={9} tied={open} color={`var(--${n.dye satisfies Dye})`} /></svg>

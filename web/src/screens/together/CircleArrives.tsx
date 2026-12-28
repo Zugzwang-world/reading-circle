@@ -16,7 +16,7 @@ import { Arriving } from './Arriving'
 import { Letter } from './Letter'
 import { NoteList, standing } from './NoteList'
 import { nameOf } from './PassOn'
-import { isSound } from './sample'
+import { isSound, nameShown } from './sample'
 import { visit } from './visit'
 import { MeetHost } from '../../stages/done/host/MeetHost'
 import './Arrive.css'
@@ -54,7 +54,7 @@ function Gathered({ bookId, opened }: { bookId: string; opened: OpenedCircle }) 
   const inLink = all.filter((n) => opened.notes.some((o) => o.id === n.id))
   const theirs = inLink.filter((n) => !n.mine)
   const ready = theirs.filter((n) => standing(n, progress) === 'ready')
-  const names = [...new Set(theirs.map((n) => n.from).filter(Boolean))]
+  const names = [...new Set(theirs.map((n) => nameShown(n.from)).filter(Boolean))]
   const tongues = [...new Set(theirs.map((n) => n.lang).filter((l) => l !== lang))].map((l) => say(languageOf(l).english))
   const sample = opened.circle.id === SAMPLE
   const circle = <b>{nameOf(opened.circle)}</b>
@@ -99,7 +99,7 @@ function Gathered({ bookId, opened }: { bookId: string; opened: OpenedCircle }) 
         {opened.lost > 0 && <p>{opened.lost === 1 ? say('One note in this link could not be read, and is left out.') : say('{n} notes in this link could not be read, and are left out.', { n: opened.lost })}</p>}
         <div className="Arrive-lang"><span>{say('You read in')}</span><LanguagePicker compact /></div>
         {ready.length > 0
-          ? <Button className="Arrive-go" onClick={() => leave(() => visit(ready[0], ready[0].id))}>{ready.length > 1 ? say('Go to the first note') : ready[0].from ? say('Open the note from {name}', { name: ready[0].from }) : say('Open it')}</Button>
+          ? <Button className="Arrive-go" onClick={() => leave(() => visit(ready[0], ready[0].id))}>{ready.length > 1 ? say('Go to the first note') : ready[0].from ? say('Open the note from {name}', { name: nameShown(ready[0].from) }) : say('Open it')}</Button>
           : <Button className="Arrive-go" onClick={() => leave(() => openSection(book, place.section, place.allDone))}>{startLabel(place)}</Button>}
         {sample && <MeetHost onGo={() => rename('/')} />}
         {theirs.length > 0 && <NoteList notes={theirs} progress={progress} onVisit={(n) => leave(() => visit(n, n.id))} />}

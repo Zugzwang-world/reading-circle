@@ -23,8 +23,7 @@
 
 /* While a note is open the rest of the page steps back, and its line stays lit. */
 .read-line, .read-numbers, .read-end { transition: opacity 600ms var(--ease-out); }
-.read-sheet[data-note-open] .read-line[data-noted='before'], .read-sheet[data-note-open] .read-numbers, .read-sheet[data-note-open] .read-end, .read-sheet[data-note-open] .read-verse { opacity: .24; }
-.read-sheet[data-note-open] .read-line[data-noted='after'] { opacity: .04; }
+.read-sheet[data-note-open] .read-line:is([data-noted='before'], [data-noted='after']), .read-sheet[data-note-open] .read-numbers, .read-sheet[data-note-open] .read-end, .read-sheet[data-note-open] .read-verse { opacity: .24; }
 
 /* a note that was passed by: a way back to it, never a jump */
 .Missed { position: fixed; z-index: 24; inset: auto 12px calc(14px + var(--safe-b)); display: flex; justify-content: center; pointer-events: none; }

@@ -8,7 +8,7 @@ import { languageOf } from '../../../engine/languages'
 import type { LangCode } from '../../../engine/types'
 import { noteTimers, quiet } from './packageHabits'
 import { NoMicrophone, openPhoneAudio, SOUND_RATE } from './phoneAudio'
-import { begunNow, cutInAt, heardFrom, hostBreath, isPause, joined, leftToSay, noRoomFor, placeReached, readerVoice, secondsSince, stageAt, TIMES, type Began, type Times } from './talkRules'
+import { begunNow, cutInAt, heardFrom, hostBreath, isPause, isQuestion, joined, leftToSay, noRoomFor, placeReached, readerVoice, secondsSince, stageAt, TIMES, type Began, type Times } from './talkRules'
 
 export type Ready = Extract<HostReadyReply, { ready: true }>
 export type TalkAbout = { ready: Ready; lang: LangCode; bookId: string }
@@ -182,7 +182,7 @@ export function startTalk({ ready, lang }: TalkAbout, on: (event: TalkEvent) => 
     if (now < hostUntil || speaking) quietSince = now
 
     if (goodbye && now >= hostUntil) end({ type: 'ended', by: 'host' })
-    else if (winding && isPause(now - quietSince, readerSpokeLast)) end({ type: 'ended', by: 'time' })
+    else if (winding && isPause(now - quietSince, readerSpokeLast, isQuestion(words))) end({ type: 'ended', by: 'time' })
     else if (winding && turn === 'host' && breathing && now - turnBegan > FIRST_WORDS && noRoomFor(secondsSince(began!), leftToSay(words, now - turnBegan, audio.hostLeft()), times)) end({ type: 'ended', by: 'time' })
   }
 

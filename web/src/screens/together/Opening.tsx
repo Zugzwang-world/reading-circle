@@ -16,6 +16,7 @@ import { Letter } from './Letter'
 import { TheirVoice } from './TheirVoice'
 import { TwoTongues, type Shown } from './TwoTongues'
 import { useTheirVoice } from './useTheirVoice'
+import { nameShown } from './sample'
 import './Opening.css'
 
 type Props = { note: Arrived; places: Places; knotX: number; lang: LangCode; glide: (top: number) => void; onAnswer: () => void; onClose: () => void }
@@ -29,7 +30,7 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
   const theirs = useTheirVoice(note, aloud)
   const sarvam = useSarvam()
   const box = useRef<HTMLDivElement>(null)
-  const who = note.from
+  const who = nameShown(note.from)
 
   useEffect(() => {
     markOpened(note.id)
@@ -70,6 +71,23 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
     return () => removeEventListener('keydown', onKey)
   })
 
+  // The words on the cloth change with the language, so a voice that is saying the old ones stops.
+  const saidIn = useRef(lang)
+  useEffect(() => {
+    if (saidIn.current === lang) return
+    saidIn.current = lang
+    voice.stop()
+    theirs.stop()
+  }, [lang])
+  // Whoever has read on past the whole cloth has done with it, and it folds itself. Never while it is being heard.
+  const busy = voice.state === 'speaking' || voice.state === 'loading' || !!theirs.speaking || !!theirs.asking
+  useEffect(() => {
+    if (step !== 'words' || busy) return
+    const watch = new IntersectionObserver(([seen]) => { if (!seen.isIntersecting && seen.boundingClientRect.bottom <= 0) close() })
+    watch.observe(box.current!)
+    return () => watch.disconnect()
+  }, [step, busy])
+
   const line = places.lines[note.lineId]
   if (!line) return null
   const w = places.width, y = line.bottom + 11
@@ -92,7 +110,7 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
       >
         <div ref={box} tabIndex={-1} role="region" aria-label={who ? say('A note from {name}', { name: who }) : say('A note for you')} className="Opening-box">
           <Letter dye={note.dye} open={open}>
-            <TwoTongues note={note} lang={lang} ready={step === 'words'} speaking={theirs.speaking} asking={theirs.asking} onShown={(words, theirs) => { setShown(words); setAloud(theirs) }} />
+            <TwoTongues key={lang} note={note} lang={lang} ready={step === 'words'} speaking={theirs.speaking} asking={theirs.asking} onShown={(words, theirs) => { setShown(words); setAloud(theirs) }} />
             <motion.div className="Opening-foot" initial={false} animate={{ opacity: step === 'words' ? 1 : 0 }} transition={{ delay: still ? 0 : 0.7, duration: 0.4 }}>
               <p className="Opening-from">{who && <b>{who}</b>}<span>{dayInWords(dayOf(note))}</span></p>
               {theirs.offered && <TheirVoice voice={theirs} who={who} from={note.lang} reader={lang} onHear={() => { voice.stop(); void theirs.hear() }} />}

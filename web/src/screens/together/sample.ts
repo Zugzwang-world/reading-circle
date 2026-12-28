@@ -5,8 +5,15 @@ import { routes } from '../../engine/router'
 import { SAMPLE_BOOK, sampleWritten as written } from '../../engine/sample-notes'
 import { idOf, type Note } from '../../engine/together'
 import type { LangCode } from '../../engine/types'
+import { say } from '../../engine/words'
 
 export { SAMPLE_BOOK }
+
+/** A name as the page shows it. Those of our sample readers are words, and are translated. A person's own name never is. */
+export function nameShown(from: string): string {
+  const letter = /^Sample reader ([A-D])$/.exec(from)?.[1]
+  return letter ? say('Sample reader {letter}', { letter }) : from
+}
 
 const day = Date.UTC(2026, 11, 27) / 86_400_000
 const noteOf = (n: (typeof written)[number], from = n.from): Note => ({ bookId: SAMPLE_BOOK, sectionId: n.sectionId, lineId: n.lineId, lang: n.lang, dye: n.dye, words: n.words, from, to: null, day })

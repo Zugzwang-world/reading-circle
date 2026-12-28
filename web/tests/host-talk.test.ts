@@ -6,7 +6,7 @@ import { CUT_OFF, MOST_NOTES_READ, OPENING, UNHEARD, WIND_DOWN } from '../src/en
 import { getReader, setReader } from '../src/engine/store'
 import { change, getTogether, type Arrived } from '../src/engine/together'
 import { canHost, forReader, forSample } from '../src/stages/done/host/material'
-import { cutInAt, heardFrom, holds, hostBreath, isAnswer, isPause, leftToSay, noRoomFor, placeReached, readerVoice, secondsSince, stageAt, TIMES } from '../src/stages/done/host/talkRules'
+import { cutInAt, heardFrom, holds, hostBreath, isAnswer, isPause, isQuestion, leftToSay, noRoomFor, placeReached, readerVoice, secondsSince, stageAt, TIMES } from '../src/stages/done/host/talkRules'
 
 const points = [
   { why: 'At the beating, one of you was sad.', ask: 'Would you have wanted his mother to ask Phatik a question there?' },
@@ -69,6 +69,14 @@ test('it ends at a pause, and waits longer when the last word was the reader’s
   assert.ok(isPause(2000, false))
   assert.ok(!isPause(2000, true))
   assert.ok(isPause(5000, true))
+})
+
+test('a question near the end leaves time to begin an answer', () => {
+  assert.ok(isQuestion('She let him go. What did you feel then?'))
+  assert.ok(isQuestion('तुम्हें उस समय कैसा लगा? आराम से सोचो।'))
+  assert.ok(!isQuestion('Thank you for reading with me.'))
+  assert.ok(!isPause(4000, false, true))
+  assert.ok(isPause(5000, false, true))
 })
 
 test('near the end a turn that no longer fits stops at a breath, and one that fits is heard out', () => {

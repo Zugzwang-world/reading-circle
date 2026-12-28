@@ -7,7 +7,7 @@ import { hasHost, MOST_NOTES_READ, MOST_SAID_READ } from '../../../engine/host'
 import { getReader } from '../../../engine/store'
 import { getTogether, idOf, type Note } from '../../../engine/together'
 import type { LangCode } from '../../../engine/types'
-import { inOurWords, SAMPLE_BOOK, sampleNotes } from '../../../screens/together/sample'
+import { inOurWords, nameShown, SAMPLE_BOOK, sampleNotes } from '../../../screens/together/sample'
 import { saidWhileReading } from '../talk'
 
 /** also: the note in the reader's language, where the phone has it and the note was written in another. byAI: Sarvam carried it over. */
@@ -45,6 +45,6 @@ export function forReader(bookId: string, lang: LangCode): Material {
 export function forSample(lang: LangCode): Material {
   return {
     request: { book: SAMPLE_BOOK, lang, said: [], notes: [], sample: true },
-    friends: sampleNotes.map((note) => ({ name: note.from, note: { ...note, also: note.lang === lang ? undefined : inOurWords(idOf(note), lang) } })),
+    friends: sampleNotes.map((note) => ({ name: nameShown(note.from), note: { ...note, also: note.lang === lang ? undefined : inOurWords(idOf(note), lang) } })),
   }
 }

@@ -92,7 +92,9 @@ export function hostBreath() {
 
 const PAUSE = 1500 // ms with nobody speaking
 const PAUSE_AFTER_READER = 4000 // longer when the last word was the reader's, so that the host can answer it
-export const isPause = (quietFor: number, readerSpokeLast: boolean) => quietFor >= (readerSpokeLast ? PAUSE_AFTER_READER : PAUSE)
+/** asked: the host's last words were a question, so the quiet is the reader's time to begin an answer. */
+export const isPause = (quietFor: number, readerSpokeLast: boolean, asked = false) => quietFor >= (readerSpokeLast ? PAUSE_AFTER_READER : asked ? FOR_AN_ANSWER * 1000 : PAUSE)
+export const isQuestion = (words: string) => /[?？]/.test(words)
 
 export type Began = { wall: number; mono: number }
 export const begunNow = (): Began => ({ wall: Date.now(), mono: performance.now() })
