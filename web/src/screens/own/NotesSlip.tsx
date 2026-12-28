@@ -1,6 +1,7 @@
 // The notes as they were read, each written row on its own stitched line. Tap a word that was read wrong to mend it.
 import { useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react'
 import type { HandwritingReply } from '../../engine/api-types'
+import { asOneText } from './asOneText'
 import { languageOf } from '../../engine/languages'
 import type { LangCode } from '../../engine/types'
 import { say } from '../../engine/words'
@@ -9,13 +10,6 @@ import { Button, Icon } from '../../ui/parts'
 type Props = { read: HandwritingReply; onTold: (text: string, lang: LangCode) => void }
 // One word of a row, or the whole row when it was opened from the keyboard.
 type Fix = { row: number; word: number | null; text: string }
-
-// "Chapter 3" on a row of its own at the top is a heading, so it is set off from what follows.
-function asOneText(rows: string[]): string {
-  const [first = '', ...rest] = rows
-  const heading = rest.length > 0 && first.split(' ').length <= 4 && !/[.,:;?!।]$/.test(first)
-  return [heading ? `${first}:` : first, ...rest].join(' ')
-}
 
 export default function NotesSlip({ read, onTold }: Props) {
   const [rows, setRows] = useState(read.lines)
