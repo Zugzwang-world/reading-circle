@@ -1,6 +1,7 @@
 /* Phone first: one column, the books in the middle, the one big button under the thumb. */
 .shelf { --soft: color-mix(in srgb, var(--cotton) 86%, transparent); --strand-book: min(50vw, 26.5svh, 250px); --strand-column: 0; --strand-margin: 0;
   position: relative; min-height: 100dvh; overflow: hidden; display: grid; isolation: isolate;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(calc(var(--strand-book) * 1.4 + 116px), 1fr) auto auto auto;
   padding: calc(var(--safe-t) + 6px) 0 calc(var(--safe-b) + 8px); }
 
@@ -127,6 +128,7 @@
   .shelf-kinds button { gap: 11px; padding: 0 2px; }
 }
 @media (max-width: 379px) { .shelf-kinds button { gap: 9px; } }
+@media (max-width: 349px) { .shelf-kinds { padding: 8px 10px 0 24px; } .shelf-kinds button { gap: 6px; padding: 0; font-size: .94em; } } /* the three columns need every pixel */
 @media (max-width: 379px) {
   .shelf-top { padding: 0 38px 0 16px; gap: 0; }
   .shelf-name { font-size: var(--step-0); }
