@@ -1,5 +1,5 @@
 // The shared controls: buttons, the sheet, icons and the language picker.
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'motion/react'
 import { languageOf, languages } from '../engine/languages'
 import { setLang, useReader } from '../engine/store'
@@ -91,6 +91,9 @@ function SheetPanel({ onClose, title, children }: Omit<SheetProps, 'open'>) {
   )
 }
 
+// Its words and sounds come when someone opens the list. Without a connection the list simply does not have it.
+const ElevenVoices = lazy(() => import('./languages/ElevenVoices').catch(() => ({ default: () => null })))
+
 function LanguageList({ onPick }: { onPick?: () => void }) {
   const lang = useReader((s) => s.lang)
   return (
@@ -120,6 +123,7 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={say('Read and speak in')}>
         <LanguageList onPick={() => setOpen(false)} />
+        <Suspense><ElevenVoices /></Suspense>
       </Sheet>
     </>
   )

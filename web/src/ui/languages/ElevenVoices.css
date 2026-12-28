@@ -1,0 +1,17 @@
+.eleven { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 3px dashed color-mix(in srgb, var(--turmeric-deep) 60%, transparent); }
+.eleven h3 { font-size: var(--step-1); font-weight: 700; font-stretch: 90%; }
+/* the beads hang on one thread, also where they run on to a second row */
+.eleven-thread { display: flex; flex-wrap: wrap; gap: 10px 0; margin: .9rem 0 1rem; padding: 0; list-style: none; }
+.eleven-thread li { position: relative; padding-right: 9px; }
+.eleven-thread li::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2.5px solid var(--turmeric); }
+.eleven-thread li:last-child::before { right: 9px; }
+.eleven-thread button {
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--turmeric-deep); border-radius: 50%;
+  background: var(--cotton); color: var(--ink); font-size: 1.12rem; font-weight: 640; line-height: 1; cursor: pointer;
+}
+.eleven-thread button[aria-pressed='true'] { background: var(--turmeric); }
+@media (hover: hover) { .eleven-thread button:hover { background: color-mix(in srgb, var(--turmeric) 34%, var(--cotton)); } .eleven-thread button[aria-pressed='true']:hover { background: var(--turmeric); } }
+.eleven-line { min-height: 2.9rem; font-size: 1.62rem; font-weight: 560; line-height: 1.4; text-wrap: balance; }
+.eleven-by { margin: .5rem 0 .9rem; font-size: var(--step--1); line-height: 1.45; opacity: .8; }
+.eleven .kit-button + .eleven-by { margin-top: 1rem; }
+@media (max-width: 480px) { .eleven-line { min-height: 4.6rem; } } /* the longest takes two rows there, and the button below stays where it is */

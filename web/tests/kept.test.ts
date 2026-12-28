@@ -1,16 +1,17 @@
 // The replies kept with the app: each still fits the book as it is now, and it stands in only when Sarvam cannot answer.
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
 import { getSection } from '../src/books'
 import type { GlossReply } from '../src/engine/api-types'
 import { keptFor, markOf, nameOf, orKept, wordsOf, type KeptFile } from '../src/engine/kept-with-app'
+import { languages } from '../src/engine/languages'
 import { splitWords } from '../src/moments/language/splitWords'
 import '../lib/long-books'
 
 const folder = resolve(import.meta.dirname, '../src/kept')
-const files = readdirSync(folder).map((file) => {
+const files = readdirSync(folder).filter((file) => file.endsWith('.json')).map((file) => {
   const [book, lang] = file.split('.')
   return { file, book, lang, kept: JSON.parse(readFileSync(resolve(folder, file), 'utf8')) as KeptFile }
 })
@@ -51,4 +52,11 @@ test('where nothing is kept, the reader is told that Sarvam cannot answer', asyn
   await assert.rejects(orKept('idgah', 'ta-IN', name, gone), /cannot answer/)
   await assert.rejects(orKept('alice', 'en-IN', name, gone), /cannot answer/)
   assert.deepEqual(await keptFor('alice', 'en-IN'), [])
+})
+
+test('the line in eleven languages is the one in the book, and each language has its words and its recording', () => {
+  const { book, section, line, says } = JSON.parse(readFileSync(resolve(folder, 'voices/line.json'), 'utf8'))
+  assert.equal(getSection(book, section)!.section.paragraphs.flatMap((p) => p.lines).find((l) => l.id === line)?.text, says['en-IN'].text)
+  assert.deepEqual(Object.keys(says).sort(), languages.map((l) => l.code).sort())
+  for (const { code } of languages) assert.ok(says[code].text && says[code].heard && existsSync(resolve(folder, `voices/${code}.mp3`)), code)
 })

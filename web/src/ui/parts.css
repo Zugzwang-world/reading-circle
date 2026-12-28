@@ -42,6 +42,7 @@
   background: none; color: var(--ink);
   overflow: clip; /* hidden would still let a focused control scroll the panel off its edge */
 }
+dialog.kit-sheet { white-space: normal; } /* it stands inside whatever opened it, such as a bar whose words don't wrap */
 .kit-sheet::backdrop { background: none; }
 .kit-sheet-behind { position: absolute; inset: 0; background: var(--indigo-950); }
 .kit-sheet-panel {

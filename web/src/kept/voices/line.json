@@ -1,0 +1,16 @@
+{
+"made": "2026-12-25", "book": "home-coming", "section": "s1", "line": "p2.l5",
+"says": {
+"en-IN": { "text": "Phatik was furious.", "heard": "Phatik was furious.", "voice": "shubh_en_narration_gentle" },
+"hi-IN": { "text": "फाटिक क्रोधित था।", "heard": "फाटिक क्रोधित था।", "voice": "roopa_hi_narration" },
+"bn-IN": { "text": "ফটিক রেগে গেল।", "heard": "ফটিক রেগে গেল।", "voice": "roopa_bn_conversational" },
+"ta-IN": { "text": "பாட்டிக் ஆத்திரமடைந்தார்.", "heard": "பாட்டிக் ஆத்திரமடைந்தார்.", "voice": "gokul_ta_narration" },
+"te-IN": { "text": "ఫాటిక్ ఆగ్రహంతో ఊగిపోయాడు.", "heard": "ఫాటిక్ ఆగ్రహంతో ఊగిపోయాడు.", "voice": "lavanya_te_narration" },
+"mr-IN": { "text": "फाटिक खूप रागावला.", "heard": "फाटीक खूप रागावला.", "voice": "mrunal_mr_narration" },
+"gu-IN": { "text": "ફાટિક ગુસ્સે થયો.", "heard": "ફાટિક ગુસ્સે થયો.", "voice": "pooja_gu_conversational" },
+"kn-IN": { "text": "ಫಾಟಿಕ್ ಕೋಪಗೊಂಡನು.", "heard": "Phatik, koppagondanu.", "voice": "suchitra_kn_narration" },
+"ml-IN": { "text": "ഫാത്തിക് കോപാകുലനായി.", "heard": "ഫാത്തിക് കോപാകുലനായി.", "voice": "meenakshi_ta_narration" },
+"pa-IN": { "text": "ਫ਼ਾਤਿਕ ਗੁੱਸੇ ਨਾਲ ਭਰ ਗਿਆ।", "heard": "ਫਾਤਿਗ ਗੁੱਸੇ ਨਾਲ ਭਰ ਗਿਆ।", "voice": "harpreet_pa_narration" },
+"od-IN": { "text": "ଫାଟିକ୍ ରାଗରେ ଜର୍ଜରିତ ହୋଇଥିଲେ।", "heard": "ଫାଟିକ୍ ରାଗରେ ଜର୍ଜରିତ ହୋଇଥିଲେ।", "voice": "roopa_bn_conversational" }
+}
+}

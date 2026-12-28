@@ -72,7 +72,7 @@ export function LineTools(p: Props) {
     return () => window.visualViewport?.removeEventListener('resize', show)
   }, [writing])
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onClose() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) p.onClose() } // what lies on top closes first
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   })
