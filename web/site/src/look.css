@@ -26,7 +26,7 @@
   --word: var(--cotton); --word-2: rgb(245 243 236 / .78);
 }
 /* One unit for a whole scene. Wide: 16 pixels on a 1440 by 900 screen. Tall: 16 pixels on a 390 by 760 phone. */
-html { font-size: clamp(11px, min(1.111vw, 1.86svh), 26px); background: var(--night); -webkit-text-size-adjust: 100%; }
+html { font-size: clamp(11px, min(1.111vw, 1.86svh), 26px); background: var(--night); color-scheme: only light; -webkit-text-size-adjust: 100%; }
 @media (max-aspect-ratio: 9/10) { html { font-size: clamp(11px, min(4.1vw, 2.12svh), 26px); } }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font-family: var(--say); font-size: 1.125rem; line-height: 1.4; color: var(--word); -webkit-font-smoothing: antialiased; overflow-x: hidden; }

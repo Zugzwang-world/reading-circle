@@ -1,6 +1,8 @@
 /* the real app in the glass */
 .af { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .45s; background: #14183a; }
-.af[data-seen] { opacity: 1; z-index: 2; }
+/* Not quite 1 on purpose. In Chrome without a graphics card the land behind a fully opaque app is left out in the wrong
+   place, and a black box stands behind the headline. */
+.af[data-seen] { opacity: .999; z-index: 2; }
 .af iframe { display: block; border: 0; transform-origin: 0 0; }
 .jd-phone .ph-cam { display: none; }
 
