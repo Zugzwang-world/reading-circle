@@ -51,7 +51,7 @@ export default function Care({ knots }: { knots: AnyKnot[] }) {
       {place && (
         <div className="care-part">
           <h2>{say('A reminder, if you want one')}</h2>
-          <RemindMe about={{ title: say(place.book.title), body: say('You were reading {section}.', { section: say(place.section.title) }), to: routes.read(place.book.id, place.section.id) }} />
+          <RemindMe book={place.book} section={place.section} body={say('You were reading {section}.', { section: say(place.section.title) })} />
         </div>
       )}
       <div className="care-part">

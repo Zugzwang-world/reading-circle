@@ -25,7 +25,7 @@ export default function NextUp({ book, next }: { book: Book; next: Section }) {
         <Loose />
         <h2 className="nextUp-title">{say('Your place is kept')}</h2>
         <p className="nextUp-why">{say('Next time you start at {title}. It takes about {minutes}.', about)}</p>
-        <RemindMe about={{ title: say(book.title), body: say('{title} is next. It takes about {minutes}.', about), to: routes.read(book.id, next.id) }} />
+        <RemindMe book={book} section={next} body={say('{title} is next. It takes about {minutes}.', about)} />
         <div className="nextUp-actions">
           <Button tone="main" onClick={() => go(routes.shelf)}>{say('Back to the shelf')}</Button>
           <Button tone="ghost" onClick={() => setStopping(false)}>{say('Read on after all')}</Button>
