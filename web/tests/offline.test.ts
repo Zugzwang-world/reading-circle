@@ -55,6 +55,13 @@ test('nothing that is asked of Sarvam goes through the worker', async () => {
   }
 })
 
+test('the website beside the app is never answered with the app', async () => {
+  for (const url of [`${site}/site/`, `${site}/site`, `${site}/site/app/index.html?visit=say`]) {
+    assert.equal(await worker({ ...page, url }, { up: false, kept: { '/': 'kept page' } }), undefined, url)
+  }
+  assert.equal(await worker({ ...page, url: `${site}/sites` }, { up: false, kept: { '/': 'kept page' } }), 'kept page')
+})
+
 const at = (name: string) => `${site}/assets/${name}`
 test('a file is let go once the same one is here in a newer version', () => {
   const kept = [`${site}/`, at('alice-text-AAAAAAAA.js'), at('alice-text-BBBBBBBB.js'), at('index-AAAAAAAA.css'), at('index-_a-BcD1_.js'), at('Novel-AAAAAAAA.js')]

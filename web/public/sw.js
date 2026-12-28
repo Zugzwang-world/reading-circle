@@ -8,7 +8,8 @@ addEventListener('fetch', (event) => {
   const { request } = event
   const { origin, pathname, searchParams } = new URL(request.url)
   // What a reader says goes to /api and passes by here untouched.
-  if (request.method !== 'GET' || origin !== location.origin) return
+  // The website beside the app, under /site/, is not the app: without a connection the browser says so itself.
+  if (request.method !== 'GET' || origin !== location.origin || /^\/site(\/|$)/.test(pathname)) return
 
   if (request.mode === 'navigate') event.respondWith(page(request, searchParams.has('newest')))
   // A file in assets never changes under its name, so a kept one is as good as a new one.
