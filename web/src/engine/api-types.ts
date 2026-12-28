@@ -10,6 +10,7 @@ export type TraceStep = {
   endpoint?: string // when it is not the product's usual one
   ms: number // measured, or 0 when the reply came from our cache
   cached?: boolean
+  made?: string // the day it was made, such as 2026-12-25, when the reply is one we keep with the app
   input?: string // short, cut to 300 characters
   output?: string
   rejected?: string // what a check threw away, and why

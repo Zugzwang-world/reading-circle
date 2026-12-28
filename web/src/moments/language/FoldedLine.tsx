@@ -13,7 +13,7 @@ import type { Opened } from './opened'
 import { splitWords } from './splitWords'
 import { WordByWord } from './WordByWord'
 import { WordThread } from './WordThread'
-import { say } from '../../engine/words'
+import { dayInWords, say } from '../../engine/words'
 
 function Fold({ from, delay, still, tone, children, below }: { from: number; delay: number; still: boolean; tone: string; children: ReactNode; below?: ReactNode }) {
   const swing = { type: 'spring', stiffness: 46, damping: 9, delay } as const
@@ -46,6 +46,7 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
   const askThem = lang === book.language ? say('Ask someone older at home.') : say('Ask someone who speaks {language}.', { language })
   const words = splitWords(line.text)
   const unsure = gloss?.words.filter((w) => !w.means).length ?? 0
+  const made = gloss?.trace.find((s) => s.made)?.made
   // the expression that the last fold explains, as a stretch of the line
   const aboutFrom = gloss?.about ? line.text.indexOf(gloss.about) : -1
   const aboutTo = aboutFrom + (gloss?.about.length ?? 0)
@@ -117,7 +118,8 @@ export function FoldedLine({ book, section, line, lang, gloss, waiting, from, st
               : say('There may be more in this line than we can be sure of. Ask someone who speaks {language}.', { language })}</p>}
             <p className="language-by">{lang === 'en-IN'
               ? say('Written by Sarvam 105B, checked by Sarvam Prism. What did not pass is not shown.')
-              : say('Written in English by Sarvam 105B, checked by Sarvam Prism, then carried into your language by Sarvam Translate. What did not pass is not shown.')}</p>
+              : say('Written in English by Sarvam 105B, checked by Sarvam Prism, then carried into your language by Sarvam Translate. What did not pass is not shown.')}
+              {made && <> {say('It is from {day}, and we keep it with the app.', { day: dayInWords(Date.parse(made)) })}</>}</p>
           </Fold>
         }>
           <h2>{say('Word by word')}</h2>

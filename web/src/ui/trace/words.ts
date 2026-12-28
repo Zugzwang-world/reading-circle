@@ -3,7 +3,7 @@
 import { waitOf, type Span } from '../../engine/api'
 import type { TraceStep } from '../../engine/api-types'
 import type { TraceEvent } from '../../engine/trace'
-import { say, wordsLang } from '../../engine/words'
+import { dayInWords, say, wordsLang } from '../../engine/words'
 import { inTheirWords } from './said'
 
 type Product = TraceStep['product']
@@ -62,12 +62,14 @@ function waitsIn(steps: TraceStep[]) {
   return { spans: made.flatMap((s) => waitOf(s) ?? []), loose: made.reduce((sum, s) => sum + (waitOf(s) ? 0 : s.ms), 0) }
 }
 export function timeOf(event: TraceEvent): string {
+  const made = event.steps.find((s) => s.made)
+  if (made) return took(made)
   if (event.ahead) return say('kept from earlier')
   const { spans, loose } = waitsIn(event.steps)
   const ms = lengthOf(merged(spans)) + loose
   return ms ? seconds(ms) : say('kept from earlier')
 }
-export const took = (step: TraceStep) => (step.cached ? say('kept from earlier') : step.ms > 0 ? seconds(step.ms) : '')
+export const took = (step: TraceStep) => (step.made ? say('from {day}', { day: dayInWords(Date.parse(step.made)) }) : step.cached ? say('kept from earlier') : step.ms > 0 ? seconds(step.ms) : '')
 
 // "Prism compared your answer with line 17 and was 91% sure."
 // "Sure" is only said when the probabilities are one choice between several, so they add up to about one.

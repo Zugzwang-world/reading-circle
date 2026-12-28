@@ -2,10 +2,11 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { AnimatePresence, motion, preloadFeatures } from 'motion/react'
 import { getBook, getSection } from './books'
 import { useRoute } from './engine/router'
-import { useReader } from './engine/store'
+import { getReader, useReader } from './engine/store'
 import { useBookWords, wordsLang } from './engine/words'
 import { ThreadLayer, useCarriedThread } from './thread'
 import { moments } from './moments'
+import { fetchKept } from './engine/kept-with-app'
 import { keepTheApp } from './offline/keep'
 import { fetchLetters } from './offline/letters'
 import NoticeLayer from './ui/NoticeLayer'
@@ -62,7 +63,7 @@ export default function App() {
     return () => clearTimeout(soon)
   }, [])
   // What can be used without a connection is fetched once the first screen has settled. Hands-free is all voice, so it is not.
-  useEffect(() => keepTheApp([fetchThread, fetchWords, fetchOwnBook, preloadFeatures, fetchLetters, ...Object.values(moments).map((m) => m.fetchAhead)]), [])
+  useEffect(() => keepTheApp([fetchThread, fetchWords, fetchOwnBook, preloadFeatures, fetchLetters, () => fetchKept(getReader().lang), ...Object.values(moments).map((m) => m.fetchAhead)]), [])
   // Reading the language here draws every screen again when it changes, so all the words change together.
   const lang = useReader((s) => s.lang)
   useBookWords() // the books' titles and verses in that language, once they have been fetched

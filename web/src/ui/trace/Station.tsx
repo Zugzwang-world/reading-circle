@@ -5,7 +5,7 @@ import CutThread from './CutThread'
 import Hoop from './Hoop'
 import { through, type StepBeats } from './timeline'
 import { counts, cut, percent, probabilities, readable, scriptOf, seconds, sentence, stations, took, type Amount } from './words'
-import { say } from '../../engine/words'
+import { dayInWords, say } from '../../engine/words'
 
 // A measured time that counts up while the station works, then stays on the real value.
 function Clock({ step, clock, beats }: { step: TraceStep; clock: MotionValue<number>; beats: StepBeats }) {
@@ -35,7 +35,7 @@ function Technical({ step }: { step: TraceStep }) {
     <dl className="trace-facts">
       <dt>{say('Model')}</dt><dd>{step.model}</dd>
       <dt>{say('Endpoint')}</dt><dd>{step.endpoint ?? say(stations[step.product].endpoint)}</dd>
-      <dt>{say('Time')}</dt><dd>{step.cached ? say('From our cache, no call made') : step.ms > 0 ? say('{n} ms, measured', { n: Math.round(step.ms) }) : say('Not measured')}</dd>
+      <dt>{say('Time')}</dt><dd>{step.made ? say('Made on {day} and kept with the app. No call made now', { day: dayInWords(Date.parse(step.made)) }) : step.cached ? say('From our cache, no call made') : step.ms > 0 ? say('{n} ms, measured', { n: Math.round(step.ms) }) : say('Not measured')}</dd>
       {counts(step).map((c) => <div key={c.key} className="trace-facts__pair"><dt>{c.label}</dt><dd>{c.value.toLocaleString('en-IN')}</dd></div>)}
       {step.input && <><dt>{say('Sent')}</dt><dd {...scriptOf(step.input)}>{step.input}</dd></>}
     </dl>

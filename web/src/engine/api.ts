@@ -1,6 +1,7 @@
 // The one place the browser talks to the server. Each call returns typed data or throws a plain sentence.
 import { noteOut } from './awake'
 import type * as T from './api-types'
+import { orKept, nameOf } from './kept-with-app'
 import type { LangCode } from './types'
 import { pageOrKept } from '../offline/pages'
 
@@ -57,14 +58,14 @@ function translate(book: string, section: string, lang: LangCode): Promise<T.Tra
   const key = `${book}/${section}/${lang}`
   const had = pages.get(key)
   if (had) return had.then((page) => ({ ...page, trace: [] }))
-  const asked = pageOrKept(book, section, lang, () => get<T.TranslateReply>('translate', { book, section, lang }))
+  const asked = orKept(book, lang, nameOf.page(section), () => pageOrKept(book, section, lang, () => get<T.TranslateReply>('translate', { book, section, lang })))
   pages.set(key, asked)
   asked.catch(() => pages.delete(key)) // one that failed may be asked for again
   return asked
 }
 
 export const api = {
-  question: (book: string, section: string, lang: LangCode) => get<T.QuestionReply>('question', { book, section, lang }),
+  question: (book: string, section: string, lang: LangCode) => orKept(book, lang, nameOf.question(section), () => get<T.QuestionReply>('question', { book, section, lang })),
   mark: (r: T.MarkRequest) => post<T.MarkReply>('mark', r),
   listen: (blob: Blob, o: { book?: string; section?: string; lang?: string }) =>
     send<T.ListenReply>(`/api/listen?${query(o)}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob }),
@@ -79,7 +80,7 @@ export const api = {
   continueStory: (r: T.ContinueRequest) => post<T.ContinueReply>('continue', r),
   steers: (book: string, section: string, lang: LangCode) => get<T.SteersReply>('steers', { book, section, lang }),
   word: (book: string, section: string, line: string, at: number, lang: LangCode) => get<T.WordReply>('word', { book, section, line, at: String(at), lang }),
-  gloss: (r: T.GlossRequest) => post<T.GlossReply>('gloss', r),
+  gloss: (r: T.GlossRequest) => orKept(r.book, r.lang, nameOf.gloss(r.section, r.lineId), () => post<T.GlossReply>('gloss', r)),
   next: (r: T.NextRequest) => post<T.NextReply>('next', r),
   own: (r: T.OwnRequest) => post<T.OwnReply>('own', r),
   discuss: (r: T.DiscussRequest) => post<T.DiscussReply>('discuss', r),
