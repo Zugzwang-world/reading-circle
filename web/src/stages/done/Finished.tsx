@@ -1,7 +1,10 @@
 // The last page of a book. The whole cloth is woven from what they said, then hangs there to be touched and kept.
-import { useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { drawnIn, say, sayWith } from '../../engine/words'
+import { useSarvam } from '../../engine/awake'
+import { hasPart } from '../../engine/parts'
+import { canHost } from './host/material'
 import type { Book, Section } from '../../engine/types'
 import { getReader, useReader } from '../../engine/store'
 import { knotsOf } from '../../screens/mythread/knots'
@@ -17,6 +20,8 @@ import { savePicture } from './picture'
 import { keptIn } from './words'
 import type { Said } from './words'
 
+const Host = lazy(() => import('./host/Host'))
+
 export default function Finished({ book, section, said, woven, open }: { book: Book; section: Section; said: Said[]; woven: boolean; open: boolean }) {
   const still = useReducedMotion()
   const thoughts = useReader((s) => s.thoughts)
@@ -31,6 +36,14 @@ export default function Finished({ book, section, said, woven, open }: { book: B
   const lang = useReader((s) => s.lang)
   const [talked, setTalked] = useState(false)
   const next = useRef<HTMLDivElement>(null)
+  // The host talks about some books, when there is enough to go on and Sarvam answers. Once it is here it stays.
+  const [hosted] = useState(() => hasPart('host') && canHost(book.id))
+  const sarvam = useSarvam()
+  const [hosting, setHosting] = useState(false)
+  useEffect(() => { if (hosted && sarvam) setHosting(true) }, [sarvam])
+  const [written, setWritten] = useState<'asked' | 'failed' | null>(null) // the written talk opens by itself
+  const [spoken, setSpoken] = useState(false) // and is not offered once they have talked the book over out loud
+  const toNext = () => next.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })
   const words = thoughts.filter((t) => t.bookId === book.id && t.by !== 'together').map((t) => t.text)
   // Counted the same way as on their thread: every answer and every thought, once each.
   const knots = useMemo(() => knotsOf(getReader()).filter((k) => k.type === 'said' && k.bookId === book.id).length, [thoughts, progress, book.id])
@@ -58,7 +71,8 @@ export default function Finished({ book, section, said, woven, open }: { book: B
         <Button tone="quiet" onClick={save} disabled={saving === 'saving'}><Icon name="share" /> {say({ idle: 'Save it as a picture', saving: 'Drawing it', saved: 'Saved', failed: 'It did not save. Try again' }[saving])}</Button>
       </motion.div>
       {book.kind === 'children' && ready && <div className="finished-drawings"><Procession book={book} /></div>}
-      <BookTalk key={lang} source={() => shelfTalk(book, section, lang)} lang={lang} show={ready} onOver={() => setTalked(true)} onSkip={() => next.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })} />
+      {hosting && <Suspense fallback={null}><Host key={lang} bookId={book.id} show={ready} onWritten={setWritten} onOver={() => { setSpoken(true); setTalked(true) }} next={{ label: say('On to the next book'), go: toNext }} /></Suspense>}
+      <BookTalk key={`talk ${lang}`} source={() => shelfTalk(book, section, lang)} lang={lang} show={ready} begun={written} spoken={spoken} onOver={() => setTalked(true)} onSkip={toNext} />
       {/* After the talk the next book is looked for again, because what they just said is a better reason. */}
       <div ref={next}><NextBooks key={talked ? 'talked' : 'finished'} finished={book.id} words={words} show={ready} /></div>
     </main>

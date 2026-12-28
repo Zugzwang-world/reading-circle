@@ -1,5 +1,6 @@
 /* the talk about a finished book: the reader's side on the right, the book's side on the left, one thread between them */
 .talk { position: relative; max-width: 1120px; margin: 0 auto; padding: 0 22px 76px; opacity: 0; transition: opacity var(--slow); }
+.talk[hidden] { display: none; }
 .talk[data-show] { opacity: 1; }
 .talk-thread { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .talk-knot { display: block; width: 28px; height: 28px; }

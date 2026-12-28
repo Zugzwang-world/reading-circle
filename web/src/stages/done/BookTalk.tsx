@@ -19,10 +19,13 @@ import { ANSWERS, keepTalk, talkOf, type Answered, type Pull, type Reply, type S
 import { useKnots } from './useKnots'
 import './BookTalk.css'
 
-type Props = { source: () => Source; lang: LangCode; show: boolean; onOver: () => void; onSkip: () => void }
+// begun: it opens by itself. 'asked': they chose it, so the page goes to it. 'failed': it stands in for the host's talk,
+// below the sentence that says so, and the page stays at that sentence.
+// spoken: they have talked the book over out loud, so it is not offered again. A talk already begun in writing stays.
+type Props = { source: () => Source; lang: LangCode; show: boolean; onOver: () => void; onSkip: () => void; begun?: 'asked' | 'failed' | null; spoken?: boolean }
 const typeOf = (lang: LangCode) => ({ fontFamily: `'${languageOf(lang).font}', var(--display)` })
 
-export default function BookTalk({ source, lang, show, onOver, onSkip }: Props) {
+export default function BookTalk({ source, lang, show, onOver, onSkip, begun, spoken }: Props) {
   const [{ key, partner, invite, looking, placeholder, voice, whose, under, tie }] = useState(source)
   const [talk, setTalk] = useState<Talk>(() => talkOf(key))
   const [started, setStarted] = useState(talk.pulls.length > 0)
@@ -89,12 +92,13 @@ export default function BookTalk({ source, lang, show, onOver, onSkip }: Props) 
     if (aloud && r) void speech.say([r.say, r.ask].filter(Boolean).join(' '), r.lang)
   }
 
+  useEffect(() => { if (begun && !started) void begin() }, [begun])
   // They left while an answer was on its way, so it is asked for again.
   useEffect(() => { if (last && !last.reply) void reply(pulls) }, [])
 
   // The page follows the thread: to their own words while the companion looks, then to what it says.
   useEffect(() => {
-    if (!started || (!waiting && !last?.reply)) return
+    if (!started || (!waiting && !last?.reply) || (begun === 'failed' && pulls.length < 2)) return
     const timer = setTimeout(() => {
       const line = pulls.length > 1 && !matchMedia('(min-width: 900px)').matches ? here.current?.querySelector('.talk-line') : null
       ;(line ?? here.current)?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })
@@ -107,7 +111,7 @@ export default function BookTalk({ source, lang, show, onOver, onSkip }: Props) 
   }
 
   return (
-    <section className="talk" ref={box} data-show={show || undefined} data-started={started || undefined} aria-labelledby="talk-title">
+    <section className="talk" ref={box} hidden={spoken && !started} data-show={show || undefined} data-started={started || undefined} aria-labelledby="talk-title">
       <Lacing places={places} open={turn} bead={waiting || lost} onward={!started || over} />
       <header className="talk-head">
         <span className="talk-knot" data-knot aria-hidden />

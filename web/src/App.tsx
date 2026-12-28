@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { AnimatePresence, motion, preloadFeatures } from 'motion/react'
 import { getBook, getSection } from './books'
 import { useRoute } from './engine/router'
+import { hasPart } from './engine/parts'
 import { getReader, useReader } from './engine/store'
 import { useBookWords, wordsLang } from './engine/words'
 import { ThreadLayer, useCarriedThread } from './thread'
@@ -22,6 +23,7 @@ const BookDoor = later(() => import('./screens/BookDoor'))
 const ReadingRoom = later(() => import('./screens/ReadingRoom'))
 const fetchThread = () => import('./screens/MyThread')
 const fetchWords = () => import('./screens/Words')
+const fetchHostPage = () => import('./stages/done/host/HostPage')
 const fetchOwnBook = () => import('./screens/OwnBook')
 const MyThread = lazy(fetchThread)
 const Words = lazy(fetchWords)
@@ -29,6 +31,7 @@ const OwnBook = lazy(fetchOwnBook)
 const HandsFree = lazy(() => import('./screens/HandsFree'))
 const Arrive = lazy(() => import('./screens/together/Arrive'))
 const CircleArrives = lazy(() => import('./screens/together/CircleArrives'))
+const HostPage = lazy(fetchHostPage)
 
 function Screen({ path }: { path: string[] }) {
   const [name, id = '', sectionId = ''] = path
@@ -51,6 +54,7 @@ function Screen({ path }: { path: string[] }) {
   if (name === 'own') return <OwnBook id={id || 'new'} />
   if (name === 'note') return <Arrive key={id} packed={id} /> // a note someone sent, carried whole in the address
   if (name === 'circle') return <CircleArrives key={sectionId} bookId={id} packed={sectionId} /> // the same for a whole circle's notes
+  if (name === 'host' && hasPart('host')) return <HostPage />
   return <Shelf lost={path.length > 0} />
 }
 
@@ -63,7 +67,7 @@ export default function App() {
     return () => clearTimeout(soon)
   }, [])
   // What can be used without a connection is fetched once the first screen has settled. Hands-free is all voice, so it is not.
-  useEffect(() => keepTheApp([fetchThread, fetchWords, fetchOwnBook, preloadFeatures, fetchLetters, () => fetchKept(getReader().lang), ...Object.values(moments).map((m) => m.fetchAhead)]), [])
+  useEffect(() => keepTheApp([fetchThread, fetchWords, fetchOwnBook, preloadFeatures, fetchLetters, () => fetchKept(getReader().lang), ...(hasPart('host') ? [fetchHostPage] : []), ...Object.values(moments).map((m) => m.fetchAhead)]), [])
   // Reading the language here draws every screen again when it changes, so all the words change together.
   const lang = useReader((s) => s.lang)
   useBookWords() // the books' titles and verses in that language, once they have been fetched

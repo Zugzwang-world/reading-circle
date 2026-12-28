@@ -18,6 +18,7 @@ import { NoteList, standing } from './NoteList'
 import { nameOf } from './PassOn'
 import { isSound } from './sample'
 import { visit } from './visit'
+import { MeetHost } from '../../stages/done/host/MeetHost'
 import './Arrive.css'
 import './CircleArrives.css'
 
@@ -100,6 +101,7 @@ function Gathered({ bookId, opened }: { bookId: string; opened: OpenedCircle }) 
         {ready.length > 0
           ? <Button className="Arrive-go" onClick={() => leave(() => visit(ready[0], ready[0].id))}>{ready.length > 1 ? say('Go to the first note') : ready[0].from ? say('Open the note from {name}', { name: ready[0].from }) : say('Open it')}</Button>
           : <Button className="Arrive-go" onClick={() => leave(() => openSection(book, place.section, place.allDone))}>{startLabel(place)}</Button>}
+        {sample && <MeetHost onGo={() => rename('/')} />}
         {theirs.length > 0 && <NoteList notes={theirs} progress={progress} onVisit={(n) => leave(() => visit(n, n.id))} />}
         <Button tone="ghost" onClick={() => leave(() => go(routes.book(bookId)))}>{say('Go to the book')}</Button>
       </motion.div>

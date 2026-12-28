@@ -1,0 +1,41 @@
+.OwnVoice { display: grid; justify-items: start; gap: 12px; scroll-margin: 12px 0 90px; }
+.OwnVoice h3 { font-size: var(--step-2); font-weight: 720; font-stretch: 88%; line-height: 1.18; text-wrap: balance; }
+.OwnVoice-promise { color: var(--indigo-100); line-height: 1.5; text-wrap: pretty; }
+/* two answers that weigh the same: nothing is chosen for them */
+.OwnVoice-choice { display: grid; gap: 10px; justify-self: stretch; }
+.OwnVoice-choice .kit-button { min-height: 56px; }
+.OwnVoice-now { line-height: 1.45; text-wrap: pretty; animation: OwnVoice-come 260ms var(--ease-out); }
+.OwnVoice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.OwnVoice-said { justify-self: stretch; font-size: 1.32rem; font-weight: 500; line-height: 1.55; overflow-wrap: anywhere; animation: OwnVoice-come 360ms var(--ease-out); }
+.OwnVoice-big { justify-self: stretch; min-height: 64px; font-size: 1.2rem; }
+.OwnVoice-both { display: grid; justify-self: stretch; gap: 4px; animation: OwnVoice-come 360ms var(--ease-out); }
+.OwnVoice-wrote { font-size: 1.05rem; line-height: 1.55; opacity: .84; overflow-wrap: anywhere; }
+.OwnVoice-tie { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 1.02rem; font-weight: 600; }
+.OwnVoice-versions { margin-top: 4px; color: var(--indigo-100); font-size: .92rem; line-height: 1.4; text-wrap: pretty; }
+.OwnVoice > .kit-ghost, .OwnVoice-row > .kit-ghost, .ReadAloud > .kit-ghost { margin-left: -8px; }
+@keyframes OwnVoice-come { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .OwnVoice-now, .OwnVoice-said { animation: none; } }
+
+.OwnVoice-tongues { justify-self: stretch; min-width: 0; margin: 4px 0 0; padding: 0; border: 0; }
+.OwnVoice-tongues legend { color: var(--indigo-100); font-size: .98rem; }
+/* the eleven of them in one row, which runs off the edge of the room so it is seen to go on */
+.OwnVoice-tongues > div { display: flex; gap: 4px; margin: 0 -20px; padding: 0 20px 4px; overflow-x: auto; scrollbar-width: none; position: relative; }
+.OwnVoice-tongues > div::-webkit-scrollbar { display: none; }
+.OwnVoice-tongues button { flex: none; min-width: 44px; min-height: 48px; padding: 0 8px; border: 0; background: none; color: inherit; font-size: 1.1rem; font-weight: 520; opacity: .82; white-space: nowrap; }
+.OwnVoice-tongues button[aria-pressed='true'] { opacity: 1; font-weight: 700; text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: 2.5px; text-underline-offset: 7px; }
+
+.TwoStrands { display: block; justify-self: stretch; width: auto; margin: 0 -20px; height: 46px; overflow: visible; }
+.TwoStrands path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.TwoStrands-mine { stroke: var(--turmeric); stroke-width: calc(3.4px + var(--voice, 0) * 4px); }
+.TwoStrands-copy { stroke: var(--theirs); stroke-width: 3.4px; }
+.TwoStrands-ply { stroke: color-mix(in srgb, var(--turmeric) 35%, var(--cotton)); stroke-width: 1px; stroke-dasharray: 1.5 4.5; opacity: .7; }
+.TwoStrands-ply-copy { stroke: color-mix(in srgb, var(--theirs) 35%, var(--cotton)); }
+.TwoStrands:not([data-two]) :is(.TwoStrands-copy, .TwoStrands-ply-copy) { opacity: 0; transition: opacity 500ms var(--ease-out); }
+
+.ReadAloud { display: grid; justify-items: center; gap: 8px; justify-self: stretch; }
+.ReadAloud > p:first-child { justify-self: start; }
+.ReadAloud blockquote { justify-self: stretch; margin: 0; padding-left: 14px; border-left: 2px dashed var(--turmeric); font-size: 1.2rem; line-height: 1.55; }
+.ReadAloud .VoiceBox { min-width: 0; }
+.ReadAloud .VoiceBox-wave { inset: 0 -20px; width: calc(100% + 40px); }
+.ReadAloud .VoiceBox-stage { height: 128px; }
+.ReadAloud-said { font-size: var(--step-1); font-weight: 600; }

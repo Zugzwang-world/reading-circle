@@ -1,51 +1,72 @@
-// Speak the note instead of typing it. Saaras writes it down, and the writer still sees and can change every word.
-import { useEffect, useRef, useState } from 'react'
+// Speak the note instead of typing it. Sarvam writes it down, and the writer still sees and can change every word.
+import { useState } from 'react'
 import { wordsIn } from '../../audio/words'
+import { voiceSupport } from '../../audio/recorder'
+import { api } from '../../engine/api'
 import { useSarvam } from '../../engine/awake'
+import { hasPart } from '../../engine/parts'
 import { showTrace } from '../../engine/trace'
 import type { LangCode } from '../../engine/types'
 import { say } from '../../engine/words'
-import { startRecording, voiceSupport, type Recording } from '../../audio/recorder'
 import { Icon } from '../../ui/parts'
+import VoiceString from '../../ui/VoiceString'
+import '../../ui/VoiceBox.css'
+import { useTake, type Take } from './useTake'
 
-const LONGEST = 28_000 // Saaras takes 30 seconds at a time
+// heard: every word as it was said. text: the words to write. tidied: whether Sarvam took anything out of them.
+export type SaidAloud = { heard: string; text: string; lang: LangCode | null; tidied: boolean; sound: Blob }
+const FEWEST = 3 // words, before we believe somebody spoke whom the device did not hear (audio/words.ts)
 
-export function SayIt({ lang, onHeard }: { lang: LangCode; onHeard: (text: string) => void }) {
-  const [state, setState] = useState<'ready' | 'on' | 'writing'>('ready')
+/** With the voice part on, the words come back tidied, along with the recording they were in. */
+async function tidiedWords({ sound, spoken }: Take, book: string, lang: LangCode): Promise<SaidAloud | null> {
+  try {
+    const reply = await api.tidy(sound, { book: spoken ? book : undefined, lang })
+    showTrace('Wrote down your note', reply.trace)
+    const text = reply.text.trim()
+    if (!text || (!spoken && text.split(/\s+/).length < FEWEST)) return null
+    return { heard: reply.tidied ? reply.heard.trim() : text, text, lang: reply.lang, tidied: reply.tidied, sound }
+  } catch (err) {
+    // Nothing was heard in it, so the same recording would fare no better.
+    if (err instanceof Error && /hear any words|was empty/.test(err.message)) return null
+    throw err
+  }
+}
+async function plainWords({ sound, spoken }: Take, lang: LangCode): Promise<SaidAloud | null> {
+  const { text, trace } = await wordsIn(sound, { voice: spoken, lang })
+  if (trace.length) showTrace('Wrote down what you said', trace)
+  return text ? { heard: text, text, lang: null, tidied: false, sound } : null
+}
+
+export function SayIt({ lang, book, onHeard }: { lang: LangCode; book: string; onHeard: (said: SaidAloud) => void }) {
+  const [writing, setWriting] = useState(false)
   const [trouble, setTrouble] = useState('')
-  const recording = useRef<Recording | null>(null)
-  const alive = useRef(true)
+  const take = useTake()
   const sarvam = useSarvam()
-  useEffect(() => { alive.current = true; return () => { alive.current = false; recording.current?.cancel() } }, [])
-  if (voiceSupport() !== 'yes' || (!sarvam && state === 'ready')) return null
+  const threaded = hasPart('voice') // a thread lies across the cloth and moves with the voice
+  if (voiceSupport() !== 'yes' || (!sarvam && !take.on && !writing)) return null
 
   async function begin() {
     setTrouble('')
     try {
-      const started = await startRecording(LONGEST)
-      if (!alive.current) return started.cancel()
-      recording.current = started
-      setState('on')
-      const sound = await started.done
-      recording.current = null
-      if (!sound || !alive.current) return
-      setState('writing')
-      const heard = await wordsIn(sound, { voice: started.voice().spoken, lang })
-      if (!alive.current) return
-      if (heard.trace.length) showTrace('Wrote down what you said', heard.trace)
-      if (heard.text) onHeard(heard.text)
+      const taken = await take.record()
+      if (!taken) return
+      setWriting(true)
+      const said = threaded ? await tidiedWords(taken, book, lang) : await plainWords(taken, lang)
+      if (said) onHeard(said)
       else setTrouble(say('I did not catch any words. Try once more, a little closer to the phone.'))
     } catch {
-      if (alive.current) setTrouble(say('The voice did not come through. You can type here.'))
+      setTrouble(say('The voice did not come through. You can type here.'))
     }
-    if (alive.current) setState('ready')
+    setWriting(false)
   }
   return (
     <div className="SayIt">
-      <button type="button" disabled={state === 'writing'} aria-pressed={state === 'on'} onClick={() => (state === 'on' ? recording.current?.stop() : void begin())}>
-        <Icon name={state === 'on' ? 'stop' : 'mic'} size={22} />
-        {state === 'on' ? say('Tap when you finish') : state === 'writing' ? say('Writing down what you said') : say('Say it instead')}
+      {threaded && (take.on || writing) && <div className="SayIt-thread"><VoiceString level={take.level} live={take.on} busy={writing} /></div>}
+      <button type="button" disabled={writing} aria-pressed={take.on} onClick={() => (take.on ? take.stop() : void begin())}>
+        <Icon name={take.on ? 'stop' : 'mic'} size={22} />
+        {take.on ? say('Tap when you finish') : writing ? say('Writing down what you said') : say('Say it instead')}
       </button>
+      {threaded && take.on && take.left <= 8 && <span className="SayIt-left">{say('{n} seconds left', { n: take.left })}</span>}
       {trouble && <p role="alert">{trouble}</p>}
     </div>
   )

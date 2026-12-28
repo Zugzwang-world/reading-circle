@@ -4,6 +4,8 @@ import { AnimatePresence, useMotionValueEvent, useReducedMotion } from 'motion/r
 import type { StageProps } from '../engine/stage-types'
 import type { LangCode } from '../engine/types'
 import { useSarvam } from '../engine/awake'
+import { hasPart } from '../engine/parts'
+import { rename, routes, useRoute } from '../engine/router'
 import { languageOf } from '../engine/languages'
 import { placeInChapter } from '../books/long/chapters'
 import { numberedLines } from '../engine/lines'
@@ -113,6 +115,15 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
 
   // ---- notes other people left at a line of this section ----
   const [leaving, setLeaving] = useState<LeaveAt | null>(null) // a note being written for someone
+  // A way in from the shelf: the address names a line, and the cloth opens for a note there (screens/together/WayIn.tsx).
+  const wanted = useRoute().params.get('note')
+  const cameTo = useRef<string | null>(null)
+  useEffect(() => {
+    if (!wanted || !hasPart('voice') || !numberOf.has(wanted)) return
+    cameTo.current = wanted
+    setLeaving({ bookId: book.id, sectionId: section.id, lineId: wanted })
+    rename(`${routes.read(book.id, section.id)}?stage=read`)
+  }, [wanted])
   const theirs = useTheirNotes({
     bookId: book.id, sectionId: section.id, lines, places, here, atEnd: place.atEnd, voice: speaking, busy: !!held || !!leaving, tug: pluckAt,
     onOpening: () => { if (speaking) listening.pause(); hold(null) },
@@ -380,7 +391,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
         </AnimatePresence>
       </div>
       {theirs.missed && !theirs.open && !held && !speaking && <Missed note={theirs.missed} onBack={() => theirs.show(theirs.missed!)} />}
-      {leaving && <Arriving><Leave at={leaving} lang={lang} onClose={() => setLeaving(null)} /></Arriving>}
+      {leaving && <Arriving><Leave at={leaving} lang={lang} onClose={() => { setLeaving(null); if (cameTo.current) place.scrollToLine(cameTo.current, 'jump'); cameTo.current = null }} /></Arriving>}
       <ListenBar listening={listening} offer={offer} at={numberOf.get(here) ?? 1} of={lines.length} still={still} away={away} onBack={() => { setAway(false); if (spoken) place.scrollToLine(spoken, 'glide') }} />
     </main>
   )

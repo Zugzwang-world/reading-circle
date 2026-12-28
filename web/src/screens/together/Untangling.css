@@ -1,0 +1,11 @@
+/* Set exactly as the textarea it stands in for, so that nothing moves when one gives way to the other. */
+.Leave .Letter textarea, .Untangling { font-size: 1.4rem; font-weight: 480; line-height: 1.45; letter-spacing: normal; }
+.Untangling { position: relative; min-height: calc(round(5.2em, 1px) + 2px); cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.Untangling-measure { position: absolute; inset: 0 0 auto; margin: 0; white-space: pre-wrap; overflow-wrap: break-word; visibility: hidden; }
+.Untangling-layer > span { position: absolute; white-space: pre; transform-origin: 30% 80%; }
+.Untangling-layer > span[data-kind='out'] { color: var(--turmeric-wash); }
+/* the small stitch under a word that was put right */
+.Untangling-layer > i, .PutRight i { position: absolute; height: 2px; background: repeating-linear-gradient(90deg, var(--turmeric) 0 5px, transparent 5px 8px); }
+.PutRight { position: absolute; inset: 0; pointer-events: none; }
+/* iPhone keeps three pixels of its own at each side of a textarea */
+@supports (-webkit-touch-callout: none) { .Untangling-measure { padding-inline: 3px; } }

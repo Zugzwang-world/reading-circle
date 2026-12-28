@@ -13,7 +13,9 @@ import { AIVoice, Button, Icon } from '../../ui/parts'
 import { play } from '../../ui/sound'
 import { BELOW_BEAD } from './AtTheLine'
 import { Letter } from './Letter'
+import { TheirVoice } from './TheirVoice'
 import { TwoTongues, type Shown } from './TwoTongues'
+import { useTheirVoice } from './useTheirVoice'
 import './Opening.css'
 
 type Props = { note: Arrived; places: Places; knotX: number; lang: LangCode; glide: (top: number) => void; onAnswer: () => void; onClose: () => void }
@@ -22,7 +24,9 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
   const still = useReducedMotion() ?? false
   const [step, setStep] = useState<'thread' | 'cloth' | 'words' | 'away'>(still ? 'words' : 'thread')
   const [shown, setShown] = useState<Shown>({ text: note.words, lang: note.lang })
+  const [aloud, setAloud] = useState(shown)
   const voice = useSpeech()
+  const theirs = useTheirVoice(note, aloud)
   const sarvam = useSarvam()
   const box = useRef<HTMLDivElement>(null)
   const who = note.from
@@ -48,13 +52,14 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
     if (step !== 'words') return
     const later = setTimeout(() => fit(1), 620)
     return () => clearTimeout(later)
-  }, [shown.text, step])
+  }, [shown.text, step, theirs.offered])
 
   // The cloth takes the focus once it is open, so a keyboard and a screen reader arrive at the words.
   useEffect(() => { if (step === 'words') box.current?.focus({ preventScroll: true }) }, [step])
 
   const close = () => {
     voice.stop()
+    theirs.stop()
     if (still) return onClose()
     setStep('away')
     setTimeout(() => { play('knot'); onClose() }, 520)
@@ -73,11 +78,13 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
   const path = `M${w + 30} ${y - 8}C${w * 0.8} ${y + sag} ${w * 0.45} ${y + sag + 3} ${left + 18} ${y + 3}C${left - 6} ${y - 4} ${knotX + 9} ${(line.first + y) / 2} ${knotX} ${line.first + BELOW_BEAD}`
   const open = step === 'cloth' || step === 'words'
   const speaking = voice.state === 'speaking' || voice.state === 'loading'
+  // Two buttons that say the same words would only be a puzzle: the app's voice steps back while theirs can say it.
+  const theirsWillDo = theirs.offered && (theirs.state === 'ready' || theirs.state === 'getting') && theirs.lang === aloud.lang && !speaking
 
   return (
     <div className="Opening" data-dye={note.dye}>
       <svg className="Opening-thread" width={w} height={places.height} aria-hidden="true">
-        <ThreadPath d={path} width={3.4} color="var(--theirs)" progress={step === 'thread' ? 0.999 : step === 'away' ? 0 : 1} slack={open ? 0.12 : 0} />
+        <ThreadPath d={path} width={3.4} color="var(--theirs)" progress={step === 'thread' ? 0.999 : step === 'away' ? 0 : 1} slack={open ? 0.12 : 0} shiver={theirs.playing ? theirs.level : undefined} />
       </svg>
       <motion.div
         className="Opening-hang" style={{ top: y + 9, left, width: right - left }}
@@ -85,11 +92,12 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
       >
         <div ref={box} tabIndex={-1} role="region" aria-label={who ? say('A note from {name}', { name: who }) : say('A note for you')} className="Opening-box">
           <Letter dye={note.dye} open={open}>
-            <TwoTongues note={note} lang={lang} ready={step === 'words'} onShown={setShown} />
+            <TwoTongues note={note} lang={lang} ready={step === 'words'} speaking={theirs.speaking} asking={theirs.asking} onShown={(words, theirs) => { setShown(words); setAloud(theirs) }} />
             <motion.div className="Opening-foot" initial={false} animate={{ opacity: step === 'words' ? 1 : 0 }} transition={{ delay: still ? 0 : 0.7, duration: 0.4 }}>
               <p className="Opening-from">{who && <b>{who}</b>}<span>{dayInWords(dayOf(note))}</span></p>
-              <div className="Opening-row">
-                {sarvam && <button type="button" onClick={() => (speaking ? voice.stop() : void voice.say(shown.text, shown.lang))}><Icon name={speaking ? 'stop' : 'sound'} size={22} />{speaking ? say('Stop') : say('Hear it')}<AIVoice on={speaking} /></button>}
+              {theirs.offered && <TheirVoice voice={theirs} who={who} from={note.lang} reader={lang} onHear={() => { voice.stop(); void theirs.hear() }} />}
+              <div className="Opening-row" data-second={theirs.offered && theirs.state !== 'gone' && !theirsWillDo || undefined}>
+                {sarvam && !theirsWillDo && <button type="button" onClick={() => { if (speaking) return voice.stop(); theirs.stop(); void voice.say(shown.text, shown.lang) }}><Icon name={speaking ? 'stop' : 'sound'} size={22} />{speaking ? say('Stop') : say('Hear it')}<AIVoice on={speaking} /></button>}
                 <button type="button" onClick={onAnswer}><Icon name="pen" size={22} />{say('Answer')}</button>
               </div>
               <p className="Opening-voice" role="status">

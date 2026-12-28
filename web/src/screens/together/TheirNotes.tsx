@@ -15,6 +15,8 @@ import { NoteList, standing } from './NoteList'
 import { nameOf, PassOn } from './PassOn'
 import { SAMPLE_BOOK, sampleRoute } from './sample'
 import { visit } from './visit'
+import { SayOnce } from './WaysIn'
+import { MeetHost } from '../../stages/done/host/MeetHost'
 import './TheirNotes.css'
 
 const inOrder = (book: Book, notes: SharedNote[]) => {
@@ -79,7 +81,7 @@ function Inside({ book, onClose }: { book: Book; onClose: () => void }) {
         return (
           <section key={c.id}>
             <h3 className="Together-name">{nameOf(c)}</h3>
-            {c.id === SAMPLE && <p>{say('A sample. We wrote these notes ourselves, to show how a circle reads together.')}</p>}
+            {c.id === SAMPLE && <><p>{say('A sample. We wrote these notes ourselves, to show how a circle reads together.')}</p><MeetHost onGo={onClose} /></>}
             {notes.length ? <NoteList notes={notes} progress={progress} onVisit={(n) => visit(n, n.id)} /> : <p>{say('No notes yet. While you read, tap a line and choose “For someone”.')}</p>}
             {step.at === 'forget' && step.circle === c.id ? (
               <div className="Together-forget" role="alert">
@@ -124,7 +126,9 @@ function Begin({ book, others, onLink, onBack, onClose }: { book: Book; others: 
       <DyePick dye={dye} onPick={setDye} />
       <Button onClick={() => go(() => startCircle(circle, book.id))}>{say('Make the link')}</Button>
       {onBack && <Button tone="ghost" onClick={onBack}>{say('Back to the notes')}</Button>}
+      <SayOnce onGo={onClose} />
       {!sampled && <p className="Together-sample">{say('Nobody to try it with yet?')} <a href={`#${sampleRoute()}`} onClick={onClose}>{say('Open a sample circle, in {title}', { title: say(getBook(SAMPLE_BOOK)!.title) })}</a></p>}
+      {!sampled && <MeetHost onGo={onClose} />}
     </div>
   )
 }

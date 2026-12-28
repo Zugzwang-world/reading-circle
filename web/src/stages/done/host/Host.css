@@ -1,0 +1,150 @@
+/* the host's section: everybody's thread on indigo, the line of the book on cotton */
+.Host, .Talk {
+  --thread-madder: color-mix(in oklab, var(--madder) 80%, var(--cotton)); --thread-teal: color-mix(in oklab, var(--teal) 76%, var(--cotton));
+  --thread-lac: color-mix(in oklab, var(--lac) 84%, var(--cotton)); --thread-leaf: color-mix(in oklab, var(--leaf) 70%, var(--cotton));
+  --thread-cotton: var(--cotton-line);
+}
+/* it lies over the thread that the written talk below sends up into whatever is above it */
+.Host { position: relative; z-index: 1; max-width: 720px; min-height: 1px; margin: 0 auto; padding: 12px 18px 56px 30px; background: var(--indigo-900); scroll-margin-top: 4px; }
+.Host[data-empty] { padding-block: 0; }
+.HostPage .Host { padding-bottom: 32px; }
+
+/* ---- the line seen twice ---- */
+.Seen-heading { font-size: clamp(1.8rem, 1.4rem + 1.8vw, 2.9rem); font-weight: 770; font-stretch: 82%; line-height: 1.02; letter-spacing: -.014em; }
+.Seen-line { position: relative; margin: 12px 0 0; padding: 12px 15px 9px; background: var(--cotton); color: var(--ink); outline: 1.5px dashed var(--cotton-line); outline-offset: -6px; }
+.Seen-line blockquote { margin: 0; font-size: 1.02rem; line-height: 1.45; text-wrap: pretty; overflow-wrap: anywhere; }
+.Seen-line[data-long] blockquote { font-size: .94rem; }
+.Seen-line figcaption { margin-top: 4px; font-size: .8rem; color: var(--ink-soft); }
+
+/* the thread, and what hangs from it */
+.Seen-hung { --between: 36px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--between) minmax(0, 1fr); align-items: start; padding-top: 30px; }
+.Seen-hung[data-count='1'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.Seen-thread { position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.Seen-person { position: relative; min-width: 0; }
+.Seen-tie, .Seen-gap span { position: absolute; left: 50%; width: 2px; height: 2px; translate: -50% -50%; }
+.Seen-tie { top: 0; }
+.Seen-gap { position: relative; height: 2px; }
+.Seen-gap span { top: 15px; }
+.Seen-hung[data-stacked] { display: flex; flex-direction: column; }
+.Seen-hung[data-stacked] .Seen-person { width: 86%; }
+.Seen-hung[data-stacked] .Seen-person[data-side='left'] { align-self: flex-start; }
+.Seen-hung[data-stacked] .Seen-person[data-side='right'] { align-self: flex-end; }
+.Seen-hung[data-stacked] [data-side='left'] .Seen-tie { left: 74%; }
+.Seen-hung[data-stacked] [data-side='right'] .Seen-tie { left: 26%; }
+.Seen-hung[data-stacked] .Seen-person ~ .Seen-person { margin-top: 26px; }
+.Seen-hung[data-stacked] .Seen-gap { align-self: stretch; height: 70px; }
+.Seen-hung[data-stacked] .Seen-gap ~ .Seen-person:not(:first-of-type) { margin-top: 0; }
+.Seen-hung[data-stacked] .Seen-person ~ .Seen-person ~ .Seen-person { margin-top: 30px; }
+.Seen .Letter-words { padding: 19px 13px 16px; }
+.Seen-cotton .Letter-third { background-color: var(--walnut); }
+.Seen-name { font-size: .92rem; font-weight: 760; line-height: 1.25; overflow-wrap: anywhere; }
+.Seen-words { margin-top: 4px; font-size: .98rem; line-height: 1.46; overflow-wrap: anywhere; }
+.Seen-words:not([lang='en-IN']) { line-height: 1.55; }
+/* Tamil and Malayalam letters are wide, and a cloth on a phone is narrow */
+.Seen :is([lang='ta-IN'], [lang='ml-IN']) { font-size: .88rem; }
+.Seen-also { margin-top: 10px; padding-top: 8px; border-top: 1.5px dashed color-mix(in srgb, var(--cotton) 46%, transparent); }
+.Seen-also p { font-size: .86rem; line-height: 1.42; color: color-mix(in srgb, var(--cotton) 86%, transparent); overflow-wrap: anywhere; }
+.Seen-also .Seen-by { margin-top: 4px; font-size: .74rem; line-height: 1.3; }
+
+/* the empty place: an open loop on a short end of the reader's thread, never quite at rest */
+.Seen-loop { position: absolute; z-index: 2; width: 0; height: 0; }
+.Seen-loop svg { position: absolute; left: -33px; top: 8px; overflow: visible; animation: Seen-wait 4.2s ease-in-out infinite; }
+.Seen-loop path { fill: none; stroke: var(--thread); stroke-width: 3.6; stroke-linecap: round; }
+.Seen-loop[data-dye='madder'] { --thread: var(--thread-madder); }
+.Seen-loop[data-dye='teal'] { --thread: var(--thread-teal); }
+.Seen-loop[data-dye='lac'] { --thread: var(--thread-lac); }
+.Seen-loop[data-dye='leaf'] { --thread: var(--thread-leaf); }
+.Seen-loop[data-dye='cotton'] { --thread: var(--thread-cotton); }
+/* it breathes: drawn a little wider, let go again, turning as a loose thread does */
+@keyframes Seen-wait { 0%, 100% { transform: none; } 30% { transform: translateY(3px) rotate(5deg) scale(1.1, 1.14); } 65% { transform: translateY(1px) rotate(-5deg) scale(.95, .92); } }
+
+/* ---- what moves the reader on stays at the foot of the screen ---- */
+.Host-go { position: sticky; bottom: 0; z-index: 3; margin: 0 -18px 0 -30px; padding: 22px 18px calc(8px + var(--safe-b)) 30px; background: linear-gradient(transparent, var(--indigo-900) 20px); }
+.Host-small { font-size: .8rem; line-height: 1.38; color: var(--indigo-100); text-wrap: pretty; }
+.Host-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 8px; }
+.Host-buttons .kit-main { flex: 1 1 170px; min-height: 52px; padding-inline: 1rem; font-size: 1.06rem; }
+.Host-buttons .kit-ghost { flex: 0 1 auto; padding-inline: .5rem; font-size: .92rem; }
+.Host-buttons .kit-ghost::after { inset-inline: .5rem; }
+.Host-by { font-size: .82rem; line-height: 1.4; color: var(--indigo-300); text-wrap: pretty; }
+.Host-begin { margin-top: 26px; }
+.Host-begin h3 { font-size: .86rem; font-weight: 700; line-height: 1.5; color: var(--turmeric); }
+.Host-begin p { margin-top: 8px; max-width: 44ch; line-height: 1.55; color: var(--indigo-100); text-wrap: pretty; }
+.Host-begin .Host-begin-ask { font-size: 1.3rem; font-weight: 640; line-height: 1.4; color: var(--cotton); }
+.Host-cannot { font-size: var(--step-0); line-height: 1.45; text-wrap: pretty; }
+.Host-getting { display: flex; align-items: center; gap: 12px; min-height: 54px; color: var(--indigo-100); }
+.Host-instead { font-size: var(--step-2); font-weight: 640; line-height: 1.25; max-width: 24ch; padding: 28px 0 0 10px; text-wrap: balance; }
+
+/* ---- getting ready ---- */
+.Threading { display: grid; justify-items: start; gap: 22px; min-height: 360px; padding-top: 12px; }
+.Threading-says { max-width: 24ch; font-size: var(--step-2); font-weight: 640; line-height: 1.22; text-wrap: balance; }
+.Threading-lines { position: relative; justify-self: stretch; }
+.Threading-lines svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.Threading-lines ol { display: grid; gap: 30px; margin: 0; padding: 14px 0 8px; list-style: none; }
+.Threading-lines li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+.Threading-lines li > span { display: block; width: 28px; height: 26px; }
+.Threading-lines p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; height: 3.1em; font-size: 1rem; line-height: 1.55; color: var(--indigo-100); } /* two lines' room in any language, so nothing moves when it changes */
+.Threading > .bead { justify-self: center; }
+
+/* ---- what stays of it ---- */
+.After { padding-top: 14px; }
+.After-heading:focus-visible { outline: none; }
+.After-heading { font-size: var(--step-3); font-weight: 760; font-stretch: 82%; line-height: 1.05; }
+.After-small { margin-top: 10px; font-size: .92rem; line-height: 1.45; color: var(--indigo-100); }
+.After-hung { position: relative; min-height: 70px; }
+.After-hung > svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.After-hung ol { margin: 0; padding: 0; list-style: none; }
+.After-hung li { position: relative; display: grid; justify-items: start; gap: 10px; padding: 30px 0 4px 40px; }
+.After-place { position: absolute; left: 4px; top: 42px; width: 22px; height: 22px; }
+.After-quiet { padding: 24px 0 0 4px; }
+.After-quiet span { display: block; width: 22px; height: 22px; }
+.After-line { justify-self: stretch; margin: 0; padding: 9px 12px; background: var(--cotton); color: var(--ink); font-size: .95rem; line-height: 1.45; }
+.After-words { justify-self: stretch; width: 100%; padding: 4px 0; border: 0; border-bottom: 1.5px dashed color-mix(in srgb, var(--cotton) 40%, transparent); border-radius: 0; background: none; color: var(--cotton); font-size: var(--step-2); font-weight: 560; line-height: 1.4; resize: none; overflow: hidden; caret-color: var(--turmeric); }
+.After-words:not([lang='en-IN']) { line-height: 1.6; }
+.After-left { display: flex; align-items: center; gap: 8px; min-height: var(--tap); font-weight: 640; color: var(--turmeric); }
+.After-go { display: flex; margin-top: 10px; animation: Host-after .4s var(--ease-out) .8s both; } /* it comes after what it follows */
+@keyframes Host-after { from { opacity: 0; translate: 0 8px; } }
+.After-go .kit-main { flex: 1; max-width: 420px; min-height: 54px; font-size: 1.12rem; }
+
+/* ---- the page where it is met ---- */
+.HostPage { min-height: 100dvh; padding-top: calc(var(--safe-t) + 8px); }
+.HostPage-head { display: grid; justify-items: start; gap: 8px; max-width: 720px; margin: 0 auto; padding: 0 18px 14px 30px; }
+.HostPage-top { display: flex; justify-content: space-between; align-items: center; justify-self: stretch; margin-left: -10px; }
+.HostPage-head h1 { font-size: var(--step-4); font-weight: 780; font-stretch: 82%; line-height: .98; }
+.HostPage-head p { max-width: 40ch; line-height: 1.45; color: var(--indigo-100); text-wrap: pretty; }
+.HostPage-head .HostPage-ours { font-size: .9rem; color: var(--indigo-300); }
+.HostPage-head .HostPage-story { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; font-size: .95rem; }
+.HostPage-story a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 640; color: var(--cotton); }
+
+html[lang='hi'] :is(.Seen-heading, .After-heading, .HostPage-head h1) { font-stretch: 100%; line-height: 1.24; letter-spacing: 0; }
+
+/* on a short phone everything comes a little closer, so that both cloths are seen whole */
+@media (max-width: 899px) and (max-height: 720px) {
+  .Host { padding-top: 8px; }
+  .Seen-heading { font-size: 1.65rem; }
+  .Seen-line { margin-top: 10px; padding-block: 10px 8px; }
+  .Seen-hung { padding-top: 26px; }
+  .Seen .Letter-words { padding: 15px 11px 13px; }
+  .Seen-words { font-size: .92rem; }
+  .Seen :is([lang='ta-IN'], [lang='ml-IN']) { font-size: .83rem; }
+  .Seen-also { margin-top: 8px; padding-top: 6px; }
+  .Seen-also p { font-size: .8rem; }
+  .Seen-also .Seen-by { font-size: .7rem; }
+  .Host-go { padding-top: 18px; background: linear-gradient(transparent, var(--indigo-900) 16px); }
+  .Host-small { font-size: .77rem; line-height: 1.34; }
+}
+
+@media (min-width: 900px) {
+  .Host { max-width: 860px; }
+  .HostPage-head { max-width: 860px; }
+  .Seen-heading { max-width: 20ch; }
+  .Seen-line { padding: 22px 30px 16px; }
+  .Seen-line blockquote { font-size: 1.3rem; }
+  .Seen-hung { --between: 150px; padding-top: 46px; }
+  .Seen-hung[data-count='1'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .Seen-gap span { top: 24px; }
+  .Seen .Letter-words { padding: 30px 28px 26px; }
+  .Seen-words { font-size: 1.22rem; }
+  .Seen-also p { font-size: 1rem; }
+  .Seen-hung[data-stacked] .Seen-person { width: 72%; }
+  .Host-buttons .kit-main { flex: 0 1 320px; }
+}

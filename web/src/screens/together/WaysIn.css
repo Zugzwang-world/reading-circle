@@ -1,0 +1,4 @@
+.WayIn { display: flex; align-items: flex-start; gap: 10px; min-height: var(--tap); margin-top: 4px; padding: 6px 0 2px; text-decoration: none; line-height: 1.35; max-width: min(46ch, 100vw - 40px); }
+.WayIn svg { flex: none; margin-top: 0; overflow: visible; }
+.WayIn span { text-wrap: pretty; text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.WayIn b { font-weight: 660; }

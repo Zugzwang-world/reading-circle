@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import type { Book, Section, Stage } from '../engine/types'
 import type { StageComponent } from '../engine/stage-types'
 import { getReader, updateSection, useReader } from '../engine/store'
+import { hasPart } from '../engine/parts'
 import { go, rename, routeNow, routes, useRoute } from '../engine/router'
 import { orderFor } from '../engine/stage-order'
 import { release, useVoice } from '../listening/voice'
@@ -24,14 +25,15 @@ export default function ReadingRoom({ book, section }: { book: Book; section: Se
   const ours = ({ path }: Route) => path[0] === 'read' && path[1] === book.id && (path[2] ?? 's1') === section.id
   const route = useRoute()
   const here = ours(route)
-  const asked = here ? (route.params.get('stage') as Stage | null) : null // ?stage=see opens a stage directly
+  const toNote = here && hasPart('voice') && route.params.has('note') // a way in to a note: the page itself, whatever step was saved
+  const asked = toNote ? 'read' : here ? (route.params.get('stage') as Stage | null) : null // ?stage=see opens a stage directly
   const order = orderFor(book.kind)
   // While the voice is on this section, or has just read it to them, its text stays up whatever step is saved.
   const held = useVoice((v) => v.book?.id === book.id && v.section?.id === section.id)
   const speaking = useVoice((v) => v.status !== 'off')
   const keepOn = useReader((s) => s.listening.keepOn)
   const runningOn = speaking && keepOn
-  const step: Stage = !held && saved && order.includes(saved) ? saved : 'read'
+  const step: Stage = !held && !toNote && saved && order.includes(saved) ? saved : 'read'
   // The voice can move the address on while this room fades out, so a room that is leaving keeps the step it showed.
   const showing = useRef(step)
   if (here) showing.current = step
@@ -45,7 +47,7 @@ export default function ReadingRoom({ book, section }: { book: Book; section: Se
   }, [book.id, section.id, asked, here])
   useEffect(() => {
     const at = getReader().progress[book.id]?.[section.id]?.stage
-    if (!held && at && ours(routeNow()) && routeNow().params.get('stage') !== at) go(`${routes.read(book.id, section.id)}?stage=${at}`)
+    if (!held && at && ours(routeNow()) && !routeNow().params.has('note') && routeNow().params.get('stage') !== at) go(`${routes.read(book.id, section.id)}?stage=${at}`)
   }, [saved])
   // A new stage takes the focus, so the next Tab, and a screen reader, start at its top.
   const room = useRef<HTMLDivElement>(null)

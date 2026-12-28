@@ -24,6 +24,7 @@ import { inShelfOrder, kindOf, kinds } from './shelf/kinds'
 import { growPage } from './shelf/room'
 import { placeIn } from './shelf/place'
 import { broughtBook, currentBook } from '../engine/left-off'
+import { SayOnce, TalkOver } from './together/WaysIn'
 import './Shelf.css'
 import { say, sayWith } from '../engine/words'
 
@@ -106,7 +107,7 @@ export default function Shelf({ lost = false }: { lost?: boolean }) { // lost: t
             <h1>{say('Pick any book.')}</h1>
             {cutOff ? <CutOff /> : asleep
               ? <Asleep books={books} onChoose={(at) => { strand.current?.glideTo(at); play('pluck') }} />
-              : <p className="shelf-promise"><Bead state="idle" size={16} /><span>{say('Read or listen in English or ten Indian languages, say something back out loud, and see something new.')}</span></p>}
+              : <><p className="shelf-promise"><Bead state="idle" size={16} /><span>{say('Read or listen in English or ten Indian languages, say something back out loud, and see something new.')}</span></p><SayOnce /><TalkOver /></>}
           </>
         )}
       </section>

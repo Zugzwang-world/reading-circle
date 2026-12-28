@@ -5,6 +5,7 @@ import { go, routes } from '../../engine/router'
 import { getReader, setSetting, startOver, useReader } from '../../engine/store'
 import { forgetPages } from '../../offline/pages'
 import { broughtBook, currentBook } from '../../engine/left-off'
+import { takeBack, useMyCopies } from '../../engine/my-voice'
 import { forgetOffers } from '../../engine/next-book'
 import { getSection } from '../../books'
 import { Button, Sheet } from '../../ui/parts'
@@ -18,6 +19,7 @@ export default function Care({ knots }: { knots: AnyKnot[] }) {
   const ahead = useReader((s) => s.simulatedDays)
   const words = useReader((s) => s.words)
   const last = useReader((s) => s.lastPlace)
+  const copies = useMyCopies()
   const place = last && getSection(last.bookId, last.sectionId)
   const [nothing, setNothing] = useState(false)
   const [asking, setAsking] = useState(false)
@@ -65,9 +67,10 @@ export default function Care({ knots }: { knots: AnyKnot[] }) {
       <Sheet open={asking} onClose={() => setAsking(false)} title={say('Start over?')}>
         <div className="care-ask">
           <p>{say('This deletes everything you said, the words you kept, your places and your finished cloths from this device. It cannot be undone.')}</p>
+          {copies.length > 0 && <p>{say('The copy of your voice at Sarvam is deleted too. The notes you sent stay, read by the app’s voice.')}</p>}
           <div className="care-actions">
             <Button tone="main" onClick={() => setAsking(false)}>{say('Keep my thread')}</Button>
-            <Button tone="quiet" onClick={() => { cancelReminder(); startOver(); forgetOffers(); forgetPages(); setAsking(false); go(routes.shelf) }}>{say('Delete everything')}</Button>
+            <Button tone="quiet" onClick={() => { cancelReminder(); startOver(); void takeBack(); forgetOffers(); forgetPages(); setAsking(false); go(routes.shelf) }}>{say('Delete everything')}</Button>
           </div>
         </div>
       </Sheet>
