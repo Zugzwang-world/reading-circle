@@ -24,7 +24,9 @@ export const circlesIn = (kept: Kept, bookId: string) => kept.circles.filter((c)
 
 // "hi-IN" is written "hi": every language here is one of India.
 const short = (lang: LangCode) => lang.slice(0, 2)
-const packNote = (n: Note) => [n.sectionId, n.lineId, n.from, short(n.lang), n.words, n.day, dyes.indexOf(n.dye)]
+// The eighth element is the seal of a note that can be heard in its writer's voice. Older versions read seven and stop.
+const packNote = (n: Note) => [n.sectionId, n.lineId, n.from, short(n.lang), n.words, n.day, dyes.indexOf(n.dye), ...(n.voice ? [n.voice] : [])]
+const unsealed = <N extends Note>({ voice: _, ...note }: N) => note
 export const pack = (circle: Circle, by: { name: string; dye: Dye }, notes: Note[]) =>
   toAddress(shorten(JSON.stringify([2, circle.id, circle.name, by.name, dyes.indexOf(by.dye), notes.map(packNote)])))
 
@@ -35,10 +37,14 @@ export function linkOf(kept: Kept, circle: Circle, bookId: string): Bundle {
   let going: SharedNote[] = []
   for (const note of [...all].reverse().sort((a, b) => Number(b.mine) - Number(a.mine))) {
     const more = [...going, note]
-    if (more.length <= MOST_NOTES && pack(circle, kept, more).length <= LONGEST) going = more
+    // A note's place is decided without its seal, so that a voice never takes the place of somebody's words.
+    if (more.length <= MOST_NOTES && pack(circle, kept, more.map(unsealed)).length <= LONGEST) going = more
   }
   going = all.filter((n) => going.includes(n))
-  return { link: `${location.origin}${location.pathname}#/circle/${bookId}/${pack(circle, kept, going)}`, going, staying: all.filter((n) => !going.includes(n)) }
+  // Where the seals make the link too long, the oldest notes travel without theirs.
+  const travels: Note[] = [...going]
+  for (let i = 0; i < travels.length && pack(circle, kept, travels).length > LONGEST; i++) travels[i] = unsealed(travels[i])
+  return { link: `${location.origin}${location.pathname}#/circle/${bookId}/${pack(circle, kept, travels)}`, going, staying: all.filter((n) => !going.includes(n)) }
 }
 
 export type OpenedCircle = { circle: { id: string; name: string }; by: { name: string; dye: Dye }; notes: { note: Note; id: string }[]; lost: number }
@@ -53,8 +59,8 @@ export function openCircle(bookId: string, packed: string): OpenedCircle | { pro
   if (typeof id !== 'string' || !/^[a-z0-9]{4,12}$/.test(id) || typeof name !== 'string' || typeof by !== 'string' || !Array.isArray(notes)) return { problem: 'broken' }
   const read = notes.slice(0, MOST_NOTES).map((n) => {
     if (!Array.isArray(n)) return { problem: 'broken' as const }
-    const [sectionId, lineId, from, lang, words, day, nth] = n as unknown[]
-    return checked({ bookId, sectionId, lineId, from, lang: `${lang}-IN`, to: '', words, day, dye: nth })
+    const [sectionId, lineId, from, lang, words, day, nth, voice] = n as unknown[]
+    return checked({ bookId, sectionId, lineId, from, lang: `${lang}-IN`, to: '', words, day, dye: nth, voice })
   })
   const sound = read.filter((n) => 'note' in n)
   return { circle: { id, name: cleanName(name) }, by: { name: cleanName(by), dye: dyeAt(dye) }, notes: sound.filter((n, i) => sound.findIndex((o) => o.id === n.id) === i), lost: notes.length - sound.length }
@@ -80,9 +86,12 @@ export function joinCircle({ id, name }: Pick<Circle, 'id' | 'name'>, bookId: st
 export function keepCircle(bookId: string, opened: OpenedCircle): string[] {
   joinCircle(opened.circle, bookId)
   const { arrived, sent } = getTogether()
-  // A note already here stays as it is, and the reader's own come back to them in every link.
+  // A note already here stays as it is, and the reader's own come back to them in every link. One that had no seal
+  // takes the link's. The reader's own never do: a voice they took back must not come back with an old link.
   const fresh = opened.notes.filter(({ id }) => !arrived.some((n) => n.id === id) && !sent.some((n) => n.id === id))
-  if (fresh.length) change({ arrived: newest([...arrived, ...fresh.map(({ note, id }) => ({ ...note, id, at: Date.now(), circle: opened.circle.id }))]) })
+  const seals = new Map(opened.notes.map(({ note, id }) => [id, note.voice]))
+  const had = arrived.map((n) => (!n.voice && seals.get(n.id) ? { ...n, voice: seals.get(n.id) } : n))
+  if (fresh.length || had.some((n, i) => n !== arrived[i])) change({ arrived: newest([...had, ...fresh.map(({ note, id }) => ({ ...note, id, at: Date.now(), circle: opened.circle.id }))]) })
   return fresh.map((n) => n.id)
 }
 

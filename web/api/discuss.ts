@@ -10,7 +10,7 @@ import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { decide, type PrismQuestion } from '../lib/prism.js'
 import { Problem, englishName, findSection, readJson, readLang, readText, serve } from '../lib/request.js'
 import { understood } from '../lib/mixed.js'
-import { translateSection } from '../lib/pages.js'
+import { inTheirLanguage } from '../lib/pages.js'
 import { json, translateLines } from '../lib/sarvam.js'
 import { cut, named, quoted } from '../lib/trace.js'
 import { getBook } from '../src/books/index.js'
@@ -374,14 +374,3 @@ function sharedRun(a: string, b: string): number {
   return most
 }
 const listOf = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.filter((v) => typeof v === 'object' && v !== null) : [])
-
-// The line as it stood on their page. In a book read to learn its language, it stays in that language.
-async function inTheirLanguage(book: Book, line: BookLine, lang: LangCode): Promise<{ text: string; trace: TraceStep[] }> {
-  if (lang === book.language || book.kind === 'language') return { text: line.text, trace: [] }
-  try {
-    const { lines, trace } = await translateSection(book, line.section, lang, line.id)
-    return { text: lines[line.id] ?? line.text, trace }
-  } catch {
-    return { text: line.text, trace: [] } // the book's own words are always right
-  }
-}

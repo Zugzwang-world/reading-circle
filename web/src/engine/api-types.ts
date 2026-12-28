@@ -1,10 +1,11 @@
 // What the browser sends to /api and what comes back. Server functions and screens both import this file.
+import type { HostTell, Whose } from './host.js'
 import type { LangCode, MarkResult } from './types.js'
 
 // One step Sarvam did. Every reply carries its steps, so the app can show a reader exactly what happened.
 export type TraceStep = {
   // 'This app' is a step no model did, such as using a question that was written ahead of time.
-  product: 'Sarvam 105B' | 'Sarvam Prism' | 'Saaras' | 'Bulbul' | 'Mayura' | 'Sarvam Translate' | 'EmbeddingGemma' | 'Sarvam Vision' | 'This app'
+  product: 'Sarvam 105B' | 'Sarvam Prism' | 'Saaras' | 'Bulbul' | 'Mayura' | 'Sarvam Translate' | 'EmbeddingGemma' | 'Sarvam Vision' | 'Sarvam Dictate' | 'Sarvam Content Studio' | 'Sarvam Voice Agents' | 'Sarvam Cowork' | 'This app'
   model: string
   did: string // plain words: "Compared your answer with line 17"
   endpoint?: string // when it is not the product's usual one
@@ -41,7 +42,29 @@ export type SpeakRequest = { text: string; lang: LangCode }
 export type TranslateReply = Traced & { lines: Record<string, string>; unsure?: string[] } // unsure: lines that Prism still doubts
 // POST /api/carry: a reader's or a critic's words into another language
 export type CarryRequest = { text: string; from: LangCode; to: LangCode; closely?: boolean } // closely: translated three times and checked
-export type CarryReply = Traced & { text: string; unsure?: boolean } // unsure: no translation passed the check
+// unsure: no translation passed the check. proof: the server's word that this text is a checked translation of those words,
+// so that it may be said in the writer's own voice later on. Only with closely, and only for one that passed.
+export type CarryReply = Traced & { text: string; unsure?: boolean; proof?: string }
+
+// ---- a note said aloud: clean words, and the writer's own voice ----
+// POST /api/tidy?book&lang  (the recording as the body). heard: every word as it was said. text: without the ums, the repeats
+// and what they took back, and with the book's names spelt right. tidied is false when only heard could be had.
+// Both are empty when nobody spoke.
+export type TidyReply = Traced & { text: string; heard: string; lang: LangCode | null; tidied: boolean }
+// A copy of the writer's voice at Sarvam. mine: proves that it is this phone's to use and to take back. It never leaves this phone
+// except to the server, and never goes into a link. until: the last day, counted like a note's day.
+export type VoiceCopy = { voice: string; until: number; mine: string }
+// Which note it may say, word for word as it stands in the link.
+export type NoteSaid = { book: string; section: string; line: string; lang: LangCode; words: string }
+// POST /api/voice?do=make&book&lang  (WAV as the body). short: too little speech for a good copy. unclear: noise, or two voices.
+export type VoiceMakeReply = Traced & ({ copy: VoiceCopy } | { problem: 'short' | 'unclear' })
+// POST /api/voice?do=seal { copy, note }: the seal goes into the note's link. It holds for these words at this line and nothing else.
+export type VoiceSealReply = { seal: string }
+// POST /api/voice?do=say { seal, note, text, lang, proof? } -> audio/mpeg, trace in x-trace. text is the note's own words, or a
+// translation with its proof. 410 { error, gone: true }: the writer took the voice back, or its days are over.
+export type VoiceSayRequest = { seal: string; note: NoteSaid; text: string; lang: LangCode; proof?: string }
+// POST /api/voice?do=back { copies }: deletes them at Sarvam. left: the ones that are still there, to be tried again.
+export type VoiceBackReply = { left: string[] }
 // POST /api/recap: only up to the reader's own place
 export type RecapRequest = { book: string; section: string; lineId?: string; lang: LangCode; thoughts: string[] }
 export type RecapReply = Traced & { recap: string }
@@ -79,6 +102,21 @@ export type DiscussRound = { words: string; say: string | null; ask: string | nu
 export type DiscussRequest = { book: string; lang: LangCode; said: { section: string; line?: string; text: string }[]; rounds: DiscussRound[]; words?: string }
 // said: which of the things they said it starts from. ask is null in the last reply. line is in the reader's language.
 export type DiscussReply = Traced & { said: number | null; say: string | null; ask: string | null; sectionId: string; lineId: string; line: string }
+// ---- the host: a talk about the book, out loud ----
+// POST /api/host-ready: what the host will talk about. The friends' names are not sent, only their words.
+// also: the same note in the reader's language, when the page already has it. sample: the circle we wrote ourselves,
+// whose homework was done ahead of time; then said and notes stay away, and whose counts the notes in its own order.
+export type HostNote = { section: string; line: string; lang: LangCode; text: string; also?: string }
+export type HostReadyRequest = { book: string; lang: LangCode; said: { section: string; line?: string; text: string }[]; notes: HostNote[]; sample?: boolean }
+// line, why and ask are in the reader's language. why is said aloud just before ask.
+// differ: two people saw this line differently, and Prism agrees that they did.
+export type HostPoint = { sectionId: string; lineId: string; line: string; whose: Whose[]; why: string; ask: string; differ: boolean }
+// hello: the host's first words, already checked. tell and pass go along when the talk is opened.
+// prepared: the day the homework was done, when that was ahead of time. The screen says so.
+// Fewer than three points could be found: ready is false, and the written talk opens instead.
+export type HostReadyReply = Traced & ({ ready: true; points: HostPoint[]; hello: string; tell: HostTell; pass: string; by: 'Sarvam Cowork' | 'Sarvam 105B' | 'both'; prepared?: string } | { ready: false })
+// GET /api/host-open?of=...: where Sarvam's own package for the browser asks for the address of one talk. The pass comes in
+// a header. 429: this visitor, or everybody together, has had today's talks.
 // POST /api/handwriting?lang  (a photo as the body): the reader's own handwritten notes about their book
 // found: 'book' means it read like the book's own words, so nothing of it is sent back.
 export type VisionStep = TraceStep & { product: 'Sarvam Vision' }

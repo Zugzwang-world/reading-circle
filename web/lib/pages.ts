@@ -4,7 +4,7 @@
 // Of the two, the reader gets the one Prism is surer of. When it still doubts that one, the page says so at the line.
 import type { TraceStep } from '../src/engine/api-types.js'
 import { numberedLines, type NumberedLine } from '../src/engine/lines.js'
-import type { Book, LangCode, Section } from '../src/engine/types.js'
+import type { Book, LangCode, Line, Section } from '../src/engine/types.js'
 import { askJson, isWrittenIn } from './chat.js'
 import { namesUsed } from './names.js'
 import { decide, type PrismQuestion } from './prism.js'
@@ -59,6 +59,17 @@ export async function translateSection(book: Book, section: Section, lang: LangC
   const wanted = batchesOf(section).map((batch, i) => ({ batch, i })).filter(({ batch }) => !onlyLine || batch.some((l) => l.id === onlyLine))
   const done = await inParallel(wanted, ({ batch, i }) => remember(`translate/${book.id}/${section.id}/${lang}/${i}`, () => carry(book, batch, lang)))
   return { lines: Object.assign({}, ...done.map((d) => d.lines)), unsure: done.flatMap((d) => d.unsure), trace: done.flatMap((d) => d.trace) }
+}
+
+/** One line as it stood on the reader's page. In a book read to learn its language, it stays in that language. */
+export async function inTheirLanguage(book: Book, line: Line & { section: Section }, lang: LangCode): Promise<{ text: string; trace: TraceStep[] }> {
+  if (lang === book.language || book.kind === 'language') return { text: line.text, trace: [] }
+  try {
+    const { lines, trace } = await translateSection(book, line.section, lang, line.id)
+    return { text: lines[line.id] ?? line.text, trace }
+  } catch {
+    return { text: line.text, trace: [] } // the book's own words are always right
+  }
 }
 
 async function carry(book: Book, batch: NumberedLine[], lang: LangCode): Promise<Page> {

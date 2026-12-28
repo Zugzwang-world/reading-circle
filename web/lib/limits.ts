@@ -8,6 +8,10 @@ import { getCache } from '@vercel/functions'
 
 const RUPEES_A_DAY = 300
 const ONE_VISITORS_PART = 1 / 3
+const VOICES_EACH = 6 // copies of a voice one visitor can have made in a day. The places at Sarvam are few, and everybody shares them
+const TALKS_PART = 1 / 3 // the most that talks with the host may use of a day, so that they never starve the rest of the app
+const A_TALK = 7 // rupees: two started minutes
+const TALKS_EACH = 4 // for one visitor in a day
 const TWO_DAYS = 2 * 24 * 60 * 60 // in seconds. By then the day is over everywhere, and the count is forgotten
 
 function budget(): { all: number; each: number } | undefined {
@@ -47,16 +51,41 @@ export async function mayAsk(): Promise<boolean> {
   return all < most.all && each < most.each
 }
 
+const myVoices = () => `${today()}/voices/${visitor.getStore() ?? 'unknown'}`
+/** Whether this visitor may have one more copy of a voice made today. */
+export const mayMakeVoice = async (): Promise<boolean> => !budget() || (await spentBy(myVoices())) < VOICES_EACH
+export const addVoice = (): Promise<unknown> => (budget() ? count([myVoices()], 1) : Promise.resolve())
+
 let queue: Promise<unknown> = Promise.resolve() // one after another, so that calls ending together are all counted
 export function addSpent(rupees: number): Promise<unknown> {
-  if (!budget() || !(rupees > 0)) return Promise.resolve()
-  const keys = [everyone(), oneself()]
+  return budget() && rupees > 0 ? count([everyone(), oneself()], rupees) : Promise.resolve()
+}
+function count(keys: string[], more: number): Promise<unknown> {
   queue = queue.then(async () => {
     for (const key of keys) {
-      const now = (await spentBy(key)) + rupees
+      const now = (await spentBy(key)) + more
       own.set(key, now)
       await store().set(key, now, { ttl: TWO_DAYS }).catch(() => {})
     }
   })
   return queue
+}
+
+// ---- talks with the host ----
+// Sarvam hears of a talk only when it begins, and the browser then speaks with it directly. So a talk is counted in full
+// when it is opened, whatever becomes of it.
+const allTalks = () => `${today()}/talks`
+const myTalks = () => `${today()}/talks/${visitor.getStore() ?? 'unknown'}`
+
+/** Whether there is room today for one more talk, for everyone and for this visitor. */
+export async function mayTalk(): Promise<boolean> {
+  const most = budget()
+  if (!most) return true
+  const [all, each] = await Promise.all([spentBy(allTalks()), spentBy(myTalks())])
+  return (await mayAsk()) && (all + 1) * A_TALK <= most.all * TALKS_PART && each < TALKS_EACH
+}
+export async function addTalk(): Promise<void> {
+  if (!budget()) return
+  void addSpent(A_TALK)
+  await count([allTalks(), myTalks()], 1)
 }

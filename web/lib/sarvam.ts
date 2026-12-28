@@ -19,21 +19,34 @@ export class MissingKeyError extends Error {}
 // Thrown by sarvamJson when Sarvam says no. The status decides what we tell the reader.
 export class SarvamError extends Error {
   status: number
-  constructor(status: number, message: string) {
+  code?: string // Sarvam's own name for what went wrong, such as TIER_LIMIT_REACHED
+  failed?: string[] // which checks a recording did not pass, when a voice could not be made from it
+  constructor(status: number, message: string, said?: { code?: string; failed_checks?: string[] }) {
     super(message)
     this.status = status
+    this.code = said?.code
+    this.failed = said?.failed_checks
   }
 }
 
+// The reply that says no, read into an error. The message is Sarvam's own and goes to the server log.
+export async function refusal(path: string, res: Response): Promise<SarvamError> {
+  const detail = await res.text().catch(() => '')
+  let said
+  try { said = JSON.parse(detail).error } catch { /* not every refusal is JSON */ }
+  return new SarvamError(res.status, `Sarvam answered ${res.status} on ${path}: ${detail.slice(0, 300)}`, said)
+}
+
+// free: a call that costs nothing, such as taking a voice back, goes through also when the day's budget is used up.
 export async function sarvamFetch(
   path: string,
-  init: { method?: string; body: string | FormData; json?: boolean; timeoutMs?: number },
+  init: { method?: string; body?: string | FormData; json?: boolean; timeoutMs?: number; free?: boolean },
 ): Promise<Response> {
   const apiKey = process.env.SARVAM_API_KEY
   if (!apiKey) throw new MissingKeyError('The server has no Sarvam key yet')
 
   // The same answer as when the credits are gone, because for the reader it is the same thing.
-  if (!(await mayAsk())) throw new SarvamError(402, "Today's budget is used up")
+  if (!init.free && !(await mayAsk())) throw new SarvamError(402, "Today's budget is used up")
 
   const { method = 'POST', body, timeoutMs = 25_000 } = init
   const headers: Record<string, string> = { 'api-subscription-key': apiKey }
@@ -51,16 +64,13 @@ export async function sarvamFetch(
 
 // The same call for the endpoints that answer in JSON: returns the parsed reply and how long it took, or throws.
 // Work that is the same for every reader looks first whether the very same request was answered before (kept.ts).
-export async function sarvamJson(path: string, body: object | FormData): Promise<{ data: any; ms: number }> {
+export async function sarvamJson(path: string, body: object | FormData, timeoutMs?: number): Promise<{ data: any; ms: number }> {
   const asked = body instanceof FormData ? null : body
   const kept: any = asked && (await findKept(path, asked))
   if (kept) return { data: kept, ms: 0 }
   const started = Date.now()
-  const res = await sarvamFetch(path, { body: body instanceof FormData ? body : JSON.stringify(body) })
-  if (!res.ok) {
-    const detail = await res.text().catch(() => '')
-    throw new SarvamError(res.status, `Sarvam answered ${res.status} on ${path}: ${detail.slice(0, 300)}`)
-  }
+  const res = await sarvamFetch(path, { body: body instanceof FormData ? body : JSON.stringify(body), timeoutMs })
+  if (!res.ok) throw await refusal(path, res)
   const data = await res.json()
   noteFresh(path, asked, data)
   await addSpent(countCost(path, body, data))

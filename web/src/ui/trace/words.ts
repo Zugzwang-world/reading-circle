@@ -19,6 +19,10 @@ export const stations: Record<Product, { name: string; verb: string; endpoint: s
   'Sarvam Translate': { name: 'Translate', verb: 'carried it', endpoint: '/translate', motif: 'carry' },
   EmbeddingGemma: { name: 'EmbeddingGemma', verb: 'placed it', endpoint: '/v2/embeddings', motif: 'near' },
   'Sarvam Vision': { name: 'Vision', verb: 'read it', endpoint: '/doc-ai/v1/job/parse', motif: 'write' },
+  'Sarvam Dictate': { name: 'Dictate', verb: 'tidied it', endpoint: '/v2/dictate', motif: 'listen' },
+  'Sarvam Content Studio': { name: 'Content Studio', verb: 'copied the voice', endpoint: '/voices/clone', motif: 'speak' },
+  'Sarvam Cowork': { name: 'Cowork', verb: 'prepared it', endpoint: 'An agent of ours', motif: 'write' },
+  'Sarvam Voice Agents': { name: 'Voice Agents', verb: 'talked it over', endpoint: 'A live talk', motif: 'speak' },
   'This app': { name: 'This app', verb: 'had it ready', endpoint: 'No call was made', motif: 'write' },
 }
 

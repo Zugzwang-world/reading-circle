@@ -54,8 +54,13 @@ const shapes: Shape[] = [
   [/^Its first choice was "(\w+)", but at under 60 percent we do not repeat it as fact$/, ([choice]) => say('Its first choice was "{choice}", but at under 60 percent we do not repeat it as fact.', { choice: say(choices[choice] ?? choice) })],
   [/^(\d+) of (\d+) lines came back without their number and were asked for again$/, ([n, all]) => say('{n} of {all} lines came back without their number and were asked for again.', { n, all })],
   [/^Not close enough: (.+)$/, ([text]) => say('Not close enough: {text}.', { text })],
+  // the questions for the host that did not pass: each one as it was written, then why, in brackets
+  [/^Thrown out: (.+)$/, ([list]) => say('Thrown out: {text}.', { text: list.replace(/” \(([^()]+)\)/g, (_, reason: string) => `” (${say(reason)})`) })],
   [/^Thrown out, because the meaning changed: (.+)$/, ([text]) => say('Thrown out, because the meaning changed: {text}.', { text })],
   [/^(Try \d+ was thrown away: .+)$/, ([all]) => all.split(/\. (?=Try \d)/).map(tried).filter(Boolean).join(' ')],
+  // the talk with the host, which the phone times itself
+  [/^Talked with you for (\d+) seconds and heard you once$/, ([n]) => say('Talked with you for {n} seconds and heard you once.', { n })],
+  [/^Talked with you for (\d+) seconds and heard you (\d+) times$/, ([n, times]) => say('Talked with you for {n} seconds and heard you {times} times.', { n, times })],
 ]
 
 /** The sentence in the reader's language, or undefined when we do not have it. */

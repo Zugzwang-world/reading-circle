@@ -33,7 +33,10 @@ async function ask() {
   askedAt = performance.now()
   try {
     const reply = await fetch('/api/awake')
-    if (reply.ok) change(!(await reply.json()).awake)
+    // The app may also stand on a page that has no server of ours behind it. The answer is then a 404, or a page instead of data.
+    const ours = reply.headers.get('content-type')?.includes('json') ?? false
+    if (reply.status === 404 || (reply.ok && !ours)) change(true)
+    else if (reply.ok) change(!(await reply.json()).awake)
   } catch { /* no word from the server is no reason to alarm anyone */ }
   if (out) askAgain(EVERY)
 }

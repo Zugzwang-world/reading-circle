@@ -4,6 +4,12 @@
   "regions": [
     "bom1"
   ],
+  "crons": [
+    {
+      "path": "/api/voices-clean",
+      "schedule": "0 18 * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/|@|node_modules/)[^.]*)",

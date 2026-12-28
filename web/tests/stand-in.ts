@@ -1,6 +1,6 @@
 // A stand-in for Sarvam. It takes the place of fetch, answers in the shapes Sarvam answers in, and writes down what it was asked.
 // A test says what each model would answer; anything it does not say gets a harmless reply.
-export type Asked = { path: string; body: any }
+export type Asked = { method: string; path: string; body: any } // body: what was sent as JSON, or the form itself
 export type Judged = { noul?: number; choice?: string; probabilities?: Record<string, number> }
 type Judge = (question: string, state: any, criteria: any) => Judged
 type Answers = {
@@ -8,6 +8,7 @@ type Answers = {
   write?: (user: string, body: any, nth: number) => object | string // what 105B replies: an object, or text that is not JSON
   judge?: Judge // Prism, one question at a time
   status?: Partial<Record<'translate' | 'write' | 'judge', number>> // a status other than 200
+  other?: (asked: Asked) => Response | undefined // anything else, such as the voice routes
 }
 
 export const asked: Asked[] = []
@@ -22,8 +23,11 @@ export function sarvamAnswers(answers: Answers): void {
   globalThis.fetch = async (address, init) => {
     const { host, pathname: path } = new URL(String(address))
     if (host !== 'api.sarvam.ai') throw new Error(`Nothing here may call ${host}`)
-    const body = JSON.parse(String(init?.body))
-    asked.push({ path, body })
+    const body = init?.body instanceof FormData ? init.body : init?.body ? JSON.parse(String(init.body)) : undefined
+    const now = { method: init?.method ?? 'GET', path, body }
+    asked.push(now)
+    const answered = answers.other?.(now)
+    if (answered) return answered
     const kind = which(path)
     if (!kind) throw new Error(`The stand-in does not know ${path}`)
     const status = answers.status?.[kind]

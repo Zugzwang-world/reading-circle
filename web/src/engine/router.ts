@@ -20,4 +20,5 @@ export const routes = {
   shelf: '/', book: (id: string) => `/book/${id}`, read: (id: string, section: string) => `/read/${id}/${section}`,
   handsFree: (id: string, section: string) => `/handsfree/${id}/${section}`,
   thread: '/thread', words: '/words', own: (id = 'new') => `/own/${id}`, note: (packed: string) => `/note/${packed}`, circle: (book: string, packed: string) => `/circle/${book}/${packed}`,
+  host: '/host', // the sample circle's talk with the host, for someone who has not finished a book yet
 }

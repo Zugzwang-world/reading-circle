@@ -146,7 +146,7 @@ test('a circle taken off the device takes its notes along, and no others', () =>
 
 test('the sample is only what we wrote: a link that adds a note to it is not sound', () => {
   const sample = open(`#${sampleRoute()}`)
-  assert.equal(sample.notes.length, 4)
+  assert.equal(sample.notes.length, 5)
   assert.ok(isSound(sample))
   for (const { note: n, id } of sample.notes) for (const lang of ['en-IN', 'hi-IN'] as const) assert.ok(n.lang === lang || inOurWords(id, lang), `${n.lang} into ${lang}`)
   const added = open(`#/circle/home-coming/${pack({ id: 'sample', name: '', books: [] }, { name: '', dye: 'teal' }, [...sample.notes.map((n) => n.note), note()])}`)

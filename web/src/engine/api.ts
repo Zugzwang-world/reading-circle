@@ -21,9 +21,12 @@ function noteWait(steps: T.TraceStep[], from: number, headers: Headers) {
   }
 }
 
+/** What was asked for is no longer there, and asking again will not help: a voice its owner took back. */
+export class Gone extends Error {}
 async function read<R>(res: Response): Promise<R> {
   const body = await res.json().catch(() => ({}))
   if (body.out === true) noteOut()
+  if (body.gone === true) throw new Gone(body.error)
   if (!res.ok) throw new Error(body.error || `The server answered ${res.status}`)
   return body as R
 }
@@ -73,6 +76,13 @@ export const api = {
   speakText: (r: T.SpeakRequest) => sound('/api/speak', json(r)),
   translate,
   carry: (r: T.CarryRequest) => post<T.CarryReply>('carry', r),
+  tidy: (blob: Blob, o: { book?: string; lang?: string }) =>
+    send<T.TidyReply>(`/api/tidy?${query(o)}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob }),
+  makeVoice: (wav: Blob, o: { book: string; lang: string }) =>
+    send<T.VoiceMakeReply>(`/api/voice?${query({ do: 'make', ...o })}`, { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav }),
+  sealVoice: (copy: T.VoiceCopy, note: T.NoteSaid) => post<T.VoiceSealReply>('voice?do=seal', { copy, note }),
+  sayInVoice: (r: T.VoiceSayRequest) => sound('/api/voice?do=say', json(r)),
+  takeVoiceBack: (copies: T.VoiceCopy[]) => post<T.VoiceBackReply>('voice?do=back', { copies }),
   recap: (r: T.RecapRequest) => post<T.RecapReply>('recap', r),
   reflect: (r: T.ReflectRequest) => post<T.ReflectReply>('reflect', r),
   lean: (r: T.LeanRequest) => post<T.LeanReply>('lean', r),
@@ -84,6 +94,7 @@ export const api = {
   next: (r: T.NextRequest) => post<T.NextReply>('next', r),
   own: (r: T.OwnRequest) => post<T.OwnReply>('own', r),
   discuss: (r: T.DiscussRequest) => post<T.DiscussReply>('discuss', r),
+  hostReady: (r: T.HostReadyRequest) => post<T.HostReadyReply>('host-ready', r),
   readHandwriting: (photo: Blob, lang: LangCode) =>
     send<T.HandwritingReply>(`/api/handwriting?${query({ lang })}`, { method: 'POST', headers: { 'Content-Type': photo.type }, body: photo }),
 }

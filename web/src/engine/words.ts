@@ -7,10 +7,11 @@ import type { ReactNode } from 'react'
 import { getReader, useReader } from './store'
 import type { LangCode } from './types'
 import { hindi } from './words/hi'
+import { hostHindi } from './words/host-hi'
 import { titlesEnglish } from './words/titles-en'
 
 export type Words = Record<string, string>
-const translated: Partial<Record<LangCode, Words>> = { 'hi-IN': hindi }
+const translated: Partial<Record<LangCode, Words>> = { 'hi-IN': { ...hindi, ...hostHindi } }
 
 // The books' titles, first lines and verses are a large table of their own, fetched only when its language is chosen.
 const fetchBookWords: Partial<Record<LangCode, () => Promise<Words>>> = {
