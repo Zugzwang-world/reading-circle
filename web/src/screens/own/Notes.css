@@ -2,7 +2,7 @@
 .notes { max-width: 560px; }
 .notes-rule { font-size: var(--step-2); line-height: 1.25; font-weight: 420; max-width: 26ch; text-wrap: pretty; }
 .notes-lang { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: var(--tap); font-weight: 560; }
-.notes-lang select { min-height: var(--tap); padding: 0 14px; border: 0; border-radius: 8px; background: var(--indigo-700); color: var(--cotton); font-size: 1rem; font-weight: 600; font-family: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Tamil Variable', 'Anek Telugu Variable', 'Anek Gujarati Variable', 'Anek Kannada Variable', 'Anek Malayalam Variable', 'Anek Gurmukhi Variable', 'Anek Odia Variable', sans-serif; }
+.notes-lang select { min-height: var(--tap); padding: 0 34px 0 14px; border: 0; border-radius: 8px; background: var(--arrow), var(--indigo-700); color: var(--cotton); font-size: 1rem; font-weight: 600; font-family: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Bangla Variable', 'Anek Tamil Variable', 'Anek Telugu Variable', 'Anek Gujarati Variable', 'Anek Kannada Variable', 'Anek Malayalam Variable', 'Anek Gurmukhi Variable', 'Anek Odia Variable', sans-serif; }
 .notes-take { gap: 10px 22px; }
 .notes-take .kit-main { min-height: 58px; font-size: var(--step-1); }
 .notes-choose { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; text-decoration: underline 1.5px dashed; text-underline-offset: 6px; cursor: pointer; }
