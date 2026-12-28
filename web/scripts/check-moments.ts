@@ -48,10 +48,12 @@ const checks: Check[] = [
   {
     name: 'gloss',
     body: { book: 'idgah', section: 's1', lineId: 'p1.l12', lang: 'en-IN' },
-    good: ({ literal, meaning, words: list }) => {
-      need(Boolean(literal && meaning), 'a part was missing')
-      need(list.length >= 2 && list.length <= 5, `it gave ${list.length} words`)
-      return `${literal} (${list.length} words)`
+    good: ({ literal, meaning, more, words: list }) => {
+      need(Boolean(literal), 'the line as a whole was missing')
+      need(list.length === 11, `it gave ${list.length} of 11 words`)
+      need(list.filter((w: { means: string }) => w.means).length >= 9, 'too many words were left without a meaning')
+      need((more === 'shown') === Boolean(meaning), `"more" says ${more}, and the meaning is "${meaning}"`) // most lines are plain
+      return `${literal} (${list.length} words, ${more})`
     },
   },
   {

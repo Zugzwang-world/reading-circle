@@ -1088,6 +1088,8 @@ export const hindi: Record<string, string> = {
   'Written by Sarvam 105B, checked by Sarvam Prism. What did not pass is not shown.': 'Sarvam 105B ने लिखा, Sarvam Prism ने जाँचा। जो जाँच में खरा नहीं उतरा, वह नहीं दिखाया गया।',
   'Written in English by Sarvam 105B, checked by Sarvam Prism, then carried into your language by Sarvam Translate. What did not pass is not shown.': 'Sarvam 105B ने अंग्रेज़ी में लिखा, Sarvam Prism ने जाँचा, फिर Sarvam Translate ने आपकी भाषा में अनुवाद किया। जो जाँच में खरा नहीं उतरा, वह नहीं दिखाया गया।',
   'Word by word': 'एक-एक शब्द',
+  'Words you may not know': 'जो शब्द शायद नए हों',
+  'The line in other words': 'यही बात दूसरे शब्दों में',
   'We are not sure of one word here.': 'यहाँ एक शब्द पर हमें पक्का भरोसा नहीं।',
   'We are not sure of {n} words here.': 'यहाँ {n} शब्दों पर हमें पक्का भरोसा नहीं।',
   'All together': 'पूरी पंक्ति',

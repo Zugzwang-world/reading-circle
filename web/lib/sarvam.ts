@@ -126,7 +126,7 @@ export async function translateLines(
   const started = Date.now()
   const texts = given.map((text) => putNames(text, to)) // names go in already spelt, and come out the same
   const found = await numberedTranslation(texts.map((text, i) => ({ n: i + 1, text })), from, to, teller)
-  const missing = texts.map((text, i) => ({ n: i + 1, text })).filter((l) => !found.has(l.n))
+  const missing = texts.map((text, i) => ({ n: i + 1, text })).filter((l) => !found.has(l.n) || isLeftAsItWas(found.get(l.n)!, to))
   // On its own a line needs no number, so it cannot lose it.
   await inParallel(missing, async (line) => {
     const text = (await translated(line.text, from, to, teller)).replace(/\s+/g, ' ').trim()
@@ -137,8 +137,17 @@ export async function translateLines(
   const step: TraceStep = {
     product: 'Sarvam Translate', model: PAGES, did, ms: Date.now() - started, input: cut(given.join(' ')), output: cut(result.join(' ')),
   }
-  if (missing.length > 0) step.rejected = `${missing.length} of ${texts.length} lines came back without their number and were asked for again.`
+  if (missing.length > 0) step.rejected = `${missing.length} of ${texts.length} lines came back without their number, or not translated, and were asked for again.`
   return { texts: result, step }
+}
+
+/** Whether a sentence came back in the language it went in. What stands in quotation marks may stay as it was. */
+export function isLeftAsItWas(text: string, to: LangCode): boolean {
+  const own = text.replace(/["“][^"”]*["”]/g, ' ')
+  const letters = own.match(/\p{L}/gu)?.length ?? 0
+  const latin = own.match(/\p{Script=Latin}/gu)?.length ?? 0
+  if (own.trim().split(/\s+/).length < 4 || letters === 0) return false // a name, a number or a formula may stay
+  return to === 'en-IN' ? latin / letters < 0.5 : latin / letters > 0.5
 }
 
 async function numberedTranslation(lines: { n: number; text: string }[], from: LangCode, to: LangCode, teller?: Book['teller']): Promise<Map<number, string>> {

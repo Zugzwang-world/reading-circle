@@ -14,7 +14,7 @@ import { splitWords } from '../src/moments/language/splitWords.js'
 import { askJson, isWrittenIn, realText } from '../lib/chat.js'
 import { decide, type PrismAnswer, type PrismQuestion } from '../lib/prism.js'
 import { Problem, englishName, findSection, readJson, readLang, readText, serve } from '../lib/request.js'
-import { CACHE_FOR_A_DAY, json, translateLines } from '../lib/sarvam.js'
+import { CACHE_FOR_A_DAY, isLeftAsItWas, json, translateLines } from '../lib/sarvam.js'
 import { remember } from '../lib/trace.js'
 
 // How sure Prism must be before a reader sees something as true.
@@ -287,5 +287,12 @@ async function carry(reply: Opened, lang: LangCode): Promise<Opened> {
   const carried = await translateLines(full, 'en-IN', lang, 'Carried the explanation into your language')
   const next = (text: string) => (text ? carried.texts[full.indexOf(text)] : '')
   const trace: TraceStep[] = [...reply.trace, carried.step]
-  return { ...reply, literal: next(reply.literal), meaning: next(reply.meaning), words: reply.words.map((w) => ({ word: w.word, means: next(w.means) })), trace }
+  let meaning = next(reply.meaning)
+  if (meaning && isLeftAsItWas(meaning, lang)) {
+    // It begins with words of the story, and can come back whole because it looks translated already. The page shows those words above it.
+    const again = await translateLines([reply.meaning.replace(/^["“][^"”]*["”]/, 'This')], 'en-IN', lang, 'Carried what the line means once more, without its first words')
+    trace.push(again.step)
+    meaning = isLeftAsItWas(again.texts[0], lang) ? '' : again.texts[0]
+  }
+  return { ...reply, literal: next(reply.literal), meaning, more: reply.more === 'shown' && !meaning ? 'unsure' : reply.more, words: reply.words.map((w) => ({ word: w.word, means: next(w.means) })), trace }
 }

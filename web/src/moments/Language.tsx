@@ -74,7 +74,7 @@ export default function Language({ book, section, lang, onDone }: StageProps) {
     play('knot')
   }
 
-  const stuck = gloss?.words.filter((w) => !w.means).map((w) => w.word) ?? []
+  const stuck = lang === book.language ? [] : gloss?.words.filter((w) => !w.means).map((w) => w.word) ?? [] // in their own language they know the words
   const onward = nextSection(book, section.id) ? say('On with the story') : say('Take one line with you')
 
   return (

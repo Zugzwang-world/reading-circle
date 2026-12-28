@@ -13,7 +13,7 @@ const hindi: Record<string, string> = {
   अब्बा: 'father', अब्बाजान: 'father, dear father', अम्मा: 'mother', अम्माँ: 'mother', अम्मी: 'mother', अम्मीजान: 'mother, dear mother',
   बाप: 'father', माँ: 'mother', मां: 'mother', दादी: "grandmother, father's mother",
 }
-const GO = /^(जाय|जाए|जाये|जाएँ|जाता|जाती|जाते|जाएगा|जाएगी|जाएंगे|जायगा|जायगी|गया|गयी|गई|गये|गए|गईं)$/
+const GO = /^(जाय|जाए|जाये|जाएँ|जाता|जाती|जाते|जाएगा|जाएगी|जाएंगे|जाएँगे|जायेगा|जायेगी|जायेंगे|जायगा|जायगी|गया|गयी|गई|गये|गए|गईं)$/
 const BE = /^(है|हैं|हूँ|हो|था|थी|थे|थीं)$/
 
 export function smallWord(words: string[], i: number, lang: LangCode): string | undefined {
