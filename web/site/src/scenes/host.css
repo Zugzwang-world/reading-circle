@@ -1,0 +1,49 @@
+/* the host: a page with three lines picked, a lantern that talks, and the reader's own words */
+.ho-w { width: 48rem; }
+.ho-press { position: absolute; z-index: 3; border-radius: 3rem; }
+.ho-board { position: absolute; width: 8.600rem; font-size: 1rem; }
+.ho-page { position: absolute; color: var(--ink); filter: drop-shadow(0 .6rem .7rem rgb(8 6 28 / .4)); }
+.ho-page > .vo-peg { top: -.5rem; width: .6rem; height: 1.7rem; margin-left: -.3rem; }
+.ho-in { position: absolute; inset: 0; overflow: hidden; background: #f3ecd8; clip-path: polygon(0 0, 100% 0, 99.4% 99%, 78% 100%, 55% 99.2%, 30% 100%, .6% 99.2%); }
+.ho-in::after { content: ''; position: absolute; inset: .4rem; border: .09rem dashed #b8a980; pointer-events: none; }
+.ho-of { position: absolute; left: 1.6rem; right: 1.6rem; top: .62rem; display: flex; justify-content: space-between; align-items: baseline; font-size: 1.05rem; font-weight: 750; font-stretch: 88%; color: var(--ink-2); }
+.ho-of span { font-size: .95rem; font-weight: 500; }
+.ho-line { position: absolute; left: 1.4rem; right: 1.4rem; display: flex; flex-direction: column; justify-content: center; gap: .45rem; }
+.ho-line p { font-family: var(--book); font-size: 1.5rem; line-height: 1.3; padding: .1rem .45rem; background: linear-gradient(#ffdc7a, #ffdc7a) no-repeat 0 0; border-radius: .25rem; text-wrap: balance; }
+.ho-line span { display: flex; align-items: center; gap: .55rem; padding-left: .45rem; font-size: 1.16rem; line-height: 1.15; font-weight: 700; font-stretch: 92%; }
+.ho-line svg { width: 1.35rem; height: 1.2rem; flex: none; }
+
+.ho-line p { font-size: 1.3rem; line-height: 1.24; } .ho-line { gap: .2rem; } .ho-line span { font-size: 1.1rem; font-stretch: 86%; }
+.ho-two { justify-content: flex-start; gap: .5rem; } .ho-two p { font-size: 1.44rem; }
+.ho-two > div { flex: 1 1 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.ho-two section { position: relative; display: flex; flex-direction: column; justify-content: center; gap: .22rem; padding: .4rem 1rem .5rem; color: var(--cotton); border-radius: .25rem; box-shadow: 0 .3rem .5rem rgb(30 20 10 / .3); }
+.ho-two section::before { content: ''; position: absolute; inset: .28rem; border: .09rem dashed rgb(245 243 236 / .6); border-radius: .16rem; pointer-events: none; }
+.ho-two small { font-size: .95rem; font-weight: 750; opacity: .86; } .ho-two b { font-size: 1.16rem; line-height: 1.2; font-weight: 700; text-wrap: balance; } .ho-two q { font-size: 1.08rem; line-height: 1.16; font-weight: 550; text-wrap: balance; }
+.ho-made { position: absolute; left: 1.85rem; right: 1.4rem; bottom: .62rem; font-size: .98rem; line-height: 1.15; font-weight: 600; font-stretch: 90%; color: var(--ink-2); }
+
+.ho-tell { position: absolute; z-index: 4; padding: .95rem 1.3rem 1rem; background: #fdf3c4; color: var(--ink); font-size: 1.5rem; line-height: 1.12; font-weight: 750; font-stretch: 86%; filter: drop-shadow(0 .5rem .5rem rgb(8 6 28 / .42)); text-wrap: balance; }
+
+.ho-talk { position: absolute; z-index: 3; }
+.ho-host { position: absolute; left: 0; top: 0; width: 100%; min-height: 7.400rem; display: flex; gap: 1rem; align-items: center; padding: .8rem 1.3rem; background: #1a1d48; border-radius: .35rem; box-shadow: 0 .6rem 1rem rgb(6 5 26 / .42), inset 0 0 0 .1rem rgb(255 224 160 / .35); }
+.ho-host em { flex: none; font-style: normal; font-size: 1.05rem; font-weight: 800; padding: .12rem .55rem; border-radius: .3rem; background: var(--turmeric); color: var(--ink); }
+.ho-host p { font-size: 1.62rem; line-height: 1.18; font-weight: 650; font-stretch: 92%; }
+.ho-she { position: absolute; right: 0; top: 8.100rem; min-height: 4.900rem; display: flex; align-items: center; gap: 1.2rem; padding: .7rem 1.4rem .75rem; background: var(--cotton); color: var(--ink); border-radius: .35rem; box-shadow: 0 .6rem 1rem rgb(6 5 26 / .4); }
+.ho-she::after { content: ''; position: absolute; right: 9.500rem; top: 100%; border: .8rem solid transparent; border-top-color: var(--cotton); border-right-width: 0; }
+.ho-she p { font-size: 1.62rem; line-height: 1.15; font-weight: 750; font-stretch: 90%; }
+.ho-she .qu-wave { margin: 0; flex: none; }
+.ho-kept { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.3rem; align-items: center; }
+.ho-kept > div { padding: .8rem 1.2rem .95rem; background: var(--cotton); color: var(--ink); filter: drop-shadow(0 .5rem .5rem rgb(8 6 28 / .42)); clip-path: polygon(0 0, 100% 0, 99% 96%, 75% 100%, 50% 96%, 25% 100%, 1% 96%); }
+.ho-kept small { display: block; font-size: 1.02rem; font-weight: 600; color: var(--ink-2); }
+.ho-kept b { display: block; font-size: 1.5rem; line-height: 1.16; font-weight: 750; font-stretch: 88%; text-wrap: balance; }
+.ho-go { justify-self: start; }
+.ho-kept > p { font-size: 1.1rem; line-height: 1.25; color: var(--word-2); }
+
+@media (max-aspect-ratio: 9/10) {
+  .ho-w { width: auto; }
+  .ho-line { left: .8rem; right: .8rem; gap: .3rem; } .ho-line p { font-size: 1.14rem; line-height: 1.28; } .ho-line span { font-size: .98rem; } .ho-of { left: 1.2rem; right: 1.2rem; font-size: .92rem; top: .55rem; } .ho-of span { font-size: .84rem; }
+  .ho-line p, .ho-two p { font-size: 1.1rem; } .ho-two { gap: .45rem; } .ho-two > div { grid-template-columns: 1fr; gap: .5rem; } .ho-two section { padding: .35rem .8rem .4rem; gap: .06rem; } .ho-two small { font-size: .8rem; } .ho-two b { font-size: 1.05rem; } .ho-two q { font-size: .95rem; } .ho-line span { font-size: .92rem; font-stretch: 82%; gap: .35rem; padding-left: .3rem; } .ho-line svg { width: 1.1rem; height: 1rem; } .ho-made { left: 1.1rem; right: 1rem; bottom: .5rem; font-size: .84rem; }
+  .ho-tell { font-size: 1.3rem; }
+  .ho-host { min-height: 7.700rem; padding: .55rem .8rem; gap: .6rem; } .ho-host em { font-size: .84rem; } .ho-host p { font-size: 1.14rem; }
+  .ho-she { top: 8rem; min-height: 3.200rem; padding: .5rem .85rem; gap: .7rem; } .ho-she p { font-size: 1.14rem; } .ho-she::after { right: 5rem; border-width: .6rem; border-right-width: 0; }
+  .ho-kept { gap: .6rem; } .ho-kept > div { padding: .5rem .7rem .7rem; } .ho-kept small { font-size: .84rem; } .ho-kept b { font-size: 1.14rem; } .ho-go { grid-column: 1 / 3; font-size: 1.1rem; justify-self: center; }
+}

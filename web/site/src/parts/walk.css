@@ -1,0 +1,88 @@
+/* The walk: a step's words and picture on the left, the lens on the right, the knots under the track. */
+.wk { position: absolute; inset: 0; touch-action: pan-y; }
+.wk-layer { position: absolute; inset: 0; }
+.wk-step { position: absolute; left: 6rem; right: 6rem; top: 5.4rem; bottom: calc(12% + 2.75rem); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr); column-gap: 3rem; }
+.wk-left { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.wk-head { padding-top: .5rem; }
+.wk-head h2 { font-size: 3.7rem; }
+.wk-picbox { position: relative; flex: 1; min-height: 0; margin: .9rem 0 0; }
+.wk-fit { position: absolute; inset: 0; }
+.wk-fitted { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+/* the lens: a piece of dark cloth with a stitched hem */
+.wk-lens { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 1.15rem 1.6rem 1.1rem; background: #15173a; color: var(--cotton); border-radius: .35rem; box-shadow: 0 .8rem 1.8rem rgb(5 4 22 / .42), 0 .15rem .4rem rgb(5 4 22 / .3);
+  background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / .022) 0 .11rem, transparent .11rem .42rem), repeating-linear-gradient(90deg, rgb(0 0 0 / .12) 0 .11rem, transparent .11rem .42rem); }
+.wk-lens::after { content: ''; position: absolute; inset: .45rem; border: .09rem dashed rgb(245 243 236 / .34); border-radius: .2rem; pointer-events: none; }
+.wk-lens header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; padding-bottom: .75rem; border-bottom: .12rem dashed rgb(242 176 30 / .5); }
+.wk-lens h3 { font-size: 1.9rem; font-weight: 800; font-stretch: 80%; line-height: 1; white-space: nowrap; }
+.wk-lens header code { background: var(--cotton); color: var(--ink); border-radius: .25rem; padding: .12rem .5rem .18rem; font-weight: 700; }
+.wk-lens header span { margin-left: auto; font-size: 1rem; font-weight: 650; font-stretch: 90%; color: rgb(245 243 236 / .62); white-space: nowrap; }
+.wk-lens code, .wk-code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Anek', monospace; font-variant-ligatures: none; }
+.wk-lens header code { font-size: 1rem; }
+.wk-code { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding-top: .7rem; font-size: 1.18rem; line-height: 1.78; }
+.wk-row { white-space: pre; }
+.wk-row b { color: var(--turmeric); font-weight: 700; }
+.wk-url { color: #fff; font-weight: 700; }
+.wk-com { color: #9ea4d4; }
+.wk-com b { color: #ffd373; }
+.wk-out { color: #bfe6c4; }
+.wk-gap { height: .7em; flex: none; }
+/* a screen as short as a film's gets closer lines */
+/* a squarer screen: the lens is only as tall as it needs, and its lines stand further apart */
+@media (min-aspect-ratio: 9/10) and (max-aspect-ratio: 3/2) { .wk-lens { align-self: center; min-height: 74%; max-height: 100%; } .wk-code { font-size: 1.22rem; line-height: 1.98; } .wk-gap { height: .8em; } }
+@media (min-aspect-ratio: 1.68) { .wk-code { line-height: 1.58; padding-top: .4rem; } .wk-gap { height: .55em; } }
+
+/* a thread from the thing in the picture to its field */
+.wk-threads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 6; }
+.wk-threads path { fill: none; stroke-linecap: round; }
+.wk-shade { stroke: rgb(4 4 20 / .4); stroke-width: .34rem; translate: 0 .14rem; }
+.wk-line { stroke: var(--turmeric); stroke-width: .17rem; }
+.wk-knot { r: .34rem; fill: var(--turmeric); stroke: #8a5c00; stroke-width: .07rem; }
+.wk-bead { r: .5rem; fill: #fff3cf; stroke: var(--turmeric); stroke-width: .2rem; }
+
+/* the knots, like the ride's stops */
+.wk-bar { position: absolute; z-index: 20; left: 6rem; right: 6rem; bottom: 1.05rem; display: flex; align-items: center; gap: 1.5rem; color: var(--cotton); font-size: 1.05rem; font-weight: 650; }
+.wk-bar > button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; white-space: nowrap; padding: .5rem 0; }
+.wk-bar > button:disabled { opacity: .35; cursor: default; }
+.wk-bar svg { width: 1.15rem; height: 1.15rem; }
+.wk-side:hover:not(:disabled) { text-decoration: underline; text-decoration-color: var(--turmeric); text-underline-offset: .3rem; text-decoration-thickness: .16rem; }
+.wk-play { color: var(--ink); background: var(--turmeric); border-radius: .7rem; min-width: 7.2rem; padding: .45rem 1rem .5rem !important; box-shadow: 0 .22rem 0 var(--turmeric-2); position: relative; font-weight: 750; }
+.wk-play::after { content: ''; position: absolute; inset: .22rem; border: .08rem dashed rgb(120 72 0 / .55); border-radius: .5rem; }
+.wk-play:active { translate: 0 .16rem; box-shadow: 0 .06rem 0 var(--turmeric-2); }
+.wk-bar ol { flex: 1; display: flex; justify-content: space-between; position: relative; margin: 0 .4rem; }
+.wk-bar ol::before { content: ''; position: absolute; left: .4rem; right: .4rem; top: 50%; border-top: .12rem dashed rgb(245 243 236 / .42); }
+.wk-bar li { position: relative; }
+.wk-bar li button { position: relative; display: grid; place-items: center; width: 2rem; height: 2rem; margin: 0 -.5rem; }
+.wk-bar li i { display: block; width: .85rem; height: .85rem; border-radius: 50%; background: #4a5190; border: .14rem solid rgb(245 243 236 / .75); transition: background .3s, scale .3s var(--settle); }
+.wk-bar li[data-past] i { background: var(--turmeric-2); border-color: var(--turmeric); }
+.wk-bar li[data-on] i { background: var(--turmeric); border-color: #fff3cf; scale: 1.25; }
+.wk-bar li svg { position: absolute; inset: 0; width: 2rem; height: 2rem; rotate: -90deg; }
+.wk-bar li circle { fill: none; stroke: var(--turmeric); stroke-width: 3; }
+.wk-bar li span { position: absolute; left: 50%; bottom: 2.3rem; translate: -50% .3rem; opacity: 0; pointer-events: none; white-space: nowrap; background: var(--board); color: #14130f; border: .12rem solid #14130f; border-radius: .25rem; padding: .1rem .55rem .15rem; font-size: .95rem; font-weight: 750; transition: opacity .15s, translate .2s var(--settle); }
+.wk-bar li button:hover span, .wk-bar li button:focus-visible span { opacity: 1; translate: -50% 0; }
+.pg[data-tone='day'] .wk-bar { color: var(--cotton); }
+.wk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-aspect-ratio: 9/10) {
+  .wk-step { left: .8rem; right: .8rem; top: 3.45rem; bottom: 3.35rem; display: flex; flex-direction: column; }
+  .wk-left { display: contents; }
+  .wk-head { padding: 0 .4rem; }
+  .wk-head h2 { font-size: 2.05rem; line-height: .98; }
+  .wk-picbox { flex: 1 1 0; margin: .55rem 0 .75rem; }
+  .wk-lens { flex: none; padding: .75rem .9rem .8rem; }
+  .wk-lens::after { inset: .28rem; }
+  .wk-lens header { padding-bottom: .4rem; gap: .2rem .55rem; }
+  .wk-lens h3 { font-size: 1.3rem; }
+  .wk-lens header code { font-size: .8rem; }
+  .wk-lens header span { font-size: .76rem; }
+  .wk-code { flex: none; font-size: 1rem; line-height: 1.42; padding-top: .45rem; }
+  .wk-gap { height: .4em; }
+  .wk-line { stroke-width: .13rem; }
+  .wk-bar { left: .9rem; right: .9rem; bottom: .45rem; gap: .6rem; font-size: .95rem; }
+  .wk-side { width: 2.2rem; font-size: 0; gap: 0 !important; }
+  .wk-play { min-width: 0; width: 2.5rem; font-size: 0; gap: 0 !important; padding: .55rem !important; }
+  .wk-bar ol { margin: 0 .2rem; }
+  .wk-bar li button { width: 1.3rem; margin: 0 -.3rem; }
+  .wk-bar li i { width: .62rem; height: .62rem; border-width: .1rem; }
+  .wk-bar li svg { width: 1.5rem; height: 1.5rem; inset: .25rem -.1rem; }
+}

@@ -1,0 +1,65 @@
+/* the further screens of the app */
+.am-theatre, .am-keep, .am-next { position: absolute; inset: 0; background: #14183a; color: #f5f3ec; overflow: hidden; }
+
+/* a lit cotton cloth in a dark room */
+.am-cloth { position: absolute; left: 0; right: 0; overflow: hidden; background: radial-gradient(ellipse 66% 74% at 50% 58%, #f5f3ec 0%, #f5f3ec 36%, #e9e5d8 62%, #b09d85 92%, #4f3830 128%); box-shadow: 0 1.1em 2.4em -1.4em #0e1130; }
+.am-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.am-light { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 120% 90% at 50% 8%, rgb(245 243 236 / .34), transparent 72%); }
+.am-weave { position: absolute; inset: 0; pointer-events: none; opacity: .15; background: repeating-linear-gradient(0deg, #7a5230 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #7a5230 0 1px, transparent 1px 3px); }
+.am-curtain { position: absolute; inset: 0; background: #7a1d2a; background-size: cover; box-shadow: 0 .4em 1em rgb(14 17 48 / .6); }
+.am-pelmet { position: absolute; left: 0; right: 0; top: 0; }
+.am-pelmet svg { display: block; }
+
+.am-skin, .am-dress { stroke: #0e1130; stroke-width: 1.6; stroke-linejoin: round; }
+.am-dress { fill-opacity: .93; }
+.am-hair { fill: #0e1130; }
+.am-eye { fill: #f5f3ec; }
+.am-brow { fill: none; stroke: #0e1130; stroke-width: 3.4; stroke-linecap: round; }
+.am-holes { fill: none; stroke: #f5f3ec; stroke-linecap: round; }
+.am-rivet { fill: #f5f3ec; }
+.am-earring { fill: none; stroke: #f5f3ec; stroke-width: 3; }
+.am-string { stroke: #b97a00; stroke-width: 3.2; }
+.am-cut { stroke: rgb(14 17 48 / .34); stroke-width: 1.2; stroke-linejoin: round; }
+.am-cut-far { fill: rgb(122 82 48 / .24); }
+.am-cut-mid { fill: rgb(122 82 48 / .48); }
+.am-cut-near { fill: #1f1b30; }
+.am-cut-leaf { fill: rgb(63 122 78 / .5); }
+.am-cut-water { fill: rgb(31 127 134 / .42); }
+.am-cut-brick { fill: rgb(185 77 37 / .56); }
+.am-cut-cloth { fill: rgb(210 68 122 / .46); }
+.am-cut-gold { fill: rgb(185 122 0 / .72); }
+.am-cut-glow { fill: rgb(255 212 103 / .5); stroke: none; }
+.am-punch { fill: none; stroke: #f5f3ec; stroke-linecap: round; }
+.am-rule { fill: none; stroke: rgb(122 82 48 / .74); stroke-linecap: round; }
+
+.am-theatre .ap-tassel { z-index: 3; }
+.am-name { position: absolute; width: 10em; text-align: center; }
+.am-name b { display: block; font-size: 1.36em; font-weight: 750; font-stretch: 88%; line-height: 1.1; }
+.am-name span { display: block; font-size: .86em; line-height: 1.25; color: #dfe2f5; margin: .3em auto 0; max-width: 11em; }
+.am-at { position: absolute; left: 0; right: 0; margin: 0; }
+.am-at > * { margin: 0; }
+.am-q { padding: 0 .1em 0 .62em; font-size: 2.3em; line-height: 1; font-weight: 780; font-stretch: 82%; letter-spacing: -.012em; white-space: nowrap; }
+.am-hint { padding: 0 1em 0 1.35em; font-size: 1.06em; color: #dfe2f5; }
+.am-on { padding-left: 1.35em; font-size: 1.02em; color: #dfe2f5; }
+
+.am-keep h4 { padding-left: .48em; font-size: 3.2em; line-height: .98; font-weight: 780; font-stretch: 82%; letter-spacing: -.015em; }
+.am-sub { padding: 0 2.4em 0 1.45em; font-size: 1.06em; line-height: 1.45; color: #dfe2f5; }
+.am-kept { padding: 0 1.2em; font-size: 1.42em; line-height: 1.3; font-weight: 720; font-stretch: 90%; text-align: center; }
+.am-center { text-align: center; font-weight: 600; font-size: 1.06em; }
+.am-link { text-decoration: underline; text-decoration-color: rgb(245 243 236 / .4); text-decoration-style: dashed; text-underline-offset: .35em; }
+.am-tied { font-size: 1.14em; color: #dfe2f5; }
+.am-keep .ap-btn { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+
+.am-next { background: #232a63; }
+.am-next::before { content: ''; position: absolute; inset: 0; opacity: .1; background: repeating-linear-gradient(0deg, #f5f3ec 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, #14183a 0 1px, transparent 1px 4px); }
+.am-back { position: absolute; left: 1.4em; top: 3em; font-weight: 600; }
+.am-hang { position: absolute; transform-origin: 50% 0; }
+.am-hang > svg { display: block; position: absolute; left: 0; top: 0; overflow: visible; }
+.am-cover { position: absolute; box-shadow: 0 1em 1.8em -.4em rgb(5 6 26 / .7); border-radius: .2em; }
+.am-cover .cv-small { display: block; width: 100%; aspect-ratio: 5 / 7; --cw: 100%; }
+.am-of { color: #aeb4e3; }
+.am-next h4.am-center { font-size: 2.8em; line-height: 1; font-weight: 800; font-stretch: 80%; }
+.am-next .am-why { padding: 0 1.3em; font-family: var(--book); font-size: 1.12em; line-height: 1.45; color: #f5f3ec; font-weight: 450; text-wrap: balance; }
+.am-next .am-of { font-size: 1em; }
+.am-go { white-space: nowrap; }
+.am-next .ap-btn.am-go { left: 50%; transform: translateX(-50%); }

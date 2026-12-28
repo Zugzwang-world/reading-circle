@@ -1,0 +1,96 @@
+/* What opens: the cut-away coach and its six windows. */
+.op-w { top: 6.2rem; width: 80rem; }
+.op-w > * + * { margin-top: .75rem; }
+.op-hint { position: absolute; right: 6rem; top: 11.3rem; padding: .35rem .9rem .45rem; background: var(--board); color: #14130f; border: .14rem solid #14130f; border-radius: .3rem; font-size: 1.1rem; font-weight: 700; line-height: 1.1; }
+
+.op-coach { position: absolute; left: 2.2rem; right: 2.2rem; bottom: 12%; height: min(calc(88% - 14.4rem), 41rem); display: flex; flex-direction: column; }
+.op-roof { position: relative; flex: none; height: 1.7rem; margin: 0 -.5rem -.1rem; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #232a63; box-shadow: inset 0 .25rem 0 rgb(255 255 255 / .12); border-radius: 3.5rem 3.5rem .2rem .2rem; }
+.op-roof::after { content: ''; position: absolute; left: 1.6rem; right: 1.6rem; top: .62rem; border-top: .14rem dashed var(--turmeric); }
+.op-roof i { display: none; }
+.op-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; padding: .5rem .6rem .45rem; background: linear-gradient(#5b3a22, #3f2716); box-shadow: 0 1.2rem 2.4rem rgb(8 6 24 / .5), inset 0 0 0 .16rem rgb(255 225 180 / .16); }
+.op-under { flex: none; display: flex; justify-content: space-around; height: 2.6rem; margin: 0 .4rem; }
+.op-bogie { width: 9.2rem; height: 2.6rem; overflow: visible; }
+
+.op-car { display: flex; flex-direction: column; min-width: 0; min-height: 0; transition: translate .2s var(--settle); }
+.op-car:hover, .op-car:focus-visible { translate: 0 -.45rem; }
+.op-plate { flex: none; display: flex; justify-content: center; align-items: center; height: 2.3rem; margin: 0 .3rem .4rem; background: var(--cotton); color: var(--ink); position: relative; box-shadow: 0 .2rem .4rem rgb(0 0 0 / .35); }
+.op-plate::after { content: ''; position: absolute; inset: .22rem; border: .09rem dashed #a8956a; }
+.op-plate b { font-size: 1.36rem; font-weight: 800; font-stretch: 82%; line-height: 1; white-space: nowrap; }
+.op-window { position: relative; flex: 1; min-height: 0; display: block; background-color: #3b3560; background-size: 15rem auto; border-radius: .9rem; overflow: hidden; box-shadow: 0 0 0 .2rem #e9ddc2, 0 0 0 .36rem rgb(10 6 14 / .45); }
+.op-stage { position: absolute; inset: 1.55rem .65rem .65rem; display: block; overflow: hidden; border-radius: .35rem; box-shadow: 0 0 0 .14rem rgb(245 243 236 / .85), 0 .3rem .7rem rgb(0 0 0 / .45); background: #4a1622; }
+.op-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.op-car:nth-child(2) .op-stage { background: #f1d594; }
+.op-car:nth-child(3) .op-stage { background: #123227; }
+.op-car:nth-child(4) .op-stage { background: #efe9d9; }
+.op-car:nth-child(5) .op-stage { background: #f4eedd; }
+.op-car:nth-child(6) .op-stage { background: #1c3b4f; }
+.op-dark { position: absolute; inset: 0; background: rgb(10 8 28 / .74); pointer-events: none; }
+.op-lamp { position: absolute; left: 50%; top: 0; width: 2.9rem; height: 2.7rem; translate: -50% 0; }
+.op-line { flex: none; display: flex; align-items: center; justify-content: center; height: 3.3rem; margin-top: .35rem; padding: 0 .2rem; color: var(--cotton); font-size: 1.18rem; font-weight: 700; line-height: 1.12; text-align: center; text-wrap: balance; }
+
+.op-tiro { font-family: 'Tiro Devanagari', var(--say); }
+.op-book { font-family: var(--book); }
+.op-say { font-family: var(--say); font-weight: 750; }
+
+@media (max-aspect-ratio: 9/10) {
+  .op-w { top: 4rem; width: auto; }
+  .op-w > * + * { margin-top: .5rem; }
+  .op-hint { display: none; }
+  .op-coach { left: .45rem; right: .45rem; height: calc(88% - 11.9rem); }
+  .op-roof { height: .7rem; margin: 0 -.2rem -.05rem; border-radius: 1.4rem 1.4rem 0 0; }
+  .op-roof::after { top: .28rem; left: 1rem; right: 1rem; }
+  .op-body { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: .45rem .4rem; padding: .4rem .4rem .25rem; }
+  .op-under { height: 1.3rem; justify-content: space-between; margin: 0; padding: 0 1.2rem; background: linear-gradient(#2a1a10 0 35%, rgb(20 10 14 / .94)); }
+  .op-bogie { width: 4.8rem; height: 1.3rem; }
+  .op-plate { height: 1.4rem; margin: 0 .2rem .24rem; }
+  .op-plate::after { inset: .12rem; }
+  .op-plate b { font-size: .98rem; }
+  .op-window { background-size: 9rem auto; border-radius: .5rem; box-shadow: 0 0 0 .12rem #e9ddc2; }
+  .op-stage { inset: .45rem .4rem .35rem; border-radius: .2rem; box-shadow: 0 0 0 .08rem rgb(245 243 236 / .85); }
+  .op-lamp { left: 1.1rem; top: -.2rem; width: 1.4rem; height: 1.3rem; }
+  .op-line { height: 1.3rem; margin-top: .14rem; padding: 0; font-size: .77rem; line-height: 1.05; white-space: nowrap; }
+}
+
+/* ---- a window grown large ---- */
+.op-grown { position: absolute; inset: 0; z-index: 8; }
+.op-scrim { position: absolute; inset: 0; background: rgb(12 8 30 / .8); }
+.op-card { position: absolute; left: calc(50% - 25.7rem); top: max(4.7rem, calc(50% - 17.4rem)); width: 51.4rem; height: 35rem; transform-origin: 0 0; display: grid; grid-template-columns: 32rem 1fr; grid-template-rows: 3.3rem minmax(0, 1fr); gap: .7rem 1.3rem; padding: .7rem 1.1rem 1.1rem; background: linear-gradient(#5b3a22, #3f2716); border-radius: 1.2rem; box-shadow: 0 2rem 4rem rgb(0 0 0 / .55), inset 0 0 0 .16rem rgb(255 225 180 / .18); }
+.op-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.op-head .op-plate { height: 2.5rem; margin: 0; padding: 0 1.1rem; }
+.op-head h3 { flex: 1; min-width: 0; margin: 0; font-size: 1.75rem; font-weight: 800; font-stretch: 80%; line-height: 1; color: var(--cotton); }
+.op-close { flex: none; padding: .5rem .95rem .55rem; background: var(--cotton); color: var(--ink); border-radius: .5rem; font-size: 1.15rem; font-weight: 700; line-height: 1; }
+.op-close span { font-size: 1.4rem; line-height: 0; vertical-align: -.06em; }
+.op-play { display: flex; flex-direction: column; gap: .5rem; min-height: 0; min-width: 0; }
+.op-bsvg { display: block; flex: 1; min-height: 0; width: 100%; border-radius: .5rem; box-shadow: 0 0 0 .18rem #e9ddc2; user-select: none; -webkit-user-select: none; }
+.op-tap, .op-grip { cursor: pointer; }
+.op-grip { cursor: grab; }
+.op-tap:focus, .op-grip:focus { outline: none; }
+.op-tap:focus-visible, .op-grip:focus-visible { outline: .19rem solid var(--turmeric); outline-offset: 0; }
+.op-tools { display: flex; align-items: center; gap: .55rem; flex: none; }
+.op-dye { width: 2.2rem; height: 2.2rem; border-radius: .4rem; box-shadow: inset 0 0 0 .12rem rgb(255 255 255 / .55); }
+.op-dye[aria-pressed='true'] { box-shadow: 0 0 0 .2rem var(--cotton); }
+.op-tool { height: 2.2rem; padding: 0 .9rem; background: var(--cotton); color: var(--ink); border-radius: .4rem; font-size: 1.02rem; font-weight: 700; white-space: nowrap; }
+.op-tools .op-tool:first-of-type { margin-left: auto; }
+.op-side { display: flex; flex-direction: column; min-width: 0; color: var(--cotton); }
+.op-what { font-size: 1.42rem; font-weight: 600; line-height: 1.28; text-wrap: pretty; }
+.op-do { margin-top: 1.2rem; padding: .7rem 0 0; border-top: .14rem dashed var(--turmeric); font-size: 1.15rem; line-height: 1.3; color: rgb(245 243 236 / .82); }
+.op-from { margin-top: auto; display: flex; flex-direction: column; gap: .25rem; }
+.op-from span { font-size: 1rem; color: rgb(245 243 236 / .72); }
+.op-from b { font-size: 1.6rem; font-weight: 800; font-stretch: 82%; line-height: 1.02; }
+.op-side .btn { margin-top: .9rem; justify-content: center; }
+
+@media (max-aspect-ratio: 9/10) {
+  .op-card { left: .5rem; right: .5rem; width: auto; top: 3.5rem; height: auto; bottom: 5rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: .5rem; padding: .55rem .6rem .7rem; border-radius: .8rem; }
+  .op-head { gap: .5rem; flex-wrap: nowrap; }
+  .op-head .op-plate { height: 1.9rem; padding: 0 .6rem; }
+  .op-head h3 { font-size: 1.1rem; line-height: 1.02; }
+  .op-close { padding: .4rem .6rem .45rem; font-size: .95rem; }
+  .op-what { font-size: 1.04rem; line-height: 1.24; }
+  .op-do { display: none; }
+  .op-from { margin-top: .45rem; flex-direction: row; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+  .op-from span { font-size: .84rem; }
+  .op-from b { font-size: 1.08rem; }
+  .op-side .btn { margin-top: .55rem; font-size: 1rem; padding: .65rem 1rem .7rem; align-self: stretch; }
+  .op-dye { width: 1.9rem; height: 1.9rem; }
+  .op-tool { height: 1.9rem; padding: 0 .55rem; font-size: .9rem; }
+}

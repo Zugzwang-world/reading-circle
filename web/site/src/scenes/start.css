@@ -1,0 +1,11 @@
+.start-w .up { display: block; }
+.start-w .h1 { font-size: 9.2rem; line-height: .85; }
+.start-w .sub { max-width: 34rem; font-size: 1.6rem; }
+.start-p { right: 8.5rem; top: 4.6rem; }
+.start-c { position: absolute; right: calc(100% + 1.6rem); top: 20rem; width: 11rem; text-align: right; font-size: 2rem; font-weight: 700; line-height: 1.1; font-stretch: 86%; }
+@media (max-aspect-ratio: 9/10) {
+  .start-w .h1 { font-size: 3.9rem; } .start-w .sub { font-size: 1.1rem; }
+  .start-w .btn { font-size: 1.05rem; padding: .75rem 1.1rem .8rem; }
+  .start-a.asl { position: absolute; left: 1.35rem; right: 1.35rem; bottom: 4.5rem; width: auto; margin: 0; rotate: -1deg; z-index: 3; }
+  .start-p { right: 50%; margin-right: -8.3rem; top: 18.6rem; }
+}

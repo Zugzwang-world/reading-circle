@@ -1,0 +1,11 @@
+.ln-cord, .ln-sewn, .ln-chalk { fill: none; }
+.ln-cord { stroke: var(--turmeric); stroke-linecap: round; filter: drop-shadow(0 1.5px 0 rgb(60 30 0 / .35)); }
+.ln-sewn { stroke: #f7d98c; opacity: .8; }
+.ln-chalk { stroke: var(--cotton); opacity: .5; stroke-linecap: round; }
+.train .wh { rotate: var(--turn); }
+.train .needle { translate: 0 calc(var(--bob) * -2.4px); }
+.train .rod { translate: 0 calc(var(--bob) * -3px); }
+.co-t { font-family: var(--say); font-size: 12.5px; font-weight: 750; font-stretch: 84%; fill: var(--ink); }
+.puffs text { font-family: var(--say); font-size: 24px; font-weight: 800; fill: var(--cotton); }
+.ln-boards { position: absolute; inset: 0; pointer-events: none; }
+.ln-boards > * { position: absolute; left: 0; top: 0; }

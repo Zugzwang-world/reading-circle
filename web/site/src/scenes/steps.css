@@ -1,0 +1,61 @@
+.st5-h { font-size: 4.6rem; }
+.st5-h span { display: block; }
+.st5-sub { position: relative; }
+.st5-sub span { display: block; }
+.st5-sub span + span { position: absolute; left: 0; top: 0; width: 100%; }
+
+.st5-map { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.st5-map path { fill: none; stroke-linejoin: round; }
+.st5-map .st5-field { fill: rgb(16 10 36 / .3); }
+.st5-ties { stroke: rgb(245 243 236 / .42); stroke-width: 1.15; stroke-dasharray: .2 .85; }
+.st5-thread { stroke: #a9761a; stroke-width: .26; stroke-linecap: round; filter: drop-shadow(0 .12rem 0 rgb(30 8 20 / .5)); }
+.st5-sewn { stroke: var(--turmeric); stroke-width: .5; stroke-linecap: round; }
+.st5-ring { fill: rgb(242 176 30 / .22); stroke: #fff3cf; stroke-width: 1.600; stroke-dasharray: 5 3.6; }
+.st5-bead { filter: drop-shadow(0 .2rem .2rem rgb(20 4 20 / .55)); }
+
+.st5-stations { position: static; }
+.st5-stop { position: absolute; width: 12rem; height: 7rem; margin-left: -6rem; cursor: pointer; }
+.st5-hung { margin-top: -1.1rem; } .st5-stood { margin-top: -5.9rem; }
+.st5-hang { position: absolute; left: 50%; margin-left: -2.6rem; width: 5.2rem; height: 1.5rem; }
+.st5-hang::before, .st5-hang::after { content: ''; position: absolute; top: 0; bottom: 0; width: .26rem; background: #e8e2d2; }
+.st5-hang::before { left: .6rem; } .st5-hang::after { right: .6rem; }
+.st5-hung .st5-hang { top: 1.2rem; }
+.st5-stood .st5-hang { bottom: 1.2rem; }
+.st5-hung .st5-hang::before, .st5-hung .st5-hang::after { width: .14rem; background: var(--turmeric); }
+.st5-hung .st5-hang::before { transform-origin: 50% 0; transform: rotate(14deg); }
+.st5-hung .st5-hang::after { transform-origin: 50% 0; transform: rotate(-14deg); }
+.st5-board { position: absolute; left: 50%; display: grid; justify-items: center; min-width: 9.6rem; padding: .3rem 1.1rem .5rem; translate: -50% 0; background: var(--board); color: #14130f; border: .15rem solid #14130f; border-radius: .3rem; box-shadow: 0 .5rem 1.2rem rgb(8 8 30 / .3), inset 0 -.55rem .8rem rgb(170 110 0 / .2); white-space: nowrap; line-height: 1.05; filter: brightness(.93) saturate(.92); transition: filter .25s, scale .25s var(--settle); }
+.st5-hung .st5-board { top: 2.55rem; transform-origin: 50% 0; }
+.st5-stood .st5-board { bottom: 2.55rem; transform-origin: 50% 100%; }
+.st5-board span { font-size: 1.15rem; font-weight: 600; }
+.st5-board b { font-size: 2.55rem; font-weight: 800; font-stretch: 80%; line-height: .98; }
+button.st5-stop:hover .st5-board { filter: brightness(.95); scale: 1.04; }
+button.st5-stop[aria-pressed='true'] .st5-board { filter: none; scale: 1.14; box-shadow: 0 .8rem 1.6rem rgb(8 8 30 / .42), inset 0 -.55rem .8rem rgb(170 110 0 / .2); }
+button.st5-stop:focus-visible { outline: none; }
+button.st5-stop:focus-visible .st5-board { outline: .2rem solid var(--cotton); outline-offset: .2rem; }
+
+.st5-line { position: absolute; width: 19rem; margin: 0; translate: -50% 0; text-align: center; font-size: 1.42rem; font-weight: 650; line-height: 1.16; text-wrap: balance; pointer-events: none; }
+.st5-over { translate: -50% -100%; width: 26rem; }
+.st5-phone { position: absolute; z-index: 1; }
+
+.st5-now { position: absolute; text-shadow: 0 0 .25rem rgb(40 10 40 / .95), 0 0 .6rem rgb(40 10 40 / .95), 0 0 1.1rem rgb(40 10 40 / .85); } /* stays readable while the station board rolls past behind it */
+.st5-now div { display: grid; gap: .45rem; }
+.st5-now small { font-size: .95rem; font-weight: 700; color: var(--turmeric); }
+.st5-now b { font-size: 2.7rem; line-height: .95; font-weight: 800; font-stretch: 80%; }
+.st5-now p { font-size: 1.25rem; line-height: 1.22; font-weight: 550; text-wrap: balance; }
+
+@media (max-aspect-ratio: 9/10) {
+  .st5-h { font-size: 2.5rem; }
+  .st5-h span { display: inline; }
+  .st5-sub { font-size: 1.08rem; }
+  .st5-ties { stroke-width: .8; stroke-dasharray: .14 .6; }
+  .st5-thread { stroke-width: .18; } .st5-sewn { stroke-width: .32; }
+  .st5-stop { width: 6.6rem; height: 4.2rem; margin-left: -3.3rem; }
+  .st5-hung { margin-top: -.8rem; } .st5-stood { margin-top: -3.4rem; }
+  .st5-hang { margin-left: -1.6rem; width: 3.2rem; height: .75rem; }
+  .st5-hung .st5-hang { top: .85rem; } .st5-stood .st5-hang { bottom: .85rem; }
+  .st5-board { min-width: 5.2rem; padding: .12rem .45rem .28rem; border-width: .1rem; }
+  .st5-hung .st5-board { top: 1.52rem; } .st5-stood .st5-board { bottom: 1.52rem; }
+  .st5-board span { font-size: .72rem; }
+  .st5-board b { font-size: 1.28rem; }
+}

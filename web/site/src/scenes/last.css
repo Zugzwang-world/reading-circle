@@ -1,0 +1,51 @@
+/* the last page: the words, the visitor's paper, the tags on the cloth */
+.la { position: absolute; inset: 0; overflow: hidden; }
+.la-w { width: 34rem; z-index: 2; }
+.la-h.h2 { font-size: 5.3rem; }
+.la-h span { display: block; text-wrap: balance; }
+.la-h span + span { margin-top: .12em; }
+.la-w .sub { font-size: 1.65rem; }
+.la-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; pointer-events: none; }
+.la-cloth { position: absolute; display: block; pointer-events: none; filter: drop-shadow(.25rem .5rem .55rem rgb(20 30 50 / .28)); }
+.la-fly { font-family: var(--say); font-weight: 800; paint-order: stroke; stroke: #fdf8e8; stroke-width: .26; stroke-linejoin: round; }
+
+/* the visitor's paper, with a stitched edge */
+.la .la-form { position: relative; margin-top: 1.7rem; width: 32rem; padding: 1.15rem 1.35rem 1rem; background: #fbf6e6; color: var(--ink); border-radius: .35rem; box-shadow: 0 .6rem 1.4rem rgb(20 40 60 / .24), 0 .1rem 0 #d9cfae; rotate: -.5deg; }
+.la-form::before { content: ''; position: absolute; inset: .38rem; border: .11rem dashed rgb(184 50 58 / .55); border-radius: .22rem; pointer-events: none; }
+.la-form label { position: relative; display: block; font-size: 1.5rem; font-weight: 800; font-stretch: 82%; line-height: 1.1; }
+.la-row { position: relative; display: flex; gap: .75rem; align-items: stretch; margin-top: .65rem; }
+.la-row input { flex: 1; min-width: 0; font-family: var(--say); font-size: 1.2rem; font-weight: 550; color: var(--ink); background: #fffdf4; border: 0; border-bottom: .14rem solid var(--ink); border-radius: .3rem .3rem 0 0; padding: .5rem .65rem .45rem; box-shadow: inset 0 .12rem .35rem rgb(70 60 20 / .14); }
+.la-row input::placeholder { color: #6b6e82; }
+.la-row input:focus { outline: .19rem solid var(--turmeric); outline-offset: .12rem; }
+.la-row .btn { border: 0; font-family: var(--say); font-size: 1.15rem; padding: .7rem 1.1rem .75rem; }
+.la-row .btn:disabled { opacity: .5; cursor: default; }
+.la .la-note { position: relative; margin-top: .75rem; font-size: 1rem; line-height: 1.2; color: var(--ink-2); font-weight: 550; }
+
+/* a paper luggage tag, tied to its band */
+.la-tag { position: absolute; z-index: 1; width: max-content; filter: drop-shadow(0 .28rem .35rem rgb(20 30 50 / .3)); line-height: 1.12; font-weight: 750; font-stretch: 86%; color: var(--ink); }
+.la-slip { position: relative; padding: .5em 1.7em .55em .85em; background: #fbf8ee; clip-path: polygon(0 0, calc(100% - 1.15em) 0, 100% 50%, calc(100% - 1.15em) 100%, 0 100%); text-wrap: balance; }
+.la-slip::before { content: ''; position: absolute; left: .28em; right: 1.2em; top: .22em; bottom: .22em; border: .07rem dashed rgb(70 72 110 / .4); border-right: 0; pointer-events: none; }
+.la-slip::after { content: ''; position: absolute; right: .42em; top: 50%; width: .42em; height: .42em; margin-top: -.21em; border-radius: 50%; background: #5e3d22; box-shadow: 0 0 0 .12em #d9b07c; }
+.la-slip span { position: relative; }
+.la-slip small { display: block; position: relative; font-size: .74em; font-weight: 800; color: var(--madder); margin-bottom: .15em; white-space: nowrap; }
+.la-dim { color: rgb(25 27 46 / .22); }
+.la-you .la-slip { background: #fdeeb4; }
+.la-hot { z-index: 3; }
+.la-hot .la-slip { background: #fff3c4; }
+.la-who { position: absolute; translate: 0 -50%; white-space: nowrap; padding: .28rem .8rem .34rem; background: var(--cotton); color: var(--ink); font-size: 1.02rem; font-weight: 700; line-height: 1.1; border-radius: .18rem; box-shadow: 0 .25rem .6rem rgb(20 30 50 / .25); outline: .08rem dashed rgb(70 72 110 / .55); outline-offset: -.24rem; }
+.la-band { position: absolute; border-radius: .2rem; cursor: help; }
+
+@media (max-aspect-ratio: 9/10) {
+  .la-w { width: auto; }
+  .la-h.h2 { font-size: 2.65rem; }
+  .la-h span + span { margin-top: 0; }
+  .la .la-form { width: auto; margin-top: .7rem; padding: .7rem .8rem .65rem; }
+  .la-form label { font-size: 1.14rem; }
+  .la-row { flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
+  .la-row input { flex: 1 1 100%; font-size: 1rem; padding: .35rem .5rem .3rem; }
+  .la-row .btn { font-size: .98rem; padding: .48rem .9rem .52rem; }
+  .la-row .btn::after { inset: .2rem; }
+  .la .la-note { position: absolute; right: .8rem; bottom: .95rem; margin: 0; max-width: 10.4rem; font-size: .76rem; text-align: right; line-height: 1.15; }
+  .la-who { font-size: .72rem; padding: .18rem .45rem .22rem; }
+  .la-slip { padding: .35em 1.35em .4em .55em; }
+}

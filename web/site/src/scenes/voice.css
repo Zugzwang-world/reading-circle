@@ -1,0 +1,54 @@
+/* in your own voice: words pegged to the thread, two windows, one note */
+.vo-w { width: 44rem; }
+.vo-h span { display: block; }
+.vo-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.vo-cord { fill: none; stroke: var(--turmeric); stroke-width: .27; stroke-linecap: round; filter: drop-shadow(0 .14rem 0 rgb(50 25 0 / .42)); }
+.vo-coil { fill: none; stroke: #5cd6da; stroke-width: .27; stroke-linecap: round; stroke-linejoin: round; }
+.vo-knot { fill: var(--turmeric); stroke: #b97a00; stroke-width: .12; }
+.vo-coach { position: absolute; }
+.vo-inv { position: absolute; display: grid; place-content: center; text-align: center; font-size: .84rem; line-height: 1.08; font-weight: 600; color: #e6e8ff; text-wrap: balance; }
+.vo-words { position: absolute; inset: 0; pointer-events: none; }
+.vo-word { position: absolute; transform-origin: 50% 0; padding-top: .55rem; text-align: center; color: var(--ink); }
+.vo-word b { display: block; padding: .85rem 0 .7rem; background: var(--cotton); font-size: 1.82rem; font-weight: 700; line-height: 1.3; white-space: nowrap; clip-path: polygon(0 0, 100% 0, 98.5% 94%, 74% 100%, 50% 95%, 26% 100%, 1.500% 94%); box-shadow: inset 0 0 0 99rem rgb(245 243 236 / .01); background-image: linear-gradient(90deg, #b8a980 55%, transparent 0); background-size: .8rem .1rem; background-position: 0 .3rem; background-repeat: repeat-x; }
+.vo-word { filter: drop-shadow(0 .35rem .35rem rgb(8 6 28 / .4)); }
+.vo-word[data-loose] b { background-color: #a9aecd; color: #3a3e63; }
+.vo-word[data-down] .vo-peg { display: none; }
+.vo-peg { position: absolute; left: 50%; top: -.42rem; width: .5rem; height: 1.45rem; margin-left: -.25rem; border-radius: .14rem .14rem .24rem .24rem; background: linear-gradient(90deg, #d8a868 46%, #7a5230 46% 56%, #c08f52 56%); box-shadow: 0 .12rem .2rem rgb(8 6 28 / .35); z-index: 1; }
+
+.vo-gloss { position: absolute; }
+.vo-gloss p { font-size: 1.42rem; line-height: 1.24; font-weight: 600; font-stretch: 90%; text-wrap: balance; }
+.vo-gloss s { opacity: .62; text-decoration-color: var(--turmeric); text-decoration-thickness: .14rem; margin-right: .32em; }
+.vo-gloss button { margin-top: .35rem; font-size: 1.12rem; font-weight: 650; color: var(--turmeric); text-decoration: underline; text-decoration-thickness: .1rem; text-underline-offset: .22rem; }
+
+.vo-slip { position: absolute; padding: 1.05rem 1.3rem 1.1rem; background: #fdf3c4; color: var(--ink); filter: drop-shadow(0 .5rem .5rem rgb(8 6 28 / .42)); clip-path: polygon(0 0, 100% 0, 100% 95.5%, 95% 100%, 90% 95.5%, 85% 100%, 80% 95.5%, 75% 100%, 70% 95.5%, 65% 100%, 60% 95.5%, 55% 100%, 50% 95.5%, 45% 100%, 40% 95.5%, 35% 100%, 30% 95.5%, 25% 100%, 20% 95.5%, 15% 100%, 10% 95.5%, 5% 100%, 0 95.5%); }
+.vo-slip b { display: block; text-wrap: balance; font-size: 1.62rem; line-height: 1.06; font-weight: 800; font-stretch: 80%; }
+.vo-yes { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; font-size: 1.16rem; line-height: 1.12; font-weight: 650; }
+.vo-yes span { text-wrap: balance; }
+.vo-yes svg { width: 1.9rem; height: 1.9rem; flex: none; }
+.vo-slip small { display: block; margin-top: .5rem; font-size: 1.02rem; line-height: 1.2; color: var(--ink-2); }
+
+.vo-run { position: absolute; }
+.vo-run > svg { position: absolute; left: -1.5rem; top: -1.5rem; filter: drop-shadow(0 .3rem .3rem rgb(8 6 28 / .45)); }
+.vo-tail { position: absolute; right: .6rem; top: -1.1rem; }
+
+.vo-card { position: absolute; transform-origin: 50% 0; }
+.vo-paper { position: absolute; inset: 0; padding: .95rem 1.5rem 1rem; background: #1f7f86; color: var(--cotton); border-radius: .3rem; box-shadow: 0 .7rem 1.3rem rgb(6 5 26 / .42); display: flex; flex-direction: column; }
+.vo-paper::before { content: ''; position: absolute; inset: .38rem; border: .1rem dashed rgb(245 243 236 / .6); border-radius: .2rem; pointer-events: none; }
+.vo-heard { flex: 1; line-height: 1.24; font-weight: 650; display: flex; flex-wrap: wrap; align-content: center; column-gap: .42rem; }
+.vo-play { display: flex; align-items: center; gap: 1rem; }
+.vo-play .qu-wave { margin: 0; } .vo-play .qu-wave path:first-child { stroke: #f2b01e; } .vo-play .qu-wave path + path { stroke: #fff3cf; stroke-width: .24; }
+.vo-play button { padding: .35rem .8rem; border-radius: .5rem; background: var(--turmeric); color: var(--ink); font-size: 1.1rem; font-weight: 750; }
+.vo-label { margin-top: .1rem; font-size: 1.08rem; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.vo-tabs { position: absolute; right: .9rem; bottom: 100%; display: flex; gap: .3rem; }
+.vo-tabs button { min-height: 1.75rem; padding: .28rem .8rem .2rem; border-radius: .4rem .4rem 0 0; background: #d9d3bf; color: var(--ink); font-size: 1.08rem; line-height: 1.2; font-weight: 700; }
+.vo-tabs button[aria-pressed='true'] { background: #1f7f86; color: var(--cotton); }
+
+.vo-eleven { position: absolute; left: .3rem; bottom: calc(100% + .42rem); font-size: 1.08rem; font-weight: 700; }
+
+@media (max-aspect-ratio: 9/10) {
+  .vo-w { width: auto; }
+  .vo-word { padding-top: .38rem; } .vo-word b { font-size: 1.33rem; padding: .55rem 0 .42rem; background-size: .6rem .08rem; background-position: 0 .2rem; }
+  .vo-peg { width: .38rem; height: 1.05rem; margin-left: -.19rem; top: -.32rem; }
+  .vo-slip b { font-size: 1.35rem; } .vo-yes { font-size: 1.02rem; } .vo-slip small { font-size: .9rem; }
+  .vo-paper { padding: .7rem 1.05rem .75rem; } .vo-inv { font-size: .62rem; } .vo-label { font-size: .93rem; }   .vo-tabs { right: .3rem; } .vo-tabs button { font-size: .95rem; padding: .3rem .6rem .15rem; min-height: 1.65rem; }
+  }

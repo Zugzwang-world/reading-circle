@@ -1,0 +1,71 @@
+{
+ "hash": "#/circle/home-coming/WzIsInNhbXBsZSIsIiIsIiIsMCxbWyJzMSIsInAzLmwxIiwiU2FtcGxlIHJlYWRlciBBIiwiaGkiLCIBrr6WqCCPlSC2rM2mIKi5wIIgrMuypL4glLAgq7-wIK3AIJzApCCcvqS-ILnI5CCVza--IKTBriCVv7jAIJC4xyCVyyCcvqikxyC5yz8iLDIwODE0LDBdLFsiczEiLCJwNi5sMiIsIlNhbXBsZSByZWFkZXIgQiIsImJuIiwiArisvocgub64m8csILbBp8Egq5-_lSCPlZ_BIK2vvCCqx6-8x5vHAeQgAoauvrAgrqjHILmvvCC4xyCWvrC-qiCbx7LHIKivvAHkIiwyMDgxNCwxXSxbInMyIiwicDgubDEiLCJTYW1wbGUgcmVhZGVyIEMiLCJ0YSIsIgaFrs2uviCSsMEglcezzbW_IJXCn5XNIJXHn82Vtb-yzbLILiCHpMiqzSCqn7-kzaSqy6TBII6plc2VwSC1sMGkzaSuvpUgh7DBqM2kpMEuIiwyMDgxNCwzXSxbInMyIiwicDgubDEiLCJTYW1wbGUgcmVhZGVyIEEiLCJoaSIsIgGuvoEglcAghoGWy4IglccguL6uqMcgha3ALYWtwCCPlSCsx5_HIKjHIKbCuLDHIJXLIKrAn74gucjkIKrCm6jHIJXLIKyaviC5wCCVza--IKW-PyIsMjA4MTQsMF0sWyJzMyIsInAyLmw0IiwiU2FtcGxlIHJlYWRlciBEIiwiZW4iLCJTaGUgaXMgZ2xhZCB0byBiZSByaWQgb2YgaGltLCBhbmQgaXQgc3RpbGwgaHVydHMgaGVyIHRoYXQgaGUgaXMgc28gZ2xhZCB0byBnby4gSSByZWFkIHRoaXMgbGluZSB0d2ljZS4iLDIwODE0LDJdXV0",
+ "circle": "sample",
+ "notes": [
+  {
+   "bookId": "home-coming",
+   "sectionId": "s1",
+   "lineId": "p3.l1",
+   "from": "Sample reader A",
+   "lang": "hi-IN",
+   "to": null,
+   "words": "माखन एक शब्द नहीं बोलता और फिर भी जीत जाता है। क्या तुम किसी ऐसे को जानते हो?",
+   "day": 20814,
+   "dye": "madder",
+   "id": "1t87asa25",
+   "circle": "sample"
+  },
+  {
+   "bookId": "home-coming",
+   "sectionId": "s1",
+   "lineId": "p6.l2",
+   "from": "Sample reader B",
+   "lang": "bn-IN",
+   "to": null,
+   "words": "সবাই হাসছে, শুধু ফটিক একটু ভয় পেয়েছে। আমার মনে হয় সে খারাপ ছেলে নয়।",
+   "day": 20814,
+   "dye": "teal",
+   "id": "1vm5nd41z",
+   "circle": "sample"
+  },
+  {
+   "bookId": "home-coming",
+   "sectionId": "s2",
+   "lineId": "p8.l1",
+   "from": "Sample reader C",
+   "lang": "ta-IN",
+   "to": null,
+   "words": "அம்மா ஒரு கேள்வி கூடக் கேட்கவில்லை. இதைப் படித்தபோது எனக்கு வருத்தமாக இருந்தது.",
+   "day": 20814,
+   "dye": "leaf",
+   "id": "1yosud427",
+   "circle": "sample"
+  },
+  {
+   "bookId": "home-coming",
+   "sectionId": "s2",
+   "lineId": "p8.l1",
+   "from": "Sample reader A",
+   "lang": "hi-IN",
+   "to": null,
+   "words": "माँ की आँखों के सामने अभी-अभी एक बेटे ने दूसरे को पीटा है। पूछने को बचा ही क्या था?",
+   "day": 20814,
+   "dye": "madder",
+   "id": "xwotpl2b",
+   "circle": "sample"
+  },
+  {
+   "bookId": "home-coming",
+   "sectionId": "s3",
+   "lineId": "p2.l4",
+   "from": "Sample reader D",
+   "lang": "en-IN",
+   "to": null,
+   "words": "She is glad to be rid of him, and it still hurts her that he is so glad to go. I read this line twice.",
+   "day": 20814,
+   "dye": "lac",
+   "id": "1tr75m12u",
+   "circle": "sample"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+.ph { margin: 0; position: relative; width: 26em; }
+.ph-case { position: relative; padding: .75em; background: #12131d; border-radius: 3.6em; box-shadow: inset 0 0 0 .13em #4c4f66, inset 0 0 0 .26em #0a0a12, 0 2.2em 4em -1em rgb(4 5 24 / .62), 0 .6em 1.4em rgb(4 5 24 / .3); }
+.ph-glass { position: relative; height: 100%; border-radius: 2.95em; overflow: hidden; background: #14183a; color: #f5f3ec; font-family: var(--say); line-height: 1.4; isolation: isolate; }
+.ph-cam { position: absolute; left: 50%; top: .62em; width: 5.6em; height: 1.55em; margin-left: -2.8em; border-radius: 1em; background: #0a0a12; z-index: 9; }
+.ph-screen { position: absolute; inset: 0; isolation: isolate; }
+.ph-tap { position: absolute; width: 3.4em; height: 3.4em; margin: -1.7em 0 0 -1.7em; border-radius: 50%; border: .2em solid #fff; background: rgb(255 255 255 / .3); box-shadow: 0 0 0 .12em rgb(20 24 58 / .35); z-index: 8; pointer-events: none; }
+/* the app's screens */
+.ap-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ap-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ap-cord { stroke: #f2b01e; stroke-width: 3.4; filter: drop-shadow(0 1.5px 1px rgb(70 35 0 / .35)); }
+.ap-tassel { position: absolute; right: .85em; top: 0; width: .8em; height: 3em; }
+.ap-read { position: absolute; inset: 0; background: #f5f3ec; color: #1a1c2c; }
+.ap-bar { position: absolute; left: 0; right: 0; top: 0; height: 5.6em; padding: 2.9em 1.3em 0; background: #7a1d2a; color: #f5f3ec; font-weight: 600; display: flex; justify-content: space-between; z-index: 2; box-shadow: 0 .25em 0 #b8323a, 0 .36em 0 #f5f3ec, 0 .46em 0 #b8323a; }
+.ap-text { position: absolute; left: 3.1em; right: 1.5em; top: 7.6em; font-family: var(--book); font-size: 1em; }
+.ap-text small { display: block; font-family: var(--say); font-size: .9em; color: #565a70; }
+.ap-text h4 { margin: .02em 0 .55em; font-family: var(--say); font-size: 2.2em; line-height: 1; font-weight: 800; font-stretch: 80%; }
+.ap-text p { font-size: 1.16em; line-height: 1.6; margin: 0 0 .9em; }
+.ap-text mark { background: none; color: inherit; }
+.ap-ask { position: absolute; inset: 0; }
+.ap-back { position: absolute; left: 1.4em; top: 3em; font-weight: 600; }
+.ap-ghost { position: absolute; left: 1.4em; right: 1.8em; top: 5.4em; display: grid; gap: .42em; }
+.ap-ghost i { display: block; height: .16em; border-radius: 1em; background: repeating-linear-gradient(90deg, #6a70a4 0 1.4em, transparent 1.4em 1.8em, #6a70a4 1.8em 3.7em, transparent 3.7em 4em, #6a70a4 4em 4.7em, transparent 4.7em 5em); opacity: .55; }
+.ap-q { position: absolute; left: 1.35em; right: 1.35em; top: 10em; }
+.ap-q b { display: block; font-size: 1.86em; line-height: 1.16; font-weight: 750; font-stretch: 84%; letter-spacing: -.005em; }
+.ap-q span { display: inline-flex; gap: .5em; align-items: center; margin-top: 1.1em; font-weight: 600; }
+.ap-q em { font-style: normal; font-size: .76em; border: .1em solid #7d83bd; border-radius: .4em; padding: .1em .5em; }
+.ap-bead { position: absolute; left: 50%; width: 5.8em; height: 5.8em; margin: -2.9em 0 0 -2.9em; }
+.ap-hint { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; font-size: 1.05em; }
+.ap-said { position: absolute; left: 1.35em; right: 1.35em; font-size: 1.42em; line-height: 1.3; font-weight: 700; }
+.ap-found small { position: absolute; left: 1.7em; right: 1.7em; color: #aeb4e3; font-size: 1em; line-height: 1.35; }
+.ap-ctx { position: absolute; left: 3.4em; right: 1.9em; font-family: var(--book); font-size: 1.06em; line-height: 1.5; color: #a9afdf; }
+.ap-line { position: absolute; left: 2.3em; right: 1.6em; background: #f8f5ee; color: #1a1c2c; font-family: var(--book); padding: 1em 1.1em 1.05em; border-radius: .4em; box-sizing: border-box; display: flex; align-items: center; }
+.ap-line span { font-size: 1.4em; line-height: 1.42; display: block; }
+.ap-verdict { position: absolute; left: 1.35em; right: 1em; font-size: 1.7em; line-height: 1.12; font-weight: 800; font-stretch: 82%; }
+.ap-btn { position: absolute; left: 1.35em; padding: .85em 1.2em .9em; background: #f2b01e; color: #1a1c2c; font-weight: 700; border-radius: .8em; box-shadow: 0 .24em 0 #b97a00; outline: .09em dashed rgb(120 72 0 / .55); outline-offset: -.36em; }
+.ap-again { position: absolute; left: 1.35em; top: 44.6em; padding: .6em 1.2em .65em; background: #2a2f5e; border-radius: .7em; font-weight: 700; outline: .09em dashed rgb(125 131 189 / .9); outline-offset: -.3em; }
+.ap-type { position: absolute; left: 1.5em; right: 1.5em; }
+.ap-type small { display: block; font-size: 1em; font-weight: 550; }
+.ap-type p { box-sizing: border-box; height: 5.6em; margin: .5em 0 1.3em; padding: 1em 1.1em; background: #f8f5ee; color: #1a1c2c; border-radius: .4em; font-size: 1.1em; line-height: 1.45; }
+.ap-type p[data-on] { box-shadow: 0 0 0 .16em #14183a, 0 0 0 .34em #f2b01e; } .ap-type p span { color: #565a70; }
+.ap-type p i { display: inline-block; width: .12em; height: 1.1em; margin-left: .08em; background: #1a1c2c; vertical-align: -.16em; }
+.ap-type b { display: block; text-align: center; padding: .82em 0 .88em; background: #f2b01e; color: #1a1c2c; font-size: 1.08em; font-weight: 700; border-radius: .7em; box-shadow: 0 .24em 0 #b97a00; outline: .09em dashed rgb(120 72 0 / .55); outline-offset: -.36em; }
+.ap-type em { display: block; margin-top: .9em; font-style: normal; font-size: .84em; line-height: 1.45; color: #aeb4e3; }

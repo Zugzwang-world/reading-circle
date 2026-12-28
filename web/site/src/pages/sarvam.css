@@ -1,0 +1,201 @@
+/* The pictures of "What Sarvam does": paper, cloth tickets, houses and a signal. All in the picture's own rem. */
+.sv-at { position: absolute; }
+.sv-draw { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.sv-over { z-index: 3; }
+.sv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.sv-paper { background: var(--cotton); color: var(--ink); border-radius: .25rem; box-shadow: 0 .5rem 1.1rem rgb(8 8 30 / .34); }
+.sv-paper::after { content: ''; position: absolute; inset: .3rem; border: .08rem dashed rgb(70 72 110 / .34); border-radius: .12rem; pointer-events: none; }
+.sv-paper small { display: block; font-size: 1rem; font-weight: 750; font-stretch: 88%; line-height: 1.2; color: var(--ink-2); }
+.sv-paper mark, .sv-strip mark { color: inherit; background: linear-gradient(#ffd467, #ffd467) no-repeat 0 0 / 0 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.sv-note { font-size: 1rem; font-weight: 700; font-stretch: 90%; color: var(--word); white-space: nowrap; text-shadow: 0 .08rem .4rem rgb(8 8 30 / .6); }
+.sv-mid { text-align: center; }
+.pg[data-tone='day'] .sv-note { text-shadow: 0 .06rem .3rem rgb(255 250 235 / .8); }
+.sv-chip { background: var(--cotton); color: var(--ink); border-radius: .35rem; padding: .18rem .65rem .26rem; font-size: 1.05rem; font-weight: 750; line-height: 1.1; white-space: nowrap; box-shadow: 0 .25rem .6rem rgb(8 8 30 / .3); }
+
+/* 1. the page in strips */
+.sv-page { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 1.6rem 0 0; }
+.sv-page-h { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-left: 3.4rem; padding: 1rem 1.4rem .5rem; background: var(--cotton); color: var(--ink-2); font-size: 1.05rem; font-weight: 650; border-radius: .25rem .25rem 0 0; }
+.sv-page-h b { color: var(--ink); font-size: 1.6rem; font-weight: 800; font-stretch: 80%; line-height: 1; }
+.sv-strip { position: relative; margin-left: 3.4rem; padding: .5rem 1.2rem .6rem; background: var(--cotton); color: var(--ink); font-family: var(--book); font-size: 1.36rem; line-height: 1.4; box-shadow: 0 .45rem .8rem rgb(8 8 30 / .26); }
+.sv-strip.sv-hot { background: color-mix(in srgb, #ffd467 calc(var(--hot) * 100%), var(--cotton)); z-index: 2; box-shadow: 0 .7rem 1.4rem rgb(8 8 30 / .42); }
+.sv-cut { position: absolute; left: 0; top: 0; border-top: .14rem dashed var(--turmeric-2); }
+.sv-num { position: absolute; left: -3.3rem; top: .65rem; min-width: 2.4rem; padding: .25rem .2rem .3rem; text-align: center; background: var(--indigo); color: var(--cotton); border: .11rem solid var(--cotton); border-radius: .3rem; font-family: var(--say); font-size: 1.2rem; font-weight: 800; line-height: 1; }
+.sv-hot .sv-num { background: var(--turmeric); color: var(--ink); }
+.sv-id { position: absolute; right: -1.2rem; bottom: -.9rem; background: var(--indigo); color: var(--cotton); border: .11rem solid var(--turmeric); border-radius: .3rem; padding: .2rem .6rem .26rem; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; font-style: normal; font-size: 1.05rem; font-weight: 700; line-height: 1.1; white-space: nowrap; z-index: 3; }
+
+/* 2. 105B */
+.sv-mini b { position: absolute; left: .8rem; right: .5rem; top: .7rem; font-size: 1rem; font-weight: 750; font-stretch: 80%; line-height: 1; white-space: nowrap; }
+.sv-mini i { position: absolute; left: .75rem; border-radius: 1rem; background: repeating-linear-gradient(90deg, #7a7f9c 0 1.3rem, transparent 1.3rem 1.6rem); }
+.sv-mini i.sv-gold { background: var(--turmeric-2); box-shadow: 0 0 0 .2rem rgb(242 176 30 / .35); }
+.sv-slip { background: var(--cotton); border-radius: .12rem; box-shadow: 0 .2rem .4rem rgb(8 8 30 / .35); z-index: 2; }
+.sv-slip::after { content: ''; position: absolute; left: 12%; right: 12%; top: 44%; border-top: .12rem dashed #7a7f9c; }
+.sv-qcard { padding: 1.2rem 1.4rem 1.2rem; z-index: 1; }
+.sv-q { font-size: 2.1rem; font-weight: 750; font-stretch: 84%; line-height: 1.1; letter-spacing: -.005em; text-wrap: balance; }
+.sv-qcard .sv-a { margin-top: .85rem; }
+.sv-a { display: flex; align-items: baseline; gap: .7rem; font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
+.sv-a small { flex: none; }
+.sv-proof b { background: var(--turmeric); border-radius: .25rem; padding: 0 .45rem; font-weight: 800; }
+
+/* 3. the check */
+.sv-card { padding: 1.1rem 1.3rem 1.2rem; }
+.sv-card .sv-q { font-size: 1.75rem; margin-bottom: .7rem; }
+.sv-line { padding: .95rem 1.3rem 1.1rem; }
+.sv-line p { margin-top: .25rem; font-family: var(--book); font-size: 1.6rem; line-height: 1.45; }
+.sv-plate { translate: -50% 0; background: var(--cotton); color: var(--ink); padding: .4rem .7rem .5rem; border-radius: .25rem; box-shadow: 0 .35rem .8rem rgb(8 8 30 / .35); white-space: nowrap; text-align: center; z-index: 2; }
+.sv-plate::after { content: ''; position: absolute; inset: .2rem; border: .08rem dashed rgb(70 72 110 / .45); border-radius: .12rem; }
+.sv-plate b { font-size: 1.35rem; font-weight: 800; font-stretch: 80%; line-height: 1; }
+.sv-stamp { display: inline-flex; align-items: center; gap: .6rem; padding: .55rem .95rem .65rem; background: var(--cotton); color: var(--ink); border: .18rem solid var(--leaf); border-radius: .5rem; font-size: 1.35rem; font-weight: 800; font-stretch: 84%; line-height: 1.02; white-space: nowrap; box-shadow: 0 .5rem 1rem rgb(8 8 30 / .35); z-index: 4; }
+.sv-wait { border-color: #4a55b8; color: #2e367f; }
+
+/* 4 and 5. a reader, a sill */
+.sv-sill { background: var(--walnut); border-radius: .3rem; box-shadow: 0 .5rem 1rem rgb(8 8 30 / .35), inset 0 .25rem 0 rgb(255 230 200 / .25); }
+.sv-sill::after { content: ''; position: absolute; left: .5rem; right: .5rem; top: 50%; border-top: .08rem dashed rgb(255 233 196 / .7); }
+.sv-name { translate: -50% 0; background: var(--turmeric); }
+.sv-heard { padding: 1.2rem 1.4rem 1.1rem; min-height: 9.6rem; }
+.sv-heard p { font-family: 'Tiro Devanagari', 'Anek', serif; font-size: 2.55rem; line-height: 1.38; text-wrap: balance; }
+.sv-heard small { margin-top: .35rem; font-size: 1.15rem; }
+
+/* 6. the marking */
+.sv-said { padding: .8rem 1.3rem .8rem; border-radius: 1rem 1rem 1rem .2rem; }
+.sv-said p { font-family: 'Tiro Devanagari', 'Anek', serif; font-size: 2rem; line-height: 1.45; white-space: nowrap; }
+.sv-six { padding: .9rem 1.5rem; }
+.sv-hole { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .25rem; padding: .5rem .3rem .75rem; text-align: center; background: #1a1d48; color: var(--cotton); border-radius: .25rem .25rem .8rem .8rem; box-shadow: inset 0 .9rem .9rem -.5rem rgb(0 0 0 / .55), 0 .4rem .9rem rgb(8 8 30 / .3); }
+.sv-hole::after { content: ''; position: absolute; inset: .3rem; border: .08rem dashed rgb(245 243 236 / .35); border-radius: .2rem .2rem .6rem .6rem; }
+.sv-hole b { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; font-size: 1.15rem; line-height: 1.1; }
+.sv-hole span { font-size: 1rem; font-weight: 600; font-stretch: 88%; line-height: 1.15; color: var(--word-2); }
+.sv-hole.sv-won { background: var(--leaf); --word-2: #fff; }
+.sv-drop { border-radius: 40%; background: var(--turmeric); box-shadow: 0 .25rem .5rem rgb(8 8 30 / .4); z-index: 4; }
+.sv-drop::after { content: ''; position: absolute; inset: 22%; border-top: .14rem solid rgb(100 56 0 / .5); border-bottom: .14rem solid rgb(100 56 0 / .5); rotate: 48deg; }
+.sv-verdict { display: flex; justify-content: center; align-items: center; gap: .7rem; padding: .65rem 1rem .75rem; background: var(--cotton); color: var(--ink); border-radius: .4rem; border-bottom: .3rem solid var(--leaf); font-size: 1.9rem; font-weight: 800; font-stretch: 82%; line-height: 1; box-shadow: 0 .5rem 1rem rgb(8 8 30 / .35); white-space: nowrap; }
+
+/* 7. the second look */
+.sv-coin { padding: .9rem 1.3rem 1rem; }
+.sv-coin p { font-size: 2.7rem; font-weight: 800; font-stretch: 80%; line-height: 1.08; }
+.sv-coin span { font-size: 1.15rem; font-weight: 600; line-height: 1.25; display: block; }
+.sv-tube { background: rgb(14 16 44 / .72); border: .16rem solid var(--cotton); border-radius: .5rem; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.sv-tube i { display: block; width: 100%; background: repeating-linear-gradient(45deg, #7d86e8 0 .4rem, #6a73d6 .4rem .8rem); }
+.sv-tube i.sv-over07 { background: repeating-linear-gradient(45deg, #5aa56b 0 .4rem, #468f58 .4rem .8rem); }
+.sv-flat { flex-direction: row; justify-content: flex-start; border-width: .12rem; border-radius: .3rem; }
+.sv-flat i { height: 100%; }
+.sv-mark { border-top: .2rem dashed var(--turmeric); z-index: 2; }
+.sv-up { border-top: 0; border-left: .18rem dashed var(--turmeric); }
+.sv-need { translate: -100% 0; font-size: 1.15rem; font-weight: 800; color: var(--turmeric); text-shadow: 0 .08rem .4rem rgb(8 8 30 / .8); }
+.sv-val { font-size: 1.9rem; font-weight: 800; font-stretch: 85%; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--cotton); background: #15173a; border-radius: .3rem; padding: .1rem .45rem .15rem; white-space: nowrap; }
+.sv-tl { text-align: center; font-size: 1.1rem; font-weight: 750; line-height: 1.15; color: var(--word); text-shadow: 0 .08rem .4rem rgb(8 8 30 / .7); white-space: nowrap; }
+.sv-left { text-align: left; }
+
+/* 8. eleven languages */
+.sv-eight { display: flex; align-items: center; gap: 1rem; padding: .8rem 1.2rem; }
+.sv-eight .sv-num { position: static; background: var(--turmeric); color: var(--ink); border-color: var(--turmeric-2); flex: none; }
+.sv-eight p { font-family: var(--book); font-size: 1.3rem; line-height: 1.38; flex: 1; }
+.sv-eight .sv-id { position: static; flex: none; font-style: normal; }
+.sv-ticket { display: grid; place-content: center; justify-items: center; color: var(--cotton); border-radius: .3rem; box-shadow: 0 .35rem .8rem rgb(8 8 30 / .32); }
+.sv-ticket::after { content: ''; position: absolute; inset: .24rem; border: .08rem dashed rgb(245 243 236 / .5); border-radius: .2rem; }
+.sv-ticket b { font-size: 1.5rem; font-weight: 750; line-height: 1.25; white-space: nowrap; }
+.sv-ticket small { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; font-size: 1rem; line-height: 1; color: #ffd373; font-weight: 700; }
+.sv-orig { outline: .18rem solid var(--turmeric); outline-offset: .12rem; }
+.sv-same { display: grid; place-content: center; text-align: center; font-size: 1.1rem; font-weight: 750; font-stretch: 88%; line-height: 1.1; color: var(--word); border: .14rem dashed rgb(245 243 236 / .55); border-radius: .3rem; text-shadow: 0 .08rem .4rem rgb(8 8 30 / .6); }
+.sv-idgah { padding: .8rem 1.3rem .95rem; }
+.sv-idgah p { display: flex; align-items: center; gap: .55rem; margin-top: .4rem; font-family: var(--book); font-size: 1.28rem; line-height: 1.35; }
+.sv-idgah p span { margin-left: auto; font-family: var(--say); font-size: 1rem; font-weight: 750; font-stretch: 88%; white-space: nowrap; border-radius: .25rem; padding: .05rem .5rem .1rem; background: var(--madder); color: var(--cotton); }
+.sv-idgah .sv-now span { background: var(--leaf); }
+.sv-was { color: #5c5663; }
+.sv-was s { text-decoration: none; background: linear-gradient(var(--madder), var(--madder)) no-repeat 0 56% / 0 .14em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* 9. your words */
+.sv-mine { padding: .8rem 1rem .9rem; z-index: 2; border-radius: 1rem 1rem 1rem .2rem; }
+.sv-mine p { margin: .2rem 0 .4rem; font-family: 'Tiro Devanagari', 'Anek', serif; font-size: 1.75rem; line-height: 1.45; }
+.sv-mine b, .sv-theirs b { display: inline-block; background: var(--indigo); color: var(--cotton); border-radius: .25rem; padding: .08rem .55rem .14rem; font-size: 1rem; font-weight: 750; line-height: 1.3; white-space: nowrap; }
+.sv-theirs { padding: .8rem .8rem .9rem; z-index: 2; border-radius: 1rem 1rem .2rem 1rem; text-align: center; }
+.sv-theirs p { font-size: 2.4rem; font-weight: 750; line-height: 1.3; }
+.sv-theirs svg { display: block; width: 100%; height: auto; margin: .3rem 0 .5rem; }
+.sv-car { display: grid; place-items: center; color: var(--cotton); border-radius: .35rem .35rem .15rem .15rem; box-shadow: 0 .35rem .7rem rgb(8 8 30 / .35); z-index: 1; }
+.sv-car::after { content: ''; position: absolute; inset: .25rem; border: .08rem dashed rgb(245 243 236 / .55); border-radius: .2rem; }
+.sv-car::before { content: ''; position: absolute; left: 12%; right: 12%; bottom: -.45rem; height: .8rem; background: radial-gradient(circle at .4rem .4rem, #efe8d6 .34rem, #191b2e .36rem .4rem, transparent .42rem) 0 0 / .8rem .8rem, radial-gradient(circle at calc(100% - .4rem) .4rem, #efe8d6 .34rem, #191b2e .36rem .4rem, transparent .42rem) 100% 0 / .8rem .8rem; background-repeat: no-repeat; z-index: -1; }
+.sv-car b { font-size: 1.15rem; font-weight: 800; font-stretch: 84%; white-space: nowrap; line-height: 1; }
+.sv-letter { translate: -50% -50%; font-size: 1.9rem; font-weight: 700; line-height: 1; text-shadow: 0 .1rem .5rem rgb(8 8 30 / .8); z-index: 4; }
+.sv-typed { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem .7rem; padding: .7rem .8rem .8rem; background: #1a1d48; color: var(--cotton); border-radius: .35rem; font-size: 1.1rem; font-weight: 700; line-height: 1.1; box-shadow: 0 .4rem .9rem rgb(8 8 30 / .3); }
+.sv-typed code { background: var(--cotton); color: var(--ink); border-radius: .25rem; padding: .15rem .5rem .2rem; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; font-size: 1rem; white-space: nowrap; }
+
+/* 10. what is kept */
+.sv-mobile { background: var(--night); border: .35rem solid #12131d; outline: .1rem solid #6a6e90; border-radius: 1.3rem; box-shadow: 0 .8rem 1.6rem rgb(8 8 30 / .45); color: var(--cotton); }
+.sv-mobile b { position: absolute; left: 0; right: 0; top: .9rem; text-align: center; font-size: 1.15rem; font-weight: 800; font-stretch: 82%; line-height: 1.05; }
+.sv-mobile svg { position: absolute; left: 0; right: 0; top: 24%; width: 100%; height: 72%; }
+.sv-mobile i { position: absolute; width: 1.2rem; height: 1.05rem; margin: -.5rem 0 0 -.6rem; border-radius: .4rem; background: var(--turmeric); border: .1rem solid #8a5c00; }
+.sv-parcel { display: grid; place-items: center; background: var(--cotton); color: var(--ink); border-radius: .3rem; padding: .2rem; box-shadow: 0 .4rem .8rem rgb(8 8 30 / .4); z-index: 5; font-size: 1.8rem; font-weight: 800; }
+.sv-parcel::after { content: ''; position: absolute; left: 50%; bottom: -.5rem; width: .8rem; height: .8rem; margin-left: -.4rem; background: var(--cotton); rotate: 45deg; }
+.sv-shelf { color: var(--cotton); }
+.sv-shelf div { display: flex; gap: .7rem; padding: 0 .7rem; border-bottom: .7rem solid var(--walnut); justify-content: space-between; }
+.sv-shelf span { flex: 1; display: grid; place-items: center; text-align: center; min-height: 4.6rem; padding: .3rem; background: var(--cotton-2); color: var(--ink); border-radius: .3rem .3rem 0 0; font-size: 1.12rem; font-weight: 750; line-height: 1.15; box-shadow: inset 0 0 0 .25rem var(--cotton-2), inset 0 0 0 .33rem rgb(70 72 110 / .35); }
+.sv-shelf small { display: block; width: fit-content; margin: .5rem auto 0; padding: .14rem .6rem .2rem; border-radius: .3rem; text-align: center; font-size: 1.05rem; font-weight: 700; line-height: 1.2; background: var(--night); color: var(--cotton); }
+.pg[data-tone='day'] .sv-tl { text-shadow: 0 .06rem .3rem rgb(255 250 235 / .8); }
+.sv-doors { display: flex; flex-wrap: wrap; gap: .8rem 1rem; margin-top: .9rem; }
+
+@media (max-aspect-ratio: 9/10) {
+  .sv-paper::after { inset: .18rem; }
+  .sv-paper small { font-size: .78rem; }
+  .sv-note { font-size: .8rem; }
+  .sv-chip { font-size: .8rem; padding: .1rem .4rem .16rem; }
+  .sv-page { padding-right: .7rem; }
+  .sv-page-h { margin-left: 2.3rem; padding: .35rem .8rem .2rem; font-size: .76rem; }
+  .sv-page-h b { font-size: 1.05rem; }
+  .sv-strip { margin-left: 2.3rem; padding: .2rem .8rem .28rem; font-size: .96rem; line-height: 1.35; }
+  .sv-num { left: -2.25rem; top: .25rem; min-width: 1.75rem; font-size: .88rem; padding: .18rem .1rem .22rem; }
+  .sv-id { font-size: .8rem; right: -.5rem; bottom: -.55rem; padding: .08rem .35rem .12rem; }
+  .sv-mini i { left: .45rem; background: repeating-linear-gradient(90deg, #7a7f9c 0 .7rem, transparent .7rem .9rem); }
+  .sv-mini i.sv-gold { background: var(--turmeric-2); }
+  .sv-qcard { padding: .6rem .8rem .65rem; }
+  .sv-q { font-size: 1.22rem; }
+  .sv-qcard .sv-a { margin-top: .35rem; }
+  .sv-a { font-size: .86rem; gap: .4rem; }
+  .sv-qcard .sv-proof { display: none; }
+  .sv-card { padding: .55rem .7rem .65rem; }
+  .sv-card .sv-a { font-size: 1rem; }
+  .sv-line { padding: .45rem .7rem .55rem; }
+  .sv-line p { font-size: .98rem; margin-top: .1rem; line-height: 1.36; }
+  .sv-plate { padding: .22rem .4rem .3rem; }
+  .sv-plate b { font-size: .9rem; }
+  .sv-stamp { font-size: .9rem; padding: .28rem .5rem .34rem; gap: .35rem; border-width: .12rem; }
+  .sv-heard { padding: .55rem .8rem; min-height: 5.6rem; }
+  .sv-heard p { font-size: 1.45rem; }
+  .sv-heard small { font-size: .82rem; margin-top: .15rem; }
+  .sv-said { padding: .2rem .8rem .25rem; }
+  .sv-said p { font-size: 1.24rem; }
+  .sv-six { padding: .35rem .8rem; }
+  .sv-six small { display: none; }
+  .sv-hole { justify-content: center; padding: .2rem; }
+  .sv-hole::after { inset: .18rem; }
+  .sv-hole b { font-size: .76rem; }
+  .sv-verdict { font-size: 1.18rem; padding: .3rem .5rem .36rem; gap: .4rem; border-bottom-width: .2rem; }
+  .sv-coin { padding: .4rem .7rem .5rem; }
+  .sv-coin p { font-size: 1.5rem; }
+  .sv-coin span { font-size: .84rem; }
+  .sv-tl { font-size: .9rem; }
+  .sv-val { font-size: 1.15rem; }
+  .sv-ticket b { font-size: .92rem; }
+  .sv-ticket small { font-size: .66rem; }
+  .sv-ticket::after { inset: .14rem; }
+  .sv-same { font-size: .72rem; }
+  .sv-idgah { padding: .4rem .7rem .5rem; }
+  .sv-idgah p { font-size: .9rem; margin-top: .2rem; gap: .35rem; }
+  .sv-mine { padding: .45rem .5rem .55rem; }
+  .sv-mine p { font-size: 1.04rem; margin: .1rem 0 .25rem; }
+  .sv-mine b, .sv-theirs b { font-size: .72rem; }
+  .sv-theirs { padding: .45rem .4rem .5rem; }
+  .sv-theirs p { font-size: 1.3rem; }
+  .sv-theirs b { display: none; }
+  .sv-car b { font-size: .8rem; }
+  .sv-car::after { inset: .14rem; }
+  .sv-typed { font-size: .84rem; padding: .4rem .4rem .5rem; gap: .25rem .4rem; }
+  .sv-typed code { font-size: .8rem; }
+  .sv-mobile { border-width: .22rem; border-radius: .8rem; }
+  .sv-mobile b { font-size: .8rem; top: .45rem; }
+  .sv-mobile i { width: .8rem; height: .7rem; margin: -.3rem 0 0 -.4rem; }
+  .sv-parcel { font-size: 1.05rem; padding: .1rem; }
+  .sv-shelf div { gap: .35rem; padding: 0 .35rem; border-bottom-width: .4rem; }
+  .sv-shelf span { min-height: 2.1rem; font-size: .8rem; box-shadow: none; padding: .15rem; }
+  .sv-shelf small { font-size: .76rem; margin-top: .2rem; padding: .08rem .4rem .12rem; }
+  .sv-doors { margin-top: .5rem; gap: .5rem .8rem; }
+  .sv-doors .btn { font-size: .95rem; padding: .55rem .9rem .6rem; }
+}

@@ -1,0 +1,8 @@
+.plt { position: absolute; display: inline-flex; align-items: center; gap: .42rem; padding: .42rem .8rem .4rem .55rem; background: var(--board); color: var(--ink); border: .13rem solid var(--ink); border-radius: .35rem; box-shadow: 0 0 0 .14rem var(--board), 0 .5rem .8rem rgb(8 6 28 / .4); font-size: 1.12rem; line-height: 1; white-space: nowrap; }
+.plt svg { width: .95rem; height: .95rem; flex: none; }
+.plt b { font-weight: 800; font-stretch: 84%; }
+.plt i { font-style: normal; font-weight: 550; font-stretch: 88%; opacity: .82; }
+.tkt { position: absolute; padding: .5rem 1rem .55rem 1.2rem; background: #fdf3c4; color: var(--ink); line-height: 1.1; filter: drop-shadow(0 .35rem .4rem rgb(8 6 28 / .4)); clip-path: polygon(0 0, 100% 0, 98.5% 12.5%, 100% 25%, 98.5% 37.5%, 100% 50%, 98.5% 62.5%, 100% 75%, 98.5% 87.5%, 100% 100%, 0 100%, 1.500% 87.5%, 0 75%, 1.500% 62.5%, 0 50%, 1.500% 37.5%, 0 25%, 1.500% 12.5%); }
+.tkt b { display: block; font-size: 1.15rem; font-weight: 800; font-stretch: 84%; }
+.tkt span { display: block; font-size: .98rem; font-weight: 500; color: var(--ink-2); }
+@media (max-aspect-ratio: 9/10) { .plt { font-size: .84rem; padding: .3rem .55rem .28rem .4rem; gap: .3rem; } .plt svg { width: .75rem; height: .75rem; } .tkt { width: 8.3rem; padding: .28rem .5rem .32rem .65rem; } .tkt b { font-size: .84rem; } .tkt span { font-size: .72rem; line-height: 1.05; } }

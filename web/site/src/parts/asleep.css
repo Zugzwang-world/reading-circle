@@ -1,0 +1,3 @@
+.asl { width: fit-content; max-width: 32rem; margin-top: 1.4rem; padding: .6rem 1rem .7rem; background: #fdf3c4; color: var(--ink); border-radius: .2rem; font-size: 1.12rem; font-weight: 550; line-height: 1.3; box-shadow: 0 .25rem .7rem rgb(8 6 28 / .3); }
+.asl b { font-weight: 800; font-stretch: 88%; }
+@media (max-aspect-ratio: 9/10) { .asl { max-width: none; margin-top: .6rem; padding: .4rem .7rem .48rem; font-size: .84rem; line-height: 1.22; } }

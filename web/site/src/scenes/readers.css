@@ -1,0 +1,41 @@
+/* a hundred windows, and the one number that is larger than anything else */
+.rd-w { width: 30rem; }
+.rd-h { font-size: 4.5rem; }
+.rd-close { position: absolute; left: 6rem; top: 16.3rem; width: 26rem; }
+.rd-close .sub { font-size: 1.75rem; line-height: 1.22; font-weight: 650; font-stretch: 88%; color: var(--word); }
+.rd-close .sub span { display: block; }
+.rd-close a { display: inline-block; margin-top: .55rem; font-size: 1rem; color: var(--word-2); text-underline-offset: .22rem; text-decoration-thickness: .07rem; }
+.rd-num { position: absolute; right: 20.5%; top: 5.6rem; display: grid; grid-template-columns: 9.4rem 25rem; column-gap: 2rem; align-items: center; justify-items: center; }
+.rd-year { grid-row: 1 / span 2; display: grid; justify-items: center; gap: 1.3rem; }
+.rd-year .brd { font-size: 2.15rem; }
+.rd-year .brd-face { min-width: 4.3em; }
+.rd-big { font-size: 16.5rem; line-height: .76; font-weight: 800; font-stretch: 78%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: .8rem; }
+.rd-of { font-size: 2.6rem; line-height: 1; font-weight: 750; font-stretch: 86%; white-space: nowrap; margin-top: 1.1rem; }
+.rd-key { display: flex; align-items: center; gap: .55rem; font-size: 1.05rem; font-weight: 600; color: var(--word-2); white-space: nowrap; }
+.rd-key i { width: .95rem; height: 1.15rem; border: .13rem solid #fdf6e3; border-radius: .28rem; }
+.rd-train { position: absolute; left: 0; right: 0; bottom: 12%; }
+.rd-row { position: absolute; display: flex; }
+.rd-bed { position: absolute; bottom: calc(12% - .08rem); background: #161a48; border-top: .12rem solid #2c3270; }
+.rd-bed::after { content: ''; position: absolute; left: 0; right: 0; top: .34rem; border-top: .12rem dashed rgb(245 243 236 / .3); }
+.rd-row > div { position: relative; }
+.rd-coach { display: block; width: 100%; height: 100%; overflow: visible; }
+/* each row of coaches stands on a thread, sewn down like the line of the ride */
+.rd-line { position: absolute; bottom: -.14rem; height: .24rem; background: var(--turmeric); border-radius: .2rem; }
+.rd-line::after { content: ''; position: absolute; left: 0; right: 0; top: .3rem; height: .5rem; background: repeating-linear-gradient(90deg, rgb(247 217 140 / .65) 0 .16rem, transparent .16rem 1.05rem); }
+
+@media (max-aspect-ratio: 9/10) {
+  .rd-w { width: auto; }
+  .rd-h { font-size: 2.75rem; }
+  .rd-num { left: 1.35rem; right: 1.35rem; top: 9.9rem !important; grid-template-columns: 6rem 1fr; column-gap: .9rem; }
+  .rd-year { gap: .45rem; }
+  .rd-year .brd { font-size: 1.1rem; }
+  .rd-big { font-size: 7.8rem; margin-top: .1rem; }
+  .rd-of { font-size: 1.38rem; margin-top: .45rem; }
+  .rd-key { font-size: .82rem; gap: .35rem; }
+  .rd-key i { width: .6rem; height: .75rem; }
+  .rd-close { left: 1.35rem; right: 1.35rem; top: 17.9rem; width: auto; display: flex; align-items: flex-end; justify-content: space-between; }
+  .rd-close .sub { font-size: 1.1rem; }
+  .rd-close a { margin: 0 0 .15rem; font-size: .76rem; white-space: nowrap; }
+  .rd-line { height: .16rem; }
+  .rd-line::after { display: none; }
+}

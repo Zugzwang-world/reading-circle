@@ -1,0 +1,45 @@
+/* A cloth-bound book, built as a real box. --cw is its width; --ct its thickness. */
+.cv { --ct: calc(var(--cw) * .105); position: relative; width: var(--cw); aspect-ratio: 5 / 7; transform-style: preserve-3d; }
+.cv > *, .cv-board > * { position: absolute; display: block; }
+.cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cv-shade { inset: 6% 3% -2%; border-radius: 6px; background: rgba(8, 6, 20, .3); box-shadow: 0 10px 30px 6px rgba(8, 6, 20, .3); transform: translateZ(calc(var(--ct) * -1.5)); }
+.cv-back { inset: 0; background: var(--dye); border-radius: 2px 4px 4px 2px; transform: translateZ(calc(var(--ct) * -.5)); filter: brightness(.7); }
+/* Faces meet exactly at their edges and never pass through each other: browsers lose pieces of a face that another
+   face's plane cuts when the book is partly off screen. */
+.cv-spine { left: 0; top: 0; width: var(--ct); height: 100%; background: var(--dye); overflow: hidden; transform: translateX(-50%) rotateY(-90deg); }
+.cv-spine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 8, 24, .5), rgba(10, 8, 24, .12) 30%, rgba(255, 255, 255, .1) 62%, rgba(10, 8, 24, .22)); }
+/* the block of pages, a little shorter than its boards */
+.cv-fore { right: 0; top: 0; width: var(--ct); height: 100%; transform: translateX(50%) rotateY(90deg); border: solid var(--dye); border-width: 0 calc(var(--cw) * .014); background: linear-gradient(var(--dye) 0 1.2%, transparent 0 98.8%, var(--dye) 0), repeating-linear-gradient(90deg, #ded6c3 0 1px, #f0eadb 1px 2.4px, #cfc6b1 2.4px 3px); }
+.cv-page { inset: 1.2% 1.6% 1.2% 0; background: linear-gradient(90deg, rgba(60, 50, 40, .22), transparent 6%) #f5f3ec; transform: translateZ(calc(var(--ct) * .5)); visibility: hidden; }
+.cv-board { inset: 0; transform: translateZ(calc(var(--ct) * .5)); transform-origin: 0 50%; transform-style: preserve-3d; }
+.cv-front { inset: 0; border-radius: 2px 4px 4px 2px; overflow: hidden; background: var(--dye); backface-visibility: hidden; }
+/* the back of the front board: a plain cotton endpaper, with the cloth turned in at its edges */
+.cv-inside { inset: 0; visibility: hidden; border-radius: 4px 2px 2px 4px; background: #ebe5d6; border: calc(var(--cw) * .035) solid var(--dye); transform: rotateY(180deg) translateZ(.5px); backface-visibility: hidden; }
+.cv-cloth { opacity: 0; transition: opacity 260ms linear; }
+.cv-cloth[data-ready] { opacity: 1; }
+/* .is-open on any parent shows the parts you only see when the board swings */
+.cv-back { visibility: hidden; }
+.is-open .cv-page, .is-open .cv-inside, .is-open .cv-back { visibility: visible; }
+.is-open .cv-spine, .is-open .cv-fore { visibility: hidden; }
+/* only the side that faces you is there at all: data-side='l' hangs left of the middle, 'r' right, 'off' has its side off screen */
+[data-side='l'] .cv-fore, [data-side='r'] .cv-spine, [data-side='off'] .cv-fore, [data-side='off'] .cv-spine { display: none; }
+
+.cv-small { display: block; overflow: hidden; border-radius: 2px 3px 3px 2px; background: var(--dye); }
+
+/* Longhands on purpose: the build folds `font` and a percentage `font-stretch` into one line that browsers throw away. */
+.cv-ruler { position: fixed; left: -9999px; top: 0; white-space: pre; visibility: hidden; font-family: 'Anek', sans-serif; font-size: 100px; font-weight: 800; font-stretch: 75%; line-height: 1; letter-spacing: -.012em; }
+.cv-title { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cv-title text { font-family: 'Anek', sans-serif; font-weight: 800; font-stretch: 75%; letter-spacing: -.012em; fill: #1a1c2c; stroke: #1a1c2c; stroke-width: 0; stroke-linecap: round; }
+.cv-wait { opacity: 0; }
+.cv-title .cv-sewn text { animation: cv-sew 560ms 120ms both; }
+.cv-unpick text { animation: cv-unpick 240ms both; }
+.cv-letter { animation: cv-sew 420ms both; }
+@keyframes cv-sew {
+  0% { fill: rgba(26, 28, 44, 0); stroke: #b8323a; stroke-width: 4px; stroke-dasharray: 0 17; }
+  55% { fill: rgba(26, 28, 44, 0); stroke: #b8323a; stroke-width: 4px; stroke-dasharray: 11 6; }
+  100% { fill: #1a1c2c; stroke: #1a1c2c; stroke-width: 0; stroke-dasharray: 17 0; }
+}
+@keyframes cv-unpick {
+  0% { fill: rgba(26, 28, 44, 0); stroke: #1a1c2c; stroke-width: 3px; stroke-dasharray: 11 6; }
+  100% { fill: rgba(26, 28, 44, 0); stroke: #1a1c2c; stroke-width: 3px; stroke-dasharray: 0 17; }
+}

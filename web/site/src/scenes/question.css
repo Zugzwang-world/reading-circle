@@ -1,0 +1,51 @@
+.qu-w { width: 44rem; top: 6.4rem; }
+.qu-h { font-size: 6.4rem; line-height: .88; }
+.qu-h span { display: block; }
+.qu-thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.qu-cord { fill: none; stroke: var(--turmeric); stroke-width: .24; stroke-linecap: round; filter: drop-shadow(0 .1rem 0 rgb(60 30 0 / .4)); }
+.qu-knot { fill: var(--turmeric); stroke: #b97a00; stroke-width: .12; }
+
+button.qu-slip, .qu-slip { position: absolute; display: block; margin: 0; padding: 0; text-align: left; color: var(--ink); line-height: 1.2; }
+button.qu-slip { cursor: pointer; transition: translate .2s var(--settle), filter .2s; }
+button.qu-slip:hover { translate: 0 -.45rem; filter: brightness(1.04); }
+button.qu-slip:active { translate: 0 .1rem; }
+button.qu-slip:focus-visible { outline: .2rem solid var(--turmeric); outline-offset: .5rem; border-radius: .6rem; }
+.qu-paper { position: absolute; left: -.4rem; top: -.4rem; overflow: visible; }
+.qu-shadow { fill: rgb(6 6 28 / .34); }
+.qu-play { position: absolute; left: 1.15rem; top: 50%; width: 3.7rem; height: 3.7rem; margin-top: -1.85rem; }
+.qu-play svg { display: block; width: 100%; height: 100%; }
+.qu-words { position: absolute; left: 6rem; right: .8rem; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.qu-words b { display: block; font-size: 1.9rem; font-weight: 750; font-stretch: 84%; line-height: 1.12; white-space: nowrap; }
+.qu-words i { display: block; font-style: normal; font-size: 1.12rem; font-weight: 500; color: var(--ink-2); line-height: 1.2; }
+.qu-wave { display: block; overflow: visible; margin-top: .15rem; }
+.qu-wave path { fill: none; stroke-width: .16; stroke-linecap: round; stroke-linejoin: round; }
+.qu-slip .ph-tap { border-color: var(--ink); background: rgb(25 27 46 / .12); box-shadow: 0 0 0 .12em rgb(255 255 255 / .55); }
+
+.qu-slip.qu-narrow .qu-words { left: .55rem; right: .45rem; justify-content: flex-start; padding-top: .65rem; }
+.qu-slip.qu-narrow .qu-words b { font-size: 1.16rem; white-space: normal; line-height: 1.14; text-wrap: balance; }
+.qu-slip.qu-narrow .qu-words i { font-size: .82rem; margin-top: .3rem; line-height: 1.18; }
+.qu-slip.qu-narrow .qu-wave { position: absolute; left: .55rem; bottom: .75rem; }
+.qu-ghost { pointer-events: none; z-index: 3; }
+
+.qu-phone { position: absolute; z-index: 1; }
+.qu-fill { position: absolute; inset: 0; }
+/* on a small phone the book's line must not reach the question under it */
+.qu-small .ap-line span { font-size: 1.28em; }
+
+.qu-tag { position: absolute; z-index: 2; pointer-events: none; }
+.qu-tag-art { display: block; overflow: visible; margin-top: -1.3rem; }
+.qu-tag-art text { font-family: var(--say); font-weight: 800; font-stretch: 78%; letter-spacing: -.01em; }
+.qu-rest { position: absolute; left: var(--x); top: var(--y); width: var(--w); font-size: 2.15rem; line-height: 1.08; font-weight: 700; font-stretch: 84%; text-align: right; text-wrap: balance; }
+.qu-try { position: absolute; z-index: 2; display: flex; align-items: flex-start; gap: .4rem; font-size: 1.35rem; font-weight: 700; line-height: 1; pointer-events: none; white-space: nowrap; }
+.qu-try svg { width: 2rem; height: 1.33rem; margin-top: -.35rem; overflow: visible; }
+.qu-try path { fill: none; stroke: var(--turmeric); stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
+.qu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-aspect-ratio: 9/10) {
+  .qu-w { left: 1.35rem; right: 1.35rem; top: 4rem; width: auto; }
+  .qu-h { font-size: 2.95rem; }
+  .qu-rest { font-size: 1.28rem; text-align: left; }
+  .qu-try { font-size: 1rem; }
+  .qu-try svg { width: 1.5rem; height: 1rem; }
+  .qu-play { display: none; }
+}

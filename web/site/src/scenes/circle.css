@@ -1,0 +1,25 @@
+/* read with friends: a line from pole to pole, and a note at each friend's place */
+.ci-w { width: 42rem; }
+.ci-coach { cursor: grab; touch-action: pan-y; z-index: 2; } .ci-coach:active { cursor: grabbing; }
+.ci-note { position: absolute; cursor: pointer; transform-origin: 50% 0; background: var(--dye); color: var(--cotton); border-radius: .25rem; box-shadow: 0 .6rem 1rem rgb(6 5 26 / .4); }
+.ci-note::before { content: ''; position: absolute; inset: .34rem; border: .1rem dashed rgb(245 243 236 / .62); border-radius: .18rem; pointer-events: none; }
+.ci-fold { position: absolute; inset: 0; width: 100%; height: 100%; } .ci-fold path { fill: none; stroke: var(--deep); stroke-width: 2.2; stroke-linejoin: round; } .ci-fold path:first-child { fill: rgb(255 255 255 / .1); }
+.ci-in { position: absolute; inset: 0; overflow: hidden; padding: 1.25rem 1.25rem .8rem; display: flex; flex-direction: column; justify-content: center; gap: .3rem; }
+.ci-in small { font-size: 1.02rem; line-height: 1.1; font-weight: 550; } .ci-in small b { font-weight: 800; }
+.ci-in p { font-size: 1.3rem; line-height: 1.26; font-weight: 700; text-wrap: balance; } .ci-in p[lang='en'] { font-family: var(--book); font-weight: 500; }
+.ci-in q { font-size: 1.1rem; line-height: 1.18; font-weight: 550; text-wrap: balance; }
+.ci-shut { position: absolute; width: 13rem; text-align: center; font-size: 1.2rem; line-height: 1.16; font-weight: 650; text-wrap: balance; }
+.ci-knot { position: absolute; width: 3rem; height: 3rem; display: grid; place-content: center; z-index: 3; }
+.ci-knot i { display: block; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: .22rem solid var(--turmeric); box-shadow: 0 .16rem .3rem rgb(6 5 26 / .5); transition: scale .2s var(--settle); }
+.ci-knot:hover i { scale: 1.35; }
+.ci-coach + .vo-inv { z-index: 3; }
+.ci-hint { position: absolute; left: 6rem; right: 6rem; font-size: 1.16rem; font-weight: 600; color: var(--word-2); }
+.ci-link { position: absolute; right: 6rem; top: 7.6rem; width: 23rem; padding: 1rem 1.4rem 1.05rem; background: #fdf3c4; color: var(--ink); filter: drop-shadow(0 .5rem .5rem rgb(8 6 28 / .42)); clip-path: polygon(1.500rem 0, 100% 0, 100% 100%, 1.500rem 100%, 0 62%, 0 38%); padding-left: 2.6rem; }
+.ci-link::before { content: ''; position: absolute; left: 1.05rem; top: calc(50% - .36rem); width: .72rem; height: .72rem; border-radius: 50%; background: #5a3568; }
+.ci-link b { display: block; font-size: 1.5rem; line-height: 1.1; font-weight: 800; font-stretch: 84%; } .ci-link span { display: block; margin-top: .25rem; font-size: 1.12rem; line-height: 1.2; }
+.ci-link a { display: inline-block; margin-top: .5rem; color: inherit; font-size: 1.14rem; font-weight: 750; text-decoration-color: var(--turmeric-2); text-decoration-thickness: .14rem; text-underline-offset: .22rem; }
+
+@media (max-aspect-ratio: 9/10) {
+  .ci-w { width: auto; } .ci-hint { left: 1rem; right: 1rem; text-align: center; font-size: .98rem; }
+  .ci-in { padding: 1rem 1rem .6rem; gap: .22rem; } .ci-in small { font-size: .9rem; } .ci-in p { font-size: 1.14rem; } .ci-in q { font-size: .98rem; }
+}

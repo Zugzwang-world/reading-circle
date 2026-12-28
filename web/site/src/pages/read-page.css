@@ -1,0 +1,6 @@
+.rd { height: 100vh; height: 100svh; display: flex; flex-direction: column; background: var(--night); }
+.rd iframe { flex: 1; width: 100%; border: 0; display: block; }
+.rd-top { display: flex; justify-content: space-between; align-items: center; padding: .55rem 1.6rem .6rem; font-size: 1rem; font-weight: 650; color: var(--cotton); border-bottom: .12rem dashed var(--turmeric); }
+.rd-top a { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; } .rd-top a:hover { text-decoration: underline; text-decoration-color: var(--turmeric); text-underline-offset: .3rem; }
+.rd-top svg { width: 1.7rem; } .rd-top span { display: flex; gap: 1.6rem; }
+@media (max-aspect-ratio: 9/10) { .rd-top { padding: .4rem 1rem .45rem; font-size: .95rem; } .rd-top span { gap: 1rem; } .rd-j { display: none !important; } }

@@ -6,6 +6,8 @@ Pick any book. A companion stays with you from the first page to the last, gets 
 
 **Open it: https://reading-circle-rose.vercel.app** Nothing to install and no account. It changes as we build. When Sarvam cannot answer, the shelf says so, you are asked to type instead of speak, and every book still opens to its last page.
 
+**Or look first: https://reading-circle-rose.vercel.app/site/** A ride through fifteen stops, and a view for judges in which a needle plays the real app with replies Sarvam really gave.
+
 Built on Sarvam's Indian-language models for Sarvam's Year-End Hackathon 2026, track **Read More Books**. Work in progress, built in public from 25 December 2026. The name may change.
 
 ## One loop for every book
@@ -34,7 +36,7 @@ Reading something the app does not hold? Bring your own copy. The app says it ha
 ## While you read, together or with your hands full
 
 - **A note for someone, at a line.** Leave a note at one line of a book and send the link. It opens only when they get to that line, first in your words and then in their language, and they can answer. Three Sarvam models each translate it, and a fourth compares each one with your words and throws out those that change the meaning, such as one that loses a "not".
-- **A circle on one link.** Name a circle, "Home" say, and one link carries the notes all of you left in a book. Whoever opens it reads at their own pace: a note stays folded until they have read its line, and until then the app shows only who wrote it and in which section. They leave notes of their own and pass on a new link, which has everybody's in it. The app never shows how far anyone else has read. There is no server in between, so the link is all there is: it takes up to 24 notes, fewer when they are long, and says which had to stay behind. Folding is a courtesy, not a lock, and anyone who has the link can read what is in it. Nobody to try it with yet? Tap "Read it with others" on the first page of any book on the shelf and open the sample circle: four notes on *The Home-Coming* that we wrote ourselves. Tried in test browsers, not yet between real phones.
+- **A circle on one link.** Name a circle, "Home" say, and one link carries the notes all of you left in a book. Whoever opens it reads at their own pace: a note stays folded until they have read its line, and until then the app shows only who wrote it and in which section. They leave notes of their own and pass on a new link, which has everybody's in it. The app never shows how far anyone else has read. There is no server in between, so the link is all there is: it takes up to 24 notes, fewer when they are long, and says which had to stay behind. Folding is a courtesy, not a lock, and anyone who has the link can read what is in it. Nobody to try it with yet? Tap "Read it with others" on the first page of any book on the shelf and open the sample circle: five notes on *The Home-Coming* that we wrote ourselves. Tried in test browsers, not yet between real phones.
 - **Listening on.** Tap once and a section is read to you, line by line. Switch on "Keep reading to me" and the voice goes on from section to section. There is a sleep timer, four speeds, play and pause on the lock screen, and next time it starts at the line where it stopped. Sections you only heard wait for your words, and the app says how many. If the voice fails, it stops and says so: it never turns pages in silence. Not yet tried on a real phone.
 - **Hands-free.** The phone reads a section to you, asks its question, listens until you stop talking, and answers aloud. Scripture is never marked there either, and a children's story never opens the microphone. If the voice or the microphone fails, it says why, and a second try starts where it stopped.
 - **One line, eleven languages.** Open the list of languages and hear them before you choose: a line of "The Home-Coming", carried into ten languages by Sarvam Translate and spoken in all eleven by Bulbul. Tap a bead, or let the voice run along the thread. Saaras listened to each recording and wrote down the same sentence: two spell the boy's name a little differently, and the Kannada came back in English letters. These are recordings from 25 December and play even when Sarvam cannot answer. Two languages are read by a neighbour's voice, and the app says which.
@@ -127,8 +129,9 @@ The page online is open to anyone, so it has a purse. All visitors together can 
 | `web/src/handsfree` | The hands-free mode: what it says, when it listens, and the few words it obeys |
 | `web/src/thread`, `web/src/ui` | The thread, the woven cloths, buttons, sounds, notices |
 | `web/api`, `web/lib` | One small function per thing Sarvam does, and the shared call to Sarvam |
+| `web/site` | The website: the ride, the judges' view, and `build.mjs`, which puts both beside the app under `/site/` |
 
-**Stack:** React 19, Vite 8, TypeScript 7, Motion 15 for animation, `ws` for live speech, `@sarvam/voice-agents-sdk` for the host's talk, Vercel Functions for the server side and Vercel's Runtime Cache (`@vercel/functions`) for the day's count and the kept replies. Type: Anek (Ek Type) and Literata (TypeTogether), both under the SIL Open Font License.
+**Stack:** React 19, Vite 8, TypeScript 7, Motion 15 for animation, `ws` for live speech, `@sarvam/voice-agents-sdk` for the host's talk, Vercel Functions for the server side and Vercel's Runtime Cache (`@vercel/functions`) for the day's count and the kept replies. Type: Anek (Ek Type), Literata (TypeTogether) and, on the website, Tiro Devanagari (Tiro Typeworks), all under the SIL Open Font License.
 
 ## What stays on your device
 

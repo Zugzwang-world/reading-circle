@@ -1,0 +1,20 @@
+/* no signal: a hill of cloth, a coach inside it, and a phone that carries on */
+.tu-night { position: absolute; inset: 0 -40rem; background: #07081f; pointer-events: none; }
+.tu-w { width: 40rem; }
+.tu-phone { position: absolute; z-index: 3; }
+.tu-small .ap-line span { font-size: 1.32em; line-height: 1.36; }
+.tu-status { position: absolute; left: 2em; top: 1.15em; z-index: 7; display: flex; align-items: flex-end; gap: .16em; } .tu-status i { width: .24em; border-radius: .08em; background: #f5f3ec; }
+.tu-keeps { position: absolute; width: 17.2rem; margin: 0; padding: 1.1rem 1.2rem 1.15rem; top: 7.8rem; list-style: none; display: grid; gap: .42rem; background: #fdf3c4; color: var(--ink); box-shadow: 0 .6rem 1rem rgb(8 6 28 / .4); border-radius: .2rem; }
+.tu-keeps li { display: flex; align-items: flex-start; gap: .5rem; font-size: 1.16rem; line-height: 1.16; font-weight: 700; font-stretch: 88%; } .tu-keeps svg { width: 1.15rem; height: 1.15rem; flex: none; margin-top: .08rem; }
+.tu-bars { position: absolute; z-index: 2; color: var(--word); text-align: center; padding: 1.1rem 1.15rem .8rem; background: rgb(18 21 60 / .8); border-radius: .5rem; box-shadow: 0 .6rem 1rem rgb(8 6 28 / .3); outline: .1rem dashed rgb(245 243 236 / .5); outline-offset: -.36rem; } .tu-bars[data-ready] { cursor: pointer; }
+.tu-row { display: flex; align-items: flex-end; }
+.tu-row i { display: block; transform-origin: 50% 100%; border-radius: .3rem; border: .16rem solid var(--turmeric); background: color-mix(in srgb, var(--turmeric) calc(var(--on) * 100%), rgb(12 13 40 / .5)); box-shadow: inset 0 0 0 .24rem color-mix(in srgb, #fff3cf calc(var(--on) * 60%), transparent), 0 .3rem .6rem rgb(6 5 26 / .4); }
+.tu-bars b { display: block; margin-top: .5rem; font-size: 1.34rem; line-height: 1; font-weight: 750; white-space: nowrap; }
+.tu-bars[data-ready]:hover .tu-row i { border-color: #ffd467; }
+.tu-bars small { display: block; margin-top: .3rem; font-size: 1.04rem; line-height: 1.1; font-weight: 550; white-space: nowrap; }
+
+@media (max-aspect-ratio: 9/10) {
+  .tu-w { width: auto; }
+  .tu-keeps { left: 9.7rem; right: 1.1rem; width: auto; top: 13.5rem; padding: .7rem .85rem .75rem; gap: .22rem; } .tu-keeps li { font-size: 1rem; gap: .4rem; } .tu-keeps svg { width: .95rem; height: .95rem; }
+  .tu-bars b { margin-top: .35rem; font-size: 1.1rem; } .tu-bars { padding: .7rem .75rem .5rem; outline-offset: -.26rem; } .tu-bars small { font-size: .86rem; margin-top: .15rem; } 
+}

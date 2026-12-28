@@ -1,0 +1,781 @@
+[
+ {
+  "id": "question",
+  "at": "2026-12-25T22:32:11+0700",
+  "path": "/api/question?book=home-coming&section=s1&lang=en-IN",
+  "body": null,
+  "seconds": 2.867,
+  "reply": {
+   "question": "Why did Phatik choose to roll the log and his brother together?",
+   "expected": "He wanted to humiliate his brother and entertain his followers after his threat failed.",
+   "lineIds": [
+    "p4.l1",
+    "p4.l3",
+    "p4.l4"
+   ],
+   "trace": [
+    {
+     "product": "Sarvam 105B",
+     "model": "sarvam-105b",
+     "did": "Wrote a question about this section",
+     "ms": 964,
+     "input": "Phatik Chakravorti was ringleader among the boys of the village. A new mischief got into his head. There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat. He decided that they should all work together to shift the log by main force from its place and ro…",
+     "output": "Why did Phatik choose to roll the log and his brother together?",
+     "numbers": {
+      "tokens read": 1028,
+      "tokens written": 66
+     }
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Checked that lines 14, 16, 17 prove the answer",
+     "ms": 276,
+     "input": "He wanted to humiliate his brother and entertain his followers after his threat failed.",
+     "numbers": {
+      "circular": 0.041842345148324966,
+      "gives the reason": 0.9003546833992004,
+      "proved": 0.943010687828064
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "listen",
+  "at": "2026-12-25T23:30:01+0700",
+  "path": "/api/listen?book=home-coming&section=s1&lang=en-IN",
+  "body": null,
+  "seconds": 1.666,
+  "reply": {
+   "text": "Phatik Makhan ko embarrass karke friends ko hansana chahta tha.",
+   "language": "en-IN",
+   "trace": [
+    {
+     "product": "Saaras",
+     "model": "saaras:v4",
+     "did": "Turned your voice into words, knowing the names in this book",
+     "ms": 1657,
+     "input": "330 KB of sound",
+     "output": "Phatik Makhan ko embarrass karke friends ko hansana chahta tha."
+    }
+   ]
+  }
+ },
+ {
+  "id": "mark",
+  "at": "2026-12-25T23:30:02+0700",
+  "path": "/api/mark",
+  "body": {
+   "book": "home-coming",
+   "section": "s1",
+   "question": "Why did Phatik choose to roll the log and his brother together?",
+   "expected": "He wanted to humiliate his brother and entertain his followers after his threat failed.",
+   "lineIds": [
+    "p4.l1",
+    "p4.l3",
+    "p4.l4"
+   ],
+   "answer": "Phatik Makhan ko embarrass karke friends ko hansana chahta tha."
+  },
+  "seconds": 0.285,
+  "reply": {
+   "result": "right",
+   "probabilities": {
+    "right": 0.8882267475128174,
+    "partly": 0.07903936505317688,
+    "not_yet": 0.01702214404940605,
+    "no_answer": 0.015711713582277298
+   },
+   "trace": [
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared your answer with lines 14, 16 and 17",
+     "ms": 279,
+     "input": "Phatik Makhan ko embarrass karke friends ko hansana chahta tha.",
+     "numbers": {
+      "right": 0.8882267475128174,
+      "partly": 0.07903936505317688,
+      "not_yet": 0.01702214404940605,
+      "no_answer": 0.015711713582277298
+     },
+     "output": "right"
+    }
+   ]
+  }
+ },
+ {
+  "id": "unsure",
+  "at": "2026-12-25T22:32:30+0700",
+  "path": "/api/mark",
+  "body": {
+   "book": "home-coming",
+   "section": "s1",
+   "question": "Why did Phatik choose to roll the log and his brother together?",
+   "expected": "He wanted to humiliate his brother and entertain his followers after his threat failed.",
+   "lineIds": [
+    "p4.l1",
+    "p4.l3",
+    "p4.l4"
+   ],
+   "answer": "bas masti ke liye"
+  },
+  "seconds": 0.887,
+  "reply": {
+   "result": "unsure",
+   "probabilities": {
+    "right": 0.17658989131450653,
+    "partly": 0.34853771328926086,
+    "not_yet": 0.33842572569847107,
+    "no_answer": 0.13644665479660034
+   },
+   "trace": [
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared your answer with lines 14, 16 and 17",
+     "ms": 786,
+     "input": "bas masti ke liye",
+     "numbers": {
+      "right": 0.17658989131450653,
+      "partly": 0.34853771328926086,
+      "not_yet": 0.33842572569847107,
+      "no_answer": 0.13644665479660034
+     },
+     "output": "unsure",
+     "rejected": "Its first choice was \"partly\", but at under 60 percent we do not repeat it as fact."
+    }
+   ]
+  }
+ },
+ {
+  "id": "hindi",
+  "at": "2026-12-26T01:20:53+0700",
+  "path": "/api/translate?book=home-coming&section=s1&lang=hi-IN",
+  "body": null,
+  "seconds": 3.093,
+  "reply": {
+   "lines": {
+    "p1.l1": "फटिक चक्रवर्ती गाँव के लड़कों का सरगना था।",
+    "p1.l2": "उसके दिमाग में एक नई शरारत आ गई।",
+    "p1.l3": "नदी के कीचड़-समतल पर एक भारी लट्ठा पड़ा था, जो एक नाव के मस्तूल के रूप में आकार लेने के लिए तैयार था।",
+    "p1.l4": "उसने फैसला किया कि उन सभी को मिलकर उस लट्ठे को मुख्य बल से उसकी जगह से हटाना और उसे लुढ़का देना चाहिए।",
+    "p1.l5": "लट्ठे का मालिक गुस्सा और हैरान होगा, और वे सभी मज़ा करेंगे।",
+    "p1.l6": "हर किसी ने प्रस्ताव का समर्थन किया, और यह सर्वसम्मति से पारित हो गया।",
+    "p2.l1": "लेकिन जैसे ही मज़ा शुरू होने वाला था, फटिक का छोटा भाई, माखन, धीरे-धीरे आया, और बिना कुछ कहे उन सबके सामने लट्ठे पर बैठ गया।",
+    "p2.l2": "लड़के एक पल के लिए हैरान रह गए।",
+    "p2.l3": "उसे लड़कों में से एक ने थोड़ा संकोच करते हुए धक्का दिया और उठने के लिए कहा, लेकिन वह बिल्कुल भी चिंतित नहीं हुआ।",
+    "p2.l4": "वह एक युवा दार्शनिक की तरह खेल की निरर्थकता पर ध्यान करते हुए दिखाई दिया।",
+    "p2.l5": "फटिक क्रोधित था।",
+    "p2.l6": "“माखन,” वह चिल्लाया, “अगर तुम इस मिनट नीचे नहीं उतरे तो मैं तुम्हें पीटूंगा!”",
+    "p3.l1": "माखन केवल एक अधिक आरामदायक स्थिति में चला गया।",
+    "p4.l1": "अब, अगर फटिक को जनता के सामने अपनी शाही गरिमा बनाए रखनी थी, तो यह स्पष्ट था कि उसे अपनी धमकी को अंजाम देना चाहिए।",
+    "p4.l2": "लेकिन संकट में उसका साहस जवाब दे गया।",
+    "p4.l3": "हालाँकि, उसके उपजाऊ दिमाग ने तेजी से एक नई चाल पकड़ ली जो उसके भाई को बेचैन कर देगी और उसके अनुयायियों को अतिरिक्त मनोरंजन प्रदान करेगी।",
+    "p4.l4": "उसने लॉग और माखन को एक साथ रोल करने का आदेश दिया।",
+    "p4.l5": "माखन ने आदेश सुना, और टिके रहने को सम्मान का विषय बना लिया।",
+    "p4.l6": "लेकिन उसने इस तथ्य को अनदेखा कर दिया, जैसे कि अन्य मामलों में सांसारिक प्रसिद्धि का प्रयास करने वाले, कि इसमें खतरा था।",
+    "p5.l1": "लड़के पूरी ताकत से लट्ठे पर वार करने लगे, चिल्लाते हुए, “एक, दो, तीन, चलो,” “चलो” कहते ही लट्ठा चला गया; और उसके साथ माखन का दर्शन, महिमा और सब कुछ चला गया।",
+    "p6.l1": "बाकी सारे लड़के खुशी से गले भर आए।",
+    "p6.l2": "लेकिन फटिक थोड़ा डरा हुआ था।",
+    "p6.l3": "वह जानता था कि क्या होने वाला है।",
+    "p6.l4": "और, निश्चित रूप से, माखन भाग्य की तरह अंधा और फ्यूरीज़ की तरह चीखता हुआ धरती माँ से उठा।",
+    "p6.l5": "वह फटिक पर झपटा और उसका चेहरा खरोंच दिया और उसे पीटा और लात मारी, और फिर रोते हुए घर चला गया।",
+    "p6.l6": "नाटक का पहला अंक समाप्त हो गया।"
+   },
+   "trace": [
+    {
+     "product": "Sarvam Translate",
+     "model": "sarvam-translate:v1",
+     "did": "Translated lines 1 to 9",
+     "ms": 2650,
+     "input": "Phatik Chakravorti was ringleader among the boys of the village. A new mischief got into his head. There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat. He decided that they should all work together to shift the log by main force from its place and ro…",
+     "output": "फटिक चक्रवर्ती गाँव के लड़कों का सरगना था। उसके दिमाग में एक नई शरारत आ गई। नदी के कीचड़-समतल पर एक भारी लट्ठा पड़ा था, जो एक नाव के मस्तूल के रूप में आकार लेने के लिए तैयार था। उसने फैसला किया कि उन सभी को मिलकर उस लट्ठे को मुख्य बल से उसकी जगह से हटाना और उसे लुढ़का देना चाहिए। लट्ठे का मालिक गुस…"
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared every line with the original",
+     "ms": 351,
+     "input": "{\"original\":{\"line 1\":\"Phatik Chakravorti was ringleader among the boys of the village.\",\"line 2\":\"A new mischief got into his head.\",\"line 3\":\"There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat.\",\"line 4\":\"He decided that they should all work toget…",
+     "numbers": {
+      "“Phatik Chakravorti was ringleader among the boy…” came out saying something else": 0.1628163456916809,
+      "“A new mischief got into his head.” came out saying something else": 0.05414556339383125,
+      "“There was a heavy log lying on the mud-flat of …” came out saying something else": 0.1567109078168869,
+      "“He decided that they should all work together t…” came out saying something else": 0.0781996101140976,
+      "“The owner of the log would be angry and surpris…” came out saying something else": 0.028024140745401382,
+      "“Every one seconded the proposal, and it was car…” came out saying something else": 0.028953803703188896,
+      "“But just as the fun was about to begin, Makhan,…” came out saying something else": 0.08537089824676514,
+      "“The boys were puzzled for a moment.” came out saying something else": 0.0274709090590477,
+      "“He was pushed, rather timidly, by one of the bo…” came out saying something else": 0.06232033297419548
+     }
+    },
+    {
+     "product": "Sarvam Translate",
+     "model": "sarvam-translate:v1",
+     "did": "Translated lines 10 to 19",
+     "ms": 2564,
+     "input": "He appeared like a young philosopher meditating on the futility of games. Phatik was furious. \"Makhan,\" he cried, \"if you don't get down this minute I'll thrash you!\" Makhan only moved to a more comfortable position. Now, if Phatik was to keep his regal dignity before the public, it was clear he ou…",
+     "output": "वह एक युवा दार्शनिक की तरह खेल की निरर्थकता पर ध्यान करते हुए दिखाई दिया। फटिक क्रोधित था। \"माखन,\" वह चिल्लाया, \"अगर तुम इस मिनट नीचे नहीं उतरे तो मैं तुम्हें पीटूंगा!\" माखन केवल एक अधिक आरामदायक स्थिति में चला गया। अब, अगर फटिक को जनता के सामने अपनी शाही गरिमा बनाए रखनी थी, तो यह स्पष्ट था कि उसे …"
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared every line with the original",
+     "ms": 340,
+     "input": "{\"original\":{\"line 10\":\"He appeared like a young philosopher meditating on the futility of games.\",\"line 11\":\"Phatik was furious.\",\"line 12\":\"\\\"Makhan,\\\" he cried, \\\"if you don't get down this minute I'll thrash you!\\\"\",\"line 13\":\"Makhan only moved to a more comfortable position.\",\"line 14\":\"Now, i…",
+     "numbers": {
+      "“He appeared like a young philosopher meditating…” came out saying something else": 0.023050792515277863,
+      "“Phatik was furious.” came out saying something else": 0.02392386645078659,
+      "“\"Makhan,\" he cried, \"if you don't get down this…” came out saying something else": 0.026244577020406723,
+      "“Makhan only moved to a more comfortable positio…” came out saying something else": 0.031346820294857025,
+      "“Now, if Phatik was to keep his regal dignity be…” came out saying something else": 0.029131947085261345,
+      "“But his courage failed him at the crisis.” came out saying something else": 0.02704167366027832,
+      "“His fertile brain, however, rapidly seized upon…” came out saying something else": 0.052416231483221054,
+      "“He gave the word of command to roll the log and…” came out saying something else": 0.09192263334989548,
+      "“Makhan heard the order, and made it a point of …” came out saying something else": 0.050642237067222595,
+      "“But he overlooked the fact, like those who atte…” came out saying something else": 0.04761268571019173
+     }
+    },
+    {
+     "product": "Sarvam Translate",
+     "model": "sarvam-translate:v1",
+     "did": "Translated lines 20 to 26",
+     "ms": 2205,
+     "input": "The boys began to heave at the log with all their might, calling out, \"One, two, three, go,\" At the word \"go\" the log went; and with it went Makhan's philosophy, glory and all. All the other boys shouted themselves hoarse with delight. But Phatik was a little frightened. He knew what was coming. An…",
+     "output": "लड़के पूरी ताकत से लट्ठे पर वार करने लगे, चिल्लाते हुए, \"एक, दो, तीन, चलो,\" \"चलो\" कहते ही लट्ठा चला गया; और उसके साथ माखन का दर्शन, महिमा और सब कुछ चला गया। बाकी सारे लड़के खुशी से गले भर आए। लेकिन फटिक थोड़ा डरा हुआ था। वह जानता था कि क्या होने वाला है। और, निश्चित रूप से, माखन भाग्य की तरह अंधा औ…"
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared every line with the original",
+     "ms": 317,
+     "input": "{\"original\":{\"line 20\":\"The boys began to heave at the log with all their might, calling out, \\\"One, two, three, go,\\\" At the word \\\"go\\\" the log went; and with it went Makhan's philosophy, glory and all.\",\"line 21\":\"All the other boys shouted themselves hoarse with delight.\",\"line 22\":\"But Phatik …",
+     "numbers": {
+      "“The boys began to heave at the log with all the…” came out saying something else": 0.03969667851924896,
+      "“All the other boys shouted themselves hoarse wi…” came out saying something else": 0.1686316877603531,
+      "“But Phatik was a little frightened.” came out saying something else": 0.022847557440400124,
+      "“He knew what was coming.” came out saying something else": 0.023324161767959595,
+      "“And, sure enough, Makhan rose from Mother Earth…” came out saying something else": 0.029697375372052193,
+      "“He rushed at Phatik and scratched his face and …” came out saying something else": 0.021447207778692245,
+      "“The first act of the drama was over.” came out saying something else": 0.022837340831756592
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "tamil",
+  "at": "2026-12-26T01:20:53+0700",
+  "path": "/api/translate?book=home-coming&section=s1&lang=ta-IN",
+  "body": null,
+  "seconds": 3.725,
+  "reply": {
+   "lines": {
+    "p1.l1": "ஃபடிக் சக்ரவர்த்தி கிராமத்து சிறுவர்களில் தலைவனாக இருந்தான்.",
+    "p1.l2": "ஒரு புதிய குறும்பு அவன் மனதில் புகுந்தது.",
+    "p1.l3": "ஆற்றின் சேற்றுப் பகுதியில் ஒரு படகின் பாய்மரக் கம்பமாகச் செதுக்கப்படக் காத்திருந்த ஒரு கனமான மரக்கட்டை கிடந்தது.",
+    "p1.l4": "அந்த மரத்தை அனைவரும் சேர்ந்து பலவந்தமாக நகர்த்தி உருட்டி எடுத்துச் செல்ல வேண்டும் என்று அவன் முடிவு செய்தான்.",
+    "p1.l5": "மரத்தின் உரிமையாளர் கோபமும் ஆச்சரியமும் அடைவார், மேலும் அவர்கள் அனைவரும் வேடிக்கையாக இருப்பார்கள்.",
+    "p1.l6": "ஒவ்வொருவரும் அந்த யோசனையை ஆதரித்தனர், அது ஒருமனதாக நிறைவேற்றப்பட்டது.",
+    "p2.l1": "ஆனால் வேடிக்கை தொடங்கவிருந்தபோது, ஃபடிக்-ன் தம்பி மாக்கன் மெதுவாக நடந்து வந்து, ஒரு வார்த்தையும் சொல்லாமல் அவர்கள் முன்னால் இருந்த மரத்தின் மீது அமர்ந்தான்.",
+    "p2.l2": "சிறுவர்கள் ஒரு கணம் குழப்பமடைந்தனர்.",
+    "p2.l3": "அவன் ஒரு சிறுவனால் தயக்கத்துடன் தள்ளப்பட்டு எழுந்திருக்கச் சொல்லப்பட்டான், ஆனால் அவன் கவலைப்படாமல் இருந்தான்.",
+    "p2.l4": "விளையாட்டுகளின் பயனற்ற தன்மையைப் பற்றி தியானிக்கும் ஒரு இளம் தத்துவஞானி போல் அவர் தோன்றினார்.",
+    "p2.l5": "ஃபடிக் ஆவேசமடைந்தார்.",
+    "p2.l6": "“மாக்கன்,” என்று அவர் கதறினார், “நீ இந்த நிமிடம் கீழே இறங்கவில்லை என்றால் நான் உன்னை அடித்து நொறுக்குவேன்!”",
+    "p3.l1": "மாக்கன் இன்னும் வசதியான நிலைக்கு மாறினார்.",
+    "p4.l1": "இப்போது, ஃபடிக் தனது அரச மரியாதையை மக்களுக்குக் காட்ட விரும்பினால், அவர் தனது அச்சுறுத்தலை நிறைவேற்ற வேண்டும் என்பது தெளிவாக இருந்தது.",
+    "p4.l2": "ஆனால் நெருக்கடியின்போது அவரது தைரியம் கைவிட்டது.",
+    "p4.l3": "இருப்பினும், அவரது வளமான மூளை, அவரது சகோதரரை சங்கடப்படுத்தும் மற்றும் அவரது ஆதரவாளர்களுக்கு கூடுதல் பொழுதுபோக்கை வழங்கும் ஒரு புதிய தந்திரத்தை விரைவாகப் புரிந்துகொண்டது.",
+    "p4.l4": "அவர் மரக்கட்டையை உருட்டி மாக்கனையும் சேர்த்து உருட்ட கட்டளையிட்டார்.",
+    "p4.l5": "மாக்கன் கட்டளையைக் கேட்டு, அதில் ஒட்டிக்கொள்வதை ஒரு கௌரவமாக நினைத்தார்.",
+    "p4.l6": "ஆனால் மற்ற விஷயங்களில் பூமிக்குரிய புகழை அடைய முயற்சிப்பவர்களைப் போலவே, அதில் ஆபத்து உள்ளது என்பதையும் அவர் கவனிக்கத் தவறினார்.",
+    "p5.l1": "சிறுவர்கள் தங்கள் முழு பலத்துடன் மரக்கட்டையை நோக்கி கத்த ஆரம்பித்தார்கள், “ஒன்று, இரண்டு, மூன்று, போ” என்று கூச்சலிட்டார்கள், “போ” என்ற வார்த்தையில் மரக்கட்டை நகர்ந்தது; அதனுடன் மாக்கனின் தத்துவம், மகிமை அனைத்தும் சென்றன.",
+    "p6.l1": "மற்ற சிறுவர்கள் அனைவரும் மகிழ்ச்சியில் கத்தி கத்தி தொண்டை வறண்டு போனார்கள்.",
+    "p6.l2": "ஆனால் ஃபடிக் கொஞ்சம் பயந்தான்.",
+    "p6.l3": "என்ன வரப்போகிறது என்று அவனுக்குத் தெரியும்.",
+    "p6.l4": "நிச்சயமாக, மாக்கன் விதியின்படி குருடனாகவும், புயல் போல் கத்தினவனாகவும் பூமியை விட்டு எழுந்தான்.",
+    "p6.l5": "அவன் ஃபடிக் மீது பாய்ந்து அவன் முகத்தை கீறி அடித்து உதைத்துவிட்டு, அழுதுகொண்டே வீட்டிற்குச் சென்றான்.",
+    "p6.l6": "நாடகத்தின் முதல் காட்சி முடிந்தது."
+   },
+   "trace": [
+    {
+     "product": "Sarvam Translate",
+     "model": "sarvam-translate:v1",
+     "did": "Translated lines 1 to 9",
+     "ms": 2513,
+     "input": "Phatik Chakravorti was ringleader among the boys of the village. A new mischief got into his head. There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat. He decided that they should all work together to shift the log by main force from its place and ro…",
+     "output": "ஃபடிக் சக்ரவர்த்தி கிராமத்து சிறுவர்களில் தலைவனாக இருந்தான். ஒரு புதிய குறும்பு அவன் மனதில் புகுந்தது. ஆற்றங்கரையில் ஒரு பெரிய மரம் ஒன்று படகின் பாய்மரமாக்கப்படக் காத்திருந்தது. அந்த மரத்தை அனைவரும் சேர்ந்து பலவந்தமாக நகர்த்தி உருட்டி எடுத்துச் செல்ல வேண்டும் என்று அவன் முடிவு செய்தான். மரத்தின் உர…"
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared every line with the original",
+     "ms": 342,
+     "input": "{\"original\":{\"line 1\":\"Phatik Chakravorti was ringleader among the boys of the village.\",\"line 2\":\"A new mischief got into his head.\",\"line 3\":\"There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat.\",\"line 4\":\"He decided that they should all work toget…",
+     "numbers": {
+      "“Phatik Chakravorti was ringleader among the boy…” came out saying something else": 0.07725999504327774,
+      "“A new mischief got into his head.” came out saying something else": 0.1050160601735115,
+      "“There was a heavy log lying on the mud-flat of …” came out saying something else": 0.8187130093574524,
+      "“He decided that they should all work together t…” came out saying something else": 0.3605066239833832,
+      "“The owner of the log would be angry and surpris…” came out saying something else": 0.17327618598937988,
+      "“Every one seconded the proposal, and it was car…” came out saying something else": 0.055369678884744644,
+      "“But just as the fun was about to begin, Makhan,…” came out saying something else": 0.11131968349218369,
+      "“The boys were puzzled for a moment.” came out saying something else": 0.037396032363176346,
+      "“He was pushed, rather timidly, by one of the bo…” came out saying something else": 0.04865679144859314
+     },
+     "rejected": "Not close enough: “ஆற்றங்கரையில் ஒரு பெரிய மரம் ஒன்று படகின் பாய்மரமாக்கப்படக் காத்திருந்தது.”"
+    },
+    {
+     "product": "Sarvam 105B",
+     "model": "sarvam-105b",
+     "did": "Wrote one line again",
+     "ms": 438,
+     "input": "There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat.",
+     "output": "ஆற்றின் சேற்றுப் பகுதியில் ஒரு படகின் பாய்மரக் கம்பமாகச் செதுக்கப்படக் காத்திருந்த ஒரு கனமான மரக்கட்டை கிடந்தது.",
+     "numbers": {
+      "tokens read": 563,
+      "tokens written": 45
+     }
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared the new lines with the original",
+     "ms": 268,
+     "input": "{\"original\":{\"line 3\":\"There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat.\"},\"translation\":{\"line 3\":\"ஆற்றின் சேற்றுப் பகுதியில் ஒரு படகின் பாய்மரக் கம்பமாகச் செதுக்கப்படக் காத்திருந்த ஒரு கனமான மரக்கட்டை கிடந்தது.\"}}",
+     "numbers": {
+      "“There was a heavy log lying on the mud-flat of …” came out saying something else": 0.024388212710618973
+     }
+    },
+    {
+     "product": "Sarvam Translate",
+     "model": "sarvam-translate:v1",
+     "did": "Translated lines 10 to 19",
+     "ms": 2715,
+     "input": "He appeared like a young philosopher meditating on the futility of games. Phatik was furious. \"Makhan,\" he cried, \"if you don't get down this minute I'll thrash you!\" Makhan only moved to a more comfortable position. Now, if Phatik was to keep his regal dignity before the public, it was clear he ou…",
+     "output": "விளையாட்டுகளின் பயனற்ற தன்மையைப் பற்றி தியானிக்கும் ஒரு இளம் தத்துவஞானி போல் அவர் தோன்றினார். ஃபடிக் ஆவேசமடைந்தார். \"மாக்கன்,\" என்று அவர் கதறினார், \"நீ இந்த நிமிடம் கீழே இறங்கவில்லை என்றால் நான் உன்னை அடித்து நொறுக்குவேன்!\" மாக்கன் இன்னும் வசதியான நிலைக்கு மாறினார். இப்போது, ஃபடிக் தனது அரச மரியாதை…"
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared every line with the original",
+     "ms": 342,
+     "input": "{\"original\":{\"line 10\":\"He appeared like a young philosopher meditating on the futility of games.\",\"line 11\":\"Phatik was furious.\",\"line 12\":\"\\\"Makhan,\\\" he cried, \\\"if you don't get down this minute I'll thrash you!\\\"\",\"line 13\":\"Makhan only moved to a more comfortable position.\",\"line 14\":\"Now, i…",
+     "numbers": {
+      "“He appeared like a young philosopher meditating…” came out saying something else": 0.02147829160094261,
+      "“Phatik was furious.” came out saying something else": 0.02269882708787918,
+      "“\"Makhan,\" he cried, \"if you don't get down this…” came out saying something else": 0.026700137183070183,
+      "“Makhan only moved to a more comfortable positio…” came out saying something else": 0.023578209802508354,
+      "“Now, if Phatik was to keep his regal dignity be…” came out saying something else": 0.200326606631279,
+      "“But his courage failed him at the crisis.” came out saying something else": 0.021604366600513458,
+      "“His fertile brain, however, rapidly seized upon…” came out saying something else": 0.0919971689581871,
+      "“He gave the word of command to roll the log and…” came out saying something else": 0.08334844559431076,
+      "“Makhan heard the order, and made it a point of …” came out saying something else": 0.05593181774020195,
+      "“But he overlooked the fact, like those who atte…” came out saying something else": 0.08719149976968765
+     }
+    },
+    {
+     "product": "Sarvam Translate",
+     "model": "sarvam-translate:v1",
+     "did": "Translated lines 20 to 26",
+     "ms": 2253,
+     "input": "The boys began to heave at the log with all their might, calling out, \"One, two, three, go,\" At the word \"go\" the log went; and with it went Makhan's philosophy, glory and all. All the other boys shouted themselves hoarse with delight. But Phatik was a little frightened. He knew what was coming. An…",
+     "output": "சிறுவர்கள் தங்கள் முழு பலத்துடன் மரக்கட்டையை நோக்கி கத்த ஆரம்பித்தார்கள், \"ஒன்று, இரண்டு, மூன்று, போ\" என்று கூச்சலிட்டார்கள், \"போ\" என்ற வார்த்தையில் மரக்கட்டை நகர்ந்தது; அதனுடன் மாக்கனின் தத்துவம், மகிமை அனைத்தும் சென்றன. மற்ற சிறுவர்கள் அனைவரும் மகிழ்ச்சியில் கத்தி கத்தி தொண்டை வறண்டு போனார்கள். ஆ…"
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared every line with the original",
+     "ms": 309,
+     "input": "{\"original\":{\"line 20\":\"The boys began to heave at the log with all their might, calling out, \\\"One, two, three, go,\\\" At the word \\\"go\\\" the log went; and with it went Makhan's philosophy, glory and all.\",\"line 21\":\"All the other boys shouted themselves hoarse with delight.\",\"line 22\":\"But Phatik …",
+     "numbers": {
+      "“The boys began to heave at the log with all the…” came out saying something else": 0.04384976625442505,
+      "“All the other boys shouted themselves hoarse wi…” came out saying something else": 0.03467676788568497,
+      "“But Phatik was a little frightened.” came out saying something else": 0.0290567297488451,
+      "“He knew what was coming.” came out saying something else": 0.022111311554908752,
+      "“And, sure enough, Makhan rose from Mother Earth…” came out saying something else": 0.21539199352264404,
+      "“He rushed at Phatik and scratched his face and …” came out saying something else": 0.021181747317314148,
+      "“The first act of the drama was over.” came out saying something else": 0.026171168312430382
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "bengali",
+  "at": "2026-12-26T01:20:53+0700",
+  "path": "/api/translate?book=home-coming&section=s1&lang=bn-IN",
+  "body": null,
+  "seconds": 3.643,
+  "reply": {
+   "lines": {
+    "p1.l1": "ফটিক চক্রবর্তী গ্রামের ছেলেদের মধ্যে দলনেতা ছিল।",
+    "p1.l2": "তার মাথায় একটা নতুন দুষ্টুমি ঢুকে গেল।",
+    "p1.l3": "নদীর চড়ায় একটা ভারী কাঠখণ্ড পড়ে ছিল, যেটা দিয়ে নৌকার মাস্তুল বানানো হবে।",
+    "p1.l4": "সে ঠিক করলো যে, সবাই মিলে কাঠখণ্ডটাকে জোর করে তার জায়গা থেকে সরিয়ে গড়িয়ে নিয়ে যাবে।",
+    "p1.l5": "কাঠখণ্ডের মালিক রেগে যাবে এবং অবাক হবে, আর সবাই মজা উপভোগ করবে।",
+    "p1.l6": "সবাই প্রস্তাবটি সমর্থন করলো, এবং এটি সর্বসম্মতিক্রমে গৃহীত হলো।",
+    "p2.l1": "কিন্তু ঠিক যখন মজা শুরু হতে যাচ্ছিল, তখন মাখন, ফটিকের ছোট ভাই, ধীরে ধীরে এগিয়ে এসে তাদের সবার সামনে কাঠখণ্ডের উপর চুপচাপ বসে পড়ল।",
+    "p2.l2": "ছেলেরা কিছুক্ষণের জন্য ধাঁধায় পড়ে গেল।",
+    "p2.l3": "একটি ছেলে তাকে একটু ভয়ে ধাক্কা দিল এবং উঠে যেতে বলল, কিন্তু সে একদম বিচলিত হলো না।",
+    "p2.l4": "তাকে দেখে মনে হচ্ছিল যেন একজন তরুণ দার্শনিক খেলার অসারতা নিয়ে ধ্যান করছে।",
+    "p2.l5": "ফটিক রেগে গেল।",
+    "p2.l6": "“মাখন,” সে চিৎকার করে বলল, “তুমি যদি এই মুহূর্তে নিচে না নামো, আমি তোমাকে মারব!”",
+    "p3.l1": "মাখন কেবল আরও আরামদায়ক অবস্থানে সরে গেল।",
+    "p4.l1": "এখন, ফটিক যদি জনসাধারণের সামনে তার রাজকীয় মর্যাদা বজায় রাখতে চায়, তবে এটা স্পষ্ট যে তার হুমকিটি কার্যকর করা উচিত।",
+    "p4.l2": "কিন্তু সংকটের মুহূর্তে তার সাহস ব্যর্থ হলো।",
+    "p4.l3": "তবে, তার উর্বর মস্তিষ্ক দ্রুত একটি নতুন কৌশল বের করলো যা তার ভাইকে অপ্রস্তুত করবে এবং তার অনুসারীদের জন্য অতিরিক্ত বিনোদনের সুযোগ করে দেবে।",
+    "p4.l4": "সে লগ এবং মাখনকে একসাথে গড়িয়ে দেওয়ার নির্দেশ দিল।",
+    "p4.l5": "মাখন আদেশটি শুনল, এবং সে যে লেগে থাকবে সেটাই সে তার সম্মানের বিষয় বলে মনে করল।",
+    "p4.l6": "কিন্তু সে এই বিষয়টি উপেক্ষা করলো, যেমন অনেকে পার্থিব খ্যাতি অর্জনের চেষ্টায় করে, যে এতে বিপদ আছে।",
+    "p5.l1": "ছেলেরা তাদের সমস্ত শক্তি দিয়ে কাঠটির দিকে ছুঁড়তে শুরু করল, “এক, দুই, তিন, যাও,” বলতে বলতে। “যাও” বলার সাথে সাথেই কাঠটি চলে গেল; এবং তার সাথে মাখনের দর্শন, মহিমা সবকিছু গেল।",
+    "p6.l1": "অন্য ছেলেরা সবাই আনন্দে চিৎকার করে গলা শুকিয়ে ফেলল।",
+    "p6.l2": "কিন্তু ফটিক একটু ভয় পেয়েছিল।",
+    "p6.l3": "সে জানত কী হতে চলেছে।",
+    "p6.l4": "এবং, নিশ্চিতভাবে, মাখন মা ধরিত্রী থেকে অন্ধের মতো উঠে এল, যেন ভাগ্য এবং ফিউরিসের মতো চিৎকার করছিল।",
+    "p6.l5": "সে ফটিকের দিকে ছুটে গেল এবং তার মুখ আঁচড়াল, মারধর করল এবং লাথি মারল, এবং তারপর কাঁদতে কাঁদতে বাড়ি ফিরে গেল।",
+    "p6.l6": "নাটকের প্রথম অঙ্ক শেষ।"
+   },
+   "trace": [
+    {
+     "product": "Sarvam Translate",
+     "model": "sarvam-translate:v1",
+     "did": "Translated lines 1 to 9",
+     "ms": 2367,
+     "input": "Phatik Chakravorti was ringleader among the boys of the village. A new mischief got into his head. There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat. He decided that they should all work together to shift the log by main force from its place and ro…",
+     "output": "ফটিক চক্রবর্তী গ্রামের ছেলেদের মধ্যে দলনেতা ছিল। তার মাথায় একটা নতুন দুষ্টুমি ঢুকে গেল। নদীর চড়ায় একটা ভারী কাঠখণ্ড পড়ে ছিল, যেটা দিয়ে নৌকার মাস্তুল বানানো হবে। সে ঠিক করলো যে, সবাই মিলে কাঠখণ্ডটাকে জোর করে তার জায়গা থেকে সরিয়ে গড়িয়ে নিয়ে যাবে। কাঠখণ্ডের মালিক রেগে যাবে এবং অবাক হবে, আর সবাই ম…"
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared every line with the original",
+     "ms": 337,
+     "input": "{\"original\":{\"line 1\":\"Phatik Chakravorti was ringleader among the boys of the village.\",\"line 2\":\"A new mischief got into his head.\",\"line 3\":\"There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat.\",\"line 4\":\"He decided that they should all work toget…",
+     "numbers": {
+      "“Phatik Chakravorti was ringleader among the boy…” came out saying something else": 0.03843432292342186,
+      "“A new mischief got into his head.” came out saying something else": 0.05501639470458031,
+      "“There was a heavy log lying on the mud-flat of …” came out saying something else": 0.2367684543132782,
+      "“He decided that they should all work together t…” came out saying something else": 0.08035013824701309,
+      "“The owner of the log would be angry and surpris…” came out saying something else": 0.031039943918585777,
+      "“Every one seconded the proposal, and it was car…” came out saying something else": 0.023477423936128616,
+      "“But just as the fun was about to begin, Makhan,…” came out saying something else": 0.04665737971663475,
+      "“The boys were puzzled for a moment.” came out saying something else": 0.046434927731752396,
+      "“He was pushed, rather timidly, by one of the bo…” came out saying something else": 0.06878386437892914
+     }
+    },
+    {
+     "product": "Sarvam Translate",
+     "model": "sarvam-translate:v1",
+     "did": "Translated lines 10 to 19",
+     "ms": 2463,
+     "input": "He appeared like a young philosopher meditating on the futility of games. Phatik was furious. \"Makhan,\" he cried, \"if you don't get down this minute I'll thrash you!\" Makhan only moved to a more comfortable position. Now, if Phatik was to keep his regal dignity before the public, it was clear he ou…",
+     "output": "তাকে দেখে মনে হচ্ছিল যেন একজন তরুণ দার্শনিক খেলার অসারতা নিয়ে ধ্যান করছে। ফটিক রেগে গেল। \"মাখন,\" সে চিৎকার করে বলল, \"তুমি যদি এই মুহূর্তে নিচে না নামো, আমি তোমাকে মারব!\" মাখন কেবল আরও আরামদায়ক অবস্থানে সরে গেল। এখন, ফটিক যদি জনসাধারণের সামনে তার রাজকীয় মর্যাদা বজায় রাখতে চায়, তবে এটা স্পষ্ট যে…"
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared every line with the original",
+     "ms": 351,
+     "input": "{\"original\":{\"line 10\":\"He appeared like a young philosopher meditating on the futility of games.\",\"line 11\":\"Phatik was furious.\",\"line 12\":\"\\\"Makhan,\\\" he cried, \\\"if you don't get down this minute I'll thrash you!\\\"\",\"line 13\":\"Makhan only moved to a more comfortable position.\",\"line 14\":\"Now, i…",
+     "numbers": {
+      "“He appeared like a young philosopher meditating…” came out saying something else": 0.02762952260673046,
+      "“Phatik was furious.” came out saying something else": 0.0639493316411972,
+      "“\"Makhan,\" he cried, \"if you don't get down this…” came out saying something else": 0.05074981600046158,
+      "“Makhan only moved to a more comfortable positio…” came out saying something else": 0.04150170460343361,
+      "“Now, if Phatik was to keep his regal dignity be…” came out saying something else": 0.1273275762796402,
+      "“But his courage failed him at the crisis.” came out saying something else": 0.020713604986667633,
+      "“His fertile brain, however, rapidly seized upon…” came out saying something else": 0.1992848515510559,
+      "“He gave the word of command to roll the log and…” came out saying something else": 0.19313430786132812,
+      "“Makhan heard the order, and made it a point of …” came out saying something else": 0.7254465818405151,
+      "“But he overlooked the fact, like those who atte…” came out saying something else": 0.15373966097831726
+     },
+     "rejected": "Not close enough: “মাখন আদেশটি শুনে তার আনুগত্য বজায় রাখাকে সম্মানের বিষয় মনে করলো।”"
+    },
+    {
+     "product": "Sarvam 105B",
+     "model": "sarvam-105b",
+     "did": "Wrote one line again",
+     "ms": 387,
+     "input": "Makhan heard the order, and made it a point of honour to stick on.",
+     "output": "মাখন আদেশটি শুনল, এবং সে যে লেগে থাকবে সেটাই সে তার সম্মানের বিষয় বলে মনে করল।",
+     "numbers": {
+      "tokens read": 559,
+      "tokens written": 34
+     }
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared the new lines with the original",
+     "ms": 269,
+     "input": "{\"original\":{\"line 18\":\"Makhan heard the order, and made it a point of honour to stick on.\"},\"translation\":{\"line 18\":\"মাখন আদেশটি শুনল, এবং সে যে লেগে থাকবে সেটাই সে তার সম্মানের বিষয় বলে মনে করল।\"}}",
+     "numbers": {
+      "“Makhan heard the order, and made it a point of …” came out saying something else": 0.031039025634527206
+     }
+    },
+    {
+     "product": "Sarvam Translate",
+     "model": "sarvam-translate:v1",
+     "did": "Translated lines 20 to 26",
+     "ms": 2188,
+     "input": "The boys began to heave at the log with all their might, calling out, \"One, two, three, go,\" At the word \"go\" the log went; and with it went Makhan's philosophy, glory and all. All the other boys shouted themselves hoarse with delight. But Phatik was a little frightened. He knew what was coming. An…",
+     "output": "ছেলেরা তাদের সমস্ত শক্তি দিয়ে কাঠটির দিকে ছুঁড়তে শুরু করল, \"এক, দুই, তিন, যাও,\" বলতে বলতে। \"যাও\" বলার সাথে সাথেই কাঠটি চলে গেল; এবং তার সাথে মাখনের দর্শন, মহিমা সবকিছু গেল। অন্য ছেলেরা সবাই আনন্দে চিৎকার করে গলা শুকিয়ে ফেলল। কিন্তু ফটিক একটু ভয় পেয়েছিল। সে জানত কী হতে চলেছে। এবং, নিশ্চিতভাবে, মাখন …"
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared every line with the original",
+     "ms": 302,
+     "input": "{\"original\":{\"line 20\":\"The boys began to heave at the log with all their might, calling out, \\\"One, two, three, go,\\\" At the word \\\"go\\\" the log went; and with it went Makhan's philosophy, glory and all.\",\"line 21\":\"All the other boys shouted themselves hoarse with delight.\",\"line 22\":\"But Phatik …",
+     "numbers": {
+      "“The boys began to heave at the log with all the…” came out saying something else": 0.0500941276550293,
+      "“All the other boys shouted themselves hoarse wi…” came out saying something else": 0.022464759647846222,
+      "“But Phatik was a little frightened.” came out saying something else": 0.020678041502833366,
+      "“He knew what was coming.” came out saying something else": 0.019416730850934982,
+      "“And, sure enough, Makhan rose from Mother Earth…” came out saying something else": 0.06817018985748291,
+      "“He rushed at Phatik and scratched his face and …” came out saying something else": 0.01950262300670147,
+      "“The first act of the drama was over.” came out saying something else": 0.026291605085134506
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "continue",
+  "at": "2026-12-25T22:32:11+0700",
+  "path": "/api/continue",
+  "body": {
+   "book": "home-coming",
+   "section": "s1",
+   "characterId": "makhan",
+   "steer": "A stranger steps off a boat",
+   "lang": "en-IN"
+  },
+  "seconds": 7.125,
+  "reply": {
+   "text": "Makhan sat in the mud, clutching his scraped elbow, and watched his own tears fall onto the log that had betrayed him. The villagers' shouting still rang in his ears, but he could not look at Phatik, who stood smoothing the scratches on his cheek with one finger.\n\nA distant horn blew twice, long and low. From the river came the groan of oars, and then a stranger stepped off the boat onto the slipway. He wore a grey coat despite the heat, and carried a painted box under his arm. He glanced at the crying boy, then at the log, and finally at the two brothers, as if trying to read a message written in the squelching mud.\n\n\"What mischief is this?\" the stranger asked, though no one had called him.\n\nPhatik opened his mouth to answer, but Makhan kicked a clod of earth at his brother's boots and looked away.",
+   "trace": [
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Checked that your idea can be a next scene",
+     "ms": 743,
+     "input": "{\"idea\":\"A stranger steps off a boat\"}",
+     "numbers": {
+      "could happen in a story": 0.9569521546363831,
+      "does not belong here": 0.026872172951698303
+     }
+    },
+    {
+     "product": "Sarvam 105B",
+     "model": "sarvam-105b",
+     "did": "Went on with the scene the way you asked",
+     "ms": 4373,
+     "input": "Story: \"The Home-Coming\" The passage: Phatik Chakravorti was ringleader among the boys of the village. A new mischief got into his head. There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat. He decided that they should all work together to shift the l…",
+     "output": "{\"text\":\"Makhan sat in the mud, clutching his scraped elbow, and watched his own tears fall onto the log that had betrayed him. The villagers' shouting still rang in his ears, but he could not look at Phatik, who stood smoothing the scratches on his cheek with one finger.\\n\\nA distant horn blew twi…",
+     "rejected": "Try 1 was thrown away: the scene had 176 words. Try 2 was thrown away: the scene had 175 words.",
+     "numbers": {
+      "tokens read": 1070,
+      "tokens written": 200
+     }
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Checked the scene against your idea and the pages you read",
+     "ms": 304,
+     "input": "{\"passage\":[\"Phatik Chakravorti was ringleader among the boys of the village.\",\"A new mischief got into his head.\",\"There was a heavy log lying on the mud-flat of the river waiting to be shaped into a mast for a boat.\",\"He decided that they should all work together to shift the log by main force fr…",
+     "numbers": {
+      "follows your idea": 0.9494259357452393,
+      "breaks the story": 0.21460717916488647
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "wrong",
+  "at": "2026-12-26T00:02:52+0700",
+  "path": "/api/mark",
+  "body": {
+   "book": "leaf",
+   "section": "s2",
+   "question": "Where does the oxygen a plant gives off come from?",
+   "expected": "From water.",
+   "lineIds": [
+    "p2.l3"
+   ],
+   "answer": "From carbon dioxide. Plants breathe it in and turn it into oxygen."
+  },
+  "seconds": 0.726,
+  "reply": {
+   "result": "not_yet",
+   "probabilities": {
+    "right": 0.013559016399085522,
+    "partly": 0.01917167566716671,
+    "not_yet": 0.9518957734107971,
+    "no_answer": 0.015373524278402328
+   },
+   "trace": [
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Compared your answer with line 7",
+     "ms": 711,
+     "input": "From carbon dioxide. Plants breathe it in and turn it into oxygen.",
+     "numbers": {
+      "right": 0.013559016399085522,
+      "partly": 0.01917167566716671,
+      "not_yet": 0.9518957734107971,
+      "no_answer": 0.015373524278402328
+     },
+     "output": "not_yet"
+    }
+   ]
+  }
+ },
+ {
+  "id": "diagram",
+  "at": "2026-12-26T00:02:52+0700",
+  "path": "/api/diagram",
+  "body": {
+   "book": "leaf",
+   "section": "s2",
+   "question": "Where does the oxygen a plant gives off come from?",
+   "answer": "From carbon dioxide. Plants breathe it in and turn it into oxygen.",
+   "lang": "en-IN"
+  },
+  "seconds": 1.302,
+  "reply": {
+   "arrowIds": [
+    "t2"
+   ],
+   "note": "The oxygen comes from water being split, not from carbon dioxide.",
+   "trace": [
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Chose from 8 checked facts the ones that clear up this answer",
+     "ms": 709,
+     "input": "{\"passage\":[\"Photosynthesis happens inside the chloroplasts, in two stages.\",\"The first stage needs light, and the second stage needs what the first one makes.\",\"Each chloroplast holds stacks of thin, flat sacs called thylakoids.\",\"The skin of each sac is the thylakoid membrane, and the chlorophyll…",
+     "numbers": {
+      "t1": 0.25353890657424927,
+      "t2": 0.8031533360481262,
+      "t3": 0.036543428897857666,
+      "t4": 0.030826566740870476,
+      "t5": 0.04148562252521515,
+      "t6": 0.08966269344091415,
+      "t7": 0.04480935260653496,
+      "t8": 0.029896538704633713
+     }
+    },
+    {
+     "product": "Sarvam 105B",
+     "model": "sarvam-105b",
+     "did": "Wrote one sentence from those facts",
+     "ms": 327,
+     "input": "Question: Where does the oxygen a plant gives off come from? The reader said: From carbon dioxide. Plants breathe it in and turn it into oxygen. Facts from the book: - Water is split, releasing Oxygen Write in English.",
+     "output": "{ \"note\": \"The oxygen comes from water being split, not from carbon dioxide.\" }",
+     "numbers": {
+      "tokens read": 224,
+      "tokens written": 23
+     }
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Checked that sentence against the passage",
+     "ms": 249,
+     "input": "{\"passage\":[\"Photosynthesis happens inside the chloroplasts, in two stages.\",\"The first stage needs light, and the second stage needs what the first one makes.\",\"Each chloroplast holds stacks of thin, flat sacs called thylakoids.\",\"The skin of each sac is the thylakoid membrane, and the chlorophyll…",
+     "numbers": {
+      "true": 0.9741938710212708
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "lean",
+  "at": "2026-12-25T23:30:01+0700",
+  "path": "/api/lean",
+  "body": {
+   "book": "gita",
+   "section": "s2",
+   "view": "My exams. I can study every day, but the marks are not in my hands."
+  },
+  "seconds": 0.773,
+  "reply": {
+   "weights": {
+    "f1": 0.26,
+    "f2": 1,
+    "f3": 1,
+    "f4": 0.68,
+    "f5": 0.12,
+    "f6": 0.11,
+    "f7": 0
+   },
+   "trace": [
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Weighed which words of the verse this reading leans on",
+     "ms": 767,
+     "input": "{\"verse\":\"Your business is with action alone; not by any means with fruit. Let not the fruit of action be your motive (to action). Let not your attachment be (fixed) on inaction.\",\"readers_view\":\"My exams. I can study every day, but the marks are not in my hands.\"}",
+     "numbers": {
+      "f1": 0.3479991853237152,
+      "f2": 0.898974597454071,
+      "f3": 0.907101571559906,
+      "f4": 0.6584929823875427,
+      "f5": 0.23787453770637512,
+      "f6": 0.2342793494462967,
+      "f7": 0.08474183827638626
+     }
+    }
+   ]
+  }
+ },
+ {
+  "id": "recap",
+  "at": "2026-12-26T00:46:24+0700",
+  "path": "/api/recap",
+  "body": {
+   "book": "scandal-in-bohemia",
+   "section": "s5",
+   "lineId": "p7.l2",
+   "lang": "en-IN",
+   "thoughts": []
+  },
+  "seconds": 0.652,
+  "reply": {
+   "recap": "A heavy step paused outside the door, and then there was a loud authoritative tap.",
+   "trace": [
+    {
+     "product": "Sarvam 105B",
+     "model": "sarvam-105b",
+     "did": "Wrote a recap from the 11 lines you have read",
+     "ms": 363,
+     "input": "Then there was a loud and authoritative tap.",
+     "output": "A heavy step paused outside the door, and then there was a loud authoritative tap.",
+     "numbers": {
+      "tokens read": 542,
+      "tokens written": 28
+     }
+    },
+    {
+     "product": "Sarvam Prism",
+     "model": "sarvam-prism",
+     "did": "Checked that the recap gives nothing away past your line",
+     "ms": 287,
+     "input": "A heavy step paused outside the door, and then there was a loud authoritative tap.",
+     "numbers": {
+      "tells too much": 0.023031901568174362,
+      "puts words in your mouth": 0.03191090375185013
+     }
+    }
+   ]
+  }
+ }
+]

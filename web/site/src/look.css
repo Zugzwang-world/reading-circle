@@ -1,0 +1,73 @@
+/* The look of Reading Circle, for the website, the films and the app: dyes, letters and one unit of size.
+   Every scene is measured in rem of the stage, so a whole picture grows and shrinks together. */
+@font-face { font-family: 'Anek'; src: url('./fonts/anek-latin.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+0-2FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212; }
+@font-face { font-family: 'Anek'; src: url('./fonts/anek-devanagari.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+900-97F, U+200C-200D, U+20B9, U+25CC, U+A8E0-A8FF; }
+@font-face { font-family: 'Literata'; src: url('./fonts/literata.woff2') format('woff2'); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: 'Literata'; src: url('./fonts/literata-italic.woff2') format('woff2'); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Tiro Devanagari'; src: url('./fonts/tiro-devanagari.woff2') format('woff2'); font-display: swap; unicode-range: U+900-97F, U+1CD0-1CFF, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+@font-face { font-family: 'Anek'; src: url('./fonts/bangla.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+980-9FF; }
+@font-face { font-family: 'Anek'; src: url('./fonts/tamil.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+B80-BFF; }
+@font-face { font-family: 'Anek'; src: url('./fonts/telugu.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+C00-C7F; }
+@font-face { font-family: 'Anek'; src: url('./fonts/kannada.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+C80-CFF; }
+@font-face { font-family: 'Anek'; src: url('./fonts/malayalam.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+D00-D7F; }
+@font-face { font-family: 'Anek'; src: url('./fonts/gujarati.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+A80-AFF; }
+@font-face { font-family: 'Anek'; src: url('./fonts/gurmukhi.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+A00-A7F; }
+@font-face { font-family: 'Anek'; src: url('./fonts/odia.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+B00-B7F; }
+
+:root {
+  /* dyes */
+  --night: #10143a; --indigo: #232a63; --cotton: #f5f3ec; --cotton-2: #e9e4d5; --ink: #191b2e; --ink-2: #565a70;
+  --turmeric: #f2b01e; --turmeric-2: #c98a0b; --madder: #b8323a; --leaf: #3f7a4e; --lac: #d2447a; --teal: #1f7f86; --walnut: #7a5230;
+  --board: #ffc91f; /* the yellow of a station board */
+  /* letters: Anek for everything said, Literata only for the words of a book */
+  --say: 'Anek', system-ui, sans-serif; --book: 'Literata', Georgia, serif;
+  /* one ease for everything that arrives */
+  --settle: cubic-bezier(.2, .72, .2, 1);
+  --word: var(--cotton); --word-2: rgb(245 243 236 / .78);
+}
+/* One unit for a whole scene. Wide: 16 pixels on a 1440 by 900 screen. Tall: 16 pixels on a 390 by 760 phone. */
+html { font-size: clamp(11px, min(1.111vw, 1.86svh), 26px); background: var(--night); -webkit-text-size-adjust: 100%; }
+@media (max-aspect-ratio: 9/10) { html { font-size: clamp(11px, min(4.1vw, 2.12svh), 26px); } }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--say); font-size: 1.125rem; line-height: 1.4; color: var(--word); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: .19rem solid var(--turmeric); outline-offset: .25rem; border-radius: .3rem; }
+
+.h1, .h2 { font-weight: 800; font-stretch: 78%; letter-spacing: -.012em; text-wrap: balance; }
+.h1 { font-size: 6.2rem; line-height: .9; }
+.h2 { font-size: 4.1rem; line-height: .94; }
+.sub { font-size: 1.42rem; line-height: 1.34; font-weight: 450; color: var(--word-2); text-wrap: pretty; }
+@media (max-aspect-ratio: 9/10) { .h1 { font-size: 3.65rem; } .h2 { font-size: 2.75rem; } .sub { font-size: 1.14rem; } }
+
+/* a button is a piece of turmeric cloth, sewn down */
+.btn { position: relative; display: inline-flex; align-items: center; gap: .55rem; padding: .95rem 1.5rem 1rem; border-radius: .8rem; background: var(--turmeric); color: var(--ink); font-size: 1.2rem; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; box-shadow: 0 .3rem 0 var(--turmeric-2), 0 .7rem 1.4rem rgb(8 8 30 / .28); transition: translate .16s var(--settle), box-shadow .16s var(--settle); }
+.btn::after { content: ''; position: absolute; inset: .3rem; border: .09rem dashed rgb(120 72 0 / .6); border-radius: .55rem; pointer-events: none; }
+.btn:hover { translate: 0 -.12rem; box-shadow: 0 .42rem 0 var(--turmeric-2), 0 .9rem 1.6rem rgb(8 8 30 / .3); }
+.btn:active { translate: 0 .24rem; box-shadow: 0 .06rem 0 var(--turmeric-2); }
+.btn-2 { background: var(--cotton); box-shadow: 0 .3rem 0 #c9c2ad, 0 .7rem 1.4rem rgb(8 8 30 / .28); }
+.btn-2::after { border-color: rgb(70 72 110 / .5); }
+.btn-2:hover { box-shadow: 0 .42rem 0 #c9c2ad, 0 .9rem 1.6rem rgb(8 8 30 / .3); }
+
+/* ---- the journey ---- */
+.jr { position: relative; }
+.jr-paper { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--night); }
+.jr-land, .jr-line { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.jr-line { overflow: visible; pointer-events: none; }
+.jr-scene { position: absolute; inset: 0; visibility: hidden; will-change: transform, opacity; }
+.jr-scene[data-tone='day'] { --word: var(--ink); --word-2: rgb(25 27 46 / .8); color: var(--word); }
+.jr-stop { position: absolute; width: 1px; height: 1px; left: 0; pointer-events: none; }
+/* words sit in the sky, left; the picture stands on the land, right */
+.wd { position: absolute; left: 6rem; top: 7.4rem; width: 40rem; }
+.wd > * + * { margin-top: 1.1rem; }
+.wd .act { display: flex; flex-wrap: wrap; gap: 1rem 1.1rem; padding-top: .5rem; }
+.pic { position: absolute; }
+@media (max-aspect-ratio: 9/10) { .wd { left: 1.35rem; right: 1.35rem; top: 4rem; width: auto; } .wd > * + * { margin-top: .75rem; } }
+
+/* stills and films are drawn one moment at a time, so nothing may move by itself */
+html[data-film] *, html[data-film] *::before, html[data-film] *::after { transition: none !important; animation: none !important; }
+/* ---- pages beside the ride: one screen each, the same land behind ---- */
+.pg { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--night); color: var(--word); }
+.pg[data-tone='day'] { --word: var(--ink); --word-2: rgb(25 27 46 / .8); }
+.bd { position: absolute; inset: 0; }
