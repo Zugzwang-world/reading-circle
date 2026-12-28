@@ -20,9 +20,11 @@
 /* ---- the page ---- */
 .read-sheet {
   position: relative; background-color: var(--cotton); color: var(--ink); overflow-anchor: none;
-  /* the weave: barely there, so it is felt and not read */
-  background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--cotton-line) 15%, transparent) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, color-mix(in srgb, var(--cotton-line) 12%, transparent) 0 1px, transparent 1px 3px);
+  /* The weave: barely there, so it is felt and not read. A small picture laid side by side, and not a gradient: some
+     phones lose count of a gradient that repeats every 3 pixels down a page this long, and draw broad stripes. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' stroke='%23d8d3c2'%3E%3Cpath stroke-opacity='.15' d='M0 0.5h24M0 3.5h24M0 6.5h24M0 9.5h24M0 12.5h24M0 15.5h24M0 18.5h24M0 21.5h24'/%3E%3Cpath stroke-opacity='.12' d='M0.5 0v24M3.5 0v24M6.5 0v24M9.5 0v24M12.5 0v24M15.5 0v24M18.5 0v24M21.5 0v24'/%3E%3C/svg%3E");
 }
+@media (prefers-contrast: more), (forced-colors: active) { .read-sheet { background-image: none; } }
 .read-hem { height: 17px; border-top: 7px solid var(--dye); background: linear-gradient(var(--dye), var(--dye)) 0 4px / 100% 1px no-repeat, repeating-linear-gradient(90deg, var(--dye) 0 9px, transparent 9px 15px) 0 8px / 100% 2px no-repeat; }
 .read-head, .read-text, .read-kept, .read-end { margin-left: var(--gutter); margin-right: 20px; }
 .read-head { padding: 26px 0 30px; }

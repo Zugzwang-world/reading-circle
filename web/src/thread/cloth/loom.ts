@@ -27,18 +27,21 @@ export function seeded(seed: string): () => number {
 export const between = (rand: () => number, low: number, high: number) => low + rand() * (high - low)
 export const pick = <T,>(rand: () => number, from: readonly T[]): T => from[Math.floor(rand() * from.length)]
 
+// The same dyes as in tokens.css, for a browser, or something added to it, that hands out no colour or writes it another way.
+const KNOWN: Dyes = {
+  indigo950: '#0e1130', indigo900: '#14183a', indigo700: '#262d6b', indigo500: '#4a55a8', indigo300: '#9aa3dc', cotton: '#f5f3ec', cottonDeep: '#e9e5d8', ink: '#1a1c2c',
+  turmeric: '#f2b01e', turmericDeep: '#b97a00', turmericLight: '#ffd467', zari: '#e6c675', madder: '#b8323a', madderDeep: '#7a1d2a', leaf: '#3f7a4e', leafDeep: '#22502f',
+  lac: '#d2447a', lacDeep: '#94275a', teal: '#1f7f86', tealDeep: '#10515a', walnut: '#7a5230', walnutDeep: '#4a2f1b',
+}
 let pots: Dyes | undefined
 // Canvas cannot read CSS variables, so the colours are read from the tokens once.
 export function dyes(): Dyes {
   if (pots) return pots
   const style = getComputedStyle(document.documentElement)
-  const read = (name: string) => style.getPropertyValue(`--${name}`).trim()
-  pots = {
-    indigo950: read('indigo-950'), indigo900: read('indigo-900'), indigo700: read('indigo-700'), indigo500: read('indigo-500'), indigo300: read('indigo-300'),
-    cotton: read('cotton'), cottonDeep: read('cotton-deep'), ink: read('ink'),
-    turmeric: read('turmeric'), turmericDeep: read('turmeric-deep'), turmericLight: read('turmeric-light'), zari: read('zari'),
-    madder: read('madder'), madderDeep: read('madder-deep'), leaf: read('leaf'), leafDeep: read('leaf-deep'), lac: read('lac'), lacDeep: read('lac-deep'),
-    teal: read('teal'), tealDeep: read('teal-deep'), walnut: read('walnut'), walnutDeep: read('walnut-deep'),
+  pots = { ...KNOWN }
+  for (const name of Object.keys(KNOWN) as (keyof Dyes)[]) {
+    const read = style.getPropertyValue(`--${name.replace(/[A-Z]|\d+/, (end) => `-${end.toLowerCase()}`)}`).trim() // cottonDeep is --cotton-deep
+    if (/^#[0-9a-f]{6}$/i.test(read)) pots[name] = read
   }
   return pots
 }

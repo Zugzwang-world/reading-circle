@@ -27,6 +27,9 @@
 [data-kind='language'] { --dye: var(--teal); --dye-ink: var(--cotton); }
 [data-kind='selfhelp'] { --dye: var(--walnut); --dye-ink: var(--cotton); }
 
+/* a reader who asks for more contrast gets darker small print, and a page without a weave (Read.css) */
+@media (prefers-contrast: more) { :root { --ink: #0b0c16; --ink-soft: #33364a; } }
+
 /* second dips of the same dyes, for cloth, yarn and pressed states */
 :root {
   --turmeric-light: #ffd467; --zari: #e6c675;

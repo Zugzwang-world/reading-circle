@@ -6,6 +6,8 @@
     <title>Reading Circle: a companion from the first page to the last</title>
     <meta name="description" content="Pick a book. Read a little, by eye or by ear, in your own language. Say what you think, keep one line, and carry on to the last page. Built on Sarvam's Indian language models." />
     <meta name="theme-color" content="#14183a" />
+    <!-- The colours are chosen by hand, dark room and light page. A phone that darkens every page would blacken the labels and the paper. -->
+    <meta name="color-scheme" content="only light" />
     <meta property="og:title" content="Reading Circle" />
     <meta property="og:description" content="A companion that takes you from the first page of a book to the last, in your own language." />
     <meta property="og:type" content="website" />
@@ -17,6 +19,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Paint the page before the app arrives, so it is never blank. A quick opening never sees the thread: it waits a moment. -->
     <style>
+      html{color-scheme:only light}
       html,body{margin:0;background:#14183a;color:#f5f3ec;font-family:system-ui,sans-serif}
       #opening{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center;opacity:0;animation:arrive .5s 1.2s forwards}
       #opening svg{width:min(260px,70vw);overflow:visible}

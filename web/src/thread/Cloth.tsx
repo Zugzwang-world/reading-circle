@@ -35,7 +35,10 @@ function sheet({ w, h, ratio }: Size) {
 const waiting: (() => void)[] = []
 function takeTurn() {
   const until = performance.now() + 9
-  while (waiting.length && performance.now() < until) waiting.shift()!()
+  while (waiting.length && performance.now() < until) {
+    const job = waiting.shift()!
+    try { job() } catch { /* this one stays in its plain dye, and the others go on */ }
+  }
   if (waiting.length) requestAnimationFrame(takeTurn)
 }
 function soon(job: () => void) {
@@ -78,7 +81,8 @@ export function Cloth({ seed, kind, progress = 1, className = '', animate = fals
     if (!el || !at) return
     const wide = Math.round(at.w * at.ratio), tall = Math.round(at.h * at.ratio)
     if (el.width !== wide || el.height !== tall) { el.width = wide; el.height = tall }
-    const ctx = el.getContext('2d')!
+    const ctx = el.getContext('2d')
+    if (!ctx) return // no drawing in this browser: the plain dye behind it is the cover
     const { cloth, threads, loom } = pieces(seed, kind, at)
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, wide, tall)
@@ -117,7 +121,10 @@ export function Cloth({ seed, kind, progress = 1, className = '', animate = fals
     const watch = new ResizeObserver(measure)
     watch.observe(box.current!)
     show()
-    return () => watch.disconnect()
+    // A phone may take the graphics card away from a page it has put aside. What was drawn is gone then, the kept cloths too.
+    const el = canvas.current!, again = () => { finished.clear(); queued.current = false; show() }
+    el.addEventListener('contextrestored', again)
+    return () => { watch.disconnect(); el.removeEventListener('contextrestored', again) }
   }, [seed, kind])
 
   useEffect(() => {

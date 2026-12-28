@@ -10,7 +10,7 @@ function grain(size: number, depth: number): HTMLCanvasElement {
   const tile = document.createElement('canvas')
   const side = THREADS * size
   tile.width = tile.height = side
-  const ctx = tile.getContext('2d')!
+  const ctx = tile.getContext('2d', { willReadFrequently: true })!
   const image = ctx.createImageData(side, side)
   const tones = () => Array.from({ length: THREADS }, () => (rand() - 0.5) * 0.9)
   const down = tones(), across = tones()
