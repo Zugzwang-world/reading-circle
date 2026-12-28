@@ -154,6 +154,7 @@ export default function Read({ book, section, lang, onDone }: StageProps) {
     : null
   const touched = useRef('') // a line turned by hand turns at once; it does not wait its place in the wave
   const voiceOn = listening.status === 'playing' || listening.status === 'loading'
+  useEffect(() => { if (voiceOn) theirs.close() }, [voiceOn]) // the voice stopped for the note; asked to go on, it leaves the note folded
   // at: the word the finger was on, when the line shows the original.
   const touchLine = (id: string, at: number | null) => {
     touched.current = id

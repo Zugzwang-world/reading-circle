@@ -76,14 +76,23 @@ export function Opening({ note, places, knotX, lang, glide, onAnswer, onClose }:
   useEffect(() => {
     if (saidIn.current === lang) return
     saidIn.current = lang
+    byHand.current = false // the words are laid out anew, and the page moves with them
     voice.stop()
     theirs.stop()
   }, [lang])
-  // Whoever has read on past the whole cloth has done with it, and it folds itself. Never while it is being heard.
+  // Whoever has read on past the whole cloth has done with it, and it folds itself. Never while it is being heard, and
+  // never because the page moved by itself: a note that folds unseen would be lost.
+  const byHand = useRef(false)
+  useEffect(() => {
+    const yes = (e: Event) => { if (!(e instanceof KeyboardEvent) || /^(Arrow|Page|End$| $)/.test(e.key)) byHand.current = true }
+    const ways = ['wheel', 'touchmove', 'keydown'] as const
+    ways.forEach((way) => addEventListener(way, yes, { passive: true }))
+    return () => ways.forEach((way) => removeEventListener(way, yes))
+  }, [])
   const busy = voice.state === 'speaking' || voice.state === 'loading' || !!theirs.speaking || !!theirs.asking
   useEffect(() => {
     if (step !== 'words' || busy) return
-    const watch = new IntersectionObserver(([seen]) => { if (!seen.isIntersecting && seen.boundingClientRect.bottom <= 0) close() })
+    const watch = new IntersectionObserver(([seen]) => { if (byHand.current && !seen.isIntersecting && seen.boundingClientRect.bottom <= 0) close() })
     watch.observe(box.current!)
     return () => watch.disconnect()
   }, [step, busy])
