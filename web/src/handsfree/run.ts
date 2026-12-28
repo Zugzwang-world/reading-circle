@@ -172,7 +172,7 @@ export function readHandsFree({ book, section, lang, from, resume = 'read', knot
     check()
     if (!q) return // no question for this section just now: go on to what they keep
     const page = lines.map((l) => ({ ...l, shown: shown[l.id] ?? l.text, shownLang: shown[l.id] ? lineLang : book.language, original: undefined }))
-    const proof = mainProof(page, q.lineIds, q.expected)
+    const proof = mainProof(page, q.lineIds, q)
     if (proof) lineClip(proof.id).catch(() => {})
     for (const common of ['right', 'partly', 'not_yet'] as const) soon(verdictWords(common))
     soon(phrase('What will you keep from this?', lang))

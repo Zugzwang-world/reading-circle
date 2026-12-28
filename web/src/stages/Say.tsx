@@ -112,7 +112,7 @@ export default function Say({ book, section, lang, onDone }: StageProps) {
     }
   }
 
-  const proof = question ? mainProof(lines, question.lineIds, question.expected) : undefined
+  const proof = question ? mainProof(lines, question.lineIds, question) : undefined
   const onFound = useCallback((from: number) => {
     before.current = said.current?.offsetParent ? said.current.getBoundingClientRect().top : 0
     foundAt.current = from

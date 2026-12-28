@@ -7,7 +7,8 @@ const small = new Set(('a an the and or but if of to in on at by for with from a
   + 'का के की को से में पर ने है हैं था थी थे और या कि जो वह वे यह ये इस उस उन इन एक ही भी तो न नहीं कर के लिए क्या क्यों कैसे अपने अपनी अपना हो गया गयी गई रहा रही रहे किया लिया दिया').split(' '))
 
 const stem = (w: string) => (/^[a-z]/.test(w) ? w.replace(/(?:'s|ing|ed|es|s|ly)$/, '').slice(0, 7) : w.slice(0, 5))
-const telling = (text: string) => [...text.toLowerCase().normalize('NFC').matchAll(/[\p{L}\p{M}]+(?:'[\p{L}]+)?/gu)].map((m) => m[0]).filter((w) => !small.has(w)).map(stem).filter((w) => w.length > 1)
+/** The words of a sentence that say what it is about, cut to their stems. */
+export const telling = (text: string) => [...text.toLowerCase().normalize('NFC').matchAll(/[\p{L}\p{M}]+(?:'[\p{L}]+)?/gu)].map((m) => m[0]).filter((w) => !small.has(w)).map(stem).filter((w) => w.length > 1)
 
 export function partThatAnswers(line: string, answer: string): { from: number; to: number } | null {
   if (line.length < LONG) return null
