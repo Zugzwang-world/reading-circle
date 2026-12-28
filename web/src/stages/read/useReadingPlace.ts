@@ -54,9 +54,13 @@ export function useReadingPlace(o: { lines: NumberedLine[]; places: Places | nul
   // Coming back: go to the saved line once the fonts are in and positions are final.
   useEffect(() => {
     if (!o.places?.settled || restored.current) return
-    restored.current = true
-    if (!savedLine || savedLine === latest.current.lines[0]?.id || !o.places.lines[savedLine]) return
+    if (!savedLine || savedLine === latest.current.lines[0]?.id || !o.places.lines[savedLine]) {
+      restored.current = true
+      return
+    }
+    // The page may be measured again before this frame comes, when the translation arrives or fails. Then the next one goes.
     const frame = requestAnimationFrame(() => {
+      restored.current = true
       scrollToLine(savedLine, 'jump')
       live.current = savedLine
       setLineId(savedLine)
