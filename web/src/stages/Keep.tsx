@@ -5,7 +5,7 @@ import { api } from '../engine/api'
 import { languageOf } from '../engine/languages'
 import { saysNothing } from '../engine/says-nothing'
 import type { StageProps } from '../engine/stage-types'
-import { addThought } from '../engine/store'
+import { addThought, getReader } from '../engine/store'
 import { showTrace } from '../engine/trace'
 import type { ReflectReply } from '../engine/api-types'
 import { Bead } from '../thread'
@@ -24,13 +24,22 @@ import { Leave } from '../screens/together/Leave'
 
 const rise = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const } }
 
+// The page was opened again after they kept a line and before they finished the part: that line is still theirs, and not asked for twice.
+function keptHere(bookId: string, sectionId: string): string | undefined {
+  const { progress, thoughts } = getReader()
+  const part = progress[bookId]?.[sectionId]
+  if (!part || part.doneAt) return undefined
+  return thoughts.find((t) => t.kind === 'keep' && t.bookId === bookId && t.sectionId === sectionId && t.at >= part.startedAt)?.text
+}
+
 type More = { text: string; kept: boolean; reply: ReflectReply | 'coming' | 'none' }
 
 export default function Keep({ book, section, lang, onDone }: StageProps) {
-  const [kept, setKept] = useState<string[]>([]) // on their thread: the line they keep, and perhaps their reply to the answer
+  const [before] = useState(() => keptHere(book.id, section.id))
+  const [kept, setKept] = useState<string[]>(before ? [before] : []) // on their thread: the line they keep, and perhaps their reply to the answer
   const [tied, setTied] = useState(0) // how many of those are knotted
   const [reply, setReply] = useState<ReflectReply | null>(null) // to the line they kept
-  const [quiet, setQuiet] = useState(false) // the companion could not answer; the knot is tied all the same
+  const [quiet, setQuiet] = useState(!!before) // the companion could not answer, or did before the page was opened again; the knot is tied all the same
   const [more, setMore] = useState<More | null>(null) // what they said back, and the answer to that
   const [answering, setAnswering] = useState(false)
   const [leaving, setLeaving] = useState(false) // sending the kept line to someone
