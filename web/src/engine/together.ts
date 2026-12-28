@@ -194,6 +194,9 @@ export function change(next: Partial<Kept>) {
 }
 addEventListener('storage', (e) => { if (e.key === KEY) { kept = load(); listeners.forEach((l) => l()) } })
 
+/** Starting over: the name, the notes left and received, and the circles. Copies of a voice stay on the list until Sarvam has deleted them. */
+export const forgetTogether = () => change({ ...fresh(), voices: kept.voices })
+
 export const getTogether = () => kept
 export const useTogether = <R,>(pick: (k: Kept) => R): R => useSyncExternalStore(subscribe, () => pick(kept))
 

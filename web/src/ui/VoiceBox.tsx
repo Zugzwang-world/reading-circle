@@ -17,6 +17,7 @@ import { Button, Icon } from './parts'
 import VoiceString, { type StringHandle } from './VoiceString'
 import './VoiceBox.css'
 import { say } from '../engine/words'
+import { unsent } from '../engine/unsent'
 
 export type VoiceBoxProps = {
   book?: Book
@@ -32,7 +33,7 @@ export type VoiceBoxProps = {
 }
 
 const MAX_SECONDS = 28 // Saaras takes 30 seconds at a time, so recording stops a little before that
-const drafts = new Map<string, { text: string; by: 'voice' | 'typing' }>() // in memory only, gone when the app is closed
+const drafts = unsent<{ text: string; by: 'voice' | 'typing' }>()
 type Unsent = { sound: Blob; voice: boolean }
 type Phase = 'ready' | 'asking' | 'recording' | 'writing' | 'words'
 

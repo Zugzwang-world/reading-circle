@@ -8,6 +8,7 @@ import { circlesIn, SAMPLE, startCircle } from '../../engine/circle'
 import { cleanName, cleanWords, getTogether, languageOfWords, MOST_NAME, MOST_WORDS, linkTo, send, useTogether, whereIs, type Dye, type Note, type Sent } from '../../engine/together'
 import type { LangCode } from '../../engine/types'
 import { say, wordsLang } from '../../engine/words'
+import { unsent } from '../../engine/unsent'
 import { Knot, ThreadPath } from '../../thread'
 import { Button, Icon } from '../../ui/parts'
 import { play } from '../../ui/sound'
@@ -30,8 +31,7 @@ import './Leave.css'
 export type LeaveAt = Pick<Note, 'bookId' | 'sectionId' | 'lineId'> & { text?: string; answering?: { from: string; lang: LangCode; circle?: string }; again?: Sent; to?: LangCode; circle?: string; shown?: { line: string; lang: LangCode } }
 type Props = { at: LeaveAt; lang: LangCode; onClose: () => void }
 
-// What was typed and not yet tied, so closing by accident loses nothing while the app is open.
-const drafts = new Map<string, string>()
+const drafts = unsent<string>() // what was typed and not yet tied
 
 const W = 360 // the drawing's own width; the thread is stretched to the screen
 

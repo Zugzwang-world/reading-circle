@@ -138,7 +138,7 @@ The page online is open to anyone, so it has a purse. All visitors together can 
 Everything you say, keep and finish is stored in your browser only. There is no account and no database. Your answers and recordings go to Sarvam's API to be understood, and the app does not store them anywhere else. While you speak, the sound goes there as you say it, so your words can appear on the screen. In a children's book the microphone is never opened.
 
 - A child's drawing is never sent and never stored.
-- So that it opens without a connection, the app also keeps its own files in your browser, and the pages of a book you have read in another language. "Start over" in My thread deletes those pages with everything you said.
+- So that it opens without a connection, the app also keeps its own files in your browser, and the pages of a book you have read in another language. "Start over" in My thread deletes those pages with everything you said, your notes and the notes left for you.
 - To share the day's budget fairly, the page online counts what each visitor has used: a scrambled form of the internet address, new each day, beside a sum in rupees. It is forgotten after two days. Nothing about what you read or said is in it. Vercel, which hosts the page, keeps its usual request logs.
 - A note for someone travels inside the link itself, and so do all the notes of a circle. Whoever has the link can read them, and no server keeps them. A note you left for one person is never put into a circle's link. Sarvam sees the words of a note only when it is translated or read aloud.
 - A photo of your notes goes to Sarvam to be read. We keep no copy. Sarvam's documentation says its own service may hold an upload for up to 45 days.
