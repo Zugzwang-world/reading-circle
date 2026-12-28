@@ -99,7 +99,7 @@ export default function Keep({ book, section, lang, onDone }: StageProps) {
           <p>{say('One line is enough. It is tied into your thread, on this device only.')}</p>
         </motion.div>
         <div className="Keep-box">
-          <VoiceBox book={book} section={section} lang={lang} label={say('What you will keep')} placeholder={say('One line, in your own words')} cta={say('Tie it in')} busy={false} onSubmit={keep} />
+          <VoiceBox draft={`${book.id}/${section.id}/keep`} book={book} section={section} lang={lang} label={say('What you will keep')} placeholder={say('One line, in your own words')} cta={say('Tie it in')} busy={false} onSubmit={keep} />
           <div className="Keep-skip"><Button tone="ghost" onClick={onDone}>{say('Nothing this time')}</Button></div>
         </div>
       </main>

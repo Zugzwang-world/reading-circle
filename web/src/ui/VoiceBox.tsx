@@ -27,10 +27,12 @@ export type VoiceBoxProps = {
   cta: string
   busy?: boolean
   also?: ReactNode // one more way on, set beside the other ways
+  draft?: string // a name for these words: under it they wait, unsent, while the reader looks something up on the page
   onSubmit: (text: string, by: 'voice' | 'typing') => void
 }
 
 const MAX_SECONDS = 28 // Saaras takes 30 seconds at a time, so recording stops a little before that
+const drafts = new Map<string, { text: string; by: 'voice' | 'typing' }>() // in memory only, gone when the app is closed
 type Unsent = { sound: Blob; voice: boolean }
 type Phase = 'ready' | 'asking' | 'recording' | 'writing' | 'words'
 
@@ -43,15 +45,16 @@ function micTrouble(err: unknown): string {
   return say('The microphone did not start. You can type here.')
 }
 
-export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = false, also, onSubmit }: VoiceBoxProps) {
+export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = false, also, draft, onSubmit }: VoiceBoxProps) {
   const support = voiceSupport()
   const forChildren = book?.kind === 'children' // a child's voice is never recorded
   const connected = useConnected() // without one, nobody can write down what was said
   const out = useOut()
   const voice = support === 'yes' && !forChildren && connected && !out
-  const [phase, setPhase] = useState<Phase>(voice ? 'ready' : 'words')
-  const [text, setText] = useState('')
-  const [by, setBy] = useState<'voice' | 'typing'>('typing')
+  const [waiting] = useState(() => (draft ? drafts.get(draft) : undefined))
+  const [phase, setPhase] = useState<Phase>(voice && !waiting ? 'ready' : 'words')
+  const [text, setText] = useState(waiting?.text ?? '')
+  const [by, setBy] = useState<'voice' | 'typing'>(waiting?.by ?? 'typing')
   const [seconds, setSeconds] = useState(0)
   const [trouble, setTrouble] = useState('')
   const [unsent, setUnsent] = useState<Unsent | null>(null) // a recording the server could not take yet
@@ -73,6 +76,12 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
     // Leaving the screen must never leave the microphone open.
     return () => { alive.current = false; recording.current?.cancel(); live.current?.drop() }
   }, [])
+
+  useEffect(() => {
+    if (!draft) return
+    if (text.trim()) drafts.set(draft, { text, by })
+    else drafts.delete(draft)
+  }, [draft, text, by])
 
   // The connection went, or Sarvam did, while the box was waiting to be spoken to. A recording that is already made stays, to be sent later.
   useEffect(() => { if (!voice && phase === 'ready' && !unsent) setPhase('words') }, [voice, phase, unsent])
@@ -197,6 +206,7 @@ export function VoiceBox({ book, section, lang, label, placeholder, cta, busy = 
   function submit(e?: FormEvent) {
     e?.preventDefault()
     if (!ready) return
+    if (draft) drafts.delete(draft)
     onSubmit(text.trim(), by)
     field.current?.blur() // the keyboard makes room for what happens next
   }
