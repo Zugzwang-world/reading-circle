@@ -7,9 +7,10 @@ import { coworkAnswer } from './cost.js'
 import { addSpent, mayAsk } from './limits.js'
 
 const BASE_URL = 'https://chat.sarvam.ai'
-/** In ms. most: for the whole of one question. every: between two looks at it. again: before a delete is tried again.
+/** In ms. most: for the whole of one question. Asked from here on 29 December 2026 it took 14 to 32 seconds, longest in Tamil.
+ *  every: between two looks at it. again: before a delete is tried again.
  *  The tests shorten them. */
-export const patience = { most: 25_000, every: 1000, again: 2000 }
+export const patience = { most: 45_000, every: 1000, again: 2000 }
 const DELETE_TRIES = 3
 
 /** What it answered, as far as it is a list. points is null where it was asked and nothing usable came. */

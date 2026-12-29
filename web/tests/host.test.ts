@@ -331,7 +331,7 @@ describe('preparing a talk', () => {
   }
 
   test('one that is given up on is told to stop, then deleted, with a patience of its own', async () => {
-    assert.deepEqual(usual, { most: 25_000, every: 1000, again: 2000 }, 'a quarter of a minute for the whole of it, a look about every second')
+    assert.deepEqual(usual, { most: 45_000, every: 1000, again: 2000 }, 'a quarter of a minute for the whole of it, a look about every second')
     sarvamAnswers({ write: () => ({ points: BIG_HI }) })
     patience.most = 40
     const seen = cowork({ states: ['in_progress'] })
