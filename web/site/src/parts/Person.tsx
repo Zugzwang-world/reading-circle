@@ -17,7 +17,7 @@ export function Clip({ p, on, sound, onOver, onWatch }: { p: Person; on: boolean
   return (
     <figure className="ps">
       <video ref={film} src={theirs(p.clip!)} poster={p.poster && theirs(p.poster)} playsInline preload="auto" onEnded={onOver} onError={onOver} aria-label={p.name ? `${p.name} talks about it` : 'A reader talks about it'}>
-        {p.words && <track kind="subtitles" src={theirs(p.words)} srcLang="en" default />}
+        {p.words && <track kind="subtitles" src={theirs(p.words)} srcLang="en" default onLoad={(e) => { for (const cue of [...(e.currentTarget.track.cues ?? [])] as VTTCue[]) { cue.snapToLines = false; cue.line = 72 } }} />}
       </video>
       {silent && sound && <button className="ps-hear" onClick={() => setSilent(false)}>Tap for sound</button>}
       {p.whole && <>

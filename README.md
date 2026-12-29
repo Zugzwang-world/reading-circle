@@ -6,7 +6,7 @@ Pick any book. A companion stays with you from the first page to the last, gets 
 
 **Open it: https://reading-circle-rose.vercel.app** Nothing to install and no account. It changes as we build. When Sarvam cannot answer, the shelf says so, you are asked to type instead of speak, and every book still opens to its last page.
 
-**Or look first: https://reading-circle-rose.vercel.app/site/** A ride through fifteen stops. The [view for judges](https://reading-circle-rose.vercel.app/site/#judges) is a guided tour of the real app in about five and a half minutes: a guide talks you through ten stops, with replies Sarvam really gave, and after each stop you can try it yourself, open another book, or go on.
+**Or look first: https://reading-circle-rose.vercel.app/site/** A ride through fifteen stops. The [view for judges](https://reading-circle-rose.vercel.app/site/#judges) is a guided tour of the real app in about five and a half minutes: a guide talks you through ten stops, with replies Sarvam really gave, and after each stop you can try it yourself, open another book, or go on. It ends on [one page of numbers](https://reading-circle-rose.vercel.app/site/#judges/numbers): what a section costs, what is there today, and the plans.
 
 Built on Sarvam's Indian-language models for Sarvam's Year-End Hackathon 2026, track **Read More Books**. Work in progress, built in public from 25 December 2026. The name may change.
 

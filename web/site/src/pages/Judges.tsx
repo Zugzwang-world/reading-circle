@@ -16,14 +16,17 @@ import { MODELS } from '../data/models'
 import { OPEN, WAITS } from '../data/open'
 import { Asleep } from '../parts/Asleep'
 import { Board } from '../parts/Board'
+import { Closing } from '../parts/Closing'
 import { stepTo } from './route'
 import '../parts/walk.css'
 import './judges.css'
 
 /** The needle plays only what the live app offers: the host's visit comes when the host is open to everybody. */
 const chapters = all.filter((c) => c.id !== 'host' || OPEN.host === 'open')
-/** person: somebody who tried this stop speaks. choose: the stop is over, and what comes next is up to the visitor. */
-type Mode = 'before' | 'playing' | 'held' | 'person' | 'choose' | 'yours' | 'after'
+/** person: somebody who tried this stop speaks. choose: the stop is over, and what comes next is up to the visitor. close: after the last stop, the numbers and the plans, without the guide. */
+type Mode = 'before' | 'playing' | 'held' | 'person' | 'choose' | 'yours' | 'close' | 'after'
+/** The closing page's own address: #judges/numbers. */
+const NUMBERS = 'numbers'
 interface Seen { id: ChapterId; run: number; ready: boolean; /** the guide has begun this stop */ begun?: boolean; /** opened for the visitor to try, without the needle */ own?: boolean; work: Work[] }
 interface Work { key: string; name: string; did: string; ms: number; times: number; wall: string }
 
@@ -64,13 +67,13 @@ const QUESTIONS: { q: string; a: string; to: string; go: string }[] = [
 ]
 
 export default function Judges({ rest }: { rest: string }) {
-  const wide = useWide(), [short, setShort] = useState(false), [mode, setMode] = useState<Mode>(() => (chapters.some((x) => x.id === rest) ? 'held' : 'before')), [sound, setSound] = useState(true)
+  const wide = useWide(), [short, setShort] = useState(false), [mode, setMode] = useState<Mode>(() => (rest === NUMBERS ? 'close' : chapters.some((x) => x.id === rest) ? 'held' : 'before')), [sound, setSound] = useState(true)
   /** The line under the headline: what the guide is saying, or what to look at while the guide is quiet. */
   const [line, setLine] = useState(''), [part, setPart] = useState<'meet' | 'clip' | 'heard'>('meet'), [paused, setPaused] = useState(false), waits = useRef(paused), [books, setBooks] = useState(0)
   const guide = useRef<Guide>(null); guide.current ??= new Guide(setLine)
   const told = useRef({ choice: false, yours: false }), /** When a hand last moved over the choice: a judge who is about to choose is not hurried. */ moved = useRef(0), full = useRef<HTMLButtonElement>(null)
   const list = useMemo(() => (short ? chapters.filter((c) => c.short) : chapters), [short])
-  const [at, setAt] = useState(() => Math.max(0, chapters.findIndex((c) => c.id === rest)))
+  const [at, setAt] = useState(() => (rest === NUMBERS ? chapters.length - 1 : Math.max(0, chapters.findIndex((c) => c.id === rest))))
   const c = list[Math.min(at, list.length - 1)], next = list[at + 1]
   const [, draw] = useReducer((n: number) => n + 1, 0)
   const runs = useRef(new Map<ChapterId, number>()), seen = useRef(new Map<string, Seen>()), wins = useRef(new Map<string, Window>())
@@ -83,11 +86,16 @@ export default function Judges({ rest }: { rest: string }) {
   const go = useCallback((i: number, how: Mode = 'playing', of = list) => {
     if (i < 0) return
     const g = guide.current!; g.stop(); setLine(''); setPaused(false); setPart('meet'); setBooks(0); moved.current = 0
-    if (i >= of.length) { setMode('after'); stepTo('judges', ''); g.say('end-a'); return }
+    if (i >= of.length) { setMode('close'); stepTo('judges', NUMBERS); return }
     const id = of[i].id, k = `${id}-${runs.current.get(id) ?? 0}`
     const had = seen.current.get(k); if (had && (had.run || had.begun || had.own)) runs.current.set(id, (runs.current.get(id) ?? 0) + 1) // it has been played or tried, so it starts fresh
     setAt(i); setMode(how); stepTo('judges', id)
   }, [list])
+  const numbers = () => go(list.length)
+  /** The very end: the phone is the visitor's, and the guide says goodbye. */
+  const finish = () => { const g = guide.current!; g.wake(); g.stop(); setLine(''); setMode('after'); stepTo('judges', ''); g.say('end-a') }
+  const forward = () => { if (mode === 'close') finish(); else if (mode !== 'after') go(at + 1) }
+  const backward = () => { if (mode === 'after') numbers(); else go(mode === 'close' ? list.length - 1 : Math.max(0, at - 1)) }
   /** The stop again from its beginning, in the visitor's hands. */
   const tryIt = () => { guide.current!.stop(); runs.current.set(c.id, (runs.current.get(c.id) ?? 0) + 1); stateOf(c.id).own = true; setMode('yours') }
   const anotherBook = () => { guide.current!.stop(); setBooks((n) => n + 1); setMode('yours') }
@@ -99,7 +107,7 @@ export default function Judges({ rest }: { rest: string }) {
   const arrived = () => { if (short) return go(at + 1); setPart(p?.clip ? 'meet' : 'heard'); setMode(p ? 'person' : 'choose') }
   /** Beside a person who gave another lazy answer the phone shows the page of the story, not what the app made of ours. */
   const pageOf = p && c.id === 'weak' ? `page-${key}` : ''
-  const live = useRef({ key, mode, at, go, arrived, pageOf, tryIt }); live.current = { key, mode, at, go, arrived, pageOf, tryIt }
+  const live = useRef({ key, mode, at, go, arrived, pageOf, tryIt, forward, backward }); live.current = { key, mode, at, go, arrived, pageOf, tryIt, forward, backward }
   const toggle = useRef(() => {})
   useEffect(() => {
     const f = (e: MessageEvent<Out>) => {
@@ -129,7 +137,7 @@ export default function Judges({ rest }: { rest: string }) {
     if (!here.ready) return
     if (mode === 'playing') { const wait = setTimeout(() => { here.run = 1; send(key, { rc: 1, do: 'sound', on: sound }); send(key, { rc: 1, do: 'play' }) }, here.run ? 0 : 650); return () => clearTimeout(wait) }
     if (mode === 'held') send(key, { rc: 1, do: 'pause' })
-    if (mode === 'after') send(key, { rc: 1, do: 'stop' })
+    if (mode === 'after' || mode === 'close') send(key, { rc: 1, do: 'stop' })
   }, [mode, key, here.ready])
   useEffect(() => { send(key, { rc: 1, do: 'sound', on: sound }); guide.current!.mute(!sound) }, [sound])
 
@@ -167,6 +175,8 @@ export default function Judges({ rest }: { rest: string }) {
     })
     return () => { here = false; clearInterval(clock) }
   }, [mode, key])
+  // Its address was typed, or followed, while this page was open.
+  useEffect(() => { if (rest === NUMBERS && live.current.mode !== 'close') numbers() }, [rest])
   // Nobody is looking: it waits.
   useEffect(() => {
     const f = () => { if (!document.hidden) return; const m = live.current.mode; if (m === 'playing') setMode('held'); if (m === 'person' || m === 'choose') setPaused(true) }
@@ -174,41 +184,43 @@ export default function Judges({ rest }: { rest: string }) {
   }, [])
 
   const back = () => go(at) // from its beginning, with the needle
-  toggle.current = () => { if (mode === 'before' || mode === 'after') start(false); else if (mode === 'yours') back(); else if (mode === 'person' || mode === 'choose') setPaused(!paused); else { guide.current!.wake(); setMode(mode === 'playing' ? 'held' : 'playing') } }
+  toggle.current = () => { if (mode === 'before' || mode === 'after' || mode === 'close') start(false); else if (mode === 'yours') back(); else if (mode === 'person' || mode === 'choose') setPaused(!paused); else { guide.current!.wake(); setMode(mode === 'playing' ? 'held' : 'playing') } }
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.('button, a, input, textarea') && e.key === ' ') return
-      if (e.key === ' ') { e.preventDefault(); toggle.current() }
-      if (e.key === 'ArrowRight') live.current.go(live.current.at + 1)
-      if (e.key === 'ArrowLeft') live.current.go(Math.max(0, live.current.at - 1))
+      if (e.key === ' ' && live.current.mode !== 'close') { e.preventDefault(); toggle.current() } // there it scrolls
+      if (e.key === 'ArrowRight') live.current.forward()
+      if (e.key === 'ArrowLeft') live.current.backward()
     }
     addEventListener('keydown', f); return () => removeEventListener('keydown', f)
   }, [])
 
-  const tall = wide ? 780 : 640, before = mode === 'before', after = mode === 'after'
+  const tall = wide ? 780 : 640, before = mode === 'before', after = mode === 'after', close = mode === 'close', ended = after || close
   const showsBooks = mode === 'yours' && books > 0, speaking = !!p && (mode === 'person' || mode === 'choose'), front = showsBooks ? `books-${books}` : speaking && pageOf ? pageOf : key
-  const shown: { k: string; src: string; name: string }[] = after ? [] : [c, ...(here.ready && next && !before && mode !== 'yours' ? [next] : [])].map((x) => ({ k: keyOf(x.id), src: `${APP}?visit=${x.id}${stateOf(x.id).own ? '&yours' : ''}${x.hash}`, name: x.station }))
+  const shown: { k: string; src: string; name: string }[] = ended ? [] : [c, ...(here.ready && next && !before && mode !== 'yours' ? [next] : [])].map((x) => ({ k: keyOf(x.id), src: `${APP}?visit=${x.id}${stateOf(x.id).own ? '&yours' : ''}${x.hash}`, name: x.station }))
   if (showsBooks) { if (!seen.current.has(front)) seen.current.set(front, { id: 'shelf', run: 0, ready: false, own: true, work: [] }); shown.push({ k: front, src: `${APP}?visit=shelf&yours#/`, name: 'all books' }) }
-  if (pageOf && !before && !after && mode !== 'yours') { if (!seen.current.has(pageOf)) seen.current.set(pageOf, { id: 'weak', run: 0, ready: false, work: [] }); shown.push({ k: pageOf, src: `${APP}?visit=weak#/read/home-coming/s1?stage=read`, name: 'the page' }) }
+  if (pageOf && !before && !ended && mode !== 'yours') { if (!seen.current.has(pageOf)) seen.current.set(pageOf, { id: 'weak', run: 0, ready: false, work: [] }); shown.push({ k: pageOf, src: `${APP}?visit=weak#/read/home-coming/s1?stage=read`, name: 'the page' }) }
   const speaks = !!p && ((mode === 'person' && part !== 'meet') || mode === 'choose'), running = (mode === 'playing' || mode === 'person' || mode === 'choose') && !paused
   useEffect(() => { for (const k of wins.current.keys()) send(k, { rc: 1, do: 'person', on: speaking }) }, [speaking, key])
-  const day = (!before && !after && !!c.day) || after
+  const day = (!before && !ended && !!c.day) || ended
   const used = useMemo(() => { const m = new Map<string, number>(); for (const s of seen.current.values()) if (s.run) for (const w of s.work) if (WALLS[w.name]) m.set(w.name, (m.get(w.name) ?? 0) + w.times); return m }, [here.work.length, key, here.run])
   const beside = c.id === 'shelf' ? { title: 'Six kinds of book, six endings', rows: KINDS } : c.id === 'circle' ? { title: 'What Sarvam does with a note', rows: NOTE } : c.id === 'host' ? { title: 'How a talk is made', rows: TALK } : null
   const work = before ? [] : here.work.slice(isWide() ? -4 : -1)
 
   return (
     <main className="pg jd" data-tone={day ? 'day' : 'night'} data-mode={mode}>
-      <Backdrop cam={before ? 0 : after ? 26 : 2 + at * 3} light={before ? 0.1 : after ? 4 : c.light} train={before ? 0.36 : after ? 0.4 : 0.2 + (at / Math.max(1, list.length - 1)) * 0.2} size={wide ? 1 : 0.5} clear />
+      <Backdrop cam={before ? 0 : close ? 32 : after ? 35 : 2 + at * 3} light={before ? 0.1 : ended ? 4 : c.light} train={before ? 0.36 : close ? (wide ? 0.255 : 0.3) : after ? 0.4 : 0.2 + (at / Math.max(1, list.length - 1)) * 0.2} size={wide ? 1 : 0.5} clear />
       <Head here="judges" day={day} />
 
-      <div className="jd-words" key={before ? 'before' : after ? 'after' : c.id}>
+      {close && <Closing act={<button className="btn" onClick={finish}>Now it is yours<Arrow /></button>} />}
+      {!close && <div className="jd-words" key={before ? 'before' : after ? 'after' : c.id}>
         {before && <>
           <h1 className="h2">See the whole app in about {minutes} minutes.</h1>
           <p className="sub">A guide talks you through it while a needle plays the real app, with replies recorded from Sarvam. It sounds best with your sound on.</p>
           <div className="act">
             <button className="btn" onClick={() => start(false)}><Play />Play all of it</button>
             <button className="btn btn-2" onClick={() => start(true)}>Only one minute</button>
+            <button className="jd-straight" onClick={numbers}>Or go straight to the numbers</button>
           </div>
           <Asleep />
         </>}
@@ -218,7 +230,7 @@ export default function Judges({ rest }: { rest: string }) {
           <ol className="jd-five">{QUESTIONS.map((x, i) => <li key={x.q}><a href={x.to} {...(x.to.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}><i>{i + 1}</i><span><b>{x.q}</b><small>{x.a}</small></span><em>{x.go}<Arrow /></em></a></li>)}</ol>
           <Asleep />
         </>}
-        {!before && !after && <>
+        {!before && !ended && <>
           {speaks ? <Quotes p={p} /> : <h1 className="h2">{showsBooks ? 'Pick any of the 23.' : c.title}</h1>}
           <p className="sub jd-tell" key={line} aria-live="polite">{line || (mode === 'yours' ? 'It is in your hands now. Go anywhere.' : mode === 'held' ? c.first : '')}</p>
           {mode === 'yours' && <div className="act"><button className="btn" onClick={back}><Play />Give it back</button><button className="btn btn-2" onClick={() => go(at + 1)}>Go on<Arrow /></button></div>}
@@ -228,7 +240,7 @@ export default function Judges({ rest }: { rest: string }) {
             <button className="btn btn-2 jd-on" ref={full} onClick={() => go(at + 1)}>Go on<Arrow /></button>
           </div>}
         </>}
-      </div>
+      </div>}
 
       <div className="jd-stand"><Phone className="jd-phone" tall={tall}>
         {shown.map((x) => <AppFrame key={x.k} seen={x.k === front} tall={tall} title={`Reading Circle, the app: ${x.name}`} src={x.src} onFrame={(el) => { if (el?.contentWindow) wins.current.set(x.k, el.contentWindow); else if (!el) wins.current.delete(x.k) }} />)}
@@ -242,18 +254,18 @@ export default function Judges({ rest }: { rest: string }) {
           {COMING.length > 0 && <div className="jd-soon"><b>{WAITS.short}</b>{COMING.map(([k, name]) => <a key={k} href={`#${k}`}>{name}</a>)}</div>}
         </aside>
       )}
-      {!before && !after && p?.clip && (mode === 'person' || mode === 'choose') && (
+      {!before && !ended && p?.clip && (mode === 'person' || mode === 'choose') && (
         <aside className="jd-person" aria-label="Somebody who tried it" key={`person-${key}`}>
           <Clip p={p} on={mode === 'person' && part === 'clip' && !paused} sound={sound} onOver={() => { if (live.current.mode === 'person') setPart('heard') }} onWatch={(open) => { setPaused(open); if (open) setPart('heard') }} />
         </aside>
       )}
-      {!before && !after && !speaking && !showsBooks && beside && wide && (
+      {!before && !ended && !speaking && !showsBooks && beside && wide && (
         <aside className="jd-work jd-kinds" aria-label={beside.title} key={`beside-${c.id}`}>
           <h2>{beside.title}</h2>
           <ol>{beside.rows.map(([n, m, dye], i) => <li key={n} style={{ '--wall': dye, animationDelay: `${0.5 + i * 0.16}s` } as React.CSSProperties}><b>{n}</b><span>{m}</span></li>)}</ol>
         </aside>
       )}
-      {!before && !after && !speaking && !showsBooks && !beside && (
+      {!before && !ended && !speaking && !showsBooks && !beside && (
         <aside className="jd-work" aria-label="Which Sarvam model is at work">
           {wide && <h2>Sarvam at work</h2>}
           <ol>{work.map((w) => (
@@ -270,17 +282,17 @@ export default function Judges({ rest }: { rest: string }) {
       )}
 
       <nav className="wk-bar" aria-label="Stops of the visit">
-        <button className="wk-side" onClick={() => go(Math.max(0, at - 1))} disabled={before || (at === 0 && !after)}><Arrow back />Back</button>
-        <button className="wk-play" onClick={() => toggle.current()} aria-pressed={running}>{running ? <Pause /> : <Play />}{running ? 'Pause' : after ? 'Play again' : 'Play'}</button>
+        <button className="wk-side" onClick={backward} disabled={before || (at === 0 && !ended)}><Arrow back />Back</button>
+        <button className="wk-play" onClick={() => toggle.current()} aria-pressed={running}>{running ? <Pause /> : <Play />}{running ? 'Pause' : ended ? 'Play again' : 'Play'}</button>
         <ol>{list.map((x, i) => (
-          <li key={x.id} data-on={(!before && !after && i === at) || undefined} data-past={after || (!before && i < at) || undefined}>
+          <li key={x.id} data-on={(!before && !ended && i === at) || undefined} data-past={ended || (!before && i < at) || undefined}>
             <button onClick={() => { guide.current!.wake(); go(i) }} aria-current={i === at ? 'step' : undefined} aria-label={`Stop ${i + 1} of ${list.length}: ${x.station}`}>
-              <i />{!before && !after && i === at && mode !== 'yours' && <svg viewBox="0 0 36 36" aria-hidden="true" key={key}><circle className="jd-ring" cx="18" cy="18" r="15" pathLength={1} style={{ animationDuration: `${x.dur}s`, animationPlayState: mode === 'playing' && here.begun ? 'running' : 'paused' }} /></svg>}
+              <i />{!before && !ended && i === at && mode !== 'yours' && <svg viewBox="0 0 36 36" aria-hidden="true" key={key}><circle className="jd-ring" cx="18" cy="18" r="15" pathLength={1} style={{ animationDuration: `${x.dur}s`, animationPlayState: mode === 'playing' && here.begun ? 'running' : 'paused' }} /></svg>}
               <span>{x.station}</span>
             </button>
           </li>))}</ol>
         <button className="wk-side jd-sound" onClick={() => setSound(!sound)} aria-pressed={sound}><Sound on={sound} />{sound ? 'Sound on' : 'Sound off'}</button>
-        <button className="wk-side" onClick={() => { guide.current!.wake(); if (before || after) start(false); else go(at + 1) }}>Next<Arrow /></button>
+        <button className="wk-side" onClick={() => { guide.current!.wake(); if (before) start(false); else forward() }} disabled={after}>Next<Arrow /></button>
       </nav>
     </main>
   )
