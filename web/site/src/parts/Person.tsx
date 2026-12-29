@@ -40,6 +40,7 @@ export function Quotes({ p }: { p: Person }) {
   const [main, more] = p.liked ? [p.liked, p.better] : [p.better ?? '', undefined], long = main.length > 70 ? 'long' : undefined
   return (
     <div className="ps-said">
+      {!p.liked && main && <small className="ps-label">What could be better</small>}
       {main && <blockquote className="h2" data-long={long}><p>“{main}”</p></blockquote>}
       {more && <blockquote className="ps-better"><small>What could be better</small><p>“{more}”</p></blockquote>}
       {p.name && <p className="ps-name">{p.name}</p>}

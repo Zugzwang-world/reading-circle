@@ -22,3 +22,4 @@
   .ps-better { margin-top: .6rem !important; padding-left: .7rem; font-size: 1.05rem; } .ps-better small { font-size: .85rem; margin: 0; }
   .ps-name { margin-top: .4rem; font-size: 1rem; }
 }
+.ps-label { display: block; margin-bottom: .5rem; opacity: .8; font-size: 1rem; font-weight: 500; } /* when they only said what could be better */

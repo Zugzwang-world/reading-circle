@@ -3,6 +3,7 @@ import type { Line } from '../guide/Guide'
 /** Somebody who tried a stop, in their own words. */
 export interface Person {
   /** as they gave it. Without one, no name is shown */ name?: string
+  /** the same letter at every stop where the same person speaks, so that nobody is counted twice */ who?: string
   /** their own sentences, word for word */ liked?: string; better?: string
   /** the short cut the tour plays, its first picture, and how long it is */ clip?: string; poster?: string; seconds?: number
   /** subtitles for it (.vtt), and all of it, for whoever wants to see more */ words?: string; whole?: string

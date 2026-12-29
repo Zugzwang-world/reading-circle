@@ -44,9 +44,14 @@ export const FACTS: Fact[] = [
 ]
 
 export interface Tried { id: string; p: Person; did: string }
-const DID: Record<string, string> = { read: 'Read a page', say: 'Said it back', weak: 'Gave a lazy answer', theatre: 'Took a turn in the story', child: 'Drew something', verse: 'Read a verse' }
-/** Those who tried it and said yes to being shown. With nobody there, the page says nothing about people. */
-export const TRIED: Tried[] = Object.entries(PEOPLE).filter(([, p]) => p && (p.clip || p.liked)).map(([id, p]) => ({ id, p: p!, did: DID[id] ?? 'Tried it' }))
+const DID: Record<string, string> = { read: 'Read a page', say: 'Said it back', weak: 'Gave a lazy answer', theatre: 'Tried “Your turn”', child: 'Drew something', verse: 'Read a verse' }
+/** Those who tried it and said yes to being shown, each of them once, with everything they did. With nobody there, the page says nothing about people. */
+export const TRIED: Tried[] = []
+for (const [id, p] of Object.entries(PEOPLE)) {
+  if (!p || !(p.clip || p.liked)) continue
+  const did = DID[id] ?? 'Tried it', met = p.who && TRIED.find((t) => t.p.who === p.who)
+  if (met) met.did += `, ${did[0].toLowerCase()}${did.slice(1)}`; else TRIED.push({ id, p, did })
+}
 
 export interface Plan { when: string; name: string; says: string }
 const waiting = ([['voice', 'In your own voice'], ['host', 'The host']] as const).filter(([k]) => OPEN[k] === 'soon').map(([, name]) => name)
