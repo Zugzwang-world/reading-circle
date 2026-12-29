@@ -14,10 +14,17 @@ export function Clip({ p, on, sound, onOver, onWatch }: { p: Person; on: boolean
     v.play().catch(() => { if (v.paused && !v.muted) { v.muted = true; setSilent(true); return v.play() } }).catch(onOver)
   }, [on])
   useEffect(() => { if (film.current) film.current.muted = !sound || silent }, [sound, silent])
+  // The subtitles stand above the button that opens the whole clip, not under it.
+  useEffect(() => {
+    const v = film.current, t = v?.querySelector('track'); if (!v || !t) return
+    const place = () => { for (const cue of [...(t.track.cues ?? [])] as VTTCue[]) { cue.snapToLines = false; cue.line = 70 } }
+    place(); t.addEventListener('load', place); v.addEventListener('playing', place)
+    return () => { t.removeEventListener('load', place); v.removeEventListener('playing', place) }
+  }, [])
   return (
     <figure className="ps">
       <video ref={film} src={theirs(p.clip!)} poster={p.poster && theirs(p.poster)} playsInline preload="auto" onEnded={onOver} onError={onOver} aria-label={p.name ? `${p.name} talks about it` : 'A reader talks about it'}>
-        {p.words && <track kind="subtitles" src={theirs(p.words)} srcLang="en" default onLoad={(e) => { for (const cue of [...(e.currentTarget.track.cues ?? [])] as VTTCue[]) { cue.snapToLines = false; cue.line = 72 } }} />}
+        {p.words && <track kind="subtitles" src={theirs(p.words)} srcLang="en" default />}
       </video>
       {silent && sound && <button className="ps-hear" onClick={() => setSilent(false)}>Tap for sound</button>}
       {p.whole && <>
