@@ -47,15 +47,15 @@ Reading something the app does not hold? Bring your own copy. The app says it ha
 
 ## Built, and being tested
 
-Two more parts are written and in this repository. They are switched off in the live app, and stay off until each has run on Sarvam from start to finish. We have tried them so far with test replies and test sounds in place of Sarvam's, on phone and desktop sizes, not on a real phone.
+Two more parts are written and in this repository. They are switched off in the live app, and stay off until each has run on Sarvam from start to finish and passed. The first of them did that run on 29 December 2026, through the app's functions and with a made-up voice; its screens we have tried with test replies and test sounds, on phone and desktop sizes, not on a real phone. The second still waits for its talk.
 
 - **In your own voice.** Say a note out loud at a line. Dictate tidies it: the false starts fall away, and you can see every word it left out. If you say yes, Sarvam makes a copy of your voice, and your friend hears the note in their own language, said by you. Only a translation that Prism has compared with your words may be spoken like that, and it is always marked as an AI voice. The copy belongs to that note. It is deleted within 14 days, or as soon as you take it back or start over.
 - **The host.** If friends have left notes in a book, a host talks it over with you out loud when you finish. An agent of ours in Sarvam Cowork reads the book with your circle's notes and prepares three questions, beginning where two of you saw the same line differently. Then a voice made with Voice Agents asks them, listens and answers, for two minutes at most. It says that it is an AI, and is told never to say what the book means or who is right. What you said comes back as writing that you can put right, and leave at the line as a note for the others.
 
 | Sarvam product | What it is there for | Where | So far |
 | --- | --- | --- | --- |
-| **Dictate** | Turns what you say for a note into what you meant to say, and keeps the raw words beside it | `web/lib/tidy.ts`, `web/api/tidy.ts` | Not yet run on Sarvam |
-| **Voice cloning** (Content Studio) | Copies the writer's voice, with their yes, and says their note in any of 11 languages | `web/lib/voices.ts`, `web/api/voice.ts`, `web/api/voices-clean.ts` | Not yet run on Sarvam |
+| **Dictate** | Turns what you say for a note into what you meant to say, and keeps the raw words beside it | `web/lib/tidy.ts`, `web/api/tidy.ts` | Ran on Sarvam from the app's own code on 29 December 2026: a spoken Hindi note written down in 1.7 seconds |
+| **Voice cloning** (Content Studio) | Copies the writer's voice, with their yes, and says their note in any of 11 languages | `web/lib/voices.ts`, `web/api/voice.ts`, `web/api/voices-clean.ts` | Ran on Sarvam from the app's own code on 29 December 2026, with a made-up voice: the copy was made in 3 seconds, said the note in Hindi and in Tamil, and was deleted |
 | **Cowork** | Reads the finished book with the circle's notes and prepares the host's three questions. Every question is checked in code and by Prism | `web/lib/cowork.ts`, `web/api/host-ready.ts` | Our agent there prepared the questions for the sample circle on 28 December 2026. From the app it has not run yet |
 | **Voice Agents** | The host's side of the talk: hears you, thinks and speaks, straight between your browser and Sarvam | `web/api/host-open.ts`, `web/src/stages/done/host/liveTalk.ts` | Our agent is set up there. The talk has not run yet |
 
