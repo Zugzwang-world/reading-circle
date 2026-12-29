@@ -58,8 +58,22 @@ const ended = (words: string) => (!words || /[.!?।॥…]["'”’)]*$/.test(w
 /** Adds what was heard to the answer at a place and gives that answer, or nothing for a noise. anew: the host has spoken since. */
 export function heardFrom(answers: string[], place: number, content: string, anew = false): string | null {
   if (!isAnswer(content)) return null
-  const before = answers[place] ?? '', more = content.trim()
-  return (answers[place] = joined(anew && !more.startsWith(before) ? ended(before) : before, more))
+  const more = content.trim()
+  const kept = answers[place] ?? '', before = notYetIn(kept, more)
+  return (answers[place] = joined(anew && before === kept && !more.startsWith(before) ? ended(before) : before, more))
+}
+
+// Sarvam sends a sentence again as it grows, and may have changed its commas or its last word by then. What it says again
+// is taken out of what was kept, so that nobody finds their own words twice.
+function notYetIn(before: string, more: string) {
+  const old = before.split(/\s+/).filter(Boolean), grown = more.split(/\s+/).map(bare)
+  for (let from = 0; from < old.length; from++) {
+    const tail = old.slice(from).map(bare)
+    if (from > 0 && tail.length < 3) break // two words in common are only two words in common
+    const same = tail.findIndex((word, i) => word !== grown[i])
+    if (same < 0 || (same >= 3 && same === tail.length - 1)) return old.slice(0, from).join(' ')
+  }
+  return before
 }
 
 // ---- when to stop ----

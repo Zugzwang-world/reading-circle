@@ -42,6 +42,10 @@ test('pieces of one answer are joined, and a noise is no answer', () => {
   assert.equal(heardFrom(answers, 1, 'and wins'), 'He is sly, I know one. He sits there and wins') // still the same breath
   assert.equal(heardFrom(answers, 1, 'Poor boy', true), 'He is sly, I know one. He sits there and wins. Poor boy')
   assert.equal(heardFrom(['उसे डर लगा'], 0, 'मुझे भी', true), 'उसे डर लगा। मुझे भी')
+  // Sarvam sends the whole sentence again, with other commas or another last word
+  const grown = ['I was sad. She had 2 sons, and she believed']
+  assert.equal(heardFrom(grown, 0, 'She had 2 sons and she believed the one who cried.'), 'I was sad. She had 2 sons and she believed the one who cried.')
+  assert.equal(heardFrom(grown, 0, 'She had 2 sons and she believed the one who cries first.'), 'I was sad. She had 2 sons and she believed the one who cries first.')
   for (const noise of ['Hmm, umm.', 'हम्म।', '(coughs)', '[noise] uh', '...']) assert.ok(!isAnswer(noise), noise)
   for (const word of ['No.', 'हाँ', 'Oh, poor boy', 'ஆமாம்']) assert.ok(isAnswer(word), word)
 })

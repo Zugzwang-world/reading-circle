@@ -8,6 +8,7 @@ export const SOUND_RATE = 16000 // samples a second, both ways
 const PIECE = 480 // 30 ms, the size the package sends
 const LEAD = 0.08 // seconds of the host's sound kept in hand after a silence, so that an uneven line is not heard as gaps
 const SILENT = 0.005 // quieter than this is no sound at all
+const NOTHING = 0.0005 // a piece quieter than this holds no voice, not even the end of a word
 const FADE = 0.25 // seconds in which a voice that has to stop goes out, so that it does not break off
 
 export class NoMicrophone extends Error {}
@@ -17,7 +18,7 @@ export type PhoneAudio = AsyncAudioInterface & {
   readerLoud: () => number // 0 to 1
   hostLoud: () => number // 0 to 1
   hostSounds: () => boolean // the host can be heard at this moment: not only sent here, but coming out
-  hostLeft: () => number // seconds of the host's sound that are here and still to be played
+  hostLeft: () => number // seconds of the host's voice that are here and still to be played
 }
 
 // The same scale as the meter the rest of the app speaks into (audio/recorder.ts).
@@ -56,6 +57,7 @@ export function openPhoneAudio(onUnplugged: () => void): PhoneAudio {
   let hear: ((piece: Uint8Array, frames: number) => Promise<void>) | undefined
   let closed = false
   let next = 0 // on the context's clock: when the host's sound that is in hand runs out
+  let voiced = 0 // the same for its voice alone: between its turns Sarvam goes on sending silence
   let reader = 0
   const playing = new Set<AudioBufferSourceNode>()
   const heard = new Float32Array(1024)
@@ -98,7 +100,7 @@ export function openPhoneAudio(onUnplugged: () => void): PhoneAudio {
   function interrupt() {
     for (const source of playing) source.stop()
     playing.clear()
-    next = 0
+    next = voiced = 0
   }
 
   function close() {
@@ -132,7 +134,8 @@ export function openPhoneAudio(onUnplugged: () => void): PhoneAudio {
     async output(bytes, rate = SOUND_RATE) {
       if (closed || !context || !out) return
       const wave = samplesIn(bytes)
-      if (!wave.length) return
+      const speaks = rmsOf(wave, 1) > NOTHING
+      if (!wave.length || (!speaks && voiced <= context.currentTime)) return
       wake()
       const buffer = context.createBuffer(1, wave.length, rate)
       buffer.getChannelData(0).set(wave)
@@ -144,11 +147,12 @@ export function openPhoneAudio(onUnplugged: () => void): PhoneAudio {
       if (next <= context.currentTime) next = context.currentTime + LEAD
       source.start(next)
       next += buffer.duration
+      if (speaks) voiced = next
     },
     interrupt,
     readerLoud: () => reader,
     hostLoud: () => loudness(rms()),
     hostSounds: () => context?.state === 'running' && rms() > SILENT,
-    hostLeft: () => (closed || !context ? 0 : Math.max(0, next - context.currentTime)),
+    hostLeft: () => (closed || !context ? 0 : Math.max(0, voiced - context.currentTime)),
   }
 }
