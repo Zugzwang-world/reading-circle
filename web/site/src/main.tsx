@@ -27,4 +27,10 @@ function Site() {
     </>
   )
 }
+// The site may be updated while somebody has it open. A page they had not opened yet is then gone from the server, so the
+// newest version is opened in its place, at the same stop. Not twice in a row: then something else is wrong, and it says so.
+addEventListener('vite:preloadError', (e) => {
+  try { const last = Number(sessionStorage.getItem('reading-circle:site-again')); if (Date.now() - last < 20_000) return; sessionStorage.setItem('reading-circle:site-again', String(Date.now())) } catch { return }
+  e.preventDefault(); location.reload()
+})
 createRoot(document.getElementById('root')!).render(<StrictMode><Site /></StrictMode>)
