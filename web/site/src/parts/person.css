@@ -1,0 +1,24 @@
+.ps { position: relative; margin: 0; padding: .7rem; background: var(--wall, #b8323a); border-radius: .5rem; box-shadow: 0 .8rem 1.8rem rgb(5 4 22 / .42); }
+.ps::after { content: ''; position: absolute; inset: .28rem; border: .09rem dashed rgb(245 243 236 / .6); border-radius: .34rem; pointer-events: none; }
+.ps video { display: block; width: 100%; max-height: 62svh; aspect-ratio: 9 / 16; object-fit: cover; border-radius: .25rem; background: #0c0f30; }
+.ps-hear, .ps-all { position: absolute; left: 50%; translate: -50% 0; z-index: 2; padding: .55rem 1rem .62rem; border-radius: 2rem; background: rgb(12 15 48 / .82); color: var(--cotton); font-size: 1.05rem; font-weight: 700; white-space: nowrap; }
+.ps-hear { top: 1.5rem; } .ps-all { bottom: 1.5rem; }
+.ps-hear:hover, .ps-all:hover { background: #0c0f30; }
+.ps-whole { border: 0; padding: 0; background: none; max-width: 94vw; }
+.ps-whole::backdrop { background: rgb(8 9 32 / .88); }
+.ps-whole video { width: auto; max-width: 94vw; max-height: 82svh; aspect-ratio: auto; object-fit: contain; }
+.ps-whole form { display: flex; justify-content: center; padding: 1rem 0 .4rem; }
+.ps-said blockquote { margin: 0; }
+.ps-said .h2 { text-wrap: balance; }
+.ps-said .h2[data-long] { font-size: 3.1rem; }
+.ps-better { margin-top: 1.5rem !important; padding-left: 1.1rem; border-left: .2rem solid var(--turmeric); font-size: 1.72rem; line-height: 1.26; font-weight: 600; }
+.ps-better small { display: block; margin-bottom: .2rem; font-size: 1.05rem; font-weight: 700; opacity: .8; }
+.ps-name { margin-top: 1.2rem; font-size: 1.3rem; font-weight: 750; }
+@media (max-aspect-ratio: 9/10) {
+  .ps { padding: .5rem; height: 100%; width: fit-content; margin: 0 auto; }
+  .ps video { width: auto; height: 100%; max-height: none; max-width: 100%; }
+  .ps-whole video { height: auto; max-height: 80svh; }
+  .ps-said .h2[data-long] { font-size: 1.55rem; }
+  .ps-better { margin-top: .6rem !important; padding-left: .7rem; font-size: 1.05rem; } .ps-better small { font-size: .85rem; margin: 0; }
+  .ps-name { margin-top: .4rem; font-size: 1rem; }
+}
