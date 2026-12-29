@@ -51,7 +51,7 @@ export function Slip({ m, onClose, style }: { m: Model; onClose: () => void; sty
           <dt>Goes in</dt><dd>{m.goes}</dd>
           <dt>Comes out</dt><dd>{m.comes}</dd>
           <dt>What it does</dt><dd>{m.here}</dd>
-          {stateOf(m.id) === 'soon' && <><dt>Now</dt><dd>{WAITS.short}. It waits for its first run on Sarvam.</dd></>}
+          {stateOf(m.id) === 'soon' && <><dt>Now</dt><dd>{WAITS.short}. {WAITS.long}.</dd></>}
           {m.fns.length > 0 && <><dt>Called by</dt>
           <dd><span className="md-fns">{m.fns.map((f) => <span key={f}>{f}</span>)}</span>{m.also && <small>{m.also}</small>}</dd></>}
         </dl>

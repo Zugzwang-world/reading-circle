@@ -149,7 +149,7 @@ export function Fit({ w, h, max = 1.5, children }: { w: number; h: number; max?:
 export interface Row { at: number; /** «words» are shown in turmeric */ s: string; k?: 'url' | 'out' | 'com' | 'gap'; pin?: string }
 
 const rich = (s: string) => s.split(/[«»]/).map((p, i) => (i % 2 ? <b key={i}>{p}</b> : p))
-export function Lens({ product, model, note, rows }: { product: string; model: string; /** where the values come from */ note: string; rows: Row[] }) {
+export function Lens({ product, model, note, rows, foot }: { product: string; model: string; /** where the values come from */ note: string; rows: Row[]; foot?: ReactNode }) {
   const t = useT()
   return (
     <section className="wk-lens" aria-label="What goes over the wire" style={{ opacity: on(t, 0, 0.4) }}>
@@ -161,6 +161,7 @@ export function Lens({ product, model, note, rows }: { product: string; model: s
           return <div key={i} className={`wk-row ${r.k ? `wk-${r.k}` : ''}`} data-to={r.pin} style={k >= 1 ? undefined : { opacity: clamp(k * 3), clipPath: `inset(-.3em ${(1 - k) * 100}% -.3em -.3em)` }}>{rich(r.s)}</div>
         })}
       </div>
+      {foot}
     </section>
   )
 }

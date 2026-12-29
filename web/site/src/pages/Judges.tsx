@@ -60,7 +60,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60)
 
 const QUESTIONS: { q: string; a: string; to: string; go: string }[] = [
   { q: 'Does it work?', a: 'Open any of the 23 books and read to the last page.', to: LIVE, go: 'Open the live app' },
-  { q: 'Is Sarvam at its heart?', a: 'One answer, followed through ten steps.', to: '#sarvam', go: 'What Sarvam does' },
+  { q: 'Is Sarvam at its heart?', a: 'One answer, followed through ten steps, and our real figures.', to: '#sarvam', go: 'What Sarvam does' },
   { q: 'Is it useful?', a: 'Books get dropped halfway. This is for getting to the last page.', to: '#life', go: 'The problem' },
   { q: 'Is it original?', a: 'It can say “I’m not sure”. Try to make it wrong.', to: '#fool', go: 'Try to fool it' },
   { q: 'Is it polished?', a: 'The README, the code and every commit.', to: CODE, go: 'Open the code' },

@@ -4,7 +4,7 @@ import { chapters } from '../guide/chapters'
 import recorded from '../guide/recorded.json'
 import { books } from './books'
 import { MODELS, stateOf, type ModelId } from './models'
-import { OPEN, WAITS } from './open'
+import { OPEN } from './open'
 import { PEOPLE, type Person } from './people'
 
 /** Sarvam's own price page, pay as you go, before tax. */
@@ -37,7 +37,7 @@ export interface Fact { big: string; of?: string; says: string; to?: string; dye
 export const FACTS: Fact[] = [
   { big: String(books.length), of: 'books', says: `in ${sections} sections, about ${hours} hours of reading`, dye: '#b8323a' },
   { big: '11', of: 'languages', says: 'for the page, the question and the voice', dye: '#1f6e78' },
-  { big: String(models), of: 'Sarvam models', says: 'taking turns in one loop, from your page to your answer', to: '#sarvam', dye: '#3b4a9a' },
+  { big: String(models), of: 'Sarvam products', says: 'taking turns in one loop, from your page to your answer', to: '#sarvam', dye: '#3b4a9a' },
   { big: '0', of: 'of 83', says: 'wrong answers called right in our own test, labelled by an AI', to: '#fool', dye: '#a8366a' },
   { big: '15', of: 'books', says: 'open to their last page with no connection, after one visit', dye: '#7c5310' },
   { big: String(chapters.filter((c) => c.id !== 'host' || OPEN.host === 'open').length), of: 'stops', says: 'in this tour, each one yours to try, with replies Sarvam really gave', dye: '#376b45' },
@@ -57,7 +57,7 @@ export interface Plan { when: string; name: string; says: string }
 const waiting = ([['voice', 'In your own voice'], ['host', 'The host']] as const).filter(([k]) => OPEN[k] === 'soon').map(([, name]) => name)
 /** What comes next. The first one is built, and leaves this list by itself on the day it is switched on. */
 export const PLANS: Plan[] = [
-  ...(waiting.length ? [{ when: 'Next', name: waiting.join(' · '), says: `Built. ${WAITS.long}.` }] : []),
+  ...(waiting.length ? [{ when: 'Next', name: waiting.join(' · '), says: 'Built. Its first talks on Sarvam ran on 29 December.' }] : []),
   { when: 'Then', name: 'A circle that keeps up', says: 'Notes reach your friends without a new link.' },
   { when: 'Then', name: 'Native readers', says: 'Someone who grew up with each language checks it.' },
   { when: 'Later', name: 'A voice on any phone', says: 'A book read over a call, no smartphone needed.' },

@@ -1,7 +1,12 @@
-// One spoken answer in ten steps: the headline, and what really goes over the wire at that step.
+// One spoken answer in ten steps, and an eleventh with every product as it ran (pages/sarvam-run.tsx draws that one): the headline, and what really goes over the wire at that step.
 // Endpoints, model ids, fields and limits are as web/api and web/lib have them. The question, the line and the answer
 // are the site's one example (data/story.ts). Replies are shown to give the shape; recorded values say that they are.
 import type { Row } from '../parts/Walk'
+import { RAN } from './run'
+
+/** Seconds each product is lit in the last step while it plays by itself. */
+export const EACH = 2.4
+const RUN_SECONDS = 0.8 + RAN.length * EACH
 
 export interface WireStep { id: string; station: string; title: string; dur: number; day?: boolean; product: string; model: string; note: string; wide: Row[]; tall: Row[] }
 
@@ -310,4 +315,5 @@ export const steps: WireStep[] = [
       [5.6, '// yours stays in your browser', 'com'],
     ]),
   },
+  { id: 'run', station: 'The test run', title: 'Each of them ran.', dur: RUN_SECONDS, day: true, product: '', model: '', note: '', wide: [], tall: [] },
 ]

@@ -199,3 +199,61 @@
   .sv-doors { margin-top: .5rem; gap: .5rem .8rem; }
   .sv-doors .btn { font-size: .95rem; padding: .55rem .9rem .6rem; }
 }
+
+/* 11. the test run, and the line it leaves under the other steps */
+.sr-line { margin-top: .7rem; padding-top: .6rem; border-top: .09rem dashed rgb(245 243 236 / .3); font-size: 1.02rem; font-weight: 600; line-height: 1.3; color: rgb(245 243 236 / .8); }
+.sr-line b { color: var(--turmeric); font-weight: 800; }
+.sr-line a, .sr-code { color: var(--cotton); text-decoration: underline; text-decoration-color: var(--turmeric); text-decoration-thickness: .14rem; text-underline-offset: .28rem; }
+.sr-line a { white-space: nowrap; font-weight: 750; }
+.sr-when { margin-top: .5rem; font-size: 1.2rem; font-weight: 650; }
+.sr-list { flex: 1; min-height: 0; margin: 1.1rem 0 .4rem; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: .75rem; }
+.sr-list button { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: .2rem; padding: .75rem .95rem .7rem; text-align: left; background: var(--cotton); color: var(--ink); border-radius: .3rem; box-shadow: 0 .4rem .9rem rgb(8 8 30 / .3); transition: background .2s, translate .2s var(--settle); }
+.sr-list button::after { content: ''; position: absolute; inset: .28rem; border: .08rem dashed rgb(70 72 110 / .34); border-radius: .15rem; pointer-events: none; }
+.sr-list button:hover { translate: 0 -.12rem; }
+.sr-list button[aria-pressed='true'] { background: var(--turmeric); }
+.sr-list button[aria-pressed='true']::after { border-color: rgb(120 72 0 / .6); }
+.sr-list b { font-size: 1.2rem; font-weight: 750; font-stretch: 84%; line-height: 1.05; }
+.sr-list span { font-size: 2.15rem; font-weight: 800; font-stretch: 78%; line-height: .9; }
+.sr-list span small { margin-left: .2rem; font-size: 1.1rem; font-weight: 700; }
+.sr-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; padding-top: .8rem; }
+.sr-job { font-size: 1.6rem; font-weight: 750; font-stretch: 88%; line-height: 1.15; text-wrap: balance; }
+.sr-big { display: flex; align-items: baseline; gap: 1rem; }
+.sr-big b { color: var(--turmeric); font-size: 4.6rem; font-weight: 800; font-stretch: 76%; line-height: .85; white-space: nowrap; }
+.sr-big b small { margin-left: .4rem; font-size: 1.5rem; }
+.sr-big span { font-size: 1.1rem; font-weight: 650; color: rgb(245 243 236 / .8); }
+.sr-body dl { margin: 0; display: grid; gap: .8rem; }
+.sr-body dt { font-size: 1rem; font-weight: 700; color: #aeb4e2; }
+.sr-body dd { margin: .15rem 0 0; font-size: 1.32rem; font-weight: 600; line-height: 1.35; text-wrap: pretty; }
+.sr-body dd[lang] { font-family: 'Anek', sans-serif; font-weight: 500; }
+.sr-body dd img { display: block; width: auto; max-width: 100%; height: 8.6rem; border-radius: .25rem; }
+.sr-out dd { color: #bfe6c4; }
+.sr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.3rem; font-size: 1.05rem; font-weight: 650; }
+.sr-hear { font-size: 1.1rem; padding: .6rem 1.1rem .65rem; }
+.sr-hear svg { width: 1.1rem; height: 1.1rem; }
+.sr-code code { font-size: .95em; }
+.sr-wait { font-size: 1.05rem; font-weight: 650; color: #ffd373; }
+@media (max-aspect-ratio: 9/10) {
+  .sr-line { margin-top: .4rem; padding-top: .35rem; font-size: .84rem; }
+  .sr-step { gap: .55rem; }
+  .sr-when { margin-top: .25rem; font-size: .95rem; }
+  .sr-list { flex: 1 1 0; margin: 0; gap: .35rem; }
+  .sr-list button { padding: .22rem .5rem .2rem; gap: 0; }
+  .sr-list button::after { inset: .16rem; }
+  .sr-list b { font-size: .86rem; }
+  .sr-list span { font-size: 1.05rem; }
+  .sr-list span small { font-size: .75rem; }
+  .sr-body { flex: none; justify-content: flex-start; gap: .5rem; padding-top: .5rem; height: 19.4rem; }
+  .sr-job { font-size: 1.12rem; }
+  .sr-big { gap: .6rem; }
+  .sr-big b { font-size: 2.5rem; }
+  .sr-big b small { font-size: 1rem; }
+  .sr-big span { font-size: .88rem; }
+  .sr-body dl { gap: .4rem; }
+  .sr-body dt { font-size: .82rem; }
+  .sr-body dd { font-size: 1rem; line-height: 1.28; }
+  .sr-body dd img { height: 5.4rem; }
+  .sr-acts { font-size: .88rem; gap: .4rem .9rem; margin-top: auto; }
+  .sr-hear { font-size: .95rem; padding: .5rem .9rem .55rem; }
+  .sr-wait { font-size: .88rem; }
+  .sr-on { display: none; }
+}

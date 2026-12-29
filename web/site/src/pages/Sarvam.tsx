@@ -1,12 +1,14 @@
-// "What Sarvam does": one spoken answer, ten stations, one screen each. The land travels on with every step.
+// "What Sarvam does": one spoken answer in ten stations, one screen each, and an eleventh with every product as it ran. The land travels on with every step.
 import { useCallback, useEffect, useState } from 'react'
 import { Head } from '../parts/Bar'
 import { Lens, StepView, Walk, type Link } from '../parts/Walk'
+import { ranAs } from '../data/run'
 import { steps } from '../data/steps'
 import { useWide } from '../play/Journey'
 import { Backdrop } from '../play/Backdrop'
 import { Answers, Checks, Page, Speaks, Writes } from './sarvam-a'
 import { Again, Kept, Marks, Tongues, Words } from './sarvam-b'
+import { RanLine, RunStep } from './sarvam-run'
 import { parse, stepTo } from './route'
 import './sarvam.css'
 
@@ -26,13 +28,14 @@ const LINKS: Link[][] = [
 ]
 
 function Station({ i }: { i: number }) {
-  const wide = useWide(), s = steps[i], Picture = PICTURES[i]
-  const doors = i === steps.length - 1 && (
+  const wide = useWide(), s = steps[i], Picture = PICTURES[i], ran = ranAs(s.model)
+  if (!Picture) return <RunStep />
+  const doors = s.id === 'kept' && (
     <div className="sv-doors"><a className="btn" href="#fool">Try to fool it</a><a className="btn btn-2" href="#read">Open a book</a></div>
   )
   return (
     <StepView title={s.title} act={doors} w={wide ? 36 : 22} h={wide ? 30 : 13} links={LINKS[i]}
-      lens={<Lens product={s.product} model={s.model} note={s.note} rows={wide ? s.wide : s.tall} />}>
+      lens={<Lens product={s.product} model={s.model} note={s.note} rows={wide ? s.wide : s.tall} foot={ran && <RanLine r={ran} />} />}>
       <Picture wide={wide} />
     </StepView>
   )
