@@ -6,7 +6,7 @@ Pick any book. A companion stays with you from the first page to the last, gets 
 
 **Open it: https://reading-circle-rose.vercel.app** Nothing to install and no account. It changes as we build. When Sarvam cannot answer, the shelf says so, you are asked to type instead of speak, and every book still opens to its last page.
 
-**Or look first: https://reading-circle-rose.vercel.app/site/** A ride through fifteen stops, and a view for judges in which a needle plays the real app with replies Sarvam really gave.
+**Or look first: https://reading-circle-rose.vercel.app/site/** A ride through fifteen stops. The [view for judges](https://reading-circle-rose.vercel.app/site/#judges) plays the real app from start to finish in about four minutes, with replies Sarvam really gave.
 
 Built on Sarvam's Indian-language models for Sarvam's Year-End Hackathon 2026, track **Read More Books**. Work in progress, built in public from 25 December 2026. The name may change.
 
@@ -64,6 +64,8 @@ To try them with your own keys: `VITE_NEW_PARTS=voice,host` when you build and f
 ## The thread
 
 In Sanskrit a *sutra* is a thread, and one runs through the whole app. It follows you down the page, loops the line that proves an answer, and ties a knot when you say something. It goes slack when you drift off, and you pick it up when you come back. A finished book is a cloth woven from your own words.
+
+![Three screens on the same thread: a page of The Home-Coming with the thread beside its first line; the sample circle, whose five notes stay folded until their line is read; and the cloth of a finished book, with a band for each section that was read](web/pictures/the-thread.webp)
 
 Behind the books is a window onto a land made of cloth, and its light says how far you are. It is night when you open a book, a little lighter after every section, and morning when you finish it. A section ends at the next stop, with its name on a yellow station board.
 
