@@ -17,5 +17,5 @@ export const chapters: Chapter[] = [
 ]
 /** What the two windows say to each other. */
 export type Out = { rc: 1; is: 'ready' } | { rc: 1; is: 'tell'; text: string } | { rc: 1; is: 'model'; steps: ModelStep[]; recorded: string } | { rc: 1; is: 'done' } | { rc: 1; is: 'lost'; why: string } | { rc: 1; is: 'took' } | { rc: 1; is: 'key'; key: string } | /** a line for the guide to say */ { rc: 1; is: 'say'; id: string } | /** tell me when the guide is quiet */ { rc: 1; is: 'hush' }
-export type In = { rc: 1; do: 'hello' | 'play' | 'pause' | 'stop' | 'sound' | 'quiet'; on?: boolean }
+export type In = { rc: 1; do: 'hello' | 'play' | 'pause' | 'stop' | 'sound' | 'quiet' | 'person'; on?: boolean }
 export interface ModelStep { product: string; model: string; did: string; ms: number }

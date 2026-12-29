@@ -336,6 +336,8 @@ function begin(id: ChapterId) {
     const d = e.data; if (d.do === 'hello') up()
     if (d.do === 'play') { if (run && mine) { going = true; voice.currentTime && voice.play().catch(() => {}) } else if (mine) void play() }
     if (d.do === 'quiet') hushed = true
+    // beside somebody's own words the phone does not say who did the work: that is said about our own visit, not about theirs
+    if (d.do === 'person') { const id = 'beside-a-person', had = document.getElementById(id); if (d.on && !had) { const s = document.createElement('style'); s.id = id; s.textContent = '.trace-tab { display: none !important; }'; document.head.append(s) } else if (!d.on) had?.remove() }
     if (d.do === 'pause') { going = false; voice.pause() }
     if (d.do === 'stop') { run++; going = false; voice.pause(); show(false) }
     if (d.do === 'sound') { sound = !!d.on; voice.muted = !d.on; try { const s = JSON.parse(shelf.getItem('reading-circle:v1')!); s.sound = !!d.on; const v = JSON.stringify(s); shelf.setItem('reading-circle:v1', v); dispatchEvent(new StorageEvent('storage', { key: 'reading-circle:v1', newValue: v })) } catch { /* no matter */ } }

@@ -97,7 +97,9 @@ export default function Judges({ rest }: { rest: string }) {
   const p = PEOPLE[c.id]; waits.current = paused
   /** The needle is done with a stop. */
   const arrived = () => { if (short) return go(at + 1); setPart(p?.clip ? 'meet' : 'heard'); setMode(p ? 'person' : 'choose') }
-  const live = useRef({ key, mode, at, go, arrived }); live.current = { key, mode, at, go, arrived }
+  /** Beside a person who gave another lazy answer the phone shows the page of the story, not what the app made of ours. */
+  const pageOf = p && c.id === 'weak' ? `page-${key}` : ''
+  const live = useRef({ key, mode, at, go, arrived, pageOf, tryIt }); live.current = { key, mode, at, go, arrived, pageOf, tryIt }
   const toggle = useRef(() => {})
   useEffect(() => {
     const f = (e: MessageEvent<Out>) => {
@@ -105,6 +107,7 @@ export default function Judges({ rest }: { rest: string }) {
       const k = [...wins.current].find(([, w]) => w === e.source)?.[0], s = k && seen.current.get(k); if (!s) return
       if (d.is === 'ready') s.ready = true
       if (d.is === 'model') s.work = [...s.work, ...workOf(d.steps, s.work.length)]
+      if (k === live.current.pageOf && d.is === 'took') live.current.tryIt()
       if (k === live.current.key) {
         const g = guide.current!
         if (d.is === 'tell') setLine(d.text)
@@ -183,10 +186,12 @@ export default function Judges({ rest }: { rest: string }) {
   }, [])
 
   const tall = wide ? 780 : 640, before = mode === 'before', after = mode === 'after'
-  const showsBooks = mode === 'yours' && books > 0, front = showsBooks ? `books-${books}` : key
+  const showsBooks = mode === 'yours' && books > 0, speaking = !!p && (mode === 'person' || mode === 'choose'), front = showsBooks ? `books-${books}` : speaking && pageOf ? pageOf : key
   const shown: { k: string; src: string; name: string }[] = after ? [] : [c, ...(here.ready && next && !before && mode !== 'yours' ? [next] : [])].map((x) => ({ k: keyOf(x.id), src: `${APP}?visit=${x.id}${stateOf(x.id).own ? '&yours' : ''}${x.hash}`, name: x.station }))
   if (showsBooks) { if (!seen.current.has(front)) seen.current.set(front, { id: 'shelf', run: 0, ready: false, own: true, work: [] }); shown.push({ k: front, src: `${APP}?visit=shelf&yours#/`, name: 'all books' }) }
-  const speaks = !!p && ((mode === 'person' && part !== 'meet') || mode === 'choose'), speaking = !!p && (mode === 'person' || mode === 'choose'), running = (mode === 'playing' || mode === 'person' || mode === 'choose') && !paused
+  if (pageOf && !before && !after && mode !== 'yours') { if (!seen.current.has(pageOf)) seen.current.set(pageOf, { id: 'weak', run: 0, ready: false, work: [] }); shown.push({ k: pageOf, src: `${APP}?visit=weak#/read/home-coming/s1?stage=read`, name: 'the page' }) }
+  const speaks = !!p && ((mode === 'person' && part !== 'meet') || mode === 'choose'), running = (mode === 'playing' || mode === 'person' || mode === 'choose') && !paused
+  useEffect(() => { for (const k of wins.current.keys()) send(k, { rc: 1, do: 'person', on: speaking }) }, [speaking, key])
   const day = (!before && !after && !!c.day) || after
   const used = useMemo(() => { const m = new Map<string, number>(); for (const s of seen.current.values()) if (s.run) for (const w of s.work) if (WALLS[w.name]) m.set(w.name, (m.get(w.name) ?? 0) + w.times); return m }, [here.work.length, key, here.run])
   const beside = c.id === 'shelf' ? { title: 'Six kinds of book, six endings', rows: KINDS } : c.id === 'circle' ? { title: 'What Sarvam does with a note', rows: NOTE } : c.id === 'host' ? { title: 'How a talk is made', rows: TALK } : null
